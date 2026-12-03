@@ -425,10 +425,6 @@ export const FAQ: React.FC = () => {
   // Filter questions for the active category
   const activeQuestions = FAQ_DATA.filter((q) => q.category === activeCategoryId);
 
-  // Category index for pagination controls
-  const activeCategoryIndex = FAQ_CATEGORIES.findIndex((c) => c.id === activeCategoryId);
-  const totalCategories = FAQ_CATEGORIES.length;
-
   const handleCategoryChange = (catId: string) => {
     setActiveCategoryId(catId);
     // Open the first question in the new category
@@ -438,16 +434,6 @@ export const FAQ: React.FC = () => {
     }
   };
 
-  const handlePrevCategory = () => {
-    const prevIdx = (activeCategoryIndex - 1 + totalCategories) % totalCategories;
-    handleCategoryChange(FAQ_CATEGORIES[prevIdx].id);
-  };
-
-  const handleNextCategory = () => {
-    const nextIdx = (activeCategoryIndex + 1) % totalCategories;
-    handleCategoryChange(FAQ_CATEGORIES[nextIdx].id);
-  };
-
   const toggleQuestion = (questionId: string) => {
     setOpenQuestionId(openQuestionId === questionId ? null : questionId);
   };
@@ -455,14 +441,7 @@ export const FAQ: React.FC = () => {
   return (
     <section className="faq-section" id="faq" aria-labelledby="faq-heading">
       <div className="container faq-container">
-
-        {/* 1. Centered Header matching Reference: — FAQ — */}
         <div className="faq-header">
-          <div className="faq-eyebrow-wrapper">
-            <span className="faq-eyebrow-line" aria-hidden="true" />
-            <span className="faq-eyebrow">FAQ</span>
-            <span className="faq-eyebrow-line" aria-hidden="true" />
-          </div>
           <h2 id="faq-heading" className="faq-heading">
             Frequently Asked Questions
           </h2>
@@ -471,10 +450,7 @@ export const FAQ: React.FC = () => {
           </p>
         </div>
 
-        {/* 2. Main Two-Column Layout (Sidebar + Accordion) */}
         <div className="faq-main-layout">
-
-          {/* Left Column: Category Sidebar */}
           <aside className="faq-sidebar" role="tablist" aria-label="FAQ Categories">
             {FAQ_CATEGORIES.map((cat) => {
               const isActive = cat.id === activeCategoryId;
@@ -487,8 +463,6 @@ export const FAQ: React.FC = () => {
                   aria-selected={isActive}
                   onClick={() => handleCategoryChange(cat.id)}
                 >
-                  {/* Active Orange Indicator Bar */}
-                  {isActive && <span className="faq-active-bar" aria-hidden="true" />}
                   <span className="faq-cat-icon">
                     <Icon name={cat.icon} size={18} />
                   </span>
@@ -498,7 +472,6 @@ export const FAQ: React.FC = () => {
             })}
           </aside>
 
-          {/* Right Column: Accordion Questions List */}
           <div className="faq-content-column">
             <div className="faq-accordion-list" role="region" aria-label="FAQ Questions">
               {activeQuestions.map((item) => {
@@ -543,77 +516,8 @@ export const FAQ: React.FC = () => {
                 );
               })}
             </div>
-
-            {/* Pagination / Category Navigation Controls below Accordion */}
-            <div className="faq-pagination-row" aria-label="FAQ Category Navigation">
-              <button
-                type="button"
-                className="faq-nav-circle-btn"
-                onClick={handlePrevCategory}
-                aria-label="Previous FAQ Category"
-              >
-                <Icon name="chevron-left" size={16} />
-              </button>
-
-              <div className="faq-pagination-dots" role="tablist" aria-label="FAQ categories">
-                {FAQ_CATEGORIES.map((cat, idx) => {
-                  const isCurrent = cat.id === activeCategoryId;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="tab"
-                      className={`faq-page-dot ${isCurrent ? 'active' : ''}`}
-                      onClick={() => handleCategoryChange(cat.id)}
-                      aria-label={`Switch to ${cat.label} (${idx + 1} of ${totalCategories})`}
-                      aria-selected={isCurrent}
-                    />
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                className="faq-nav-circle-btn"
-                onClick={handleNextCategory}
-                aria-label="Next FAQ Category"
-              >
-                <Icon name="chevron-right" size={16} />
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        {/* 3. Bottom Support CTA Bar matching Reference Image */}
-        <div className="faq-bottom-cta-card">
-          <div className="faq-cta-left">
-            <div className="faq-cta-icon-bubble" aria-hidden="true">
-              <Icon name="chat-help" size={20} />
-            </div>
-            <span className="faq-cta-divider" aria-hidden="true" />
-            <p className="faq-cta-message">
-              Still have questions? We're here to help!
-            </p>
-          </div>
-
-          <div className="faq-cta-right">
-            <a href="tel:+917249664983" className="faq-cta-call-btn">
-              <Icon name="phone" size={14} />
-              <span>Call +91 72496 64983</span>
-            </a>
-            <a
-              href="https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="faq-cta-directions-btn"
-            >
-              <Icon name="map-pin-filled" size={15} />
-              <span>Get Directions</span>
-            </a>
           </div>
         </div>
-
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { fileURLToPath } from 'url';
 import { env } from '../config/env.js';
 
@@ -11,11 +12,17 @@ const hasPostgresUrl = Boolean(
   env.databaseUrl && (env.databaseUrl.startsWith('postgres://') || env.databaseUrl.startsWith('postgresql://'))
 );
 
+const allowEphemeralSqlite =
+  process.env.ALLOW_EPHEMERAL_SQLITE === '1' || process.env.ALLOW_EPHEMERAL_SQLITE === 'true';
+const requirePostgres = (env.isProd || env.isVercel) && !allowEphemeralSqlite;
+
 export let isPostgres = hasPostgresUrl;
 
 let pgPool = null;
 let sqliteDb = null;
 let connectionInitPromise = null;
+const txStorage = new AsyncLocalStorage();
+let sqliteTxChain = Promise.resolve();
 
 const TRANSIENT_PG_CODES = new Set(['ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET', '57P01']);
 
@@ -98,7 +105,7 @@ async function initConnection() {
         } catch { }
         pgPool = null;
       }
-      if (env.isVercel) {
+      if (env.isVercel || requirePostgres) {
         const pgErr = new Error('Primary database connection unavailable. Please verify DATABASE_URL and database status.');
         pgErr.statusCode = 503;
         throw pgErr;
@@ -107,9 +114,16 @@ async function initConnection() {
       isPostgres = false;
     }
   } else {
+    if (requirePostgres) {
+      const missingErr = new Error(
+        'DATABASE_URL must be configured in production (managed PostgreSQL required for persistent storage).'
+      );
+      missingErr.statusCode = 503;
+      throw missingErr;
+    }
     isPostgres = false;
     if (env.isVercel) {
-      console.warn('[DB Warning] DATABASE_URL not configured on Vercel; using ephemeral /tmp SQLite storage.');
+      console.warn('[DB Warning] ALLOW_EPHEMERAL_SQLITE enabled without DATABASE_URL; using ephemeral /tmp SQLite storage.');
     }
   }
 
@@ -189,26 +203,18 @@ export async function query(sql, params = []) {
   if (isPostgres && pgPool) {
     let paramIndex = 1;
     const pgSql = sql.replace(/\?/g, () => `$${paramIndex++}`);
+    const txClient = txStorage.getStore();
+    if (txClient && txClient.mode === 'pg') {
+      const res = await txClient.client.query(pgSql, params);
+      return res.rows;
+    }
     try {
       const res = await pgPool.query(pgSql, params);
       return res.rows;
     } catch (err) {
       if (isTransientPgError(err)) {
-        try {
-          const retryRes = await pgPool.query(pgSql, params);
-          return retryRes.rows;
-        } catch (retryErr) {
-          if (!env.isVercel && !hasPostgresUrl) {
-            isPostgres = false;
-            return query(sql, params);
-          }
-          if (!env.isVercel && TRANSIENT_PG_CODES.has(retryErr.code)) {
-            console.warn(`[DB Query Fallback] PostgreSQL unavailable (${retryErr.code}). Falling back to local SQLite.`);
-            isPostgres = false;
-            return query(sql, params);
-          }
-          throw retryErr;
-        }
+        const retryRes = await pgPool.query(pgSql, params);
+        return retryRes.rows;
       }
       throw err;
     }
@@ -232,28 +238,75 @@ export async function exec(sql) {
   await ensureConnectionReady();
 
   if (isPostgres && pgPool) {
+    const txClient = txStorage.getStore();
+    if (txClient && txClient.mode === 'pg') {
+      await txClient.client.query(sql);
+      return;
+    }
     try {
       await pgPool.query(sql);
     } catch (err) {
       if (isTransientPgError(err)) {
-        try {
-          await pgPool.query(sql);
-          return;
-        } catch (retryErr) {
-          if (!env.isVercel && TRANSIENT_PG_CODES.has(retryErr.code)) {
-            console.warn(`[DB Exec Fallback] PostgreSQL unavailable (${retryErr.code}). Executing on SQLite.`);
-            isPostgres = false;
-            (await getSqliteDb()).exec(sql);
-            return;
-          }
-          throw retryErr;
-        }
+        await pgPool.query(sql);
+        return;
       }
       throw err;
     }
   } else {
     (await getSqliteDb()).exec(sql);
   }
+}
+
+/**
+ * Run a callback inside a database transaction (ACID on PostgreSQL & serialized on SQLite).
+ */
+export async function withTransaction(fn) {
+  await ensureConnectionReady();
+
+  const existing = txStorage.getStore();
+  if (existing) {
+    return fn();
+  }
+
+  if (isPostgres && pgPool) {
+    const client = await pgPool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await txStorage.run({ mode: 'pg', client }, fn);
+      await client.query('COMMIT');
+      return result;
+    } catch (err) {
+      try {
+        await client.query('ROLLBACK');
+      } catch {
+        // Ignore rollback failure after original error
+      }
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  const runSqliteTx = async () => {
+    const sqlite = await getSqliteDb();
+    sqlite.exec('BEGIN IMMEDIATE');
+    try {
+      const result = await txStorage.run({ mode: 'sqlite' }, fn);
+      sqlite.exec('COMMIT');
+      return result;
+    } catch (err) {
+      try {
+        sqlite.exec('ROLLBACK');
+      } catch {
+        // Ignore rollback failure after original error
+      }
+      throw err;
+    }
+  };
+
+  const next = sqliteTxChain.then(runSqliteTx, runSqliteTx);
+  sqliteTxChain = next.catch(() => {});
+  return next;
 }
 
 /**
@@ -297,6 +350,7 @@ export async function closeDb() {
 export const db = {
   query,
   exec,
+  withTransaction,
   isPostgres: () => isPostgres,
   ensureConnectionReady,
   checkDbHealth,

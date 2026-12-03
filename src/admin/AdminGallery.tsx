@@ -312,11 +312,11 @@ export const AdminGallery: React.FC = () => {
         }}
       >
         <div>
-          <h1
-            style={{
-              fontSize: '24px',
-              fontWeight: 700,
-              color: 'var(--admin-text-main)',
+            <h1
+              style={{
+                fontSize: '24px',
+                fontWeight: 500,
+                color: 'var(--admin-text-main)',
               margin: '0 0 6px 0',
               letterSpacing: '-0.02em',
             }}
@@ -397,10 +397,10 @@ export const AdminGallery: React.FC = () => {
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {[
             { id: 'all', label: 'All Photos' },
-            { id: 'food', label: 'Food & Delicacies' },
-            { id: 'ambiance', label: 'Dining Hall' },
+            { id: 'food', label: 'Dishes & Food' },
+            { id: 'ambience', label: 'Ambience & Hall' },
+            { id: 'dining', label: 'Dining Moments' },
             { id: 'kitchen', label: 'Kitchen & Hygiene' },
-            { id: 'events', label: 'Events & Catering' },
           ].map((cat) => (
             <button
               key={cat.id}
@@ -409,7 +409,7 @@ export const AdminGallery: React.FC = () => {
               style={{
                 padding: '6px 14px',
                 fontSize: '12px',
-                fontWeight: 600,
+                fontWeight: 500,
                 borderRadius: '6px',
                 border: '1px solid',
                 borderColor: categoryFilter === cat.id ? 'var(--admin-primary-action)' : 'var(--admin-border)',
@@ -439,7 +439,7 @@ export const AdminGallery: React.FC = () => {
       ) : filteredItems.length === 0 ? (
         <div className="admin-card" style={{ padding: '48px 24px', textAlign: 'center' }}>
           <ImageIcon size={48} color="var(--admin-text-dim)" style={{ margin: '0 auto 12px', display: 'block' }} />
-          <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--admin-text-main)', margin: '0 0 6px 0' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--admin-text-main)', margin: '0 0 6px 0' }}>
             No gallery photos found
           </h3>
           <p style={{ fontSize: '13px', color: 'var(--admin-text-secondary)', margin: '0 0 16px 0' }}>
@@ -543,7 +543,7 @@ export const AdminGallery: React.FC = () => {
                         backdropFilter: 'blur(4px)',
                         color: '#FFFFFF',
                         fontSize: '11px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         padding: '3px 8px',
                         borderRadius: '4px',
                         textTransform: 'uppercase',
@@ -557,7 +557,7 @@ export const AdminGallery: React.FC = () => {
                         background: 'rgba(255, 255, 255, 0.9)',
                         color: 'var(--admin-text-main)',
                         fontSize: '11px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         padding: '3px 8px',
                         borderRadius: '4px',
                       }}
@@ -583,7 +583,7 @@ export const AdminGallery: React.FC = () => {
                       background: item.is_visible === 1 ? '#00C853' : '#60646C',
                       color: '#FFFFFF',
                       fontSize: '11px',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       padding: '3px 8px',
                       borderRadius: '4px',
                       border: 'none',
@@ -607,7 +607,7 @@ export const AdminGallery: React.FC = () => {
                     <div
                       style={{
                         fontSize: '14px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         color: 'var(--admin-text-main)',
                         lineHeight: 1.4,
                       }}
@@ -864,10 +864,10 @@ export const AdminGallery: React.FC = () => {
                     value={formState.category}
                     onChange={(e) => setFormState({ ...formState, category: e.target.value })}
                   >
-                    <option value="food">Food & Delicacies</option>
-                    <option value="ambiance">Dining Hall & Ambiance</option>
+                    <option value="food">Dishes & Food</option>
+                    <option value="ambience">Ambience & Dining Hall</option>
+                    <option value="dining">Dining Moments</option>
                     <option value="kitchen">Kitchen & Preparation</option>
-                    <option value="events">Events & Catering</option>
                   </select>
                 </div>
 

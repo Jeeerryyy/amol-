@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { adminFetch } from './adminApi';
+import { apiUrl } from '../utils/api';
 import {
   Download,
   Check,
@@ -165,7 +166,7 @@ export const AdminQRCodes: React.FC = () => {
   };
 
   const handleDownload = (id: string, format: 'png' | 'svg' | 'pdf') => {
-    window.open(`/api/admin/qr-codes/${id}/download?format=${format}`, '_blank');
+    window.open(apiUrl(`/api/admin/qr-codes/${id}/download?format=${format}`), '_blank');
   };
 
   const copyUrl = (url: string) => {
@@ -255,7 +256,7 @@ export const AdminQRCodes: React.FC = () => {
       {/* Create New QR Code Modal / Drawer */}
       {isCreating && (
         <div className="admin-card" style={{ padding: '24px', marginBottom: '28px', border: '1.5px solid var(--admin-accent)' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 16px 0', color: 'var(--admin-text-main)' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 500, margin: '0 0 16px 0', color: 'var(--admin-text-main)' }}>
             Create New Dynamic QR Code
           </h2>
           <form onSubmit={handleCreateNew}>
@@ -312,7 +313,7 @@ export const AdminQRCodes: React.FC = () => {
             </div>
 
             <div className="admin-form-group">
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13.5px', fontWeight: 600 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13.5px', fontWeight: 500 }}>
                 <input
                   type="checkbox"
                   checked={createForm.is_enabled}
@@ -361,7 +362,7 @@ export const AdminQRCodes: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px', gap: '12px' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                    <span className="admin-badge admin-badge-neutral" style={{ fontWeight: 700, textTransform: 'uppercase' }}>
+                    <span className="admin-badge admin-badge-neutral" style={{ fontWeight: 500, textTransform: 'uppercase' }}>
                       Slug: /qr/{slug}
                     </span>
                     {isCore && (
@@ -370,7 +371,7 @@ export const AdminQRCodes: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <h2 style={{ fontSize: '19px', fontWeight: 750, margin: '2px 0 0 0', color: 'var(--admin-text-main)' }}>
+                  <h2 style={{ fontSize: '19px', fontWeight: 500, margin: '2px 0 0 0', color: 'var(--admin-text-main)' }}>
                     {qr.label}
                   </h2>
                 </div>
@@ -388,7 +389,7 @@ export const AdminQRCodes: React.FC = () => {
                     padding: '6px 12px',
                     border: 'none',
                     fontSize: '12px',
-                    fontWeight: 700,
+                    fontWeight: 500,
                   }}
                   title="Click to toggle Active / Paused status"
                 >
@@ -424,7 +425,7 @@ export const AdminQRCodes: React.FC = () => {
                   }}
                 >
                   <img
-                    src={`/api/admin/qr-codes/${qr.id}/download?format=png`}
+                    src={apiUrl(`/api/admin/qr-codes/${qr.id}/download?format=png`)}
                     alt={qr.label}
                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                   />
@@ -529,7 +530,7 @@ export const AdminQRCodes: React.FC = () => {
                   </div>
 
                   <div className="admin-form-group" style={{ marginBottom: '16px' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 500 }}>
                       <input
                         type="checkbox"
                         checked={editForm.is_enabled}
@@ -595,7 +596,7 @@ export const AdminQRCodes: React.FC = () => {
 
               {/* Downloadable Print-Ready Formats */}
               <div style={{ borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--admin-text-dim)', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.5px' }}>
+                <div style={{ fontSize: '11px', fontWeight: 500, color: 'var(--admin-text-dim)', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.5px' }}>
                   Download Print Assets
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>

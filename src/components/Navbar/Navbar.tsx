@@ -116,7 +116,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage = 'home', isAboutPage
                     className={`nav-link ${link.isActive ? 'active' : ''}`}
                   >
                     {link.label}
-                    {link.isActive && <span className="active-indicator" />}
                   </a>
                 </li>
               ))}
@@ -208,51 +207,21 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage = 'home', isAboutPage
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <span className="mobile-nav-label">{link.label}</span>
-                  {link.label === 'Menu' && (
-                    <span className="mobile-menu-badge">280 Dishes</span>
-                  )}
-                  {link.isActive && <span className="mobile-active-dot" />}
                 </a>
               </li>
             ))}
-            <li className="mobile-nav-item">
-              <a
-                href="#popular-dishes"
-                className="mobile-nav-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span className="mobile-nav-label">Popular Dishes</span>
-              </a>
-            </li>
-            <li className="mobile-nav-item">
-              <a
-                href="#testimonials"
-                className="mobile-nav-link"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span className="mobile-nav-label">Guest Reviews</span>
-              </a>
-            </li>
           </ul>
         </nav>
 
-        {/* Drawer Action Cards */}
+        {/* Drawer Action Footer */}
         <div className="mobile-drawer-footer">
           <a
             href="#/review"
             className="mobile-drawer-review-btn"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <Star size={16} fill="#FFB800" color="#FFB800" />
+            <Star size={15} fill="currentColor" />
             <span>Rate & Review Us</span>
-          </a>
-
-          <a
-            href={navbar.callAction.tel}
-            className="mobile-drawer-call-btn"
-          >
-            <Phone size={16} />
-            <span>Call {navbar.callAction.phone}</span>
           </a>
 
           <div className="mobile-drawer-info">

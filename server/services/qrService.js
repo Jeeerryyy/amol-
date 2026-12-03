@@ -143,7 +143,7 @@ export async function generateTableTentPDF({ qrUrl, label, restaurantName = 'Amo
       .fillColor('#8C705F')
       .fontSize(9)
       .font('Helvetica')
-      .text('Station Road, Sakhar Peth, Solapur', 0, doc.page.height - 58, { align: 'center' });
+      .text('Karnik Nagar Road, Sakhar Peth, Solapur', 0, doc.page.height - 58, { align: 'center' });
 
     doc.end();
   });

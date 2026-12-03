@@ -1,6 +1,9 @@
 import dotenv from 'dotenv';
+import crypto from 'crypto';
 
 dotenv.config();
+
+const runtimeSaltFallback = crypto.randomBytes(16).toString('hex');
 
 /**
  * Validates critical environment variables and returns sanitized config.
@@ -9,6 +12,7 @@ dotenv.config();
 export function getEnvConfig() {
   const isProd = process.env.NODE_ENV === 'production';
   const isVercel = Boolean(process.env.VERCEL);
+  const strictProd = (isProd || isVercel) && process.env.ALLOW_EPHEMERAL_SQLITE !== 'true' && process.env.ALLOW_EPHEMERAL_SQLITE !== '1';
 
   const config = {
     isProd,
@@ -20,8 +24,8 @@ export function getEnvConfig() {
     aiModel: process.env.AI_MODEL || 'gemini-2.5-flash',
     allowedOrigin: process.env.ALLOWED_ORIGIN || 'http://localhost:5173',
     adminEmail: (process.env.ADMIN_EMAIL || 'owner@amolvegresto.in').trim().toLowerCase(),
-    adminInitialPassword: process.env.ADMIN_INITIAL_PASSWORD || 'Admin@nirvanaa26',
-    ipHashSalt: process.env.IP_HASH_SALT || 'amol_qr_salt_secure_2026',
+    adminInitialPassword: process.env.ADMIN_INITIAL_PASSWORD || (strictProd ? '' : 'Admin@nirvanaa26'),
+    ipHashSalt: process.env.IP_HASH_SALT || (strictProd ? runtimeSaltFallback : 'amol_qr_salt_dev_only'),
     rateLimitPerMin: parseInt(process.env.RATE_LIMIT_PER_MIN || '12', 10),
     rateLimitPerDay: parseInt(process.env.RATE_LIMIT_PER_DAY || '100', 10),
     cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
@@ -31,7 +35,15 @@ export function getEnvConfig() {
   };
 
   if (isProd && !config.databaseUrl && !isVercel) {
-    console.warn('[Config Warning] DATABASE_URL is not set in production. Falling back to local SQLite.');
+    console.warn('[Config Warning] DATABASE_URL is not set in production.');
+  }
+  if (strictProd) {
+    if (!process.env.ADMIN_INITIAL_PASSWORD) {
+      console.warn('[Config Warning] ADMIN_INITIAL_PASSWORD not set; fresh owner seeding in production requires ADMIN_INITIAL_PASSWORD.');
+    }
+    if (!process.env.IP_HASH_SALT) {
+      console.warn('[Config Warning] IP_HASH_SALT not set; using ephemeral per-instance salt. Configure IP_HASH_SALT for consistent analytics.');
+    }
   }
 
   return config;

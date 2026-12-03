@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { KeyRound, Download, FileSpreadsheet } from 'lucide-react';
 import { adminApi } from './adminApi';
+import { apiUrl } from '../utils/api';
 
 interface PricingSettings {
   special_markup_percent: number;
@@ -103,7 +104,7 @@ export const AdminSettings: React.FC = () => {
 
   // Download CSV / JSON helpers
   const handleDownloadFile = (endpoint: string) => {
-    const url = `/api/admin${endpoint}`;
+    const url = apiUrl(`/api/admin${endpoint}`);
     window.open(url, '_blank');
   };
 

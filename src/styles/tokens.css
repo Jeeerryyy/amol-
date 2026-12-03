@@ -3,60 +3,76 @@
    Sampled directly from 'lanmding page.png' source of truth
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Questrial:wght@400&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
 :root {
-  /* Colors */
-  --color-cream-bg: #FAF4EC;          /* Unified warm ivory parchment background matching all artwork */
-  --color-cream-card: #FAF4EC;        /* Matching card surface */
-  --color-accent-orange: #C04A0C;     /* Signature burnt orange (WCAG AA > 4.9:1 on cream) */
-  --color-accent-orange-hover: #A33C08;
-  --color-orange-text: #A94B00;       /* Accessible deep orange for small text & links on cream (WCAG AA > 5.5:1) */
-  --color-text-dark: #2B170B;         /* Deep espresso brown for headings & text */
+  /* Colors (Unified with Digital Menu Palette) */
+  --color-cream-bg: #FAF2E7;          /* Warm cream canvas matching menu */
+  --color-cream-card: #FFFFFF;        /* Crisp white elevated card surface matching menu cards */
+  --color-tab-surface: #FAF5EE;       /* Subtle warm surface for inactive tabs & chips */
+  --color-accent-orange: #C84B14;     /* Signature burnt orange (menu primary accent) */
+  --color-accent-orange-hover: #AD3E0E;
+  --color-orange-text: #9A3B12;       /* Deep sienna ink for links & highlights (high contrast on cream) */
+  --color-amber-pill: #F4CD73;        /* Warm golden amber pill */
+  --color-amber-price-bg: #FCE3AD;    /* Warm amber price chip background from menu cards */
+  --color-gold-wave: #F3B73C;         /* Warm golden corner accent */
+  --color-text-dark: #2B170B;         /* Deep espresso brown for headings & body ink */
+  --color-text-espresso: #3B1E10;     /* Espresso brown for pills & dark accents */
   --color-text-muted: #6B5545;        /* Muted cocoa brown for descriptions */
-  --color-border: #E8DACB;            /* Hairline borders & section dividers */
-  --color-peach-card: #F1D3B0;        /* Rotated accent card behind About image */
-  --color-placeholder-bg: #EFE4D6;    /* Image placeholder box fill (tinted warm cream) */
+  --color-border: #E5D6C5;            /* Hairline borders & section dividers */
+  --color-peach-card: #FCE3AD;        /* Warm amber accent card behind About image & open FAQ */
+  --color-placeholder-bg: #F8EFE4;    /* Warm image box fill */
   --color-placeholder-icon: #7A5C43;  /* Placeholder icon color */
-  --color-footer-bar: #351C12;        /* Dark espresso bottom footer bar */
+  --color-footer-bar: #2B170B;        /* Deep espresso bottom footer bar */
   --color-quote-mark: #F1B98A;        /* Large testimonial quote mark */
   --color-olive-leaf: #6B7A3A;        /* Olive green for botanical accents */
 
-  /* Subtle Warm Badges & Surfaces */
-  --color-warm-badge-bg: rgba(192, 74, 12, 0.08);
-  --color-warm-badge-border: rgba(192, 74, 12, 0.2);
-  --color-warm-surface-hover: #F3E7D8;
+  /* Subtle Warm Surfaces */
+  --color-warm-badge-bg: rgba(200, 75, 20, 0.08);
+  --color-warm-badge-border: rgba(200, 75, 20, 0.22);
+  --color-warm-surface-hover: #F5E8D8;
+  --glass-light-bg: rgba(250, 242, 231, 0.94);
+  --glass-blur: blur(14px);
 
-  /* Typography */
+  /* Typography: Single title family (Questrial 400) + Single body/UI sans (Montserrat 400/500) */
   --font-heading: 'Questrial', sans-serif;
   --font-serif: 'Questrial', sans-serif;
   --font-display: 'Questrial', sans-serif;
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Font Weights */
+  /* Font Weights: Strictly 400 for body text; 400 or 500 for titles/buttons */
   --fw-normal: 400;
   --fw-medium: 500;
-  --fw-semibold: 600;
-  --fw-bold: 700;
+  --fw-semibold: 500;
+  --fw-bold: 400;
+  --fw-heading: 400;
+  --fw-ui: 500;
 
-  /* Reusable Typography Hierarchy Tokens */
-  --type-display-size: clamp(38px, 4.5vw, 56px);
-  --type-display-lh: 1.14;
-  --type-h1-size: clamp(32px, 3.5vw, 44px);
-  --type-h1-lh: 1.18;
-  --type-h2-size: clamp(24px, 2.5vw, 32px);
-  --type-h2-lh: 1.22;
-  --type-h3-size: clamp(18px, 2vw, 22px);
-  --type-h3-lh: 1.28;
-  --type-body-size: 15.5px;
-  --type-body-lh: 1.68;
-  --type-body-sm-size: 13.5px;
+  /* Compact, Consistent Type Scale + Strict 1px Card & Button Offsets */
+  --type-display-size: clamp(34px, 3.8vw, 48px);
+  --type-display-lh: 1.06;
+  --type-h1-size: clamp(30px, 3.2vw, 42px);
+  --type-h1-lh: 1.08;
+  --type-h2-size: clamp(26px, 2.5vw, 34px);
+  --type-h2-lh: 1.12;
+  --type-h3-size: clamp(21px, 1.9vw, 25px);
+  --type-h3-lh: 1.18;
+  --type-card-title-size: clamp(18px, 1.4vw, 20px);
+  --type-card-title-lh: 1.25;
+  --type-body-size: 16px;
+  --type-body-lh: 1.65;
+  --type-body-sm-size: 15px;         /* Card body text (1px < 16px body) & outer button text */
   --type-body-sm-lh: 1.55;
-  --type-eyebrow-size: 11.5px;
-  --type-eyebrow-spacing: 0.14em;
+  --type-btn-card-size: 14px;        /* Button text inside 15px cards/meta rows */
+  --type-caption-size: 13px;         /* Card meta / secondary captions */
+  --type-btn-compact-size: 12px;     /* Compact button next to 13px metadata */
+  --type-label-size: 12px;
+  --type-label-spacing: 0em;
+  --type-tracking-display: -0.03em;
+  --type-tracking-h1: -0.025em;
+  --type-tracking-h2: -0.02em;
+  --type-tracking-h3: -0.015em;
+  --type-tracking-card: -0.01em;
 
-  /* Spacing */
+  /* Spacing & Generous Section Breathing Room */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -65,6 +81,8 @@
   --space-2xl: 48px;
   --space-3xl: 64px;
   --space-4xl: 88px;
+  --section-y: clamp(68px, 7vw, 108px);
+  --section-y-sm: clamp(56px, 6vw, 80px);
 
   /* Layout */
   --container-max-width: 1320px;
@@ -84,7 +102,7 @@
   --shadow-popover: 0 12px 32px rgba(43, 23, 11, 0.12);
 
   /* Global Accessible Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(192, 74, 12, 0.25);
+  --focus-ring: 0 0 0 3px rgba(200, 75, 20, 0.25);
 }
 
 /* Base Resets */
@@ -100,13 +118,20 @@ html {
   color: var(--color-text-dark);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   min-height: 100vh;
-  line-height: 1.6;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
   background-color: var(--color-cream-bg);
   overflow-x: clip;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 img {
@@ -157,10 +182,30 @@ button {
   color: var(--color-accent-orange) !important;
 }
 
-/* All Headings & Big Text */
+/* All Headings & Big Text: one family, one real weight, balanced wrapping. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  font-weight: var(--fw-heading);
   color: var(--color-text-dark);
+  letter-spacing: var(--type-tracking-h2);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-tracking-h1);
+}
+
+h2 {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-lh);
+}
+
+h3 {
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-tracking-h3);
 }
 
 .text-heading,
@@ -168,6 +213,16 @@ h1, h2, h3, h4, h5, h6 {
 .display-text,
 .text-serif {
   font-family: var(--font-heading);
+}
+
+em,
+i {
+  font-style: normal;
+}
+
+strong,
+b {
+  font-weight: var(--fw-medium);
 }
 
 /* All Paragraphs, Sentences, Body Copy & Small Texts */

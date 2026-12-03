@@ -1,5 +1,5 @@
 .popular-dishes-section {
-  padding: 64px 0;
+  padding: var(--section-y) 0;
   position: relative;
   content-visibility: auto;
   contain-intrinsic-size: 1px 700px;
@@ -7,32 +7,38 @@
 
 .section-header-center {
   text-align: center;
-  margin-bottom: 48px;
+  margin-bottom: clamp(36px, 5vw, 56px);
 }
 
 .section-main-heading {
-  font-family: var(--font-serif);
-  font-size: 48px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
   color: var(--color-text-dark);
-  line-height: 1.2;
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-tracking-h2);
   margin-bottom: 12px;
+  text-wrap: balance;
 }
 
 .section-subtitle {
   font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.14em;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
+  letter-spacing: 0;
   color: var(--color-text-muted);
+  max-width: 620px;
+  margin: 0 auto;
+  text-wrap: balance;
 }
 
-/* 4-Column Card Grid */
 .dishes-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
-  margin-bottom: 56px;
+  margin-bottom: 48px;
 }
 
 .dish-card {
@@ -47,55 +53,66 @@
 
 .dish-card-media {
   width: 100%;
-  height: 210px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   overflow: hidden;
   flex-shrink: 0;
 }
 
 .dish-img {
   width: 100%;
-  height: 210px;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
 
 .dish-card-media .placeholder-image {
   width: 100% !important;
-  height: 210px !important;
+  height: 100% !important;
 }
 
 .dish-card-content {
-  padding: 24px 20px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
 .dish-title {
-  font-family: var(--font-sans);
-  font-size: 18px;
-  font-weight: var(--fw-semibold);
+  font-family: var(--font-heading);
+  font-size: var(--type-card-title-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
+  line-height: var(--type-card-title-lh);
+  letter-spacing: var(--type-tracking-card);
   color: var(--color-text-dark);
   margin-bottom: 8px;
+  text-wrap: balance;
 }
 
 .dish-description {
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-normal);
   color: var(--color-text-muted);
-  line-height: 1.55;
-  margin-bottom: 18px;
+  line-height: var(--type-body-sm-lh);
+  margin-bottom: 16px;
   flex: 1;
 }
 
 .dish-price {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: var(--fw-bold);
+  display: inline-block;
+  width: fit-content;
+  background-color: var(--color-amber-price-bg);
   color: var(--color-accent-orange);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-ui);
+  line-height: 1.25;
 }
 
-/* View Full Menu Button */
 .view-full-menu-action {
   display: flex;
   justify-content: center;
@@ -113,8 +130,8 @@
   background-color: var(--color-accent-orange);
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: var(--fw-semibold);
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-ui);
   text-decoration: none;
   box-shadow: 0 2px 8px rgba(212, 86, 26, 0.2);
   transition: background-color 0.2s ease;
@@ -125,85 +142,28 @@
   color: #ffffff;
 }
 
-/* Footer Note with flanking lines */
-.menu-coming-soon-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-.note-line {
-  flex: 1;
-  height: 1px;
-  background-color: var(--color-border);
-}
-
-.note-text {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 16px;
-  color: var(--color-text-muted);
-}
-
-/* Responsive adjustments */
-.mobile-dishes-carousel-wrap {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .desktop-dishes-grid {
-    display: none !important;
-  }
-  .mobile-dishes-carousel-wrap {
-    display: block !important;
-  }
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   .dishes-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .section-main-heading {
-    font-size: 42px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .dishes-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .section-main-heading {
-    font-size: 34px;
-  }
-}
-
-
-@media (max-width: 480px) {
   .popular-dishes-section {
-    padding: 48px 0;
+    padding: var(--section-y-sm) 0;
   }
-  .section-main-heading {
-    font-size: clamp(28px, 8.2vw, 34px);
-    line-height: 1.18;
-  }
-  .section-header-center {
+
+  .dishes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
     margin-bottom: 32px;
   }
-  .dishes-grid {
-    gap: 18px;
-    margin-bottom: 36px;
+
+  .section-header-center {
+    margin-bottom: 28px;
   }
+
   .dish-card-content {
-    padding: 18px 16px;
-  }
-  .btn-explore-digital-menu {
-    width: 100%;
-    max-width: 290px;
-    min-height: 50px;
+    padding: 14px 12px;
   }
 }

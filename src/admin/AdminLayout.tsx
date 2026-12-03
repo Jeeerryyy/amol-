@@ -6,12 +6,21 @@ import {
   Image as ImageIcon,
   Globe,
   Star,
+  Inbox,
   Settings,
   ExternalLink,
   LogOut,
 } from 'lucide-react';
 
-export type AdminSection = 'dashboard' | 'qrcodes' | 'menus' | 'gallery' | 'website' | 'reviews' | 'settings';
+export type AdminSection =
+  | 'dashboard'
+  | 'qrcodes'
+  | 'menus'
+  | 'gallery'
+  | 'website'
+  | 'reviews'
+  | 'inquiries'
+  | 'settings';
 
 interface AdminLayoutProps {
   activeSection: AdminSection;
@@ -35,6 +44,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'gallery' as const, label: 'Gallery', icon: ImageIcon },
     { id: 'website' as const, label: 'Website', icon: Globe },
     { id: 'reviews' as const, label: 'Reviews', icon: Star },
+    { id: 'inquiries' as const, label: 'Inquiries', icon: Inbox },
     { id: 'settings' as const, label: 'Settings', icon: Settings },
   ];
 

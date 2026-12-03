@@ -16,6 +16,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { BotanicalLeaf } from '../../components/common/BotanicalLeaf';
+import { apiUrl } from '../../utils/api';
 import './ContactPage.css';
 
 export const ContactPage: React.FC = () => {
@@ -25,7 +26,7 @@ export const ContactPage: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    fetch('/api/public/site')
+    fetch(apiUrl('/api/public/site'))
       .then((res) => {
         if (!res.ok) throw new Error('API unavailable');
         return res.json();
@@ -52,7 +53,6 @@ export const ContactPage: React.FC = () => {
   const displayMapsUrl = contactInfo.maps_url || siteConfig.seo.googleMapsUrl;
   const whatsappDigits = (contactInfo.whatsapp || siteConfig.footer.visitUs.phone).replace(/\D/g, '');
 
-  // Form state
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -83,7 +83,7 @@ export const ContactPage: React.FC = () => {
     try {
       const topicPrefix = formData.type ? `[${formData.type}] ` : '';
       const ratingNote = rating > 0 ? ` (Experience Rating: ${rating}/5)` : '';
-      const res = await fetch('/api/public/contact', {
+      const res = await fetch(apiUrl('/api/public/contact'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -116,107 +116,67 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="contact-subpage" id="contact-subpage">
-      {/* Botanical Leaf Corner Accents */}
       <BotanicalLeaf position="top-left" width={210} opacity={0.88} />
       <BotanicalLeaf position="bottom-right" width={220} opacity={0.88} />
 
-      {/* Subtle background curved arc */}
-      <div className="contact-bg-arc" aria-hidden="true">
-        <svg width="400" height="300" viewBox="0 0 400 300" fill="none">
-          <path
-            d="M 50 0 C 150 120, 280 180, 400 120"
-            stroke="rgba(212, 86, 26, 0.22)"
-            strokeWidth="1.5"
-          />
-        </svg>
-      </div>
-
       <div className="container contact-container">
-        {/* Page Header */}
         <header className="contact-page-header">
-          <div className="contact-eyebrow-wrap">
-            <span className="contact-eyebrow">{contactPage.eyebrow}</span>
-            <div className="contact-eyebrow-rule" aria-hidden="true" />
-          </div>
-
           <h1 className="contact-page-title">
             {contactPage.heading.prefix}{' '}
             <span className="text-orange">{contactPage.heading.highlight}</span>
           </h1>
 
           <p className="contact-page-subtitle">
-            Have a question, feedback or a reservation request?
-            <br />
-            We're here to help.
+            Have a question, feedback or a reservation request? We&apos;re here to help.
           </p>
         </header>
 
-        {/* Main Elevated Contact Card */}
         <div className="contact-main-card">
           <div className="contact-card-inner">
-            {/* Left Column: Direct Info Tiles */}
             <aside className="contact-info-column" aria-label="Contact Information">
               <div className="contact-info-header">
-                <span className="contact-info-eyebrow">DIRECT INFO</span>
                 <h2 className="contact-info-title">Reach Us</h2>
               </div>
 
-              {/* Tile 1: Location */}
               <div className="contact-info-item">
-                <div className="contact-badge" aria-hidden="true">
-                  <MapPin size={22} strokeWidth={1.9} color="#C85A17" />
-                </div>
-                <div className="contact-text-wrap">
+                <div className="contact-item-header">
+                  <MapPin size={16} strokeWidth={2} color="var(--color-accent-orange)" aria-hidden="true" />
                   <h3 className="contact-item-title">{contactPage.info.location.title}</h3>
-                  <p className="contact-item-detail">
-                    {displayAddress}
-                  </p>
-                  <a
-                    href={displayMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-directions-link inline-flex items-center gap-1.5 text-orange font-semibold text-xs mt-1.5 hover:underline"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#C85A17', fontWeight: 600, fontSize: '12px', marginTop: '6px', textDecoration: 'none' }}
-                  >
-                    <Route size={14} />
-                    <span>Get Directions on Google Maps</span>
-                    <ExternalLink size={12} />
-                  </a>
                 </div>
+                <p className="contact-item-detail">{displayAddress}</p>
+                <a
+                  href={displayMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-directions-link"
+                >
+                  <Route size={14} />
+                  <span>Get Directions on Google Maps</span>
+                  <ExternalLink size={12} />
+                </a>
               </div>
 
-              {/* Tile 2: Call Us */}
               <div className="contact-info-item">
-                <div className="contact-badge" aria-hidden="true">
-                  <Phone size={22} strokeWidth={1.9} color="#C85A17" />
-                </div>
-                <div className="contact-text-wrap">
+                <div className="contact-item-header">
+                  <Phone size={16} strokeWidth={2} color="var(--color-accent-orange)" aria-hidden="true" />
                   <h3 className="contact-item-title">{contactPage.info.call.title}</h3>
-                  <a
-                    href={displayTel}
-                    className="contact-item-detail contact-phone-link"
-                  >
-                    {displayPhone}
-                  </a>
                 </div>
+                <a href={displayTel} className="contact-item-detail contact-phone-link">
+                  {displayPhone}
+                </a>
               </div>
 
-              {/* Tile 3: Open Hours */}
               <div className="contact-info-item">
-                <div className="contact-badge" aria-hidden="true">
-                  <Clock size={22} strokeWidth={1.9} color="#C85A17" />
-                </div>
-                <div className="contact-text-wrap">
+                <div className="contact-item-header">
+                  <Clock size={16} strokeWidth={2} color="var(--color-accent-orange)" aria-hidden="true" />
                   <h3 className="contact-item-title">{contactPage.info.hours.title}</h3>
-                  <p className="contact-item-detail">{displayHours}</p>
                 </div>
+                <p className="contact-item-detail">{displayHours}</p>
               </div>
             </aside>
 
-            {/* Vertical Separator */}
             <div className="contact-vertical-divider" aria-hidden="true" />
 
-            {/* Right Column: Interactive Form */}
             <section className="contact-form-column" aria-label="Send a Message">
               <h2 className="contact-form-heading">
                 {contactPage.form.heading.prefix}{' '}
@@ -227,18 +187,17 @@ export const ContactPage: React.FC = () => {
                 <div className="contact-success-banner" role="alert">
                   <CheckCircle size={32} color="var(--color-accent-orange)" />
                   <div className="success-text-wrap">
-                    <h3 className="success-title">Message Received!</h3>
+                    <h3 className="success-title">Message Received</h3>
                     <p className="success-desc">
                       Thank you for reaching out to Amol Veg Resto. Our team has logged your inquiry and will reply shortly.
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <div className="contact-success-actions">
                     <a
                       href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hello Amol Veg Resto, I am ${formData.name || 'a guest'}: ${formData.message}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="send-another-btn"
-                      style={{ textDecoration: 'none', backgroundColor: '#1E7B46', color: '#FFFFFF', borderColor: '#1E7B46' }}
+                      className="send-another-btn whatsapp-cta-btn"
                     >
                       Chat on WhatsApp
                     </a>
@@ -263,7 +222,6 @@ export const ContactPage: React.FC = () => {
                 </div>
               ) : (
                 <form className="contact-form" onSubmit={handleSubmit}>
-                  {/* Row 1: Name & Phone */}
                   <div className="form-row form-row-split">
                     <div className="form-input-group">
                       <span className="input-icon-wrap" aria-hidden="true">
@@ -300,7 +258,6 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 2: Email */}
                   <div className="form-row">
                     <div className="form-input-group">
                       <span className="input-icon-wrap" aria-hidden="true">
@@ -320,7 +277,6 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 3: Dropdown Topic */}
                   <div className="form-row">
                     <div className="form-input-group select-group">
                       <span className="input-icon-wrap" aria-hidden="true">
@@ -346,7 +302,6 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 4: Message Textarea */}
                   <div className="form-row">
                     <div className="form-input-group textarea-group">
                       <span className="input-icon-wrap textarea-icon-wrap" aria-hidden="true">
@@ -365,7 +320,6 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Rating Stars Section */}
                   <div className="rating-section">
                     <span className="rating-label">{contactPage.form.ratingLabel}</span>
                     <div className="star-rating-row" role="radiogroup" aria-label="Rate your experience out of 5 stars">
@@ -396,26 +350,14 @@ export const ContactPage: React.FC = () => {
                   </div>
 
                   {submitError && (
-                    <div
-                      role="alert"
-                      style={{
-                        padding: '8px 16px',
-                        borderRadius: '12px',
-                        backgroundColor: '#FEF2F2',
-                        border: '0.5px solid #FECACA',
-                        color: '#B91C1C',
-                        fontSize: '13.5px',
-                        marginBottom: '16px',
-                      }}
-                    >
+                    <div className="contact-error-banner" role="alert">
                       {submitError}
                     </div>
                   )}
 
-                  {/* Submit Button */}
                   <button type="submit" className="contact-submit-btn" disabled={isSubmitting}>
                     <span>{isSubmitting ? 'Sending Message...' : contactPage.form.buttonText}</span>
-                    <ArrowRight size={18} strokeWidth={2.4} />
+                    <ArrowRight size={16} strokeWidth={2} />
                   </button>
                 </form>
               )}
@@ -426,4 +368,3 @@ export const ContactPage: React.FC = () => {
     </div>
   );
 };
-

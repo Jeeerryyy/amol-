@@ -3,6 +3,8 @@
   position: relative;
   background-color: var(--color-cream-bg, #FAF6EE);
   min-height: calc(100vh - 80px);
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .faq-breadcrumb-bar {
@@ -24,7 +26,7 @@
   padding: 0;
   gap: 8px;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--type-caption-size);
 }
 
 .faq-breadcrumb-link {
@@ -52,7 +54,7 @@
 
 .faq-breadcrumb-current {
   color: var(--color-accent-orange, #D4561A);
-  font-weight: 600;
+  font-weight: var(--fw-ui);
 }
 
 .faq-page-main .faq-section {

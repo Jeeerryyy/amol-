@@ -43,6 +43,11 @@ export async function seedDatabase() {
   if (existingOwners.length === 0) {
     const adminEmail = env.adminEmail;
     const adminPassword = env.adminInitialPassword;
+    if (!adminPassword) {
+      throw new Error(
+        'ADMIN_INITIAL_PASSWORD must be configured before seeding a new owner account in production.'
+      );
+    }
     const passwordHash = await bcrypt.hash(adminPassword, 12);
     const ownerId = 'owner_1';
 
@@ -95,7 +100,7 @@ export async function seedDatabase() {
       id: 'main',
       title: 'Menu',
       subtitle: 'Pure Vegetarian Delights',
-      video_url: '/menu/hero-video.mp4',
+      video_url: '/hero-video.mp4',
       video_public_id: null,
       poster_url: '',
       poster_public_id: null,
@@ -104,7 +109,7 @@ export async function seedDatabase() {
       id: 'special',
       title: 'Special Menu',
       subtitle: 'Exclusive Dining & Chef Specials',
-      video_url: '/menu/hero-video.mp4',
+      video_url: '/hero-video.mp4',
       video_public_id: null,
       poster_url: '',
       poster_public_id: null,
@@ -240,8 +245,11 @@ export async function seedDatabase() {
         const catRows = [];
         let catOrder = 1;
         for (const cat of cats) {
-          const catId = cat.id || `cat_${catOrder}`;
-          const catName = cat.name || cat;
+          const catName = typeof cat === 'string' ? cat : (cat.name || cat.id);
+          const matchedDish = dishList.find((d) => d.category === catName && d.category_id);
+          const catId = (typeof cat === 'object' && cat?.id)
+            ? cat.id
+            : (matchedDish?.category_id || String(catName).toLowerCase().replace(/[^a-z0-9]/g, '-') || `cat_${catOrder}`);
           catRows.push([catId, catName, '', 1, catOrder++, now, now]);
         }
         await batchInsert(
@@ -256,7 +264,7 @@ export async function seedDatabase() {
         const variantRows = [];
         let dishOrder = 1;
         for (const d of dishList) {
-          const dishId = d.id || `dish_${dishOrder}`;
+          const dishId = typeof d.id === 'number' ? `dish_${d.id}` : (d.id || `dish_${dishOrder}`);
           const price = Number(d.price || d.base_price || 100);
           const markup = 10;
           const specialPrice = Math.round(price * (1 + markup / 100));
@@ -265,7 +273,7 @@ export async function seedDatabase() {
             dishId,
             d.name,
             d.description || '',
-            d.category_id || (cats[0]?.id || 'cat_1'),
+            d.category_id || (cats[0]?.id || 'grill-sandwich'),
             d.serving_note || '',
             d.variants && d.variants.length > 0 ? 'variants' : 'single',
             price,
@@ -282,9 +290,12 @@ export async function seedDatabase() {
             now,
           ]);
 
-          if (d.image) {
-            imageRows.push([`img_${dishId}_1`, dishId, null, d.image, 1, 1, now]);
-          }
+          const imgs = Array.isArray(d.images)
+            ? d.images.filter(Boolean)
+            : (d.image ? [d.image] : []);
+          imgs.forEach((imgUrl, idx) => {
+            imageRows.push([`${dishId}_img_${idx}`, dishId, null, imgUrl, idx, idx === 0 ? 1 : 0, now]);
+          });
 
           if (d.variants && Array.isArray(d.variants)) {
             let vOrder = 1;
@@ -342,64 +353,64 @@ export async function seedDatabase() {
     const defaultGalleryPhotos = [
       {
         id: 'gal-1',
-        url: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Crisp Golden Masala Dosa with Coconut Chutney',
-        caption: 'Ritual morning delicacies served sizzling hot with authentic chutneys.',
+        url: '/images/dishes/popular/crispy-chilli-paneer.webp',
+        alt_text: 'Crispy Chilli Paneer',
+        caption: 'Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.',
         category: 'food',
         aspect: 'wide',
         sort_order: 1,
       },
       {
         id: 'gal-2',
-        url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Air-Conditioned Family Dining Hall',
-        caption: 'Spotless, spacious and comfortable seating designed for family meals.',
-        category: 'ambiance',
+        url: '/images/hero-storefront.jpg',
+        alt_text: 'Amol Veg Resto Storefront',
+        caption: 'Our pure vegetarian restaurant in Sakhar Peth, Solapur.',
+        category: 'ambience',
         aspect: 'wide',
         sort_order: 2,
       },
       {
         id: 'gal-3',
-        url: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Ritual Kitchen Tadka & Fresh Indian Cooking',
-        caption: 'Prepared daily with pure ingredients, whole spices and zero compromise.',
-        category: 'kitchen',
+        url: '/images/dishes/popular/paneer-butter-masala.webp',
+        alt_text: 'Paneer Butter Masala',
+        caption: 'Rich tomato, butter and cashew gravy finished with fresh cream.',
+        category: 'food',
         aspect: 'wide',
         sort_order: 3,
       },
       {
         id: 'gal-4',
-        url: 'https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Authentic Solapuri Special Thali',
-        caption: 'Hearty vegetarian feast with warm rotis, curries, bhakri and dal.',
+        url: '/images/dishes/popular/solapuri-shev-bhaji.webp',
+        alt_text: 'Solapuri Shev Bhaji',
+        caption: 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.',
         category: 'food',
         aspect: 'standard',
         sort_order: 4,
       },
       {
         id: 'gal-5',
-        url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Steaming Brass Davara South Indian Filter Coffee',
-        caption: 'Aromatic South Indian filter coffee brewed fresh in authentic brass cups.',
+        url: '/images/dishes/popular/special-veg-thali.webp',
+        alt_text: 'Special Veg Thali',
+        caption: 'A complete vegetarian feast with rotis, seasonal curries, dal and rice.',
         category: 'food',
         aspect: 'standard',
         sort_order: 5,
       },
       {
         id: 'gal-6',
-        url: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Warm Hospitality & Clean Family Dining',
-        caption: 'Fast, caring service making every workday lunch and family dinner special.',
-        category: 'ambiance',
+        url: '/images/hero-dish-card.jpg',
+        alt_text: 'Fresh Vegetarian Spread',
+        caption: 'A table spread of freshly prepared pure vegetarian dishes.',
+        category: 'dining',
         aspect: 'standard',
         sort_order: 6,
       },
       {
         id: 'gal-7',
-        url: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=1200&auto=format&fit=crop&q=80',
-        alt_text: 'Fresh Tandoor Roti & Pure Vegetarian Delicacies',
-        caption: 'Crisp tandoori rotis and rich paneer curries prepared fresh to order.',
-        category: 'food',
+        url: '/images/dishes/tandoori-roti-naan/butter-tandoori-roti.webp',
+        alt_text: 'Butter Tandoori Roti',
+        caption: 'Fresh roti baked to order in our tandoor and finished with butter.',
+        category: 'kitchen',
         aspect: 'standard',
         sort_order: 7,
       },

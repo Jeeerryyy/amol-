@@ -24,15 +24,15 @@ const FallbackLoader: React.FC<{ fullScreen?: boolean }> = ({ fullScreen = false
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: '#FAF4EC',
+      background: '#FAF2E7',
     }}
   >
     <div
       style={{
         width: 36,
         height: 36,
-        border: '3px solid #E8DACB',
-        borderTopColor: '#C85A17',
+        border: '3px solid #E5D6C5',
+        borderTopColor: '#C84B14',
         borderRadius: '50%',
         animation: 'spin 0.8s linear infinite',
       }}
@@ -41,9 +41,67 @@ const FallbackLoader: React.FC<{ fullScreen?: boolean }> = ({ fullScreen = false
   </div>
 );
 
+function resolveRoute(
+  rawHash: string,
+  pathname: string
+):
+  | 'home'
+  | 'about'
+  | 'contact'
+  | 'gallery'
+  | 'faq'
+  | 'review'
+  | 'privacy-policy'
+  | 'terms-and-conditions'
+  | 'admin' {
+  const cleanHash = (rawHash || '').trim();
+  if (cleanHash && cleanHash !== '#') {
+    if (cleanHash === '#/' || cleanHash === '#home') return 'home';
+    if (cleanHash.startsWith('#/admin') || cleanHash.startsWith('#admin')) return 'admin';
+    if (cleanHash === '#/review' || cleanHash === '#review') return 'review';
+    if (
+      cleanHash === '#/privacy-policy' ||
+      cleanHash === '#/privacy' ||
+      cleanHash === '#privacy'
+    ) {
+      return 'privacy-policy';
+    }
+    if (
+      cleanHash === '#/terms-and-conditions' ||
+      cleanHash === '#/terms' ||
+      cleanHash === '#terms'
+    ) {
+      return 'terms-and-conditions';
+    }
+    if (cleanHash === '#/about' || cleanHash === '#about-page') return 'about';
+    if (cleanHash === '#/contact' || cleanHash === '#contact-page') return 'contact';
+    if (
+      cleanHash === '#/gallery' ||
+      cleanHash === '#gallery' ||
+      cleanHash === '#gallery-page'
+    ) {
+      return 'gallery';
+    }
+    if (cleanHash === '#/faq' || cleanHash === '#faq' || cleanHash === '#faq-page') {
+      return 'faq';
+    }
+  }
+
+  const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) return 'admin';
+  if (cleanPath === '/review' || cleanPath.startsWith('/review/')) return 'review';
+  if (cleanPath === '/privacy-policy') return 'privacy-policy';
+  if (cleanPath === '/terms-and-conditions') return 'terms-and-conditions';
+  if (cleanPath === '/about') return 'about';
+  if (cleanPath === '/contact') return 'contact';
+  if (cleanPath === '/gallery') return 'gallery';
+  if (cleanPath === '/faq') return 'faq';
+  return 'home';
+}
+
 export const App: React.FC = () => {
   const [currentHash, setCurrentHash] = useState<string>(() => {
-    return window.location.hash || '#/';
+    return window.location.hash || '';
   });
 
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -57,8 +115,8 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash || '#/';
+    const handleRouteChange = () => {
+      const hash = window.location.hash || '';
       if (hash === '#/menu' || hash === '#menu') {
         window.location.href = '/menu/';
         return;
@@ -68,18 +126,17 @@ export const App: React.FC = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    window.addEventListener('popstate', handleRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', handleRouteChange);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
   }, []);
 
-  // 1. Admin Panel Routing (/admin or #/admin)
-  const isAdminRoute =
-    currentPath === '/admin' ||
-    currentPath.startsWith('/admin/') ||
-    currentHash.startsWith('#/admin') ||
-    currentHash.startsWith('#admin');
+  const route = resolveRoute(currentHash, currentPath);
 
-  if (isAdminRoute) {
+  if (route === 'admin') {
     return (
       <Suspense fallback={<FallbackLoader fullScreen />}>
         <AdminApp />
@@ -87,14 +144,7 @@ export const App: React.FC = () => {
     );
   }
 
-  // 2. Review Page Routing (/review or #/review)
-  const isReviewPage =
-    currentHash === '#/review' ||
-    currentHash === '#review' ||
-    currentPath === '/review' ||
-    currentPath.startsWith('/review/');
-
-  if (isReviewPage) {
+  if (route === 'review') {
     return (
       <Suspense fallback={<FallbackLoader fullScreen />}>
         <ReviewPage />
@@ -102,14 +152,7 @@ export const App: React.FC = () => {
     );
   }
 
-  // 3. Legal Documentation Pages (Privacy Policy & Terms)
-  const isPrivacyPolicy =
-    currentHash === '#/privacy-policy' ||
-    currentHash === '#privacy' ||
-    currentHash === '#/privacy' ||
-    currentPath === '/privacy-policy';
-
-  if (isPrivacyPolicy) {
+  if (route === 'privacy-policy') {
     return (
       <Suspense fallback={<FallbackLoader fullScreen />}>
         <LegalPage slug="privacy-policy" />
@@ -117,13 +160,7 @@ export const App: React.FC = () => {
     );
   }
 
-  const isTermsAndConditions =
-    currentHash === '#/terms-and-conditions' ||
-    currentHash === '#terms' ||
-    currentHash === '#/terms' ||
-    currentPath === '/terms-and-conditions';
-
-  if (isTermsAndConditions) {
+  if (route === 'terms-and-conditions') {
     return (
       <Suspense fallback={<FallbackLoader fullScreen />}>
         <LegalPage slug="terms-and-conditions" />
@@ -131,21 +168,13 @@ export const App: React.FC = () => {
     );
   }
 
-  // 4. Public Navigation & Main Pages
-  const isAboutPage =
-    currentHash === '#/about' || currentHash === '#about-page' || currentPath === '/about' || currentPath === '/about/';
-  const isContactPage =
-    currentHash === '#/contact' || currentHash === '#contact-page' || currentPath === '/contact' || currentPath === '/contact/';
-  const isGalleryPage =
-    currentHash === '#/gallery' || currentHash === '#gallery' || currentHash === '#gallery-page' || currentPath === '/gallery' || currentPath === '/gallery/';
-  const isFaqPage =
-    currentHash === '#/faq' || currentHash === '#faq' || currentHash === '#faq-page' || currentPath === '/faq' || currentPath === '/faq/';
+  const isAboutPage = route === 'about';
+  const isContactPage = route === 'contact';
+  const isGalleryPage = route === 'gallery';
+  const isFaqPage = route === 'faq';
 
-  let activePage: 'home' | 'about' | 'contact' | 'gallery' | 'faq' = 'home';
-  if (isAboutPage) activePage = 'about';
-  else if (isContactPage) activePage = 'contact';
-  else if (isGalleryPage) activePage = 'gallery';
-  else if (isFaqPage) activePage = 'faq';
+  const activePage: 'home' | 'about' | 'contact' | 'gallery' | 'faq' =
+    isAboutPage || isContactPage || isGalleryPage || isFaqPage ? route : 'home';
 
   return (
     <div className="landing-page-root paper-bg">

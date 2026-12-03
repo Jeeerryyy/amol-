@@ -142,14 +142,14 @@
 
 .admin-header-title {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--admin-text-heading);
   letter-spacing: 0px;
 }
 
 .admin-header-badge {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 3px 8px;
   background-color: var(--admin-accent-soft);
   color: var(--admin-accent);
@@ -222,7 +222,7 @@
 .admin-nav-item.active {
   background-color: var(--admin-accent);
   color: #FFFFFF;
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: 0 2px 8px rgba(255, 89, 0, 0.28);
 }
 
@@ -551,7 +551,7 @@
 .admin-tab-btn.active {
   color: var(--admin-accent);
   border-bottom-color: var(--admin-accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ==========================================================================
@@ -579,7 +579,7 @@
 .admin-table th {
   background-color: var(--admin-surface-subtle);
   padding: 12px 16px;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 12px;
   color: var(--admin-text-main);
   text-transform: uppercase;
@@ -613,7 +613,7 @@
   padding: 4px 8px;
   border-radius: var(--admin-radius-sm);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: normal;
 }
 
@@ -800,9 +800,12 @@
   background: #FFFFFF;
   border-top: 1px solid var(--admin-border);
   z-index: 100;
-  justify-content: space-around;
+  justify-content: flex-start;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   align-items: center;
-  padding: 0 4px env(safe-area-inset-bottom, 0px) 4px;
+  gap: 2px;
+  padding: 0 6px env(safe-area-inset-bottom, 0px) 6px;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
 }
 
@@ -811,6 +814,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex: 1 0 62px;
   gap: 3px;
   font-size: 11px;
   font-weight: 500;
@@ -818,7 +822,7 @@
   text-decoration: none;
   background: transparent;
   border: none;
-  min-width: 48px;
+  min-width: 60px;
   min-height: 48px;
   cursor: pointer;
   padding: 4px 6px;
@@ -828,7 +832,7 @@
 
 .admin-mobile-nav-btn.active {
   color: var(--admin-accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ==========================================================================
@@ -890,7 +894,7 @@
 .admin-tab.active {
   color: var(--admin-accent);
   border-bottom-color: var(--admin-accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .admin-table-container {
@@ -934,7 +938,7 @@
 .admin-modal-title {
   margin: 0;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--admin-text-heading);
 }
 
@@ -980,7 +984,7 @@
 
 .admin-kpi-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--admin-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -988,7 +992,7 @@
 
 .admin-kpi-value {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--admin-text-heading);
   line-height: 1.2;
 }

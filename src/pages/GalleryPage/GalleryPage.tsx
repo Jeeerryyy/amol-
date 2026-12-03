@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { siteConfig, GalleryPageItem } from '../../siteConfig';
+import { PlaceholderImage } from '../../components/common/PlaceholderImage';
 import {
   LayoutGrid,
   UtensilsCrossed,
   Store,
   Users,
   ConciergeBell,
-  Image as ImageIcon,
   X,
   ChevronLeft,
   ChevronRight,
@@ -14,6 +14,7 @@ import {
   MapPin,
   Utensils,
 } from 'lucide-react';
+import { apiUrl } from '../../utils/api';
 import './GalleryPage.css';
 
 export const GalleryPage: React.FC = () => {
@@ -25,7 +26,7 @@ export const GalleryPage: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    fetch('/api/public/gallery')
+    fetch(apiUrl('/api/public/gallery'))
       .then((res) => {
         if (!res.ok) throw new Error('API unavailable');
         return res.json();
@@ -48,18 +49,15 @@ export const GalleryPage: React.FC = () => {
       });
   }, []);
 
-  // Filter items based on active category
   const filteredItems =
     activeCategory === 'all'
       ? itemsList
       : itemsList.filter((item) => item.category === activeCategory);
 
-  // Split into Row 1 (3 items) and Row 2 (4 items) when viewing "All", plus remaining for dynamic growth
   const row1Items = itemsList.slice(0, 3);
   const row2Items = itemsList.slice(3, 7);
   const remainingItems = itemsList.slice(7);
 
-  // Lightbox keyboard controls
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (activeLightboxIndex === null) return;
@@ -107,48 +105,53 @@ export const GalleryPage: React.FC = () => {
   const currentLightboxItem =
     activeLightboxIndex !== null ? filteredItems[activeLightboxIndex] : null;
 
+  const renderGalleryCard = (item: GalleryPageItem, cardClass: string, eager = false) => (
+    <article
+      key={item.id}
+      className={`gallery-card ${cardClass}`.trim()}
+      onClick={() => openLightbox(item)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
+      aria-label={`View photo: ${item.title}`}
+    >
+      <div className="gallery-card-inner">
+        <div className="gallery-card-media">
+          {item.imageSrc ? (
+            <img
+              src={item.imageSrc}
+              alt={item.title}
+              className="gallery-card-img"
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          ) : (
+            <PlaceholderImage label={item.title} height="100%" />
+          )}
+
+          <div className="gallery-hover-overlay">
+            <span className="overlay-zoom-btn">
+              <Maximize2 size={15} />
+              <span>Preview</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+
   return (
     <div className="gallery-subpage" id="gallery-page">
-      {/* Soft Decorative Organic Shapes in Corners (from reference layout) */}
-      <div className="gallery-corner-shape-left" aria-hidden="true">
-        <svg viewBox="0 0 320 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M-40 -40 C140 -20, 240 80, 200 240 C160 360, 40 280, -40 280 Z"
-            fill="rgba(235, 218, 198, 0.45)"
-          />
-        </svg>
-      </div>
-
-      <div className="gallery-corner-shape-right" aria-hidden="true">
-        <svg viewBox="0 0 340 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M360 -40 C220 20, 100 120, 130 250 C160 340, 300 320, 360 280 Z"
-            fill="rgba(235, 218, 198, 0.45)"
-          />
-        </svg>
-      </div>
-
       <div className="container gallery-page-container">
-        {/* Header Section */}
         <header className="gallery-page-header">
-          {/* Eyebrow with decorative framing rules */}
-          <div className="gallery-eyebrow-container">
-            <span className="gallery-eyebrow-rule" aria-hidden="true" />
-            <span className="gallery-eyebrow-text">{galleryPage.eyebrow}</span>
-            <span className="gallery-eyebrow-rule" aria-hidden="true" />
-          </div>
-
-          {/* Heading */}
           <h1 className="gallery-page-heading">
             {galleryPage.heading.prefix}{' '}
             <span className="text-orange">{galleryPage.heading.highlight}</span>
           </h1>
 
-          {/* Subtitle */}
           <p className="gallery-page-subtitle">{galleryPage.subtitle}</p>
         </header>
 
-        {/* Category Filter Pills (5 Capsules as in reference) */}
         <nav
           className="gallery-filter-navbar"
           role="tablist"
@@ -157,10 +160,6 @@ export const GalleryPage: React.FC = () => {
           {galleryPage.categories.map((category) => {
             const Icon = getCategoryIcon(category.icon);
             const isActive = activeCategory === category.id;
-            const count =
-              category.id === 'all'
-                ? itemsList.length
-                : itemsList.filter((item) => item.category === category.id).length;
 
             return (
               <button
@@ -173,190 +172,35 @@ export const GalleryPage: React.FC = () => {
               >
                 <Icon size={16} strokeWidth={2} className="pill-icon" />
                 <span className="pill-label">{category.label}</span>
-                <span className="pill-badge">{count}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Main Gallery Display Grid */}
         <main className="gallery-display-stage">
           {activeCategory === 'all' ? (
-            /* EXACT REFERENCE LAYOUT: Row 1 has 3 Wide Cards, Row 2 has 4 Cards */
             <div className="gallery-reference-layout">
-              {/* Row 1: 3 Wide Landscape Cards */}
               <div className="gallery-row gallery-row-top" aria-label="Featured gallery highlights">
-                {row1Items.map((item) => (
-                  <article
-                    key={item.id}
-                    className="gallery-card card-wide"
-                    onClick={() => openLightbox(item)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
-                    aria-label={`View photo: ${item.title}`}
-                  >
-                    <div className="gallery-card-inner">
-                      {/* Media container */}
-                      <div className="gallery-card-media">
-                        {item.imageSrc ? (
-                          <img
-                            src={item.imageSrc}
-                            alt={item.title}
-                            className="gallery-card-img"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="gallery-wireframe-placeholder">
-                            <div className="placeholder-icon-circle">
-                              <ImageIcon size={44} strokeWidth={1.5} className="placeholder-icon" />
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Hover Overlay */}
-                        <div className="gallery-hover-overlay">
-                          <span className="overlay-zoom-btn">
-                            <Maximize2 size={16} />
-                            <span>Preview</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                {row1Items.map((item) => renderGalleryCard(item, 'card-wide', true))}
               </div>
 
-              {/* Row 2: 4 Standard Cards */}
-              <div className="gallery-row gallery-row-bottom" aria-label="Dining & kitchen gallery">
-                {row2Items.map((item) => (
-                  <article
-                    key={item.id}
-                    className="gallery-card card-standard"
-                    onClick={() => openLightbox(item)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
-                    aria-label={`View photo: ${item.title}`}
-                  >
-                    <div className="gallery-card-inner">
-                      {/* Media container */}
-                      <div className="gallery-card-media">
-                        {item.imageSrc ? (
-                          <img
-                            src={item.imageSrc}
-                            alt={item.title}
-                            className="gallery-card-img"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="gallery-wireframe-placeholder">
-                            <div className="placeholder-icon-circle">
-                              <ImageIcon size={38} strokeWidth={1.5} className="placeholder-icon" />
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Hover Overlay */}
-                        <div className="gallery-hover-overlay">
-                          <span className="overlay-zoom-btn">
-                            <Maximize2 size={16} />
-                            <span>Preview</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+              <div className="gallery-row gallery-row-bottom" aria-label="Dining and kitchen gallery">
+                {row2Items.map((item) => renderGalleryCard(item, 'card-standard', true))}
               </div>
 
-              {/* Dynamic Additional Photos Grid (Rendered when admin adds more photos) */}
               {remainingItems.length > 0 && (
-                <div className="gallery-filtered-grid" style={{ marginTop: '24px' }}>
-                  {remainingItems.map((item) => (
-                    <article
-                      key={item.id}
-                      className="gallery-card"
-                      onClick={() => openLightbox(item)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
-                      aria-label={`View photo: ${item.title}`}
-                    >
-                      <div className="gallery-card-inner">
-                        <div className="gallery-card-media">
-                          {item.imageSrc ? (
-                            <img
-                              src={item.imageSrc}
-                              alt={item.title}
-                              className="gallery-card-img"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="gallery-wireframe-placeholder">
-                              <div className="placeholder-icon-circle">
-                                <ImageIcon size={38} strokeWidth={1.5} className="placeholder-icon" />
-                              </div>
-                            </div>
-                          )}
-                          <div className="gallery-hover-overlay">
-                            <span className="overlay-zoom-btn">
-                              <Maximize2 size={16} />
-                              <span>Preview</span>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                <div className="gallery-filtered-grid">
+                  {remainingItems.map((item) => renderGalleryCard(item, ''))}
                 </div>
               )}
             </div>
           ) : (
-            /* Filtered Category Responsive Grid */
             <div className="gallery-filtered-grid">
-              {filteredItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="gallery-card"
-                  onClick={() => openLightbox(item)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
-                  aria-label={`View photo: ${item.title}`}
-                >
-                  <div className="gallery-card-inner">
-                    <div className="gallery-card-media">
-                      {item.imageSrc ? (
-                        <img
-                          src={item.imageSrc}
-                          alt={item.title}
-                          className="gallery-card-img"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="gallery-wireframe-placeholder">
-                          <div className="placeholder-icon-circle">
-                            <ImageIcon size={40} strokeWidth={1.5} className="placeholder-icon" />
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="gallery-hover-overlay">
-                        <span className="overlay-zoom-btn">
-                          <Maximize2 size={16} />
-                          <span>Preview</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
+              {filteredItems.map((item, idx) => renderGalleryCard(item, '', idx < 4))}
             </div>
           )}
         </main>
 
-        {/* Bottom Dining Experience Call-to-Action */}
         <section className="gallery-experience-cta" aria-label="Visit us">
           <div className="experience-cta-content">
             <h2 className="experience-cta-title">Taste These Flavours in Person</h2>
@@ -365,7 +209,7 @@ export const GalleryPage: React.FC = () => {
             </p>
             <div className="experience-cta-actions">
               <a href="/menu/" className="gallery-cta-btn-primary">
-                <Utensils size={16} />
+                <Utensils size={15} />
                 <span>Explore Menu</span>
               </a>
               <a
@@ -374,7 +218,7 @@ export const GalleryPage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="gallery-cta-btn-secondary"
               >
-                <MapPin size={16} />
+                <MapPin size={15} />
                 <span>Get Directions</span>
               </a>
             </div>
@@ -382,7 +226,6 @@ export const GalleryPage: React.FC = () => {
         </section>
       </div>
 
-      {/* Lightbox Modal */}
       {currentLightboxItem && (
         <div
           className="gallery-lightbox-backdrop"
@@ -395,7 +238,6 @@ export const GalleryPage: React.FC = () => {
             className="gallery-lightbox-content"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
               type="button"
               className="lightbox-close-btn"
@@ -405,7 +247,6 @@ export const GalleryPage: React.FC = () => {
               <X size={20} />
             </button>
 
-            {/* Navigation Arrows */}
             {filteredItems.length > 1 && (
               <>
                 <button
@@ -435,20 +276,15 @@ export const GalleryPage: React.FC = () => {
               </>
             )}
 
-            {/* Main Lightbox View */}
             <div className="lightbox-image-stage">
               {currentLightboxItem.imageSrc ? (
                 <img
                   src={currentLightboxItem.imageSrc}
-                  alt=""
+                  alt={currentLightboxItem.title}
                   className="lightbox-img"
                 />
               ) : (
-                <div className="lightbox-placeholder-card">
-                  <div className="lightbox-icon-circle">
-                    <ImageIcon size={64} strokeWidth={1.4} className="placeholder-icon" />
-                  </div>
-                </div>
+                <PlaceholderImage label={currentLightboxItem.title} height="440px" />
               )}
             </div>
           </div>
@@ -457,4 +293,3 @@ export const GalleryPage: React.FC = () => {
     </div>
   );
 };
-

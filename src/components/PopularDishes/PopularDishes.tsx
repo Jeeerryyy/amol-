@@ -1,9 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { siteConfig, DishItem } from '../../siteConfig';
 import { DishCard } from './DishCard';
-import { StackedDishesCarousel } from './StackedDishesCarousel';
 import { ArrowRight } from 'lucide-react';
+import { apiUrl } from '../../utils/api';
 import './PopularDishes.css';
+
+const formatPrice = (value: unknown) => {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return `₹${value}`;
+  if (typeof value === 'string') {
+    const text = value.trim();
+    if (!text || /undefined|nan/i.test(text)) return '';
+    return text;
+  }
+  return '';
+};
 
 export const PopularDishes: React.FC = () => {
   const { popularDishes } = siteConfig;
@@ -20,8 +30,8 @@ export const PopularDishes: React.FC = () => {
     const fetchData = async () => {
       try {
         const [resDishes, resSite] = await Promise.all([
-          fetch(`/api/public/popular-dishes?_t=${Date.now()}`, { cache: 'no-store' }),
-          fetch(`/api/public/site?_t=${Date.now()}`, { cache: 'no-store' }),
+          fetch(apiUrl('/api/public/popular-dishes')),
+          fetch(apiUrl('/api/public/site')),
         ]);
 
         if (resDishes.ok) {
@@ -31,7 +41,7 @@ export const PopularDishes: React.FC = () => {
               id: String(d.id || idx),
               title: d.title || d.name || `Special Dish ${idx + 1}`,
               description: d.description || '',
-              price: typeof d.price === 'number' ? `₹${d.price}` : (d.price || ''),
+              price: formatPrice(d.price),
               imageSrc: d.image_url || d.imageSrc || undefined,
               placeholderText: d.title || d.name || `Special Dish ${idx + 1}`,
             }));
@@ -57,18 +67,9 @@ export const PopularDishes: React.FC = () => {
     };
 
     fetchData();
-    const interval = setInterval(() => {
-      if (!document.hidden) fetchData();
-    }, 3500);
-    const handleVisibility = () => {
-      if (!document.hidden) fetchData();
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       isMounted = false;
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [popularDishes]);
 
@@ -84,16 +85,10 @@ export const PopularDishes: React.FC = () => {
           <p className="section-subtitle">{header.subtitle}</p>
         </div>
 
-        {/* Desktop Cards Grid (> 640px) */}
-        <div className="dishes-grid desktop-dishes-grid">
+        <div className="dishes-grid">
           {dishes.map((dish) => (
             <DishCard key={dish.id} dish={dish} />
           ))}
-        </div>
-
-        {/* Mobile Stacked Swipeable Carousel (<= 640px) */}
-        <div className="mobile-dishes-carousel-wrap">
-          <StackedDishesCarousel dishes={dishes} />
         </div>
 
         {/* Full Menu CTA Button */}

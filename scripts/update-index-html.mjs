@@ -21,7 +21,7 @@ const homeJsonLd = {
       "image": [
         "https://amolvegresto.in/images/hero-dish-card.jpg",
         "https://amolvegresto.in/images/footer-illustration.jpg",
-        "https://amolvegresto.in/images/amol-sketch.jpg"
+        "https://amolvegresto.in/images/hero-storefront.jpg"
       ],
       "telephone": "+917249664983",
       "priceRange": "₹₹",
@@ -173,12 +173,12 @@ const homeJsonLd = {
 };
 
 const prerenderedShell = `
-  <div style="padding: 24px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #FAF4EC; color: #2B170B;">
-    <h1 style="font-size: 24px; margin-bottom: 12px;">Amol Veg Resto — Pure Vegetarian Restaurant in Solapur</h1>
-    <p style="margin-bottom: 16px; color: #6B5545;">Authentic South Indian, Punjabi, Chinese & Maharashtrian Thalis in Sakhar Peth since 1990.</p>
+  <div style="padding: 24px; text-align: center; font-family: 'Montserrat', sans-serif; background-color: #FAF2E7; color: #2B170B;">
+    <h1 style="font-family: 'Questrial', sans-serif; font-size: 30px; font-weight: 400; margin-bottom: 12px;">Amol Veg Resto — Pure Vegetarian Restaurant in Solapur</h1>
+    <p style="font-size: 16px; margin-bottom: 16px; color: #6B5545;">Authentic South Indian, Punjabi, Chinese & Maharashtrian Thalis in Sakhar Peth since 1990.</p>
     <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-      <a href="/menu/" style="background: #C4511E; color: #fff; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-weight: 600;">Explore Menu</a>
-      <a href="tel:+917249664983" style="background: #fff; color: #2B170B; border: 1px solid #2B170B; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-weight: 600;">Call: +91 72496 64983</a>
+      <a href="/menu/" style="background: #C84B14; color: #fff; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-size: 15px; font-weight: 500;">Explore Menu</a>
+      <a href="tel:+917249664983" style="background: #FAF2E7; color: #2B170B; border: 1px solid #2B170B; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-size: 15px; font-weight: 500;">Call: +91 72496 64983</a>
     </div>
   </div>
 `;
@@ -192,7 +192,7 @@ const updatedHtml = `<!DOCTYPE html>
     <meta name="description" content="Looking for authentic pure veg food in Solapur? Amol Veg Resto in Sakhar Peth serves fresh South Indian, Punjabi, Chinese & Thalis. Call +91 72496 64983." />
     <link rel="canonical" href="https://amolvegresto.in/" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#FAF4EC" />
+    <meta name="theme-color" content="#FAF2E7" />
     <meta name="format-detection" content="telephone=yes" />
 
     <!-- Open Graph -->
@@ -232,18 +232,17 @@ ${process.env.GOOGLE_SITE_VERIFICATION ? `    <meta name="google-site-verificati
     <!-- Fonts: Preconnect & Async Load to eliminate render-blocking -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=Questrial:wght@400&display=swap" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Questrial:wght@400&display=swap" media="print" onload="this.media='all'" />
     <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=Questrial:wght@400&display=swap" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Questrial:wght@400&display=swap" />
     </noscript>
 
-    <!-- Preload Hero LCP Assets with High Priority Responsive Media Queries -->
-    <link rel="preload" as="image" href="/hero-frames/ezgif-frame-001.jpg" media="(min-width: 901px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/hero-mobile-arch-frame.webp" media="(max-width: 900px)" type="image/webp" fetchpriority="high" />
+    <!-- Preload Hero LCP Asset across Desktop and Mobile -->
+    <link rel="preload" as="image" href="/images/hero-feast-poster.webp" fetchpriority="high" />
 
     <style>
       html, body {
-        background-color: #FAF4EC;
+        background-color: #FAF2E7;
         margin: 0;
         padding: 0;
       }

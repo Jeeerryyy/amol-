@@ -64,11 +64,11 @@ export const PlaceholderImage: React.FC<PlaceholderImageProps> = ({
         <span
           style={{
             marginTop: '8px',
-            fontSize: '11px',
+            fontSize: '12px',
             fontFamily: 'var(--font-sans)',
-            letterSpacing: '0.05em',
+            letterSpacing: '0em',
             color: '#4A3B2C',
-            fontWeight: 600,
+            fontWeight: 500,
             opacity: 0.95,
             textAlign: 'center',
             padding: '0 8px',

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { REVIEW_CONFIG, ReviewOption } from '../../../review.config.js';
 import { buildLocalDraft } from '../../../reviewTemplates.js';
 import { siteConfig } from '../../siteConfig';
+import { apiUrl } from '../../utils/api';
 import {
   Sparkles,
   RotateCw,
@@ -37,7 +38,7 @@ export const ReviewPage: React.FC = () => {
 
   // Fetch dynamic review config from API on mount
   useEffect(() => {
-    fetch('/api/public/review-config')
+    fetch(apiUrl('/api/public/review-config'))
       .then((res) => {
         if (!res.ok) throw new Error('API config unavailable');
         return res.json();
@@ -135,7 +136,7 @@ export const ReviewPage: React.FC = () => {
         setIsPolishing(false);
       }, REVIEW_CONFIG.HARD_TIMEOUT_MS);
 
-      fetch(REVIEW_CONFIG.API_ENDPOINT, {
+      fetch(apiUrl(REVIEW_CONFIG.API_ENDPOINT), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -241,7 +242,7 @@ export const ReviewPage: React.FC = () => {
     // Send anonymous "started" event on first star tap of the session
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;
-      fetch('/api/public/review-events', {
+      fetch(apiUrl('/api/public/review-events'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'started', stars: rating }),
@@ -360,9 +361,9 @@ export const ReviewPage: React.FC = () => {
 
     if (navigator.sendBeacon) {
       const blob = new Blob([eventPayload], { type: 'application/json' });
-      navigator.sendBeacon('/api/public/review-events', blob);
+      navigator.sendBeacon(apiUrl('/api/public/review-events'), blob);
     } else {
-      fetch('/api/public/review-events', {
+      fetch(apiUrl('/api/public/review-events'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: eventPayload,
@@ -572,7 +573,7 @@ export const ReviewPage: React.FC = () => {
 
             <div className="star-feedback-label" aria-live="polite">
               {stars > 0 ? (
-                <span className="star-label-badge">
+                <span className="star-label-text">
                   {REVIEW_CONFIG.STAR_LABELS[stars - 1]}
                 </span>
               ) : (

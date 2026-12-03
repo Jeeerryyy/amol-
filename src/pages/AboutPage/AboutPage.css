@@ -2,44 +2,39 @@
   position: relative;
   background-color: transparent;
   min-height: calc(100vh - 120px);
-  padding: 0 0 100px 0;
+  padding: 0 0 var(--section-y) 0;
   overflow: hidden;
 }
 
-/* ========================================================================== */
-/* SECTION 1: Full-Screen Storefront Sketch (Edge-to-Edge Full Width)         */
-/* ========================================================================== */
-.about-sketch-stage {
+/* Section 1: Real Storefront Hero Photo */
+.about-hero-media {
   position: relative;
   width: 100%;
   padding: 0;
   margin: 0;
-  line-height: 0;
   overflow: hidden;
 }
 
-.about-sketch-full-wrap {
+.about-hero-media-wrap {
   position: relative;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  line-height: 0;
+  max-height: 520px;
+  overflow: hidden;
 }
 
-.about-sketch-full-img {
+.about-hero-media-img {
   width: 100%;
-  height: auto;
+  height: clamp(240px, 42vw, 520px);
+  object-fit: cover;
+  object-position: center;
   display: block;
 }
 
-/* ========================================================================== */
-/* SECTION 2: Story Intro & Redesigned Heritage Stats Plaque                  */
-/* ========================================================================== */
+/* Section 2: Intro & Stats Plaque */
 .about-intro-section {
   position: relative;
   width: 100%;
-  padding: 32px 0 0 0;
+  padding: var(--section-y-sm) 0 0 0;
 }
 
 .about-intro-container {
@@ -61,13 +56,15 @@
 }
 
 .about-hero-title {
-  font-family: var(--font-serif);
-  font-size: 54px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-h1-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
   color: var(--color-text-dark);
-  line-height: 1.15;
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-tracking-h1);
   margin: 0 0 16px 0;
-  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .about-hero-desc-wrap {
@@ -76,44 +73,13 @@
 
 .about-hero-desc {
   font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.7;
-  color: #5A3E31;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
-/* ========================================================================== */
-/* Common Eyebrow Component                                                   */
-/* ========================================================================== */
-.about-eyebrow-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.about-eyebrow-wrap.center {
-  justify-content: center;
-}
-
-.about-eyebrow-text {
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.1em;
-  color: var(--color-accent-orange);
-  text-transform: uppercase;
-}
-
-.about-eyebrow-rule {
-  width: 44px;
-  height: 2px;
-  background-color: var(--color-accent-orange);
-}
-
-/* ========================================================================== */
-/* Redesigned Heritage Stats Plaque (Warm Solapuri Restaurant Aesthetic)      */
-/* ========================================================================== */
 .about-stats-plaque {
   display: flex;
   align-items: center;
@@ -121,8 +87,8 @@
   background-color: var(--color-cream-card);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  box-shadow: 0 8px 26px rgba(53, 28, 18, 0.04);
-  padding: 26px 36px;
+  box-shadow: var(--shadow-card);
+  padding: 26px 32px;
   width: 100%;
 }
 
@@ -136,21 +102,21 @@
 }
 
 .stat-number {
-  font-family: var(--font-serif);
-  font-size: 42px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2-size);
+  font-weight: var(--fw-heading);
+  letter-spacing: var(--type-tracking-h2);
   color: var(--color-accent-orange);
-  line-height: 1.1;
-  margin-bottom: 5px;
+  line-height: var(--type-h2-lh);
+  margin-bottom: 6px;
 }
 
 .stat-label {
   font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: var(--fw-bold);
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-normal);
   color: var(--color-text-dark);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  line-height: var(--type-body-sm-lh);
 }
 
 .stat-divider-line {
@@ -160,23 +126,19 @@
   flex-shrink: 0;
 }
 
-/* ========================================================================== */
-/* MAIN CONTAINER: Remaining Content Sections                                 */
-/* ========================================================================== */
+/* Main Content Container */
 .about-page-container {
   position: relative;
   z-index: 2;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 56px 24px 0 24px;
+  padding: var(--section-y-sm) 24px 0 24px;
   display: flex;
   flex-direction: column;
-  gap: 60px;
+  gap: var(--section-y);
 }
 
-/* ========================================================================== */
-/* SECTION 3: From Our Owner (Arch Photo + Quote Card)                        */
-/* ========================================================================== */
+/* Section 3: From Our Owner */
 .about-owner-block {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
@@ -204,7 +166,7 @@
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  background-color: #EFE3D5;
+  background-color: var(--color-peach-card);
   z-index: 1;
   pointer-events: none;
 }
@@ -217,12 +179,13 @@
   border-radius: 140px 140px 24px 24px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  box-shadow: 0 10px 32px rgba(53, 28, 18, 0.07);
+  box-shadow: var(--shadow-card);
 }
 
 .about-owner-placeholder {
-  width: 100% !important;
-  height: 100% !important;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-radius: 140px 140px 24px 24px;
 }
 
@@ -232,63 +195,57 @@
 }
 
 .about-owner-heading {
-  font-family: var(--font-serif);
-  font-size: 44px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
   color: var(--color-text-dark);
-  line-height: 1.15;
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-tracking-h2);
   margin: 0 0 14px 0;
+  text-wrap: balance;
 }
 
 .about-owner-narrative {
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.7;
-  color: #5A3E31;
-  margin: 0 0 18px 0;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
+  color: var(--color-text-muted);
+  margin: 0 0 20px 0;
 }
 
 .about-quote-card {
   position: relative;
   background-color: var(--color-cream-card);
   border: 1px solid var(--color-border);
-  border-radius: 20px;
-  padding: 26px 32px;
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: 0 4px 16px rgba(53, 28, 18, 0.03);
-}
-
-.about-quote-glyph {
-  font-family: var(--font-serif);
-  font-size: 46px;
-  line-height: 1;
-  color: var(--color-accent-orange);
-  margin-bottom: -12px;
+  box-shadow: var(--shadow-sm);
 }
 
 .about-quote-text {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.7;
-  color: #4A3328;
-  font-style: italic;
+  font-family: var(--font-sans);
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-sm-lh);
+  color: var(--color-text-dark);
   margin: 0;
 }
 
 .about-quote-author {
   font-family: var(--font-sans);
-  font-size: 14.5px;
-  font-weight: var(--fw-bold);
-  color: var(--color-text-dark);
+  font-size: var(--type-caption-size);
+  font-weight: var(--fw-ui);
+  color: var(--color-text-muted);
   text-align: right;
   margin-top: 2px;
 }
 
-/* ========================================================================== */
-/* SECTION 4: Our Space (Dine in Comfort & Redesigned Hospitality Amenities)  */
-/* ========================================================================== */
+/* Section 4: Our Space & Amenities */
 .about-space-block {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -309,12 +266,11 @@
   margin: 0 auto;
 }
 
-.about-space-decor-arc {
-  position: absolute;
-  top: -24px;
-  left: -24px;
-  z-index: 1;
-  pointer-events: none;
+.space-primary-placeholder,
+.space-secondary-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .space-primary-card {
@@ -325,7 +281,7 @@
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  box-shadow: 0 8px 24px rgba(53, 28, 18, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .space-secondary-card {
@@ -338,7 +294,7 @@
   border-radius: 20px;
   overflow: hidden;
   border: 4px solid var(--color-cream-bg);
-  box-shadow: 0 12px 30px rgba(53, 28, 18, 0.12);
+  box-shadow: var(--shadow-card);
 }
 
 .about-space-content-col {
@@ -347,100 +303,99 @@
 }
 
 .about-space-heading {
-  font-family: var(--font-serif);
-  font-size: 44px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
   color: var(--color-text-dark);
-  line-height: 1.15;
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-tracking-h2);
   margin: 0 0 14px 0;
+  text-wrap: balance;
 }
 
 .about-space-desc {
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.7;
-  color: #5A3E31;
-  max-width: 440px;
-  margin: 0 0 16px 0;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
+  color: var(--color-text-muted);
+  max-width: 460px;
+  margin: 0 0 18px 0;
 }
 
-/* Redesigned Hospitality Amenities Grid */
 .about-amenities-hospitality-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .amenity-hospitality-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 6px;
   background-color: var(--color-cream-card);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: 0 2px 10px rgba(53, 28, 18, 0.03);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
-.amenity-hospitality-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background-color: var(--color-warm-badge-bg);
+.amenity-hospitality-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.amenity-hospitality-text {
-  display: flex;
-  flex-direction: column;
+  gap: 8px;
 }
 
 .amenity-hospitality-title {
-  font-family: var(--font-sans);
-  font-size: 14.5px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-card-title-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
+  line-height: var(--type-card-title-lh);
+  letter-spacing: var(--type-tracking-card);
   color: var(--color-text-dark);
   margin: 0;
-  line-height: 1.3;
 }
 
 .amenity-hospitality-sub {
   font-family: var(--font-sans);
-  font-size: 12px;
-  color: #6A4B3C;
-  margin: 3px 0 0 0;
-  line-height: 1.4;
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-normal);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: var(--type-body-sm-lh);
 }
 
-/* ========================================================================== */
-/* SECTION 5: Warm Hospitality & Visit CTA Card                               */
-/* ========================================================================== */
+/* Section 5: Visit CTA */
 .about-visit-cta {
   background-color: var(--color-cream-card);
   border: 1px solid var(--color-border);
-  border-radius: 24px;
-  padding: 44px 32px;
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
   text-align: center;
-  box-shadow: 0 8px 30px rgba(53, 28, 18, 0.04);
+  box-shadow: var(--shadow-card);
 }
 
 .cta-heading {
-  font-family: var(--font-serif);
-  font-size: 32px;
-  font-weight: var(--fw-bold);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-tracking-h2);
   color: var(--color-text-dark);
   margin: 0 0 10px 0;
+  text-wrap: balance;
 }
 
 .cta-desc {
   font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: #5A3E31;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
+  color: var(--color-text-muted);
   max-width: 580px;
   margin: 0 auto 24px auto;
 }
@@ -457,21 +412,22 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   font-family: var(--font-sans);
-  font-size: 14.5px;
-  font-weight: var(--fw-semibold);
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-ui);
   border-radius: var(--radius-pill);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .cta-btn-primary {
   background-color: var(--color-accent-orange);
   color: #ffffff;
-  padding: 12px 28px;
-  border: 1.5px solid var(--color-accent-orange);
-  box-shadow: var(--shadow-card);
+  padding: 10px 26px;
+  border: 1px solid var(--color-accent-orange);
+  box-shadow: var(--shadow-sm);
 }
 
 .cta-btn-primary:hover {
@@ -482,8 +438,8 @@
 .cta-btn-secondary {
   background-color: transparent;
   color: var(--color-text-dark);
-  padding: 12px 26px;
-  border: 1.5px solid var(--color-text-dark);
+  padding: 10px 24px;
+  border: 1px solid var(--color-text-dark);
 }
 
 .cta-btn-secondary:hover {
@@ -491,38 +447,23 @@
   color: #ffffff;
 }
 
-/* ========================================================================== */
-/* Responsive Styles                                                          */
-/* ========================================================================== */
 @media (max-width: 900px) {
   .about-page-container {
-    gap: 48px;
-    padding: 44px 20px 0 20px;
+    gap: var(--section-y-sm);
+    padding: 40px 20px 0 20px;
   }
 
   .about-owner-block,
   .about-space-block {
     grid-template-columns: 1fr;
-    gap: 36px;
-  }
-
-  .about-hero-title {
-    font-size: 42px;
-  }
-
-  .about-owner-heading,
-  .about-space-heading {
-    font-size: 36px;
+    gap: 32px;
   }
 
   .about-stats-plaque {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 20px;
     padding: 24px 20px;
-  }
-
-  .about-stat-col {
-    flex: 1 1 40%;
   }
 
   .stat-divider-line {
@@ -534,90 +475,36 @@
   }
 }
 
-@media (max-width: 640px) {
-  .about-hero-title {
-    font-size: 34px;
-  }
-
-  .about-hero-desc {
-    font-size: 15.5px;
-  }
-
-  .space-secondary-card {
-    width: 130px;
-    height: 130px;
-    bottom: -15px;
-  }
-
-  .stat-number {
-    font-size: 32px;
-  }
-
-  .stat-label {
-    font-size: 12px;
-  }
-}
-
-
-@media (max-width: 480px) {
+@media (max-width: 500px) {
   .about-intro-container {
     padding: 0 16px;
   }
-  .about-hero-title {
-    font-size: clamp(28px, 8.2vw, 32px);
-    line-height: 1.18;
-  }
-  .about-owner-heading,
-  .about-space-heading {
-    font-size: clamp(26px, 7.5vw, 30px);
-    line-height: 1.2;
-  }
-  .about-stats-plaque {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    padding: 18px 14px;
-    border-radius: 16px;
-  }
-  .about-stat-col {
-    padding: 0;
-  }
-  .about-cta-buttons-row {
-    flex-direction: column;
-    width: 100%;
-  }
-  .cta-btn-primary,
-  .cta-btn-secondary {
-    width: 100%;
-    justify-content: center;
-    min-height: 48px;
-  }
-}
 
-
-@media (max-width: 500px) {
   .about-arch-wrapper,
   .about-arch-card {
     width: 240px;
     height: 310px;
   }
+
   .about-space-stack {
     width: min(300px, calc(100vw - 48px));
     height: auto;
     aspect-ratio: 300 / 230;
     max-width: 100%;
   }
+
   .space-primary-card {
-    width: 230px;
-    height: 195px;
+    width: 220px;
+    height: 185px;
   }
+
   .space-secondary-card {
-    width: 130px;
-    height: 130px;
+    width: 120px;
+    height: 120px;
+    bottom: 0;
   }
-  .space-primary-placeholder,
-  .space-secondary-placeholder {
-    width: 100% !important;
-    height: 100% !important;
+
+  .about-visit-cta {
+    padding: 28px 20px;
   }
 }

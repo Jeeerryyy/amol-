@@ -1,0 +1,15 @@
+*.zip
+tests/
+docs/
+playwright-report/
+test-results/
+scratch/
+.github/
+PROGRESS.md
+KEYWORD_MAP.md
+OFFPAGE_CHECKLIST.md
+SEO_AUDIT.md
+SEO_REPORT.md
+render.yaml
+data/
+*.db

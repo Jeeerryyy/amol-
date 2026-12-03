@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ShieldCheck, FileText } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { apiUrl } from '../../utils/api';
 import './LegalPage.css';
 
 interface LegalPageProps {
@@ -12,7 +13,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/public/legal/${slug}`)
+    fetch(apiUrl(`/api/public/legal/${slug}`))
       .then((res) => {
         if (!res.ok) throw new Error('API unavailable');
         return res.json();
@@ -23,13 +24,12 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
       })
       .catch((err) => {
         console.warn('[Legal] Falling back to bundled text:', err);
-        // Bundled fallback
         if (slug === 'privacy-policy') {
           setData({
             title: 'Privacy Policy',
             content_html: `
               <h2>Privacy Policy</h2>
-              <p><em>Last updated: November 2026</em></p>
+              <p>Last updated: November 2026</p>
               <p>Amol Veg Resto ("we", "our", or "us") values your privacy. This policy outlines how information is handled when you browse our website, view our digital menu, or share reviews.</p>
               <h3>Information We Collect</h3>
               <p>We do not collect personal identifiers from website visitors unless voluntarily provided through our contact inquiry form. When accessing our digital menu via QR codes, anonymous device and browser type may be logged for service analytics.</p>
@@ -42,7 +42,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
             title: 'Terms and Conditions',
             content_html: `
               <h2>Terms and Conditions</h2>
-              <p><em>Last updated: November 2026</em></p>
+              <p>Last updated: November 2026</p>
               <p>Welcome to Amol Veg Resto. By accessing our website, viewing our digital menus, or dining with us, you agree to comply with and be bound by the following terms.</p>
               <h3>Menu Pricing and Availability</h3>
               <p>Dishes, prices, and special offers listed on our digital menus are subject to daily kitchen availability and seasonal ingredient changes. Taxes are applicable as per local regulations.</p>
@@ -67,9 +67,6 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
 
         <article className="legal-card">
           <div className="legal-header">
-            <div className="legal-icon-wrap">
-              {slug === 'privacy-policy' ? <ShieldCheck size={28} /> : <FileText size={28} />}
-            </div>
             <h1 className="legal-title">{data?.title || (slug === 'privacy-policy' ? 'Privacy Policy' : 'Terms and Conditions')}</h1>
             {data?.updated_at && (
               <p className="legal-date">Last Updated: {new Date(data.updated_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
@@ -91,4 +88,3 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
     </div>
   );
 };
-

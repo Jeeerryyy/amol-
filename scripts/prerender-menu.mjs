@@ -11,55 +11,56 @@ const dishes = menuData.dishes || [];
 
 console.log(`Prerendering ${categories.length} categories and ${dishes.length} dishes...`);
 
-// Helper for Category SVG Icons (exact copy of client getCategoryIcon)
-function getCategoryIcon(catName) {
-  const name = (catName || '').toLowerCase();
-  if (name === 'all') {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M8 32 C8 19 16 14 24 14 C32 14 40 19 40 32 Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14 C21 11.5 22.3 9.5 24 9.5 C25.7 9.5 27 11.5 27 14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="1.5" fill="currentColor"/><path d="M4 36 L44 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M10 36 C10 38.5 14 40 24 40 C34 40 38 38.5 38 36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const MAIN_CATEGORY_DEFS = [
+  {
+    id: 'fast_food',
+    label: 'Fast Food',
+    displayHtml: 'FAST<br>FOOD',
+    subCategories: ['Grill Sandwich', 'Pizza', 'French Fries', 'Burger'],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`,
+  },
+  {
+    id: 'chinese',
+    label: 'Chinese',
+    displayHtml: 'CHINESE',
+    subCategories: ['Chinese', 'Chinese Rice', 'Noodles'],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 16.5H26.5C26.5 22.2 22.1 26.1 16 26.1C9.9 26.1 5.5 22.2 5.5 16.5Z"/><path d="M11.6 26.1H20.4"/><path d="M8.4 16.5C8.8 13.7 11.4 12.2 14.4 12.2C16.2 12.2 17.7 12.9 18.7 13.9"/><path d="M11.2 15C12.3 14.1 14 14.1 15.3 15"/><path d="M19.4 16.5L25.6 6.8"/><path d="M21.6 16.5L27.6 8.5"/></svg>`,
+  },
+  {
+    id: 'main_course',
+    label: 'Main Course',
+    displayHtml: 'MAIN<br>COURSE',
+    subCategories: ['Main Course', 'Punjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti & Naan'],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`,
+  },
+  {
+    id: 'starters',
+    label: 'Starters',
+    displayHtml: 'STARTERS',
+    subCategories: ['Starters', 'Paneer Starters', 'Tandoori Starters', 'Soup'],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`,
+  },
+  {
+    id: 'desserts',
+    label: 'Desserts',
+    displayHtml: 'DESSERTS',
+    subCategories: ['Cold Coffee', 'Milk Shake', 'Brownie', 'Ice Cream & Cold Drinks'],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 14.2L16.8 6.9C17.8 6.2 19.1 6.3 19.9 7.1L25.8 12.8L6.2 14.2Z"/><path d="M6.2 14.2V23.8C6.2 24.7 6.9 25.4 7.8 25.3L24.6 22.8C25.3 22.7 25.8 22.1 25.8 21.4V12.8"/><path d="M6.2 19Q9.4 17.3 12.6 18.8T19 18T25.8 17.2"/></svg>`,
+  },
+];
+
+function resolveMainGroup(subCatName) {
+  const lower = String(subCatName || '').trim().toLowerCase();
+  for (const def of MAIN_CATEGORY_DEFS) {
+    if (def.subCategories.some((sc) => sc.toLowerCase() === lower)) {
+      return def.id;
+    }
   }
-  if (name.includes('sandwich')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M10 32 L38 32 L36 38 H12 Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 24 L24 10 L40 24 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><line x1="10" y1="28" x2="38" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('pizza')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M10 14 C18 10 30 10 38 14 L24 42 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="22" r="2" fill="currentColor"/><circle cx="19" cy="28" r="1.8" fill="currentColor"/><circle cx="28" cy="30" r="1.8" fill="currentColor"/></svg>`;
-  }
-  if (name.includes('fries')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M14 22 L17 42 H31 L34 22 Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><line x1="18" y1="20" x2="18" y2="10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="24" y1="20" x2="24" y2="7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="30" y1="20" x2="30" y2="11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('burger')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M12 20 C12 13 17 9 24 9 C31 9 36 13 36 20 Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="10" y="24" width="28" height="4" rx="2" stroke="currentColor" stroke-width="2"/><path d="M12 32 C12 37 17 40 24 40 C31 40 36 37 36 32 Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-  }
-  if (name.includes('coffee')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M12 18 L15 38 H29 L32 18 Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 22 H37 C39 22 40 24 39 27 C38 30 36 31 31 31" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="18" y1="12" x2="18" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="26" y1="12" x2="26" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('shake') || name.includes('beverage') || name.includes('drink')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M14 16 L17.5 41 C17.8 42.5 19 43.5 20.5 43.5 H27.5 C29 43.5 30.2 42.5 30.5 41 L34 16 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 16 H36" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><line x1="28" y1="6" x2="22" y2="24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('brownie') || name.includes('dessert') || name.includes('ice cream')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M14 22 C14 17 18 13 24 13 C30 13 34 17 34 22 Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="9.5" r="3" fill="currentColor"/><path d="M10 22 C10 32 17 35 24 35 C31 35 38 32 38 22 Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 22 H40" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M24 35 V42" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M15 42 H33" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('starter') || name.includes('papad') || name.includes('tikki') || name.includes('kabab')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M7 23 C7 35 15 39 24 39 C33 39 41 35 41 23 Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 23 L43 23" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 39 L14 42 H34 L32 39" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18 14 C18 10 20 8 20 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 14 C24 10 26 8 26 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M30 14 C30 10 32 8 32 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('soup')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M9 22 C9 34 16 38 24 38 C32 38 39 34 39 22 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><line x1="6" y1="22" x2="42" y2="22" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M17 14 C17 10 19 8 19 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M24 15 C24 11 26 9 26 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M31 14 C31 10 33 8 33 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('noodle')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M10 24 C10 34 16 38 24 38 C32 38 38 34 38 24 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="24" rx="14" ry="4" stroke="currentColor" stroke-width="2.4"/><line x1="16" y1="8" x2="30" y2="24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="20" y1="6" x2="34" y2="22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('chinese') || name.includes('manchurian') || name.includes('schezwan')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M10 24 C10 35 15 40 24 40 C33 40 38 35 38 24 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><line x1="7" y1="24" x2="41" y2="24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><line x1="16" y1="7" x2="28" y2="23" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="20" y1="5" x2="32" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('rice') || name.includes('biryani') || name.includes('pulav') || name.includes('khichadi')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M10 24 C10 35 15 40 24 40 C33 40 38 35 38 24 Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="24" cy="24" rx="14" ry="5" stroke="currentColor" stroke-width="2.4"/><path d="M15 22 C18 16 30 16 33 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-  }
-  if (name.includes('roti') || name.includes('naan') || name.includes('bread') || name.includes('paratha') || name.includes('kulcha') || name.includes('bhakari')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><ellipse cx="24" cy="27" rx="17" ry="11" stroke="currentColor" stroke-width="2.6"/><path d="M11 26 C13 32 35 34 37 26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="19" cy="24" r="1.5" fill="currentColor"/><circle cx="27" cy="22" r="1.5" fill="currentColor"/><circle cx="23" cy="28" r="1.5" fill="currentColor"/><circle cx="31" cy="26" r="1.2" fill="currentColor"/><circle cx="15" cy="27" r="1.2" fill="currentColor"/></svg>`;
-  }
-  if (name.includes('raita')) {
-    return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M12 25 C12 34 17 38 24 38 C31 38 36 34 36 25 Z" stroke="currentColor" stroke-width="2.6"/><ellipse cx="24" cy="25" rx="12" ry="4" stroke="currentColor" stroke-width="2.4"/><circle cx="21" cy="25" r="1.2" fill="currentColor"/><circle cx="27" cy="24" r="1.2" fill="currentColor"/></svg>`;
-  }
-  return `<svg viewBox="0 0 48 48" width="30" height="30" fill="none"><path d="M10 21 C10 35 15 41 24 41 C33 41 38 35 38 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="24" cy="21" rx="14" ry="4" stroke="currentColor" stroke-width="2.6"/><path d="M10 24 C5 24 5 30 10 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M38 24 C43 24 43 30 38 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M32 9 L23 23" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 22 C19 25 24 27 26 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+  if (/coffee|shake|brownie|ice cream|drink|dessert|sweet|cake|pastry/.test(lower)) return 'desserts';
+  if (/sandwich|pizza|fries|burger|fast/.test(lower)) return 'fast_food';
+  if (/starter|soup|tikka|kabab/.test(lower)) return 'starters';
+  if (/chinese|noodle|manchurian|schezwan|fried rice/.test(lower)) return 'chinese';
+  return 'main_course';
 }
 
 function escapeHtml(str) {
@@ -87,75 +88,81 @@ function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg') {
   return trimmed;
 }
 
-// 1. Build Category Tabs HTML
-const catTabList = [{ id: 'All', label: 'All', icon: getCategoryIcon('All') }];
-categories.forEach(c => {
-  const label = typeof c === 'string' ? c : (c.name || c.label);
-  const id = typeof c === 'string' ? c : (c.id || c.name);
-  catTabList.push({ id, label, icon: getCategoryIcon(label) });
-});
-
-const categoryTabsHtml = catTabList.map(c => {
-  const isActive = c.id === 'All';
-  const safeIdAttr = escapeHtml(escapeJsSingle(c.id));
-  const safeLabel = escapeHtml(c.label);
+// 1. Build Main Category Tabs HTML
+const defaultMainGroup = 'fast_food';
+const mainTabsHtml = MAIN_CATEGORY_DEFS.map((def) => {
+  const isActive = def.id === defaultMainGroup;
+  const safeIdAttr = escapeHtml(escapeJsSingle(def.id));
+  const safeLabel = escapeHtml(def.label);
   return `
-    <div class="category-tab-wrapper">
+    <div class="main-cat-wrapper ${isActive ? 'active' : ''}">
       <button
         type="button"
-        class="category-tab-btn ${isActive ? 'active' : ''}"
-        onclick="selectCategory('${safeIdAttr}')"
-        aria-label="${safeLabel} category"
+        class="main-cat-btn ${isActive ? 'active' : ''}"
+        data-group="${escapeHtml(def.id)}"
+        onclick="selectMainCategory('${safeIdAttr}')"
+        aria-label="${safeLabel}"
         aria-pressed="${isActive}"
       >
-        <div class="category-icon-box">
-          ${c.icon}
-        </div>
-        <span class="tab-label">${safeLabel}</span>
+        <div class="main-cat-icon">${def.icon}</div>
+        <span class="main-cat-label">${def.displayHtml || safeLabel}</span>
       </button>
-      ${isActive ? '<div class="tab-active-indicator"></div>' : ''}
+      <div class="main-cat-indicator" aria-hidden="true"></div>
     </div>
   `;
 }).join('');
 
-// 2. Build Dishes Grid HTML
+// 2. Build Initial Sub-Category Pills HTML
+const normalizedCats = categories.map((c) => (typeof c === 'string' ? c : c.name || c.label || c.id));
+const initialSubCats = [
+  'All',
+  ...normalizedCats.filter((lbl) => resolveMainGroup(lbl) === defaultMainGroup),
+];
+const subPillsHtml = initialSubCats.map((sub) => {
+  const isActive = sub === 'All';
+  const safeSubAttr = escapeHtml(escapeJsSingle(sub));
+  const safeLabel = escapeHtml(sub);
+  return `
+    <button
+      type="button"
+      class="subcat-pill-btn ${isActive ? 'active' : ''}"
+      onclick="selectSubCategory('${safeSubAttr}')"
+      aria-pressed="${isActive}"
+    >${safeLabel}</button>
+  `;
+}).join('');
+
+// 3. Build Dishes Grid HTML (prerender all 24 categories for SEO crawlers; non-default initially hidden until interaction)
 function renderDishCardHtml(d, isAboveFold = false) {
   const isSoldOut = d.is_available === 0 || d.is_available === false;
   const cardClasses = `menu-dish-card ${isSoldOut ? 'sold-out' : ''}`;
-  const rawImg = (d.images && d.images.length > 0 && d.images[0]) ? d.images[0] : '/images/dish-placeholder.svg';
+  const rawImg = d.images && d.images.length > 0 && d.images[0] ? d.images[0] : '/images/dish-placeholder.svg';
   const imgUrl = safeMediaUrl(rawImg, '/images/dish-placeholder.svg');
-  
-  let badgeHtml = '';
-  if (Array.isArray(d.badges) && d.badges.length > 0) {
-    badgeHtml = `<span class="dish-badge-pill">${escapeHtml(d.badges[0])}</span>`;
-  } else if (d.tag) {
-    badgeHtml = `<span class="dish-badge-pill">${escapeHtml(d.tag)}</span>`;
-  }
 
   let priceStr = `₹ ${Number(d.price) || 0}`;
   if (d.variants && d.variants.length > 0) {
-    const lowest = Math.min(...d.variants.map(v => Number(v.price) || 0));
-    priceStr = `From ₹ ${lowest}`;
+    const lowest = Math.min(...d.variants.map((v) => Number(v.price) || 0));
+    priceStr = `₹ ${lowest}+`;
   }
 
-  const isJain = Array.isArray(d.tags) && d.tags.includes('jain');
   const loadingAttr = isAboveFold ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="auto"';
   const safeName = escapeHtml(d.name);
   const safeDesc = escapeHtml(d.description || `${d.name} prepared fresh with authentic spices at Amol Veg Resto.`);
   const safeIdAttr = escapeHtml(escapeJsSingle(d.id));
 
   return `
-    <article class="${cardClasses}" onclick="openDish('${safeIdAttr}')" itemscope itemtype="https://schema.org/MenuItem">
+    <article class="${cardClasses}" onclick="openDish('${safeDishIdAttrHelper(safeIdAttr)}')" itemscope itemtype="https://schema.org/MenuItem">
       <div class="dish-card-image-box">
         <img src="${escapeHtml(imgUrl)}" alt="${safeName} at Amol Veg Resto Solapur" class="dish-card-img" ${loadingAttr} decoding="async" itemprop="image" onerror="this.src='/images/dish-placeholder.svg'">
-        ${badgeHtml}
         ${isSoldOut ? '<span class="dish-soldout-badge">Sold Out</span>' : ''}
+        <button type="button" class="dish-card-fullscreen-btn" onclick="event.stopPropagation(); openDishImageFullscreen('${safeIdAttr}')" aria-label="View ${safeName} image in full screen" title="View full screen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
       </div>
       <div class="dish-card-body">
         <h3 class="dish-card-title" itemprop="name">
           <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
-          ${safeName}
-          ${isJain ? '<span style="font-size:10px; color:#2E7D32; font-weight:700; margin-left:4px;">[JAIN]</span>' : ''}
+          <span class="dish-title-text">${safeName}</span>
         </h3>
         <p class="sr-only" itemprop="description">${safeDesc}</p>
         <link itemprop="suitableForDiet" href="https://schema.org/VegetarianDiet" />
@@ -169,37 +176,47 @@ function renderDishCardHtml(d, isAboveFold = false) {
   `;
 }
 
+function safeDishIdAttrHelper(val) {
+  return val;
+}
+
 let dishesGridHtml = '';
 let renderedDishesCount = 0;
-categories.forEach(cat => {
-  const catLabel = typeof cat === 'string' ? cat : (cat.name || cat.label);
-  const catId = typeof cat === 'string' ? cat : (cat.id || cat.name);
+let initialGroupCount = 0;
+categories.forEach((cat) => {
+  const catLabel = typeof cat === 'string' ? cat : cat.name || cat.label;
+  const catId = typeof cat === 'string' ? cat : cat.id || cat.name;
   const catIdSlug = catLabel.toLowerCase().replace(/[^a-z0-9]/g, '-');
+  const mainGroup = resolveMainGroup(catLabel);
 
-  const catDishes = dishes.filter(d => {
-    const cName = (typeof d.category === 'object' && d.category !== null) ? d.category.name : d.category;
+  const catDishes = dishes.filter((d) => {
+    const cName = typeof d.category === 'object' && d.category !== null ? d.category.name : d.category;
     return cName === catLabel || d.category_id === catIdSlug || d.category_id === catId || d.category_id === catLabel;
   });
 
   if (catDishes.length === 0) return;
+  if (mainGroup === defaultMainGroup) initialGroupCount += catDishes.length;
 
+  const hiddenClass = mainGroup === defaultMainGroup ? '' : ' ssr-hidden-group';
   dishesGridHtml += `
-    <section class="category-group-block" id="cat-group-${escapeHtml(catIdSlug)}" itemscope itemtype="https://schema.org/MenuSection">
+    <section class="category-group-block${hiddenClass}" data-main-group="${escapeHtml(mainGroup)}" id="cat-group-${escapeHtml(catIdSlug)}" itemscope itemtype="https://schema.org/MenuSection">
       <header class="category-group-header">
         <h2 class="category-group-heading" itemprop="name">${escapeHtml(catLabel)}</h2>
-        <span class="category-group-badge">${catDishes.length} items</span>
+        <span class="category-count-pill">${catDishes.length} ${catDishes.length === 1 ? 'item' : 'items'}</span>
       </header>
       <div class="dishes-cards-grid">
-        ${catDishes.map(d => {
-          renderedDishesCount++;
-          return renderDishCardHtml(d, renderedDishesCount <= 8);
-        }).join('\n')}
+        ${catDishes
+          .map((d) => {
+            renderedDishesCount++;
+            return renderDishCardHtml(d, renderedDishesCount <= 9 && mainGroup === defaultMainGroup);
+          })
+          .join('\n')}
       </div>
     </section>
   `;
 });
 
-// 3. Build Full Schema.org Menu JSON-LD
+// 4. Build Full Schema.org Menu JSON-LD
 const menuJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -243,16 +260,16 @@ const menuJsonLd = {
       "name": "Amol Veg Resto Complete Digital Menu",
       "url": "https://amolvegresto.in/menu/",
       "inLanguage": "en-IN",
-      "hasMenuSection": categories.map(cat => {
-        const catLabel = typeof cat === 'string' ? cat : (cat.name || cat.label);
-        const catDishes = dishes.filter(d => {
-          const cName = (typeof d.category === 'object' && d.category !== null) ? d.category.name : d.category;
+      "hasMenuSection": categories.map((cat) => {
+        const catLabel = typeof cat === 'string' ? cat : cat.name || cat.label;
+        const catDishes = dishes.filter((d) => {
+          const cName = typeof d.category === 'object' && d.category !== null ? d.category.name : d.category;
           return cName === catLabel;
         });
         return {
           "@type": "MenuSection",
           "name": catLabel,
-          "hasMenuItem": catDishes.map(d => ({
+          "hasMenuItem": catDishes.map((d) => ({
             "@type": "MenuItem",
             "name": d.name,
             "description": d.description || `${d.name} served fresh at Amol Veg Resto Solapur`,
@@ -286,20 +303,18 @@ const menuJsonLd = {
   ]
 };
 
-// 4. Read clean template and generate public/menu/index.html
+// 5. Read template and generate public/menu/index.html
 const templateSource = fs.existsSync(menuTemplatePath) ? menuTemplatePath : menuIndexPath;
 let html = fs.readFileSync(templateSource, 'utf8');
 
-// Update <html lang="en"> -> <html lang="en-IN">
 html = html.replace(/<html[^>]*>/, '<html lang="en-IN">');
 
-// Update Title & Meta
 const headReplacements = `
   <title>Digital Menu & Prices | Amol Veg Resto Solapur</title>
   <meta name="description" content="Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.">
   <link rel="canonical" href="https://amolvegresto.in/menu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#FAF4EC">
+  <meta name="theme-color" content="#FAF2E7">
   <meta name="format-detection" content="telephone=yes">
   
   <!-- Open Graph -->
@@ -330,12 +345,10 @@ ${JSON.stringify(menuJsonLd, null, 2)}
   </script>
 `;
 
-// Replace existing title & description in head
 html = html.replace(/<title>[\s\S]*?<\/title>/, '');
 html = html.replace(/<meta name="description"[\s\S]*?>/, '');
 html = html.replace('</head>', `${headReplacements}\n</head>`);
 
-// Add accessible H1 right before sticky control bar or after header
 if (!html.includes('<h1 class="sr-only">')) {
   html = html.replace(
     '<div class="menu-sticky-control-bar">',
@@ -344,40 +357,29 @@ if (!html.includes('<h1 class="sr-only">')) {
   );
 }
 
-// Inject prerendered Category Tabs
 html = html.replace(
-  '<div class="category-tabs-track" id="categoryTrack">\n          <!-- Rendered by JS -->\n        </div>',
-  `<div class="category-tabs-track" id="categoryTrack">${categoryTabsHtml}</div>`
+  '<div class="main-category-tabs-track" id="mainCategoryTrack"><!-- Rendered by prerender / JS --></div>',
+  `<div class="main-category-tabs-track" id="mainCategoryTrack">${mainTabsHtml}</div>`
 );
 html = html.replace(
-  '<div class="category-tabs-track" id="categoryTrack"><!-- Rendered by JS --></div>',
-  `<div class="category-tabs-track" id="categoryTrack">${categoryTabsHtml}</div>`
-);
-html = html.replace(
-  '<div class="category-tabs-track" id="categoryTrack"></div>',
-  `<div class="category-tabs-track" id="categoryTrack">${categoryTabsHtml}</div>`
+  '<div class="subcat-pills-track" id="subCategoryTrack"><!-- Rendered by prerender / JS --></div>',
+  `<div class="subcat-pills-track" id="subCategoryTrack">${subPillsHtml}</div>`
 );
 
-// Inject prerendered Dishes
 html = html.replace(
   '<div class="dishes-container" id="dishesGrid"></div>',
   `<div class="dishes-container" id="dishesGrid">${dishesGridHtml}</div>`
 );
 
-// Ensure video preload is none for rapid mobile page paint
-html = html.replace(/preload="auto"/g, 'preload="none"');
-
-// Pre-populate categories, allDishes, and action buttons for instant 0ms client-side responsiveness
 html = html.replace('let allDishes = [];', () => 'let allDishes = ' + JSON.stringify(dishes) + ';');
-html = html.replace(/let categories = \[\s*\{\s*id:\s*'All'[\s\S]*?\}\s*\];/, () => 'let categories = ' + JSON.stringify(catTabList) + ';');
+html = html.replace('let categories = [];', () => 'let categories = ' + JSON.stringify(normalizedCats) + ';');
 if (menuData.buttons && Array.isArray(menuData.buttons)) {
   html = html.replace(/let menuActionButtons = \[\s*\{[\s\S]*?\}\s*\];/, () => 'let menuActionButtons = ' + JSON.stringify(menuData.buttons) + ';');
 }
 
-// Update Showing count in HTML
 html = html.replace(
   /Showing <strong>\d+<\/strong> items/,
-  `Showing <strong>${dishes.length}</strong> items`
+  `Showing <strong>${initialGroupCount || dishes.length}</strong> items`
 );
 
 fs.writeFileSync(menuIndexPath, html, 'utf8');

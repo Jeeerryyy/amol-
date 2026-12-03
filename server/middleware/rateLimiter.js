@@ -2,12 +2,23 @@ import { query } from '../db/connection.js';
 import { env } from '../config/env.js';
 import { MAX_LOGIN_ATTEMPTS, LOCKOUT_WINDOW_MS, RATE_LIMITS } from '../config/constants.js';
 
-// Fallback in-memory map in case DB is temporarily unreachable or for high throughput
+// Bounded in-memory rate-limit maps (prevent unbounded heap growth under long traffic)
+const MAX_TRACKED_KEYS = 5000;
 const memoryLoginFailures = new Map();
 const memoryAiHits = new Map();
 const memoryQrHits = new Map();
 const memoryContactHits = new Map();
 const memoryDownloadHits = new Map();
+
+function boundedSet(map, key, value) {
+  if (!map.has(key) && map.size >= MAX_TRACKED_KEYS) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey !== undefined) {
+      map.delete(oldestKey);
+    }
+  }
+  map.set(key, value);
+}
 
 /**
  * Check if a login attempt is allowed based on IP and email.
@@ -78,7 +89,7 @@ export async function recordLoginFailure(ip, email) {
       console.warn(`[Security] Login lockout triggered for IP: ${ip}, Email: ${cleanEmail}`);
     }
   }
-  memoryLoginFailures.set(key, memRecord);
+  boundedSet(memoryLoginFailures, key, memRecord);
 
   // DB update
   try {
@@ -128,7 +139,7 @@ export function checkAiRateLimit(ip) {
 
   if (!record) {
     record = { minuteHits: [], dayHits: [] };
-    memoryAiHits.set(ip, record);
+    boundedSet(memoryAiHits, ip, record);
   }
 
   const oneMinAgo = now - 60 * 1000;
@@ -163,7 +174,7 @@ export function checkQrRateLimit(ip) {
   }
 
   hits.push(now);
-  memoryQrHits.set(ip, hits);
+  boundedSet(memoryQrHits, ip, hits);
   return true;
 }
 
@@ -181,7 +192,7 @@ export function checkContactRateLimit(ip) {
   }
 
   hits.push(now);
-  memoryContactHits.set(ip, hits);
+  boundedSet(memoryContactHits, ip, hits);
   return true;
 }
 
@@ -198,7 +209,7 @@ export function checkDownloadRateLimit(ip) {
   }
 
   hits.push(now);
-  memoryDownloadHits.set(ip, hits);
+  boundedSet(memoryDownloadHits, ip, hits);
   return true;
 }
 

@@ -15,26 +15,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=Questrial:wght@400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&family=Questrial:wght@400&display=swap"
     rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Questrial:wght@400&display=swap');
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
     :root {
-      --color-cream-bg: #FAF4EC;
-      --color-cream-card: #FAF4EC;
-      --color-accent-orange: #C04A0C;
-      --color-accent-orange-hover: #A33C08;
+      --color-cream-bg: #FAF2E7;
+      --color-cream-card: #FFFFFF;
+      --color-tab-surface: #FAF5EE;
+      --color-accent-orange: #C84B14;
+      --color-accent-orange-hover: #AD3E0E;
+      --color-accent-sienna: #9A3B12;
+      --color-amber-pill: #F4CD73;
+      --color-amber-price-bg: #FCE3AD;
+      --color-gold-wave: #F3B73C;
       --color-text-dark: #2B170B;
+      --color-text-espresso: #3B1E10;
       --color-text-muted: #6B5545;
-      --color-border: #E8DACB;
-      --color-footer-bar: #351C12;
+      --color-border: #E5D6C5;
+      --color-footer-bar: #2B170B;
+      --font-display: 'Oswald', sans-serif;
       --font-heading: 'Questrial', sans-serif;
-      --font-serif: 'Questrial', sans-serif;
       --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --fw-normal: 400;
+      --fw-heading: 500;
+      --fw-ui: 600;
+      --type-section-size: clamp(22px, 2.2vw, 28px);
+      --type-card-title-size: 13.5px;
+      --type-body-size: 16px;
+      --type-body-sm-size: 15px;
+      --type-btn-card-size: 14px;
+      --type-caption-size: 12px;
       --radius-pill: 9999px;
-      --radius-lg: 20px;
+      --radius-lg: 18px;
     }
 
     .sr-only {
@@ -60,14 +72,25 @@
     }
 
     body {
+      position: relative;
       background-color: var(--color-cream-bg);
-      background-image: radial-gradient(rgba(107, 85, 69, 0.045) 1px, transparent 1px);
-      background-size: 24px 24px;
       color: var(--color-text-dark);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      padding: 12px 0 80px 0;
+      padding: 12px 0 48px 0;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Top Corner Organic Wave */
+    .menu-bg-wave-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 168px;
+      height: 74px;
+      pointer-events: none;
+      z-index: 0;
     }
 
     button,
@@ -81,7 +104,9 @@
     h4,
     h5,
     h6 {
-      font-family: var(--font-heading);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-style: normal;
       color: var(--color-text-dark);
     }
 
@@ -96,7 +121,6 @@
     small,
     .dish-card-desc,
     .modal-dish-desc,
-    .category-group-badge,
     .search-input {
       font-family: var(--font-sans);
     }
@@ -108,10 +132,12 @@
     }
 
     .menu-container {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      max-width: 1200px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 18px;
     }
 
     /* TOP BAR ACTIONS */
@@ -119,7 +145,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       margin-bottom: 12px;
     }
 
@@ -127,43 +153,43 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       height: 40px;
-      padding: 0 20px;
+      padding: 0 18px;
       border-radius: var(--radius-pill);
       font-size: 13.5px;
       font-weight: 600;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn-review-us {
-      background-color: var(--color-text-dark);
-      color: #FAF4EC;
-      border: 1px solid var(--color-text-dark);
-      box-shadow: 0 2px 8px rgba(43, 23, 11, 0.15);
+      background-color: var(--color-accent-orange);
+      color: #FFFFFF;
+      border: 1px solid var(--color-accent-orange);
+      box-shadow: 0 3px 10px rgba(200, 75, 20, 0.22);
     }
 
     .btn-review-us:hover {
-      background-color: var(--color-accent-orange);
-      border-color: var(--color-accent-orange);
-      color: #ffffff;
+      background-color: var(--color-accent-orange-hover);
+      border-color: var(--color-accent-orange-hover);
+      transform: translateY(-1px);
     }
 
     .btn-back-website {
-      background-color: var(--color-cream-card);
-      color: var(--color-text-dark);
-      border: 1.5px solid var(--color-border);
-      box-shadow: 0 1px 4px rgba(43, 23, 11, 0.04);
+      background-color: #FFFFFF;
+      color: var(--color-text-espresso);
+      border: 1.5px solid #DECBB8;
+      box-shadow: 0 1px 4px rgba(43, 23, 11, 0.05);
     }
 
     .btn-back-website:hover {
-      background-color: #F1E3D3;
-      border-color: var(--color-text-dark);
-      color: var(--color-text-dark);
+      background-color: #F6ECE0;
+      border-color: var(--color-text-espresso);
     }
 
-    /* HERO VIDEO SECTION (1/2 Screen Height, Full Visibility, Top Buttons & Categories Visible) */
+    /* HERO VIDEO PLAYER CARD */
     .menu-hero-video-section {
       width: 100%;
       margin-bottom: 14px;
@@ -172,14 +198,13 @@
     .hero-video-wrapper {
       position: relative;
       width: 100%;
-      height: 50vh;
-      min-height: 300px;
-      max-height: 540px;
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
       border-radius: var(--radius-lg);
       overflow: hidden;
-      background-color: #1a0d06;
-      box-shadow: 0 4px 18px rgba(43, 23, 11, 0.08);
-      border: 1px solid rgba(232, 218, 203, 0.7);
+      background-color: #1A0D06;
+      box-shadow: 0 8px 24px rgba(200, 75, 20, 0.16);
+      border: 3px solid var(--color-accent-orange);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -193,144 +218,233 @@
       display: block;
     }
 
-    /* Sticky Category & Search Navigation Bar */
+    .hero-video-corner-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 4;
+    }
+
+    .hero-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(20, 12, 8, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      flex-shrink: 0;
+      opacity: 0.95;
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .hero-ctrl-btn:hover {
+      opacity: 1;
+      background: var(--color-accent-orange);
+      border-color: var(--color-accent-orange);
+      transform: scale(1.06);
+    }
+
+    /* STICKY CATEGORY & SEARCH CONTROLS */
     .menu-sticky-control-bar {
       position: -webkit-sticky;
       position: sticky;
       top: 0;
       z-index: 100;
-      background-color: var(--color-cream-bg);
-      padding: 8px 0 14px 0;
-      margin: 0 0 18px 0;
-      border-bottom: 1px solid rgba(232, 218, 203, 0.85);
+      background-color: rgba(250, 242, 231, 0.97);
+      backdrop-filter: blur(8px);
+      padding: 8px 0 12px 0;
+      margin: 0 0 14px 0;
     }
 
-    .menu-category-nav {
-      margin-bottom: 12px;
-      overflow-x: auto;
-      padding: 2px 2px 4px 2px;
-      scrollbar-width: none;
+    /* TIER 1: 4 MAIN CATEGORIES */
+    .menu-main-category-nav {
+      margin-bottom: 10px;
     }
 
-    .menu-category-nav::-webkit-scrollbar {
-      display: none;
+    .main-category-tabs-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(84px, 108px));
+      justify-content: center;
+      gap: 10px;
     }
 
-    .category-tabs-track {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: nowrap;
-    }
-
-    .category-tab-wrapper {
+    .main-cat-wrapper {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
+      gap: 5px;
+      min-width: 0;
     }
 
-    /* Card-style Category Button */
-    .category-tab-btn {
+    .main-cat-btn {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 6px;
+      border-radius: 15px;
+      background-color: var(--color-tab-surface);
+      border: 1px solid #EAE0D3;
+      color: var(--color-text-espresso);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 96px;
-      height: 74px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background-color: var(--color-cream-card);
-      border: 1.5px solid var(--color-border);
-      color: var(--color-text-dark);
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(43, 23, 11, 0.04);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(43, 23, 11, 0.04);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
       user-select: none;
     }
 
-    .category-tab-btn:hover {
-      background-color: #F8EFE4;
+    .main-cat-btn:hover {
       border-color: var(--color-accent-orange);
+      background-color: #FFFFFF;
     }
 
-    .category-tab-btn.active {
-      background-color: var(--color-text-dark);
-      border-color: var(--color-text-dark);
+    .main-cat-btn.active {
+      background-color: var(--color-accent-orange);
+      border-color: var(--color-accent-orange);
       color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(43, 23, 11, 0.16);
+      box-shadow: 0 4px 12px rgba(200, 75, 20, 0.28);
     }
 
-    .category-icon-box {
+    .main-cat-icon {
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      color: inherit;
+    }
+
+    .main-cat-icon svg {
       width: 32px;
       height: 32px;
-      margin-bottom: 4px;
+      display: block;
     }
 
-    .tab-label {
+    .main-cat-label {
+      font-family: var(--font-display);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.08;
       text-align: center;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
     }
 
-    .tab-active-indicator {
+    .main-cat-indicator {
       width: 34px;
-      height: 3px;
-      background-color: var(--color-accent-orange);
-      border-radius: 2px;
+      height: 3.5px;
+      border-radius: 99px;
+      background-color: transparent;
+      transition: background-color 0.16s ease;
     }
 
-    /* SEARCH BAR & ITEM COUNT */
+    .main-cat-wrapper.active .main-cat-indicator {
+      background-color: var(--color-accent-orange);
+    }
+
+    /* TIER 2: SUB-CATEGORY PILLS */
+    .menu-subcat-nav {
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 0;
+    }
+
+    .menu-subcat-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subcat-pills-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .subcat-pill-btn {
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background-color: #FFFFFF;
+      border: 1px solid #E5D6C5;
+      color: var(--color-text-espresso);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(43, 23, 11, 0.03);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .subcat-pill-btn:hover {
+      border-color: var(--color-text-espresso);
+    }
+
+    .subcat-pill-btn.active {
+      background-color: var(--color-text-espresso);
+      border-color: var(--color-text-espresso);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(59, 30, 16, 0.22);
+    }
+
+    /* TIER 3: SEARCH BAR & COUNT */
     .menu-search-section {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      width: 100%;
     }
 
     .search-input-wrap {
       position: relative;
       flex: 1;
-      max-width: 520px;
+      min-width: 0;
     }
 
     .search-icon {
       position: absolute;
-      left: 16px;
+      left: 15px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--color-text-muted);
+      color: #6B5545;
       pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      height: 42px;
-      padding: 0 40px 0 44px;
+      height: 40px;
+      padding: 0 36px 0 42px;
       background-color: #FFFFFF;
-      border: 1.5px solid var(--color-border);
+      border: 1px solid #E2D3C2;
       border-radius: var(--radius-pill);
       font-size: 13.5px;
       color: var(--color-text-dark);
-      box-shadow: 0 1px 4px rgba(43, 23, 11, 0.03);
+      box-shadow: 0 1px 3px rgba(43, 23, 11, 0.03);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .search-input:focus {
       outline: none;
       border-color: var(--color-accent-orange);
-      box-shadow: 0 0 0 3px rgba(192, 74, 12, 0.12);
+      box-shadow: 0 0 0 3px rgba(200, 75, 20, 0.12);
     }
 
     .search-clear-btn {
       position: absolute;
-      right: 14px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       width: 22px;
@@ -338,23 +452,28 @@
       border-radius: 50%;
       background-color: var(--color-border);
       color: var(--color-text-dark);
-      font-size: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+    }
+
+    .search-results-divider {
+      width: 1px;
+      height: 20px;
+      background-color: #D9C6B3;
+      flex-shrink: 0;
     }
 
     .menu-results-count {
-      font-size: 14px;
-      color: var(--color-text-muted);
+      font-size: 13px;
+      color: var(--color-text-espresso);
       white-space: nowrap;
-      font-family: var(--font-sans);
+      flex-shrink: 0;
+      font-weight: 500;
     }
 
     .menu-results-count strong {
-      color: var(--color-text-dark);
-      font-size: 15px;
+      color: var(--color-accent-orange);
       font-weight: 700;
     }
 
@@ -364,111 +483,116 @@
     }
 
     .category-group-block {
-      margin-bottom: 36px;
+      margin-bottom: 28px;
+    }
+
+    .category-group-block.ssr-hidden-group {
+      display: none;
     }
 
     .category-group-block:last-child {
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .category-group-header {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(232, 218, 203, 0.7);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .category-group-heading,
     .category-group-title {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--color-text-dark);
-      letter-spacing: 0.01em;
+      font-family: var(--font-display);
+      font-size: var(--type-section-size);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      color: var(--color-accent-sienna);
       margin: 0;
     }
 
-    .category-group-badge {
-      font-family: var(--font-sans);
+    .category-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-amber-pill);
+      color: #54310A;
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--color-text-muted);
-      background-color: rgba(43, 23, 11, 0.06);
-      padding: 3px 10px;
-      border-radius: 9999px;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
-    /* DISH CARDS GRID (4 Columns on Desktop) */
+    /* DISH CARDS GRID (5 cols desktop, 4 tablet, exact 3 cols mobile) */
     .dishes-cards-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
       width: 100%;
     }
 
     .menu-dish-card {
       background-color: var(--color-cream-card);
       border-radius: 14px;
-      border: 1px solid rgba(43, 23, 11, 0.08);
-      padding: 12px;
-      box-shadow: 0 1px 3px rgba(43, 23, 11, 0.03), 0 4px 10px rgba(43, 23, 11, 0.02);
+      border: 1px solid #EFE2D2;
+      padding: 7px;
+      box-shadow: 0 2px 8px rgba(43, 23, 11, 0.05);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      min-width: 0;
     }
 
     .menu-dish-card:hover {
-      border-color: rgba(192, 74, 12, 0.35);
-      box-shadow: 0 2px 8px rgba(43, 23, 11, 0.06);
-    }
-
-    .menu-dish-card:active {
-      background-color: #F5EAE0;
+      border-color: rgba(200, 75, 20, 0.45);
+      box-shadow: 0 4px 12px rgba(43, 23, 11, 0.1);
+      transform: translateY(-1px);
     }
 
     .dish-card-image-box {
       position: relative;
       width: 100%;
+      aspect-ratio: 1 / 0.88;
       border-radius: 10px;
       overflow: hidden;
       background-color: #F8EFE4;
-      border: 1px solid rgba(232, 218, 203, 0.6);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 10px;
+      margin-bottom: 7px;
     }
 
     .dish-card-img {
-      width: auto;
-      max-width: 100%;
-      height: auto;
-      max-height: 280px;
-      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
 
     .dish-card-fullscreen-btn {
       position: absolute;
-      bottom: 8px;
-      right: 8px;
-      width: 30px;
-      height: 30px;
+      bottom: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
       border-radius: 9999px;
-      border: 1px solid rgba(43, 23, 11, 0.16);
-      background: rgba(250, 244, 236, 0.9);
+      border: 1px solid rgba(43, 23, 11, 0.12);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--color-text-dark);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 4;
-      box-shadow: 0 2px 8px rgba(43, 23, 11, 0.16);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
       transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -479,55 +603,71 @@
       transform: scale(1.06);
     }
 
-    .dish-tag-badge {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background-color: #E8F5E9;
-      color: #2E7D32;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(46, 125, 50, 0.2);
-      z-index: 2;
-      box-shadow: 0 1px 4px rgba(43, 23, 11, 0.08);
-    }
-
     .dish-card-body {
       display: flex;
       flex-direction: column;
       flex: 1;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 2px 2px 0 2px;
+      gap: 7px;
+      padding: 1px 2px 1px;
     }
 
     .dish-card-title {
-      font-family: var(--font-heading);
-      font-size: 14.5px;
-      font-weight: 700;
+      font-family: var(--font-sans);
+      font-size: var(--type-card-title-size);
+      font-weight: 600;
+      font-style: normal;
+      letter-spacing: -0.01em;
       color: var(--color-text-dark);
       margin: 0;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      min-height: 38px;
+      line-height: 1.26;
+      display: flex;
+      align-items: flex-start;
+      gap: 4.5px;
+      min-height: 32px;
+      word-break: break-word;
     }
 
-    .dish-orange-bar {
-      display: none !important;
+    .dish-title-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dish-veg-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 11px;
+      height: 11px;
+      border: 1.3px solid #1F8B3C;
+      border-radius: 2.5px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .dish-veg-symbol-dot {
+      width: 5px;
+      height: 5px;
+      background-color: #1F8B3C;
+      border-radius: 50%;
     }
 
     .dish-card-price {
-      font-size: 16px;
-      font-weight: 700;
+      background-color: var(--color-amber-price-bg);
       color: var(--color-accent-orange);
-      letter-spacing: -0.01em;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.2;
       margin-top: auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* DISH DETAIL MODAL */
@@ -553,7 +693,7 @@
       width: 100%;
       max-width: 820px;
       max-height: calc(100vh - 40px);
-      background-color: var(--color-cream-card);
+      background-color: #FAF4EC;
       border-radius: 20px;
       border: 1px solid var(--color-border);
       box-shadow: 0 12px 36px rgba(43, 23, 11, 0.16);
@@ -574,7 +714,7 @@
       align-items: center;
       justify-content: center;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 500;
       cursor: pointer;
       z-index: 10;
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -643,7 +783,7 @@
 
     .modal-thumb-btn.active {
       border-color: var(--color-accent-orange);
-      box-shadow: 0 0 0 2px rgba(192, 74, 12, 0.25);
+      box-shadow: 0 0 0 2px rgba(200, 75, 20, 0.25);
     }
 
     .modal-thumb-img {
@@ -657,8 +797,9 @@
 
     .modal-fullscreen-btn {
       position: absolute;
-      top: 10px;
+      bottom: 10px;
       right: 10px;
+      top: auto;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -668,7 +809,7 @@
       background: rgba(250, 244, 236, 0.92);
       color: var(--color-text-dark);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       z-index: 5;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
@@ -717,13 +858,14 @@
     }
 
     .fs-viewer-title {
-      font-family: var(--font-serif);
-      font-size: 18px;
-      font-weight: 700;
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 500;
       margin: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      color: #FAF4EC;
     }
 
     .fs-viewer-controls {
@@ -735,7 +877,7 @@
 
     .fs-viewer-counter {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: rgba(250, 244, 236, 0.85);
     }
 
@@ -750,7 +892,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
     .fs-viewer-close:hover {
@@ -799,11 +940,6 @@
       display: inline-flex;
     }
 
-    .fs-nav-btn:hover {
-      background: var(--color-accent-orange);
-      border-color: var(--color-accent-orange);
-    }
-
     .fs-nav-prev {
       left: 16px;
     }
@@ -813,32 +949,25 @@
     }
 
     .modal-dish-title {
-      font-family: var(--font-serif);
-      font-size: 26px;
-      font-weight: 700;
+      font-family: var(--font-heading);
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
       color: var(--color-text-dark);
-      margin: 0 0 4px 0;
-      line-height: 1.25;
+      margin: 0 0 6px 0;
+      line-height: 1.15;
     }
 
     .modal-dish-price {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--color-text-dark);
-      margin-bottom: 8px;
-    }
-
-    .modal-orange-bar {
-      width: 36px;
-      height: 3px;
-      background-color: var(--color-accent-orange);
-      border-radius: 2px;
-      margin-bottom: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-accent-orange);
+      margin-bottom: 12px;
     }
 
     .modal-dish-description {
-      font-size: 14px;
-      line-height: 1.6;
+      font-size: 14.5px;
+      line-height: 1.55;
       color: var(--color-text-muted);
       margin-bottom: 18px;
     }
@@ -857,7 +986,7 @@
 
     .modal-attributes-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 20px;
@@ -881,19 +1010,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 1px 4px rgba(43, 23, 11, 0.04);
     }
 
     .attr-label {
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
       color: var(--color-text-dark);
     }
 
-    /* ==========================================================================
-       UIVERSE.IO MUBASHIR222 CUSTOMIZABLE ACTION BUTTONS
-       ========================================================================== */
     .modal-actions-row {
       display: flex;
       flex-direction: column;
@@ -915,31 +1039,17 @@
       min-height: 44px;
       padding: 10px 24px;
       overflow: hidden;
-      letter-spacing: -0.02em;
       color: #FFFFFF !important;
       background-color: var(--btn-base-bg, #1F2937);
       border-radius: 8px;
-      /* Uiverse.io Mubashir222 rounded-md */
       border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
       text-decoration: none;
       font-family: var(--font-sans);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
       transition: transform 0.25s ease, box-shadow 0.25s ease;
-      user-select: none;
-      box-sizing: border-box;
-      text-align: center;
-    }
-
-    .uiverse-menu-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-    }
-
-    .uiverse-menu-btn:active {
-      transform: translateY(0);
     }
 
     .uiverse-menu-btn .btn-hover-circle {
@@ -953,9 +1063,15 @@
       z-index: 1;
     }
 
-    .uiverse-menu-btn:hover .btn-hover-circle {
-      width: 260px;
-      height: 260px;
+    @media (hover: hover) and (pointer: fine) {
+      .uiverse-menu-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .uiverse-menu-btn:hover .btn-hover-circle {
+        width: 260px;
+        height: 260px;
+      }
     }
 
     .uiverse-menu-btn .btn-svg-corner-bl {
@@ -988,11 +1104,7 @@
     .uiverse-menu-btn .btn-inner-gloss {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      margin-top: -4px;
       border-radius: 8px;
-      /* Uiverse.io Mubashir222 rounded-md */
       opacity: 0.28;
       background: linear-gradient(to bottom, transparent, transparent, rgba(229, 231, 235, 0.35));
       pointer-events: none;
@@ -1010,16 +1122,13 @@
     }
 
     .uiverse-menu-btn .btn-icon-svg {
-
       width: 18px;
       height: 18px;
       flex-shrink: 0;
       display: block;
-
       fill: currentColor;
     }
 
-    /* SOLD OUT & BADGES STYLING */
     .menu-dish-card.sold-out {
       opacity: 0.65;
       filter: grayscale(0.45);
@@ -1027,50 +1136,17 @@
 
     .dish-soldout-badge {
       position: absolute;
-      bottom: 8px;
-      left: 8px;
+      bottom: 6px;
+      left: 6px;
       background: rgba(43, 23, 11, 0.88);
       color: #FAF4EC;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 8px;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
       border-radius: 4px;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       z-index: 3;
-    }
-
-    .dish-badge-pill {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: var(--color-accent-orange);
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      z-index: 3;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-    }
-
-    .dish-veg-symbol {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 13px;
-      height: 13px;
-      border: 1.5px solid #2E7D32;
-      border-radius: 3px;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    .dish-veg-symbol-dot {
-      width: 6px;
-      height: 6px;
-      background-color: #2E7D32;
-      border-radius: 50%;
     }
 
     .dish-variants-row {
@@ -1084,12 +1160,11 @@
       padding: 6px 12px;
       border: 1.5px solid var(--color-border);
       border-radius: 8px;
-      background: var(--color-cream-card);
+      background: #FAF4EC;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--color-text-dark);
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .variant-select-btn.active {
@@ -1098,7 +1173,6 @@
       color: #FFFFFF;
     }
 
-    /* TOAST */
     .menu-toast-banner {
       position: fixed;
       bottom: 24px;
@@ -1110,7 +1184,7 @@
       padding: 12px 24px;
       border-radius: var(--radius-pill);
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 500;
       box-shadow: 0 10px 30px rgba(53, 28, 18, 0.35);
       z-index: 2000;
       display: none;
@@ -1120,380 +1194,223 @@
       display: block;
     }
 
-    /* ==========================================================================
-       DEDICATED 4-GRID MOBILE VIEW (<= 900px)
-       Maintains 4-column dish grid on all phones while ensuring big, readable fonts & UI
-       ========================================================================== */
-    @media (max-width: 900px) {
+    /* TABLET (641px - 1023px): 4 Columns */
+    @media (max-width: 1023px) {
+      .dishes-cards-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    /* MOBILE (<= 640px): Exact 1:1 Reference Layout & 3-Column Card Grid */
+    @media (max-width: 640px) {
       body {
-        padding: 8px 0 60px 0;
+        padding: 10px 0 36px 0;
+      }
+
+      .menu-bg-wave-top {
+        width: 112px;
+        height: 48px;
       }
 
       .menu-container {
-        padding: 0 6px !important;
+        padding: 0 10px;
       }
 
-      /* Top Bar */
       .menu-top-bar {
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        gap: 8px !important;
-        margin-bottom: 10px !important;
+        margin-bottom: 10px;
       }
 
       .menu-top-btn {
-        height: 36px !important;
-        padding: 6px 12px !important;
-        font-size: 12px !important;
-        font-weight: 600 !important;
-        border-radius: var(--radius-pill) !important;
-        gap: 6px !important;
-      }
-
-      .menu-top-btn svg {
-        width: 15px !important;
-        height: 15px !important;
-      }
-
-      /* Hero Video - 16:9 cinematic widescreen, properly proportioned */
-      .menu-hero-video-section {
-        margin-bottom: 12px !important;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 12.5px;
+        gap: 5px;
       }
 
       .hero-video-wrapper {
-        border-radius: 12px !important;
-        aspect-ratio: 16 / 9 !important;
-        max-height: 210px !important;
-        min-height: auto !important;
-        height: auto !important;
+        border-radius: 16px;
+        max-height: 220px;
+        border-width: 2.5px;
       }
 
-      /* Sticky Control Bar */
+      .hero-video-corner-controls {
+        right: 8px;
+        bottom: 8px;
+        gap: 6px;
+      }
+
+      .hero-ctrl-btn {
+        width: 30px;
+        height: 30px;
+      }
+
       .menu-sticky-control-bar {
-        padding: 6px 0 10px 0 !important;
-        margin-bottom: 10px !important;
+        padding: 6px 0 10px 0;
+        margin-bottom: 10px;
       }
 
-      .menu-category-nav {
-        margin-bottom: 8px !important;
+      .main-category-tabs-track {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
       }
 
-      .category-tabs-track {
-        display: flex !important;
-        gap: 6px !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
-        padding-bottom: 3px !important;
+      .main-cat-btn {
+        min-height: 70px;
+        padding: 6px 2px;
+        border-radius: 12px;
+        gap: 4px;
       }
 
-      .category-tabs-track::-webkit-scrollbar {
-        display: none !important;
+      .main-cat-icon {
+        width: 26px;
+        height: 26px;
       }
 
-      .category-tab-btn {
-        min-width: 70px !important;
-        height: 62px !important;
-        padding: 6px !important;
-        border-radius: 12px !important;
-        gap: 3px !important;
+      .main-cat-icon svg {
+        width: 25px;
+        height: 25px;
       }
 
-      .category-icon-box {
-        width: 28px !important;
-        height: 28px !important;
+      .main-cat-label {
+        font-size: 10.5px;
+        letter-spacing: 0.015em;
+        line-height: 1.05;
       }
 
-      .category-icon-box svg {
-        width: 24px !important;
-        height: 24px !important;
+      .subcat-pills-track {
+        justify-content: flex-start;
+        gap: 6px;
       }
 
-      .tab-label {
-        font-size: 11px !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.01em !important;
+      .subcat-pill-btn {
+        padding: 6px 13px;
+        font-size: 11.5px;
       }
 
-      .tab-active-indicator {
-        width: 22px !important;
-        height: 2.5px !important;
-      }
-
-      /* Search Section */
       .menu-search-section {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        gap: 8px !important;
-      }
-
-      .search-input-wrap {
-        flex: 1 !important;
-        max-width: none !important;
+        gap: 8px;
       }
 
       .search-input {
-        height: 38px !important;
-        font-size: 13px !important;
-        padding: 0 10px 0 34px !important;
-        border-radius: 10px !important;
+        height: 36px;
+        padding: 0 32px 0 36px;
+        font-size: 12.5px;
       }
 
       .search-icon {
-        left: 10px !important;
-        width: 15px !important;
-        height: 15px !important;
+        left: 12px;
+        width: 15px;
+        height: 15px;
       }
 
       .menu-results-count {
-        font-size: 11px !important;
-        white-space: nowrap !important;
-        font-weight: 600 !important;
+        font-size: 11.5px;
       }
 
-      /* Category Group Header */
       .category-group-header {
-        margin: 14px 0 8px 0 !important;
-        padding-bottom: 6px !important;
+        margin-bottom: 10px;
+        gap: 8px;
       }
 
+      .category-group-heading,
       .category-group-title {
-        font-size: 16px !important;
+        font-size: 21px;
       }
 
-      .category-group-badge {
-        font-size: 10.5px !important;
-        padding: 2px 7px !important;
+      .category-count-pill {
+        font-size: 10.5px;
+        padding: 2.5px 8px;
       }
 
-      /* 3-GRID DISHES LAYOUT - STRICT 3 COLUMNS ON ALL PHONES */
+      /* Exact 3-Column Card Grid matching reference image */
       .dishes-cards-grid {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 8px !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
       }
 
       .menu-dish-card {
-        padding: 8px 6px !important;
-        border-radius: 12px !important;
-        border: 1px solid rgba(43, 23, 11, 0.08) !important;
-        background: var(--color-cream-card) !important;
-        box-shadow: 0 1px 3px rgba(43, 23, 11, 0.04) !important;
-        cursor: pointer !important;
-        display: flex !important;
-        flex-direction: column !important;
-        min-width: 0 !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-        transition: background-color 0.15s ease, border-color 0.15s ease !important;
-      }
-
-      .menu-dish-card:active {
-        background: #F5EAE0 !important;
+        padding: 5px;
+        border-radius: 12px;
       }
 
       .dish-card-image-box {
-        width: 100% !important;
-        border-radius: 8px !important;
-        overflow: hidden !important;
-        margin-bottom: 6px !important;
-        background-color: #F8EFE4 !important;
-        border: 1px solid rgba(232, 218, 203, 0.6) !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        position: relative !important;
-      }
-
-      .dish-card-img {
-        width: auto !important;
-        max-width: 100% !important;
-        height: auto !important;
-        max-height: 180px !important;
-        object-fit: contain !important;
-        display: block !important;
+        aspect-ratio: 1 / 0.88;
+        border-radius: 9px;
+        margin-bottom: 5px;
       }
 
       .dish-card-fullscreen-btn {
-        width: 24px !important;
-        height: 24px !important;
-        bottom: 4px !important;
-        right: 4px !important;
-        border-radius: 6px !important;
+        width: 21px;
+        height: 21px;
+        bottom: 4px;
+        right: 4px;
       }
 
       .dish-card-fullscreen-btn svg {
-        width: 12px !important;
-        height: 12px !important;
-      }
-
-      .modal-fullscreen-btn {
-        width: auto !important;
-        min-width: 28px !important;
-        height: 28px !important;
-        padding: 0 8px !important;
-        bottom: 6px !important;
-        right: 6px !important;
-        font-size: 11px !important;
-      }
-
-      .modal-fullscreen-btn svg {
-        width: 13px !important;
-        height: 13px !important;
-      }
-
-      .fs-viewer-stage {
-        padding: 12px 12px 72px !important;
-      }
-
-      .fs-nav-btn {
-        top: auto !important;
-        bottom: 18px !important;
-        transform: none !important;
-        width: 40px !important;
-        height: 40px !important;
-      }
-
-      .fs-nav-prev {
-        left: 20px !important;
-      }
-
-      .fs-nav-next {
-        right: 20px !important;
-      }
-
-      .dish-badge-pill,
-      .dish-tag-badge {
-        position: absolute !important;
-        top: 3px !important;
-        left: 3px !important;
-        font-size: 7.5px !important;
-        font-weight: 700 !important;
-        padding: 1.5px 4px !important;
-        border-radius: 4px !important;
-        z-index: 2 !important;
+        width: 11px;
+        height: 11px;
       }
 
       .dish-card-body {
-        display: flex !important;
-        flex-direction: column !important;
-        padding: 1px 2px !important;
-        min-width: 0 !important;
-        width: 100% !important;
-        flex: 1 !important;
-        justify-content: space-between !important;
+        gap: 5px;
       }
 
       .dish-card-title {
-        font-size: 11.5px !important;
-        font-weight: 700 !important;
-        line-height: 1.25 !important;
-        color: var(--color-text-dark) !important;
-        margin: 0 0 3px 0 !important;
-        display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        line-clamp: 2 !important;
-        -webkit-box-orient: vertical !important;
-        overflow: hidden !important;
-        min-height: 29px !important;
-        word-break: break-word !important;
-        min-width: 0 !important;
-        width: 100% !important;
+        font-size: 10.5px;
+        line-height: 1.22;
+        gap: 3.5px;
+        min-height: 26px;
       }
 
       .dish-veg-symbol {
-        display: inline-block !important;
-        width: 10px !important;
-        height: 10px !important;
-        border: 1.2px solid #2E7D32 !important;
-        border-radius: 2px !important;
-        position: relative !important;
-        margin-right: 3px !important;
-        vertical-align: -1px !important;
-        padding: 1px !important;
+        width: 9.5px;
+        height: 9.5px;
+        margin-top: 1.5px;
       }
 
       .dish-veg-symbol-dot {
-        display: block !important;
-        width: 4px !important;
-        height: 4px !important;
-        background-color: #2E7D32 !important;
-        border-radius: 50% !important;
-        margin: 0 auto !important;
-      }
-
-      .dish-orange-bar {
-        display: none !important;
+        width: 4.5px;
+        height: 4.5px;
       }
 
       .dish-card-price {
-        font-size: 13px !important;
-        font-weight: 700 !important;
-        color: var(--color-accent-orange) !important;
-        line-height: 1.1 !important;
-        white-space: nowrap !important;
-        margin-top: auto !important;
+        font-size: 12px;
+        padding: 4px 6px;
+        border-radius: 6px;
       }
 
-      /* Modal Mobile Responsiveness */
       .dish-modal-container {
-        width: 100% !important;
-        max-height: 92vh !important;
-        border-radius: 18px !important;
-        margin: 8px !important;
+        max-height: 92vh;
+        border-radius: 18px;
+        margin: 8px;
       }
 
       .dish-modal-content-grid {
-        grid-template-columns: 1fr !important;
-        padding: 20px 16px !important;
-        gap: 16px !important;
+        grid-template-columns: 1fr;
+        padding: 20px 16px;
+        gap: 16px;
       }
 
-      .modal-main-img,
-      .modal-dish-img {
-        max-height: 260px !important;
-      }
-
-      .modal-dish-title {
-        font-size: 20px !important;
-      }
-
-      .modal-dish-price {
-        font-size: 20px !important;
-      }
-
-      .modal-actions-row {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-        width: 100% !important;
-        margin-top: 14px !important;
-      }
-
-      .modal-action-btn,
-      .uiverse-menu-btn {
-        width: 100% !important;
-        flex: 1 1 100% !important;
-        min-width: 0 !important;
-        min-height: 46px !important;
-        padding: 12px 18px !important;
-        font-size: 13.5px !important;
-        box-sizing: border-box !important;
+      .modal-main-img {
+        max-height: 260px;
       }
     }
   </style>
 </head>
 
 <body>
+  <!-- Decorative Golden Top-Left Wave -->
+  <svg class="menu-bg-wave-top" viewBox="0 0 180 80" fill="none" aria-hidden="true">
+    <path d="M0 0H170C138 30 92 52 38 66C20 71 8 75 0 78V0Z" fill="#F3B73C" opacity="0.92" />
+  </svg>
+
   <div class="menu-container">
     <!-- TOP BAR -->
     <header class="menu-top-bar">
       <a href="/#/review" target="_blank" rel="noopener noreferrer" class="menu-top-btn btn-review-us">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon
             points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
           </polygon>
@@ -1502,7 +1419,8 @@
       </a>
 
       <a href="/#/" class="menu-top-btn btn-back-website">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
           <polyline points="15 3 21 3 21 9"></polyline>
           <line x1="10" y1="14" x2="21" y2="3"></line>
@@ -1511,65 +1429,87 @@
       </a>
     </header>
 
-    <!-- HERO VIDEO BANNER (Full video, no banners, no cropping, looping) -->
-    <section class="menu-hero-video-section" aria-label="Restaurant Atmosphere">
-      <div class="hero-video-wrapper">
-        <video id="heroVideo" class="hero-video-player" src="./hero-video.mp4" autoplay loop muted playsinline
-          preload="none"></video>
+    <!-- CONTINUOUS LOOP HERO VIDEO PLAYER -->
+    <section class="menu-hero-video-section" aria-label="Amol Veg Resto Kitchen Showcase">
+      <div class="hero-video-wrapper" id="heroVideoWrapper">
+        <video id="heroVideo" class="hero-video-player" src="/hero-video.mp4"
+          poster="/images/hero-storefront.jpg" autoplay muted playsinline loop preload="auto"></video>
+
+        <div class="hero-video-corner-controls">
+          <button type="button" class="hero-ctrl-btn" id="videoMuteBtn" onclick="toggleHeroMute()"
+            aria-label="Toggle sound">
+            <svg id="videoMuteIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="hero-ctrl-btn" id="videoFsBtn" onclick="toggleHeroFullscreen()"
+            aria-label="Fullscreen video">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- STICKY CONTROL BAR (Category Tabs + Search + Count locked at top) -->
-
+    <!-- STICKY CATEGORY, SUB-CATEGORY & SEARCH BAR -->
     <div class="menu-sticky-control-bar">
-      <!-- CATEGORY TABS -->
-      <nav class="menu-category-nav" aria-label="Menu categories">
-        <div class="category-tabs-track" id="categoryTrack">
-          <!-- Rendered by JS -->
-        </div>
+      <!-- TIER 1: 4 MAIN CATEGORIES -->
+      <nav class="menu-main-category-nav" aria-label="Main menu categories">
+        <div class="main-category-tabs-track" id="mainCategoryTrack"><!-- Rendered by prerender / JS --></div>
       </nav>
 
-      <!-- SEARCH BAR & COUNT -->
+      <!-- TIER 2: SUB-CATEGORY PILLS -->
+      <nav class="menu-subcat-nav" aria-label="Sub-categories">
+        <div class="subcat-pills-track" id="subCategoryTrack"><!-- Rendered by prerender / JS --></div>
+      </nav>
+
+      <!-- TIER 3: SEARCH BAR & RESULTS COUNT -->
       <div class="menu-search-section">
         <div class="search-input-wrap">
-          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m21 21l-4.34-4.34" />
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
           </svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="Search"
+          <input type="text" id="searchInput" class="search-input" placeholder="Search for dishes..."
             oninput="handleSearch(this.value)">
           <button type="button" id="searchClearBtn" class="search-clear-btn" onclick="clearSearch()"
-            style="display: none;" aria-label="Clear search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="m15 9l-6 6m0-6l6 6" />
-            </svg></button>
+            style="display: none;" aria-label="Clear search">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-        <div class="menu-results-count" id="resultsCount">
-          Showing <strong>280</strong> items
-        </div>
+        <span class="search-results-divider" aria-hidden="true"></span>
+        <div class="menu-results-count" id="resultsCount">Showing <strong>280</strong> items</div>
       </div>
     </div>
 
-    <!-- DISHES CONTAINER (Grouped by Category under 'All') -->
+    <!-- DISHES CONTAINER -->
     <div class="dishes-container" id="dishesGrid"></div>
   </div>
 
   <!-- DISH DETAIL MODAL -->
   <div class="dish-modal-backdrop" id="dishModal" onclick="closeModal()">
     <div class="dish-modal-container" onclick="event.stopPropagation()">
-      <button type="button" class="modal-close-btn" onclick="closeModal()" aria-label="Close modal"><svg width="18"
-          height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round" aria-hidden="true">
+      <button type="button" class="modal-close-btn" onclick="closeModal()" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 6L6 18M6 6l12 12" />
-        </svg></button>
+        </svg>
+      </button>
       <div class="dish-modal-content-grid">
-        <!-- Left Media -->
         <div class="modal-media-column">
           <div class="modal-main-media-box">
-            <img src="" id="modalMainImg" alt="" class="modal-main-img" style="cursor: zoom-in;"
-              onclick="openCurrentModalFullscreen()" title="Click to view full screen">
+            <img src="/images/dish-placeholder.svg" id="modalMainImg" alt="" class="modal-main-img"
+              style="cursor: zoom-in;" onclick="openCurrentModalFullscreen()" title="Click to view full screen">
             <button type="button" class="modal-fullscreen-btn" id="modalFullscreenBtn"
               onclick="openCurrentModalFullscreen()" aria-label="View image in full screen">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -1581,11 +1521,9 @@
           </div>
           <div class="modal-thumbnails-strip" id="modalThumbStrip"></div>
         </div>
-        <!-- Right Info -->
         <div class="modal-info-column">
           <h2 class="modal-dish-title" id="modalDishTitle"></h2>
           <div class="modal-dish-price" id="modalDishPrice"></div>
-          <div class="modal-orange-bar"></div>
           <p class="modal-dish-description" id="modalDishDesc"></p>
           <div class="modal-divider"></div>
           <div class="modal-attributes-row">
@@ -1593,55 +1531,57 @@
               <span class="attr-icon-circle">
                 <svg stroke="#2E7D32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
                   viewBox="0 0 24 24">
-                  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                    <path
-                      d="M11 20a10 10 0 0 0 10-10a25.9 25.9 0 0 0-1.04-7.281a1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" />
-                    <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" />
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8c0 5.5-4.78 10-10 10" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
                   </g>
                 </svg>
               </span>
-              <span class="attr-label">100% Pure Veg</span>
+              <span class="attr-label">Pure Veg</span>
             </div>
             <div class="modal-attr-item">
               <span class="attr-icon-circle">
-                <svg fill="#D32F2F" aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 256 256" fill="currentColor">
-                  <path
-                    d="M112.24 94.06A8 8 0 0 0 112.03 95.34Q105.79 170.16 44.42 200.84A8 8 0 0 0 46.27 215.81A137.33 137.33 0 0 0 76 219Q124.17 219 161.93 188.58A132.78 132.78 0 0 0 191.59 155.13A121.8 121.8 0 0 0 207.86 113.47Q211.48 95.4 201.69 83.43Q192.34 72 176 72Q172.22 72 168.75 72.05Q172.15 50.96 190.97 43.43A8 8 0 0 0 188.1 28A8 8 0 0 0 185.03 28.57Q156.02 40.18 152.49 72.62A109.3 109.3 0 0 0 139 74.14Q116.13 78.5 112.24 94.06ZM160 90A7.98 7.98 0 0 0 165.17 88.11Q170.16 88 176 88Q184.75 88 189.31 93.57A14.72 14.72 0 0 1 191.83 98.13A108.69 108.69 0 0 1 163 102Q142.6 102 128.89 95.66Q131.93 91.78 142 89.86Q146.85 88.93 155.29 88.47A7.99 7.99 0 0 0 160 90ZM76 203A129.62 129.62 0 0 1 71.99 202.94Q116.54 171.15 126.13 111.87Q141.81 118 163 118A124.66 124.66 0 0 0 191.26 114.78Q183.01 151.04 151.89 176.12Q118.52 203 76 203Z" />
-                </svg>
-              </span>
-              <span class="attr-label" id="modalSpiceLevel">Medium Spicy</span>
-            </div>
-            <div class="modal-attr-item">
-              <span class="attr-icon-circle">
-                <svg stroke="#B85D19" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                <svg stroke="#C04A0C" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
                   viewBox="0 0 24 24">
-                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M10 11v5m4-5v5m-8-3.35c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547a4 4 0 0 1 6.225 0a1.53 1.53 0 0 0 1.367.547a4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM6 16h12" />
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <path
+                      d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589a5 5 0 0 0-9.186 0a4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1ZM6 17h12" />
+                  </g>
                 </svg>
               </span>
-              <span class="attr-label">Fresh Made</span>
+              <span class="attr-label">Fresh Kitchen</span>
+            </div>
+            <div class="modal-attr-item">
+              <span class="attr-icon-circle">
+                <svg stroke="#351C12" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                  viewBox="0 0 24 24">
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 0 6h-1v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-4H6a3 3 0 0 1 0-6h1V6a4 4 0 0 1 5-4Z" />
+                  </g>
+                </svg>
+              </span>
+              <span class="attr-label">Hygienic</span>
             </div>
           </div>
-          <div class="modal-divider"></div>
-          <div class="modal-actions-row" id="modalActionsRow">
-            <!-- Dynamically populated customizable action buttons (WhatsApp, Call Waiter, Zomato, Swiggy, Custom) -->
-          </div>
+
+          <div class="modal-actions-row" id="modalActionsRow"></div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- TOAST -->
+  <div class="menu-toast-banner" id="toastBanner"></div>
+
   <!-- FULL-SCREEN IMAGE VIEWER -->
   <div class="fs-viewer-backdrop" id="fullscreenImgViewer" role="dialog" aria-modal="true"
-    aria-labelledby="fsViewerTitle" onclick="closeFullscreenImage()">
+    aria-label="Full screen dish image viewer" onclick="closeFullscreenImage()">
     <div class="fs-viewer-topbar" onclick="event.stopPropagation()">
       <h3 class="fs-viewer-title" id="fsViewerTitle">Dish Photo</h3>
       <div class="fs-viewer-controls">
         <span class="fs-viewer-counter" id="fsViewerCounter" style="display: none;"></span>
         <button type="button" class="fs-viewer-close" id="fsViewerCloseBtn" onclick="closeFullscreenImage()"
-          aria-label="Close full screen image">
+          aria-label="Close fullscreen viewer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -1657,8 +1597,8 @@
       </svg>
     </button>
     <div class="fs-viewer-stage">
-      <img src="" id="fsViewerImg" class="fs-viewer-img" alt="" onclick="event.stopPropagation()"
-        onerror="this.src='/images/dish-placeholder.svg'">
+      <img src="/images/dish-placeholder.svg" id="fsViewerImg" class="fs-viewer-img" alt=""
+        onclick="event.stopPropagation()" onerror="this.src='/images/dish-placeholder.svg'">
     </div>
     <button type="button" class="fs-nav-btn fs-nav-next" id="fsNextBtn"
       onclick="event.stopPropagation(); stepFullscreenImage(1)" aria-label="Next image">
@@ -1669,12 +1609,11 @@
     </button>
   </div>
 
-  <!-- TOAST -->
-  <div class="menu-toast-banner" id="toastBanner"></div>
-
   <script>
     let allDishes = [];
-    let currentCategory = 'All';
+    let categories = [];
+    let currentMainGroup = 'fast_food';
+    let currentSubCategory = 'All';
     let currentSearch = '';
     let menuActionButtons = [
       { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', url: 'https://wa.me/917249664983', bg_color: '#1E7B46', hover_color: '#ea580c', is_enabled: 1, sort_order: 1 },
@@ -1683,12 +1622,146 @@
       { id: 'btn_swiggy', type: 'swiggy', label: 'Order on Swiggy', url: 'https://www.swiggy.com/restaurants', bg_color: '#FC8019', hover_color: '#D8660C', is_enabled: 1, sort_order: 4 }
     ];
 
+    const MAIN_CATEGORY_DEFS = [
+      {
+        id: 'fast_food',
+        label: 'Fast Food',
+        displayHtml: 'FAST<br>FOOD',
+        subCategories: ['Grill Sandwich', 'Pizza', 'French Fries', 'Burger'],
+        icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`
+      },
+      {
+        id: 'chinese',
+        label: 'Chinese',
+        displayHtml: 'CHINESE',
+        subCategories: ['Chinese', 'Chinese Rice', 'Noodles'],
+        icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 16.5H26.5C26.5 22.2 22.1 26.1 16 26.1C9.9 26.1 5.5 22.2 5.5 16.5Z"/><path d="M11.6 26.1H20.4"/><path d="M8.4 16.5C8.8 13.7 11.4 12.2 14.4 12.2C16.2 12.2 17.7 12.9 18.7 13.9"/><path d="M11.2 15C12.3 14.1 14 14.1 15.3 15"/><path d="M19.4 16.5L25.6 6.8"/><path d="M21.6 16.5L27.6 8.5"/></svg>`
+      },
+      {
+        id: 'main_course',
+        label: 'Main Course',
+        displayHtml: 'MAIN<br>COURSE',
+        subCategories: ['Main Course', 'Punjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti & Naan'],
+        icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`
+      },
+      {
+        id: 'starters',
+        label: 'Starters',
+        displayHtml: 'STARTERS',
+        subCategories: ['Starters', 'Paneer Starters', 'Tandoori Starters', 'Soup'],
+        icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`
+      },
+      {
+        id: 'desserts',
+        label: 'Desserts',
+        displayHtml: 'DESSERTS',
+        subCategories: ['Cold Coffee', 'Milk Shake', 'Brownie', 'Ice Cream & Cold Drinks'],
+        icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 14.2L16.8 6.9C17.8 6.2 19.1 6.3 19.9 7.1L25.8 12.8L6.2 14.2Z"/><path d="M6.2 14.2V23.8C6.2 24.7 6.9 25.4 7.8 25.3L24.6 22.8C25.3 22.7 25.8 22.1 25.8 21.4V12.8"/><path d="M6.2 19Q9.4 17.3 12.6 18.8T19 18T25.8 17.2"/></svg>`
+      }
+    ];
+
+    function slugifyCat(str) {
+      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '-');
+    }
+
+    function resolveMainGroup(subCatName) {
+      const lower = String(subCatName || '').trim().toLowerCase();
+      for (const def of MAIN_CATEGORY_DEFS) {
+        if (def.subCategories.some(sc => sc.toLowerCase() === lower)) {
+          return def.id;
+        }
+      }
+      if (/coffee|shake|brownie|ice cream|drink|dessert|sweet|cake|pastry/.test(lower)) return 'desserts';
+      if (/sandwich|pizza|fries|burger|fast/.test(lower)) return 'fast_food';
+      if (/starter|soup|tikka|kabab/.test(lower)) return 'starters';
+      if (/chinese|noodle|manchurian|schezwan|fried rice/.test(lower)) return 'chinese';
+      return 'main_course';
+    }
+
+    function getSubCategoriesForGroup(groupId) {
+      const rawLabels = categories
+        .map(c => (typeof c === 'string' ? c : (c.name || c.label || c.id)))
+        .filter(lbl => lbl && lbl.toLowerCase() !== 'all');
+      const matched = [];
+      for (const lbl of rawLabels) {
+        if (resolveMainGroup(lbl) === groupId && !matched.includes(lbl)) {
+          matched.push(lbl);
+        }
+      }
+      // Fallback to canonical definition order if categories array hasn't synced
+      if (matched.length === 0) {
+        const def = MAIN_CATEGORY_DEFS.find(g => g.id === groupId);
+        return def ? [...def.subCategories] : [];
+      }
+      return matched;
+    }
+
+    // Continuous Looping Hero Video Controls
+    function ensureHeroVideoPlaying() {
+      const v = document.getElementById('heroVideo');
+      if (!v) return;
+      v.loop = true;
+      v.playsInline = true;
+      if ((v.paused || v.ended) && !document.hidden) {
+        v.play().catch(() => {
+          v.muted = true;
+          v.play().catch(() => {});
+        });
+      }
+    }
+
+    function toggleHeroMute() {
+      const v = document.getElementById('heroVideo');
+      const icon = document.getElementById('videoMuteIcon');
+      if (!v) return;
+      v.muted = !v.muted;
+      ensureHeroVideoPlaying();
+      if (icon) {
+        icon.innerHTML = v.muted
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      }
+    }
+
+    function toggleHeroFullscreen() {
+      const target = document.getElementById('heroVideoWrapper') || document.getElementById('heroVideo');
+      if (!target) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {});
+      } else {
+        document.getElementById('heroVideo')?.webkitEnterFullscreen?.();
+      }
+    }
+
+    (function bindHeroVideoEvents() {
+      const v = document.getElementById('heroVideo');
+      if (!v) return;
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.addEventListener('loadeddata', ensureHeroVideoPlaying);
+      v.addEventListener('canplay', ensureHeroVideoPlaying);
+      v.addEventListener('pause', () => {
+        if (!document.hidden) ensureHeroVideoPlaying();
+      });
+      v.addEventListener('ended', () => {
+        v.currentTime = 0;
+        ensureHeroVideoPlaying();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) ensureHeroVideoPlaying();
+      });
+      ensureHeroVideoPlaying();
+    })();
+
     let isSyncingButtons = false;
     async function syncMenuButtons() {
       if (isSyncingButtons) return;
       isSyncingButtons = true;
       try {
-        const res = await fetch(`/api/public/menu-buttons?_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch('/api/public/menu-buttons');
         if (res.ok) {
           const fresh = await res.json();
           if (Array.isArray(fresh)) {
@@ -1722,34 +1795,6 @@
         return `<svg class="btn-icon-svg" aria-hidden="true" width="18" height="18" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Swiggy</title><path d="M12.034 24c-.376-.411-2.075-2.584-3.95-5.513-.547-.916-.901-1.63-.833-1.814.178-.48 3.355-.743 4.333-.308.298.132.29.307.29.409 0 .44-.022 1.619-.022 1.619a.441.441 0 1 0 .883-.002l-.005-2.939c0-.255-.278-.319-.331-.329-.511-.002-1.548-.006-2.661-.006-2.457 0-3.006.101-3.423-.172-.904-.591-2.383-4.577-2.417-6.819C3.849 4.964 5.723 2.225 8.362.868A8.13 8.13 0 0 1 12.026 0c4.177 0 7.617 3.153 8.075 7.209l.001.011c.084.981-5.321 1.189-6.39.904-.164-.044-.206-.212-.206-.284L13.5 4.996a.442.442 0 0 0-.884.002l.009 3.866a.33.33 0 0 0 .268.32l3.354-.001c1.79 0 2.542.207 3.042.588.333.254.461.739.349 1.37C18.633 16.755 12.273 23.71 12.034 24z"/></svg>`;
       }
       return `<svg class="btn-icon-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 10a4 4 0 0 1-8 0M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></g></svg>`;
-    }
-
-    function getCategoryIcon(catName) {
-      const name = (catName || '').toLowerCase();
-      if (name === 'all') return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 2l-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8m-7 7L3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0l7 7m-19.9-.2l6.4-6.3M19 5l-7 7"/></svg>`;
-      if (name.includes('soup')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 11h16a1 1 0 0 1 1 1v.5c0 1.5-2.517 5.573-4 6.5v1a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1c-1.687-1.054-4-5-4-6.5V12a1 1 0 0 1 1-1m8-7a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2m4-4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2M8 4a2.4 2.4 0 0 0-1 2a2.4 2.4 0 0 0 1 2"/></svg>`;
-      if (name.includes('paneer') && (name.includes('starter') || name.includes('tikka'))) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M199.6 34.29A18.08 18.08 0 0 0 174.34 34.34L152.29 56.4A18.08 18.08 0 0 0 152.34 81.66L157.69 87L147.22 97.47A35.43 35.43 0 0 0 128 92A36 36 0 0 0 92 128A35.24 35.24 0 0 0 97.47 147.22L87 157.69L81.66 152.34L81.6 152.29A18.08 18.08 0 0 0 56.34 152.34L34.29 174.4A18.08 18.08 0 0 0 34.34 199.66L39.69 205L30.34 214.34A8 8 0 0 0 39.06 227.39A8 8 0 0 0 41.66 225.66L51 216.31L56.4 221.71A18.08 18.08 0 0 0 81.66 221.66L103.71 199.6A18.08 18.08 0 0 0 103.66 174.34L98.31 169L108.78 158.53A35.43 35.43 0 0 0 128 164A36 36 0 0 0 164 128A35.24 35.24 0 0 0 158.53 108.78L169 98.31L174.4 103.71A18.08 18.08 0 0 0 199.66 103.66L221.71 81.6A18.08 18.08 0 0 0 221.66 56.34L216.31 51L225.66 41.66A8 8 0 0 0 216.94 28.61A8 8 0 0 0 214.34 30.34L205 39.69L199.66 34.34L199.6 34.29ZM210.29 70.4L188.34 92.34A2 2 0 0 1 185.6 92.29L174.7 81.38L174.66 81.34L174.62 81.3L163.66 70.34A2 2 0 0 1 163.71 67.6L185.66 45.66A1.98 1.98 0 0 1 188.38 45.69L199.34 56.66L210.34 67.66A2 2 0 0 1 210.29 70.4ZM128 108A20 20 0 1 1 113.86 113.86A20 20 0 0 1 128 108ZM81.35 174.66L92.34 185.66A2 2 0 0 1 92.29 188.4L70.34 210.34A2 2 0 0 1 67.6 210.29L56.7 199.38L56.66 199.34L56.62 199.3L45.66 188.34A2 2 0 0 1 45.71 185.6L67.66 163.66A1.98 1.98 0 0 1 70.38 163.69L81.34 174.65V174.66H81.35Z"/></svg>`;
-      if (name.includes('chinese') || name.includes('noodle') || name.includes('manchurian')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M33.63 51.16A8 8 0 0 0 41.08 63.93L217.08 39.93A8 8 0 0 0 218.03 24.26A8 8 0 0 0 214.92 24.07L38.92 48.07A8 8 0 0 0 33.63 51.16ZM34.09 82.61A8 8 0 0 0 40.36 95.99L85.02 93.96A28.24 28.24 0 0 0 85 95Q85 100.34 88.49 109Q91 115.25 91 118A12.84 12.84 0 0 1 90.85 120H40A8 8 0 0 0 32 128A96 96 0 0 0 195.88 195.88A96 96 0 0 0 224 128A8 8 0 0 0 216 120H170.94A31.11 31.11 0 0 0 171 118Q171 112.37 167.55 102.99Q165 96.04 165 93A10.98 10.98 0 0 1 165.31 90.31L216.36 87.99A8 8 0 0 0 218.72 72.48A8 8 0 0 0 215.64 72.01L39.64 80.01A8 8 0 0 0 34.09 82.61ZM149 93Q149 98.88 152.53 108.51Q155 115.22 155 118A12.84 12.84 0 0 1 154.85 120H138.94A31.11 31.11 0 0 0 139 118Q139 112.26 135.43 102.91Q133 96.54 133 94A7.45 7.45 0 0 1 133.31 91.77L149.06 91.05A29.61 29.61 0 0 0 149 93ZM117 94Q117 99.49 120.48 108.61Q123 115.21 123 118A12.84 12.84 0 0 1 122.85 120H106.94A31.11 31.11 0 0 0 107 118Q107 112.15 103.33 103.03Q101 97.25 101 95A8.9 8.9 0 0 1 101.16 93.23L117.04 92.51A26.39 26.39 0 0 0 117 94ZM207.65 136Q205.12 164.02 184.57 184.57Q161.14 208 128 208Q94.86 208 71.43 184.57Q50.88 164.02 48.35 136H95.85A7.9 7.9 0 0 0 96.13 136H127.85A7.86 7.86 0 0 0 128.13 136H159.85A7.86 7.86 0 0 0 160.13 136H207.65Z"/></svg>`;
-      if (name.includes('tandoori') && name.includes('starter')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>`;
-      if (name.includes('starter') || name.includes('crispy') || name.includes('snack')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M96 40A8 8 0 0 0 82.34 34.34Q75 41.69 75 50Q75 56.62 80.94 67.76Q85 75.38 85 78Q85 79.69 82.34 82.34A8 8 0 0 0 91.06 95.39A8 8 0 0 0 93.66 93.66Q101 86.31 101 78Q101 71.38 95.06 60.24Q91 52.62 91 50Q91 48.31 93.66 45.66A8 8 0 0 0 96 40ZM136 40A8 8 0 0 0 122.34 34.34Q115 41.69 115 50Q115 56.62 120.94 67.76Q125 75.38 125 78Q125 79.69 122.34 82.34A8 8 0 0 0 131.06 95.39A8 8 0 0 0 133.66 93.66Q141 86.31 141 78Q141 71.38 135.06 60.24Q131 52.62 131 50Q131 48.31 133.66 45.66A8 8 0 0 0 136 40ZM176 40A8 8 0 0 0 162.34 34.34Q155 41.69 155 50Q155 56.62 160.94 67.76Q165 75.38 165 78Q165 79.69 162.34 82.34A8 8 0 0 0 171.06 95.39A8 8 0 0 0 173.66 93.66Q181 86.31 181 78Q181 71.38 175.06 60.24Q171 52.62 171 50Q171 48.31 173.66 45.66A8 8 0 0 0 176 40ZM26.34 114.34A8 8 0 0 0 24 120A104 104 0 0 0 201.54 193.54A104 104 0 0 0 232 120A8 8 0 0 0 224 112H32A8 8 0 0 0 26.34 114.34ZM190.23 182.23A88.05 88.05 0 0 1 46.91 154.25A87.19 87.19 0 0 1 40.35 128H215.65A87.76 87.76 0 0 1 190.23 182.23Z"/></svg>`;
-      if (name.includes('paneer') && (name.includes('main') || name.includes('masala') || name.includes('handi') || name.includes('kadai'))) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M82.42 87.84A8 8 0 0 0 90.66 75.57Q90 74.58 90 72Q90 69.74 91.57 64.12Q94 55.46 94 50Q94 42.11 91.16 36.42A8 8 0 0 0 76.02 40.57A8 8 0 0 0 76.84 43.58Q78 45.89 78 50Q78 53.26 76.17 59.8Q74 67.54 74 72Q74 79.41 77.34 84.43A8 8 0 0 0 82.42 87.84ZM126.42 87.84A8 8 0 0 0 134.66 75.57Q134 74.58 134 72Q134 69.74 135.57 64.12Q138 55.46 138 50Q138 42.11 135.16 36.42A8 8 0 0 0 120.02 40.57A8 8 0 0 0 120.84 43.58Q122 45.89 122 50Q122 53.26 120.17 59.8Q118 67.54 118 72Q118 79.41 121.34 84.43A8 8 0 0 0 126.42 87.84ZM170.42 87.84A8 8 0 0 0 178.66 75.57Q178 74.58 178 72Q178 69.74 179.57 64.12Q182 55.46 182 50Q182 42.11 179.16 36.42A8 8 0 0 0 164.02 40.57A8 8 0 0 0 164.84 43.58Q166 45.89 166 50Q166 53.26 164.17 59.8Q162 67.54 162 72Q162 79.41 165.34 84.43A8 8 0 0 0 170.42 87.84ZM54.85 173.42A105.84 105.84 0 0 0 87.86 192.9A113.99 113.99 0 0 0 94.98 195.28L92.09 214.83A8 8 0 0 0 100 224H156A8 8 0 0 0 163.91 214.83L161.02 195.28A113.98 113.98 0 0 0 168.14 192.9A105.71 105.71 0 0 0 201.15 173.42A92.39 92.39 0 0 0 223.66 144.18A83.13 83.13 0 0 0 232 108A8 8 0 0 0 224 100H32A8 8 0 0 0 24 108A83.18 83.18 0 0 0 32.34 144.18A92.57 92.57 0 0 0 54.85 173.42ZM105.17 181.09A7.96 7.96 0 0 0 102.95 181.07A90.04 90.04 0 0 1 65.39 161.38Q43.32 142.07 40.43 116H215.57Q212.68 142.07 190.61 161.38A89.96 89.96 0 0 1 153.05 181.07A8 8 0 0 0 147.75 182.22A106.81 106.81 0 0 1 108.25 182.22A8.01 8.01 0 0 0 105.17 181.09ZM145.36 198.74L146.73 208H109.27L110.64 198.74A118.52 118.52 0 0 0 145.36 198.74Z"/></svg>`;
-      if (name.includes('kaju')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M40 132Q40 176.15 65.57 204.37A84.25 84.25 0 0 0 190.43 204.37Q216 176.15 216 132Q216 87.01 195.55 57.9Q171.72 24 128 24Q84.28 24 60.45 57.9Q40 87.01 40 132ZM77.43 193.63Q56 169.98 56 132Q56 92.07 73.55 67.1Q90.38 43.15 120 40.37V215.59Q94.96 212.98 77.43 193.63ZM182.45 67.1Q200 92.07 200 132Q200 169.98 178.57 193.63Q161.04 212.98 136 215.59V40.37Q165.62 43.15 182.45 67.1ZM165.57 68.16A8 8 0 0 0 157.34 80.44A20.84 20.84 0 0 1 161 92Q161 96.38 158.31 105.8Q155 117.37 155 124A36.94 36.94 0 0 0 161.22 144.25Q163 147.31 163 152Q163 155.88 159.23 164.52Q154 176.49 154 184Q154 188.55 156.57 194.98A8 8 0 0 0 172 192.09A8 8 0 0 0 171.43 189.02Q170 185.47 170 184Q170 179.83 173.89 170.92Q179 159.22 179 152Q179 142.77 174.86 135.88A8 8 0 0 0 174.66 135.56A20.84 20.84 0 0 1 171 124Q171 119.62 173.69 110.2Q177 98.63 177 92A37 37 0 0 0 170.66 71.56A8 8 0 0 0 165.57 68.16ZM99.84 74.43A8 8 0 0 0 85.34 71.56A36.84 36.84 0 0 0 79 92Q79 98.63 82.31 110.2Q85 119.62 85 124A21 21 0 0 1 81.34 135.56A8.01 8.01 0 0 0 81.14 135.88Q77 142.77 77 152Q77 159.22 82.11 170.92Q86 179.83 86 184Q86 185.47 84.57 189.02A8 8 0 0 0 97.72 197.59A8 8 0 0 0 99.43 194.98Q102 188.55 102 184Q102 176.49 96.77 164.52Q93 155.88 93 152Q93 147.31 94.78 144.25A36.8 36.8 0 0 0 101 124Q101 117.37 97.69 105.8Q95 96.38 95 92A21 21 0 0 1 98.66 80.44A8 8 0 0 0 99.84 74.43Z"/></svg>`;
-      if (name.includes('kofta')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M32 168Q32 186.75 46.06 197.79Q59.05 208 80 208H176Q196.95 208 209.94 197.79Q224 186.75 224 168Q224 129.5 194.8 107.6A92.28 92.28 0 0 0 167.99 93.82A55.98 55.98 0 0 0 173 90.25Q192 75.04 192 48A8 8 0 0 0 184 40Q156.19 40 139 53.75Q122.84 66.68 120.42 88.18Q84.86 89.86 61.2 107.6Q32 129.5 32 168ZM163 77.75Q152.81 85.9 136.69 87.57Q138.99 74.25 149 66.25Q159.19 58.1 175.31 56.43Q173.01 69.75 163 77.75ZM208 168Q208 178.97 200.06 185.21Q191.41 192 176 192H80Q64.59 192 55.94 185.21Q48 178.97 48 168Q48 137.5 70.8 120.4Q92.67 104 128 104Q163.33 104 185.2 120.4Q208 137.5 208 168Z"/></svg>`;
-      if (name.includes('shev') || name.includes('sev')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M152 112H32A8 8 0 0 0 24 120A104 104 0 0 0 201.54 193.54A104 104 0 0 0 232 120A8 8 0 0 0 224 112H169.61L214.66 44.44A8 8 0 0 0 203.55 33.35A8 8 0 0 0 201.34 35.56L153.34 107.56A8 8 0 0 0 152 112ZM84 40A8 8 0 0 0 70.34 34.34Q63 41.69 63 50Q63 56.62 68.94 67.76Q73 75.38 73 78Q73 79.69 70.34 82.34A8 8 0 0 0 79.06 95.39A8 8 0 0 0 81.66 93.66Q89 86.31 89 78Q89 71.38 83.06 60.24Q79 52.62 79 50Q79 48.31 81.66 45.66A8 8 0 0 0 84 40ZM124 40A8 8 0 0 0 110.34 34.34Q103 41.69 103 50Q103 56.62 108.94 67.76Q113 75.38 113 78Q113 79.69 110.34 82.34A8 8 0 0 0 119.06 95.39A8 8 0 0 0 121.66 93.66Q129 86.31 129 78Q129 71.38 123.06 60.24Q119 52.62 119 50Q119 48.31 121.66 45.66A8 8 0 0 0 124 40ZM190.23 182.23A88.05 88.05 0 0 1 46.91 154.25A87.19 87.19 0 0 1 40.35 128H215.65A87.76 87.76 0 0 1 190.23 182.23Z"/></svg>`;
-      if (name.includes('punjabi')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M135.68 41.77A8 8 0 0 0 123 37.76A15.69 15.69 0 0 0 117 50Q117 54.74 120.66 63.18Q122.83 68.18 122.99 69.77A8.02 8.02 0 0 0 127.89 84Q91.87 84.01 66.07 92.61Q36 102.64 36 120V168A52 52 0 0 0 88 220H168A52 52 0 0 0 220 168V120Q220 102.64 189.93 92.61Q164.14 84.02 128.13 84A7.99 7.99 0 0 0 133 82.24A15.69 15.69 0 0 0 139 70Q139 65.26 135.34 56.82Q133.17 51.82 133.01 50.23A8 8 0 0 0 135.68 41.77ZM103.68 41.77A8 8 0 0 0 91 37.76A15.69 15.69 0 0 0 85 50Q85 54.74 88.66 63.18Q90.83 68.18 90.99 69.77A8 8 0 0 0 98.23 83.68A8 8 0 0 0 101 82.24A15.69 15.69 0 0 0 107 70Q107 65.26 103.34 56.82Q101.17 51.82 101.01 50.23A8 8 0 0 0 103.68 41.77ZM167.68 41.77A8 8 0 0 0 155 37.76A15.69 15.69 0 0 0 149 50Q149 54.74 152.66 63.18Q154.83 68.18 154.99 69.77A8 8 0 0 0 162.23 83.68A8 8 0 0 0 165 82.24A15.69 15.69 0 0 0 171 70Q171 65.26 167.34 56.82Q165.17 51.82 165.01 50.23A8 8 0 0 0 167.68 41.77ZM184.87 132.21A141.02 141.02 0 0 1 161.01 137.76A8 8 0 0 0 158.2 136.31A31.58 31.58 0 0 1 144.95 128.51Q141.12 124.79 134.55 115.41Q127.16 104.84 122.25 100.06Q125.09 100 128 100Q161.5 100 184.87 107.79Q195.17 111.22 200.45 115.38Q204 118.18 204 120Q204 121.82 200.45 124.62Q195.17 128.78 184.87 132.21ZM71.13 132.21Q60.83 128.78 55.55 124.62Q52 121.82 52 120Q52 118.18 55.55 115.38Q60.83 111.22 71.13 107.79A141.02 141.02 0 0 1 94.99 102.24A8 8 0 0 0 97.8 103.69A31.58 31.58 0 0 1 111.05 111.49Q114.88 115.21 121.45 124.59Q128.84 135.16 133.75 139.94Q130.91 140 128 140Q94.5 140 71.13 132.21ZM128 156Q164.09 156 189.93 147.39A85.32 85.32 0 0 0 204 141.43V168A36 36 0 0 1 168 204H88A36 36 0 0 1 52 168V141.43A85.48 85.48 0 0 0 66.07 147.39Q91.91 156 128 156Z"/></svg>`;
-      if (name.includes('biryani') || name.includes('pulao')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M70.67 75.27Q47.98 89.86 44.59 112H32A8 8 0 0 0 24 120A104 104 0 0 0 201.54 193.54A104 104 0 0 0 232 120A8 8 0 0 0 224 112H211.41Q208.83 95.16 195.08 82.68L228.67 58.49A8 8 0 0 0 222.17 44.21A8 8 0 0 0 219.33 45.51L181.34 72.86A91.41 91.41 0 0 0 165.03 65.59L200.84 38.37A8 8 0 0 0 193.97 24.26A8 8 0 0 0 191.16 25.63L144.61 61.01A132.43 132.43 0 0 0 128 60Q94.43 60 70.67 75.27ZM144.92 77.93A8 8 0 0 0 148.06 77.73A83.22 83.22 0 0 1 167.29 83.64A7.98 7.98 0 0 0 178.67 94.49L181.69 92.32Q192.33 100.85 195.06 112H60.94Q64.26 98.41 79.33 88.73Q99.13 76 128 76A116.85 116.85 0 0 1 141.76 76.78A8.01 8.01 0 0 0 144.92 77.93ZM209.09 154.25A88.04 88.04 0 0 1 46.91 154.25A87.19 87.19 0 0 1 40.35 128H215.65A87.21 87.21 0 0 1 209.09 154.25Z"/></svg>`;
-      if (name.includes('rice') || name.includes('dal')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M28.94 92.61A8 8 0 0 0 24 100A83.18 83.18 0 0 0 32.34 136.18A92.57 92.57 0 0 0 54.85 165.42A105.84 105.84 0 0 0 87.86 184.9A113.99 113.99 0 0 0 94.98 187.28L92.09 206.83A8 8 0 0 0 100 216H156A8 8 0 0 0 163.91 206.83L161.02 187.28A113.98 113.98 0 0 0 168.14 184.9A105.71 105.71 0 0 0 201.15 165.42A92.39 92.39 0 0 0 223.66 136.18A83.13 83.13 0 0 0 232 100A8 8 0 0 0 224 92H157.52L198.05 45.24A8 8 0 0 0 188.42 32.85A8 8 0 0 0 185.95 34.76L136.35 92H32A8 8 0 0 0 28.94 92.61ZM215.57 108Q212.68 134.07 190.61 153.38A89.96 89.96 0 0 1 153.05 173.07A7.99 7.99 0 0 0 147.75 174.22A106.81 106.81 0 0 1 108.25 174.22A7.99 7.99 0 0 0 102.95 173.07A90.04 90.04 0 0 1 65.39 153.38Q43.32 134.07 40.43 108H139.9A8.06 8.06 0 0 0 140.08 108H215.57ZM110.64 190.74A118.52 118.52 0 0 0 145.36 190.74L146.73 200H109.27L110.64 190.74Z"/></svg>`;
-      if (name.includes('roti') || name.includes('naan') || name.includes('paratha') || name.includes('kulcha')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 4a3 3 0 0 1 2 5.235V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.236a3 3 0 0 1 1.824-5.231H18z"/></svg>`;
-      if (name.includes('south') || name.includes('dosa') || name.includes('idli') || name.includes('uttapam')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M54.46 102.46A104 104 0 0 0 24 176A8 8 0 0 0 32 184H224A8 8 0 0 0 232 176A103.83 103.83 0 0 0 145.39 73.43A44.03 44.03 0 0 0 110.61 73.43A103.79 103.79 0 0 0 54.46 102.46ZM55.85 157.84A8 8 0 0 0 67.77 149.1A22 22 0 0 1 91.24 121.96A8 8 0 0 0 100 114A28.18 28.18 0 0 1 115.46 88.87A89.4 89.4 0 0 1 140.54 88.87A28.16 28.16 0 0 1 156 114A8 8 0 0 0 164.76 121.96A22 22 0 0 1 188.23 149.1A8 8 0 0 0 202.45 155.73A8 8 0 0 0 203.77 152.9A37.97 37.97 0 0 0 200.33 125.83A87.4 87.4 0 0 1 215.65 168H40.35A87.42 87.42 0 0 1 55.67 125.83A37.99 37.99 0 0 0 52.23 152.9A8 8 0 0 0 55.85 157.84ZM75 108.59A37.79 37.79 0 0 0 65.3 114.25A87.95 87.95 0 0 1 86.78 98.22A41.87 41.87 0 0 0 84.64 106.11A37.92 37.92 0 0 0 75 108.59ZM190.7 114.25A37.87 37.87 0 0 0 171.36 106.11A41.86 41.86 0 0 0 169.22 98.22A87.97 87.97 0 0 1 190.7 114.25Z"/></svg>`;
-      if (name.includes('sandwich') || name.includes('burger') || name.includes('pizza') || name.includes('fries')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m2.37 11.223l8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9"/><path d="m6.67 15l6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2"/><rect width="20" height="4" x="2" y="11" rx="1"/></g></svg>`;
-      if (name.includes('coffee') || name.includes('shake')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 10a5 5 0 0 0-10 0m-1 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm1 2l1.81 7.243a1 1 0 0 0 .97.757h4.44a1 1 0 0 0 .97-.757L17 13m-5-8V3"/></svg>`;
-      if (name.includes('tea') || name.includes('chai') || name.includes('hot beverage')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></svg>`;
-      if (name.includes('drink') || name.includes('beverage') || name.includes('soda')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m6 8l1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0a6.47 6.47 0 0 0 5 0m-5-7l1-6h2"/></g></svg>`;
-      if (name.includes('brownie') || name.includes('ice cream') || name.includes('dessert') || name.includes('sweet')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m7 11l4.08 10.35a1 1 0 0 0 1.84 0L17 11m0-4A5 5 0 0 0 7 7m10 0a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/></svg>`;
-      if (name.includes('raita') || name.includes('salad') || name.includes('papad')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5A2 2 0 0 0 19 3a2 2 0 0 0-1.5.68a2 2 0 0 0-3.287.424a2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12zm3 9h10"/><path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12"/></g></svg>`;
-      if (name.includes('thali') || name.includes('combo')) return `<svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M54.85 139.42A105.84 105.84 0 0 0 87.86 158.9A113.99 113.99 0 0 0 94.98 161.28L92.09 180.83A8 8 0 0 0 100 190H156A8 8 0 0 0 163.91 180.83L161.02 161.28A113.98 113.98 0 0 0 168.14 158.9A105.71 105.71 0 0 0 201.15 139.42A92.39 92.39 0 0 0 223.66 110.18A83.13 83.13 0 0 0 232 74A8 8 0 0 0 224 66H32A8 8 0 0 0 24 74A83.18 83.18 0 0 0 32.34 110.18A92.57 92.57 0 0 0 54.85 139.42ZM105.17 147.09A7.96 7.96 0 0 0 102.95 147.07A90.04 90.04 0 0 1 65.39 127.38Q43.32 108.07 40.43 82H215.57Q212.68 108.07 190.61 127.38A89.96 89.96 0 0 1 153.05 147.07A8 8 0 0 0 147.75 148.22A106.81 106.81 0 0 1 108.25 148.22A8.01 8.01 0 0 0 105.17 147.09ZM145.36 164.74L146.73 174H109.27L110.64 164.74A118.52 118.52 0 0 0 145.36 164.74Z"/></svg>`;
-      if (name.includes('main')) return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 12h20m-2 0v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8m0-4l16-4M8.86 6.78l-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/></svg>`;
-      return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.85 8.62a4 4 0 0 1 4.78-4.77a4 4 0 0 1 6.74 0a4 4 0 0 1 4.78 4.78a4 4 0 0 1 0 6.74a4 4 0 0 1-4.77 4.78a4 4 0 0 1-6.75 0a4 4 0 0 1-4.78-4.77a4 4 0 0 1 0-6.76M15 9l-6 6m0-6h.01M15 15h.01"/></svg>`;
     }
 
     function escapeHtml(str) {
@@ -1792,44 +1837,84 @@
       return '#';
     }
 
-    function renderCategoryTabs() {
-      const track = document.getElementById('categoryTrack');
-      track.innerHTML = categories.map(c => {
-        const isActive = c.id === currentCategory;
-        const safeIdAttr = escapeHtml(escapeJsSingleQuoted(c.id));
-        const safeLabel = escapeHtml(c.label);
+    function renderMainCategoryTabs() {
+      const track = document.getElementById('mainCategoryTrack');
+      if (!track) return;
+      track.innerHTML = MAIN_CATEGORY_DEFS.map(def => {
+        const isActive = def.id === currentMainGroup;
+        const safeId = escapeHtml(escapeJsSingleQuoted(def.id));
+        const safeLabel = escapeHtml(def.label);
         return `
-          <div class="category-tab-wrapper">
+          <div class="main-cat-wrapper ${isActive ? 'active' : ''}">
             <button
               type="button"
-              class="category-tab-btn ${isActive ? 'active' : ''}"
-              onclick="selectCategory('${safeIdAttr}')"
-              aria-label="${safeLabel} category"
+              class="main-cat-btn ${isActive ? 'active' : ''}"
+              data-group="${safeId}"
+              onclick="selectMainCategory('${safeId}')"
+              aria-label="${safeLabel}"
               aria-pressed="${isActive}"
             >
-              <div class="category-icon-box">
-                ${c.icon}
-              </div>
-              <span class="tab-label">${safeLabel}</span>
+              <div class="main-cat-icon">${def.icon}</div>
+              <span class="main-cat-label">${def.displayHtml || safeLabel}</span>
             </button>
-            ${isActive ? '<div class="tab-active-indicator"></div>' : ''}
+            <div class="main-cat-indicator" aria-hidden="true"></div>
           </div>
         `;
       }).join('');
     }
 
-    function selectCategory(cat) {
-      currentCategory = cat;
-      renderCategoryTabs();
+    function renderSubCategories() {
+      const track = document.getElementById('subCategoryTrack');
+      if (!track) return;
+      const subs = ['All', ...getSubCategoriesForGroup(currentMainGroup)];
+      track.innerHTML = subs.map(sub => {
+        const isActive = sub === currentSubCategory && !currentSearch;
+        const safeSubAttr = escapeHtml(escapeJsSingleQuoted(sub));
+        const safeLabel = escapeHtml(sub);
+        return `
+          <button
+            type="button"
+            class="subcat-pill-btn ${isActive ? 'active' : ''}"
+            onclick="selectSubCategory('${safeSubAttr}')"
+            aria-pressed="${isActive}"
+          >${safeLabel}</button>
+        `;
+      }).join('');
+    }
+
+    function selectMainCategory(groupId) {
+      currentMainGroup = groupId;
+      currentSubCategory = 'All';
+      currentSearch = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('searchClearBtn');
+      if (clearBtn) clearBtn.style.display = 'none';
+
+      renderMainCategoryTabs();
+      renderSubCategories();
+      renderDishes();
+    }
+
+    function selectSubCategory(subCat) {
+      currentSubCategory = subCat;
+      currentSearch = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('searchClearBtn');
+      if (clearBtn) clearBtn.style.display = 'none';
+
+      renderSubCategories();
       renderDishes();
     }
 
     function handleSearch(val) {
-      currentSearch = val.toLowerCase().trim();
+      currentSearch = (val || '').toLowerCase().trim();
       const clearBtn = document.getElementById('searchClearBtn');
       if (clearBtn) {
         clearBtn.style.display = currentSearch ? 'flex' : 'none';
       }
+      renderSubCategories();
       renderDishes();
     }
 
@@ -1850,44 +1935,32 @@
       const rawImg = (d.images && d.images.length > 0 && d.images[0]) ? d.images[0] : '/images/dish-placeholder.svg';
       const imgUrl = safeMediaUrl(rawImg, '/images/dish-placeholder.svg');
 
-      // Determine badge
-      let badgeHtml = '';
-      if (Array.isArray(d.badges) && d.badges.length > 0) {
-        badgeHtml = `<span class="dish-badge-pill">${escapeHtml(d.badges[0])}</span>`;
-      } else if (d.tag) {
-        badgeHtml = `<span class="dish-badge-pill">${escapeHtml(d.tag)}</span>`;
-      }
-
-      // Determine price string
       let priceStr = `₹ ${Number(d.price) || 0}`;
       if (d.variants && d.variants.length > 0) {
         const lowest = Math.min(...d.variants.map(v => Number(v.price) || 0));
-        priceStr = `From ₹ ${lowest}`;
+        priceStr = `₹ ${lowest}+`;
       }
 
-      const isJain = Array.isArray(d.tags) && d.tags.includes('jain');
       const safeName = escapeHtml(d.name);
       const safeDishIdAttr = escapeHtml(escapeJsSingleQuoted(d.id));
 
       return `
-        <div class="${cardClasses}" onclick="openDish('${safeDishIdAttr}')">
+        <article class="${cardClasses}" onclick="openDish('${safeDishIdAttr}')">
           <div class="dish-card-image-box">
             <img src="${escapeHtml(imgUrl)}" alt="${safeName}" class="dish-card-img" loading="lazy" decoding="async" onerror="this.src='/images/dish-placeholder.svg'">
-            ${badgeHtml}
             ${isSoldOut ? '<span class="dish-soldout-badge">Sold Out</span>' : ''}
             <button type="button" class="dish-card-fullscreen-btn" onclick="event.stopPropagation(); openDishImageFullscreen('${safeDishIdAttr}')" aria-label="View ${safeName} image in full screen" title="View full screen">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
             </button>
           </div>
           <div class="dish-card-body">
             <h3 class="dish-card-title">
               <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
-              ${safeName}
-              ${isJain ? '<span style="font-size:10px; color:#2E7D32; font-weight:700; margin-left:4px;">[JAIN]</span>' : ''}
+              <span class="dish-title-text">${safeName}</span>
             </h3>
             <div class="dish-card-price">${priceStr}</div>
           </div>
-        </div>
+        </article>
       `;
     }
 
@@ -1897,63 +1970,62 @@
 
       const filtered = allDishes.filter(d => {
         const dishCatName = (typeof d.category === 'object' && d.category !== null) ? d.category.name : d.category;
-        const matchesCat = currentCategory === 'All' || dishCatName === currentCategory || d.category_id === currentCategory;
-        const matchesQ = !q ||
-          (d.name && d.name.toLowerCase().includes(q)) ||
-          (d.description && d.description.toLowerCase().includes(q));
-        return matchesCat && matchesQ;
+        if (q) {
+          return (
+            (d.name && d.name.toLowerCase().includes(q)) ||
+            (d.description && d.description.toLowerCase().includes(q)) ||
+            (dishCatName && String(dishCatName).toLowerCase().includes(q))
+          );
+        }
+        const belongsToGroup = resolveMainGroup(dishCatName) === currentMainGroup;
+        if (!belongsToGroup) return false;
+        if (currentSubCategory === 'All') return true;
+        const targetSlug = slugifyCat(currentSubCategory);
+        return dishCatName === currentSubCategory || d.category_id === currentSubCategory || d.category_id === targetSlug || slugifyCat(dishCatName) === targetSlug;
       });
 
-      document.getElementById('resultsCount').innerHTML = `Showing <strong>${filtered.length}</strong> items`;
+      const countEl = document.getElementById('resultsCount');
+      if (countEl) {
+        countEl.innerHTML = `Showing <strong>${filtered.length}</strong> items`;
+      }
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding: 48px 20px; color: #6B5545;">
-            <h3 style="font-family: var(--font-serif); font-size: 20px; color: var(--color-text-dark); margin-bottom: 8px;">No dishes found</h3>
-            <p style="font-size: 14px;">Try searching another keyword or select a different category.</p>
+            <h3 style="font-family: var(--font-heading); font-size: 20px; font-weight: 500; color: var(--color-text-dark); margin-bottom: 8px;">No dishes found</h3>
+            <p style="font-size: 14px;">Try another keyword or switch category tabs above.</p>
           </div>
         `;
         return;
       }
 
-      if (currentCategory === 'All') {
-        const categoryOrder = categories.filter(c => c.id !== 'All').map(c => c.label);
+      const categoryOrder = q
+        ? [...new Set(filtered.map(d => (typeof d.category === 'object' && d.category !== null) ? d.category.name : d.category))]
+        : (currentSubCategory === 'All' ? getSubCategoriesForGroup(currentMainGroup) : [currentSubCategory]);
 
-        let html = '';
-        categoryOrder.forEach(cat => {
-          const catDishes = filtered.filter(d => {
-            const cName = (typeof d.category === 'object' && d.category !== null) ? d.category.name : d.category;
-            const catId = cat.toLowerCase().replace(/[^a-z0-9]/g, '-');
-            return cName === cat || d.category_id === catId || d.category_id === cat;
-          });
-          if (catDishes.length > 0) {
-            html += `
-              <section class="category-group-block" aria-label="${cat}">
-                <div class="category-group-header">
-                  <h2 class="category-group-heading">${cat}</h2>
-                  <span class="category-group-badge">${catDishes.length} ${catDishes.length === 1 ? 'item' : 'items'}</span>
-                </div>
-                <div class="dishes-cards-grid">
-                  ${catDishes.map(renderDishCard).join('')}
-                </div>
-              </section>
-            `;
-          }
+      let html = '';
+      categoryOrder.forEach(cat => {
+        const catSlug = slugifyCat(cat);
+        const catDishes = filtered.filter(d => {
+          const cName = (typeof d.category === 'object' && d.category !== null) ? d.category.name : d.category;
+          return cName === cat || d.category_id === catSlug || d.category_id === cat || slugifyCat(cName) === catSlug;
         });
-        container.innerHTML = html;
-      } else {
-        container.innerHTML = `
-          <section class="category-group-block" aria-label="${currentCategory}">
-            <div class="category-group-header">
-              <h2 class="category-group-heading">${currentCategory}</h2>
-              <span class="category-group-badge">${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}</span>
-            </div>
-            <div class="dishes-cards-grid">
-              ${filtered.map(renderDishCard).join('')}
-            </div>
-          </section>
-        `;
-      }
+        if (catDishes.length > 0) {
+          const safeCat = escapeHtml(cat);
+          html += `
+            <section class="category-group-block" aria-label="${safeCat}">
+              <div class="category-group-header">
+                <h2 class="category-group-heading">${safeCat}</h2>
+                <span class="category-count-pill">${catDishes.length} ${catDishes.length === 1 ? 'item' : 'items'}</span>
+              </div>
+              <div class="dishes-cards-grid">
+                ${catDishes.map(renderDishCard).join('')}
+              </div>
+            </section>
+          `;
+        }
+      });
+      container.innerHTML = html;
     }
 
     function openDish(id) {
@@ -1977,11 +2049,9 @@
       mainImgEl.src = img0;
       mainImgEl.onerror = function () { this.src = '/images/dish-placeholder.svg'; };
 
-      // Handle variants vs single price
       const priceEl = document.getElementById('modalDishPrice');
       let currentPrice = dish.price;
 
-      // If variants exist, render selection buttons
       let variantsContainer = document.getElementById('modalVariantsBox');
       if (!variantsContainer) {
         variantsContainer = document.createElement('div');
@@ -2073,7 +2143,6 @@
         let disabledCss = '';
         let idAttr = '';
 
-        // Dynamic luminance check to support both dark pills (white text) and light/cream pills (dark text + subtle border)
         let isLight = false;
         try {
           let c = (bg || '').replace('#', '').trim();
@@ -2139,10 +2208,6 @@
           </a>
         `;
       }).join('');
-    }
-
-    function updateWhatsAppLink(dish, price, isSoldOut) {
-      renderModalActionButtons(dish, price, isSoldOut);
     }
 
     function selectModalImg(btn, src) {
@@ -2255,8 +2320,16 @@
       setTimeout(() => t.classList.remove('show'), 3500);
     }
 
+    // Immediate client render using prerendered data before live API hydration
+    if (allDishes.length > 0) {
+      renderMainCategoryTabs();
+      renderSubCategories();
+      renderDishes();
+    }
+
     // Determine Main vs Special menu mode
-    const isSpecial = window.location.pathname.includes('special') || window.location.search.includes('special');
+    const searchParams = new URLSearchParams(window.location.search);
+    const isSpecial = window.location.pathname.includes('special') || searchParams.get('menu') === 'special' || searchParams.has('special');
     const menuType = isSpecial ? 'special' : 'main';
 
     if (isSpecial) {
@@ -2270,7 +2343,7 @@
       metaRobots.content = 'noindex';
     }
 
-    // Load menu data (Live API with graceful fallback to bundled JSON)
+    // Load live API menu data with static JSON fallback
     fetch(`/api/public/menu/${menuType}`)
       .then(r => {
         if (!r.ok) throw new Error('API unavailable');
@@ -2278,21 +2351,10 @@
       })
       .then(data => {
         if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
-          categories = [
-            { id: 'All', label: 'All', icon: getCategoryIcon('All') },
-            ...data.categories.map(c => {
-              const catName = typeof c === 'string' ? c : (c.name || c.id);
-              return {
-                id: catName,
-                label: catName,
-                icon: getCategoryIcon(catName)
-              };
-            })
-          ];
+          categories = data.categories.map(c => (typeof c === 'string' ? c : (c.name || c.id)));
         }
 
         allDishes = (data.dishes || []).map(d => {
-          // Normalize category name for grouping
           if (d.category_id && data.categories) {
             const foundCat = data.categories.find(c => c.id === d.category_id || c.name === d.category_id);
             d.category = foundCat ? (foundCat.name || foundCat.id) : d.category_id;
@@ -2308,44 +2370,33 @@
         }
 
         if (data.menu && data.menu.video_url) {
-          const videoEl = document.querySelector('.hero-video-player');
+          const videoEl = document.getElementById('heroVideo');
           if (videoEl) {
             const currentResolved = videoEl.getAttribute('src') ? new URL(videoEl.getAttribute('src'), window.location.origin).href : '';
             const nextResolved = new URL(data.menu.video_url, window.location.origin).href;
             if (currentResolved !== nextResolved) {
               videoEl.src = data.menu.video_url;
               if (data.menu.poster_url) videoEl.poster = data.menu.poster_url;
+              ensureHeroVideoPlaying();
             }
           }
         }
 
-        renderCategoryTabs();
+        renderMainCategoryTabs();
+        renderSubCategories();
         renderDishes();
       })
       .catch(err => {
         console.warn('[Menu] API fallback to local JSON', err);
-        fetch('./restaurant_menu_data.json')
+        fetch('/menu/restaurant_menu_data.json')
           .then(r => r.json())
           .then(data => {
             if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
-              categories = [
-                { id: 'All', label: 'All', icon: getCategoryIcon('All') },
-                ...data.categories.map(c => {
-                  const catName = typeof c === 'string' ? c : (c.name || c.id);
-                  return {
-                    id: catName,
-                    label: catName,
-                    icon: getCategoryIcon(catName)
-                  };
-                })
-              ];
+              categories = data.categories.map(c => (typeof c === 'string' ? c : (c.name || c.id)));
             }
 
             if (Array.isArray(data.buttons)) {
               menuActionButtons = data.buttons;
-              if (window.currentModalDish && document.getElementById('dishModal')?.classList.contains('open')) {
-                renderModalActionButtons(window.currentModalDish, window.currentModalPrice, window.currentModalIsSoldOut);
-              }
             }
 
             allDishes = (data.dishes || []).map(d => {
@@ -2354,20 +2405,14 @@
               }
               return d;
             });
-            renderCategoryTabs();
+            renderMainCategoryTabs();
+            renderSubCategories();
             renderDishes();
           });
       });
 
-    // Real-time synchronization for action buttons (visibility-aware polling)
     syncMenuButtons();
-    setInterval(() => {
-      if (!document.hidden) syncMenuButtons();
-    }, 3500);
     window.addEventListener('focus', syncMenuButtons);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) syncMenuButtons();
-    });
   </script>
 </body>
 

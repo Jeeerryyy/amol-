@@ -15,7 +15,7 @@ import { securityHeaders } from './middleware/securityHeaders.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { runMigrations } from './db/migrations.js';
 import { seedDatabase } from './db/seed.js';
-import { checkDbHealth, closeDb } from './db/connection.js';
+import { checkDbHealth, closeDb, db } from './db/connection.js';
 import appRouter from './routes/index.js';
 
 const app = express();
@@ -129,6 +129,7 @@ app.get('/api/health', ensureDbReady, async (req, res) => {
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     database: isDbHealthy ? 'connected' : 'disconnected',
+    storage: isDbHealthy ? (db.isPostgres() ? 'postgres' : 'sqlite') : 'unavailable',
     environment: env.isProd ? 'production' : 'development',
   });
 });
@@ -175,7 +176,7 @@ if (!env.isVercel && fs.existsSync(publicPath)) {
 app.use(ensureDbReady);
 app.use(appRouter);
 
-// 7. Fallback SPA Routing for Render / Container Mode
+// 7. Fallback SPA & Special-Menu Routing for Render / Container Mode
 if (!env.isVercel && fs.existsSync(distPath)) {
   app.use((req, res, next) => {
     if (
@@ -188,6 +189,18 @@ if (!env.isVercel && fs.existsSync(distPath)) {
     ) {
       return next();
     }
+
+    const cleanPath = req.path.replace(/\/+$/, '') || '/';
+    if (cleanPath === '/menu' || cleanPath === '/special-menu') {
+      const menuHtml = fs.existsSync(path.join(distPath, 'menu', 'index.html'))
+        ? path.join(distPath, 'menu', 'index.html')
+        : path.join(publicPath, 'menu', 'index.html');
+      if (fs.existsSync(menuHtml)) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        return res.sendFile(menuHtml);
+      }
+    }
+
     const indexPath = path.join(distPath, 'index.html');
     if (fs.existsSync(indexPath)) {
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');

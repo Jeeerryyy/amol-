@@ -271,6 +271,90 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on legal_pages cleanup:', err.message);
   }
 
+  // Migration: replace known seeded stock gallery photos with real local assets
+  try {
+    const seededGalleryPhotos = [
+      ['gal-1', '/images/dishes/popular/crispy-chilli-paneer.webp', 'Crispy Chilli Paneer', 'Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.'],
+      ['gal-2', '/images/hero-storefront.jpg', 'Amol Veg Resto Storefront', 'Our pure vegetarian restaurant in Sakhar Peth, Solapur.'],
+      ['gal-3', '/images/dishes/popular/paneer-butter-masala.webp', 'Paneer Butter Masala', 'Rich tomato, butter and cashew gravy finished with fresh cream.'],
+      ['gal-4', '/images/dishes/popular/solapuri-shev-bhaji.webp', 'Solapuri Shev Bhaji', 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.'],
+      ['gal-5', '/images/dishes/popular/special-veg-thali.webp', 'Special Veg Thali', 'A complete vegetarian feast with rotis, seasonal curries, dal and rice.'],
+      ['gal-6', '/images/hero-dish-card.jpg', 'Fresh Vegetarian Spread', 'A table spread of freshly prepared pure vegetarian dishes.'],
+      ['gal-7', '/images/dishes/tandoori-roti-naan/butter-tandoori-roti.webp', 'Butter Tandoori Roti', 'Fresh roti baked to order in our tandoor and finished with butter.'],
+    ];
+    for (const [id, url, alt, caption] of seededGalleryPhotos) {
+      await query(
+        "UPDATE gallery_items SET url = ?, alt_text = ?, caption = ?, updated_at = ? WHERE id = ? AND url LIKE 'https://images.unsplash.com/%'",
+        [url, alt, caption, new Date().toISOString(), id]
+      );
+    }
+    await query(
+      "UPDATE gallery_items SET category = 'ambience', updated_at = ? WHERE id = 'gal-2' AND category IN ('ambiance', 'ambience')",
+      [new Date().toISOString()]
+    );
+  } catch (err) {
+    console.warn('[Migrations] Note on gallery seed migration:', err.message);
+  }
+
+  // Migration: repair seeded popular dish image paths, gallery categories, video URLs, and invalid price strings
+  try {
+    const nowIso = new Date().toISOString();
+    await query(
+      "UPDATE menus SET video_url = '/hero-video.mp4', updated_at = ? WHERE video_url = '/menu/hero-video.mp4'",
+      [nowIso]
+    );
+    await query(
+      "UPDATE gallery_items SET category = 'ambience', updated_at = ? WHERE category = 'ambiance'",
+      [nowIso]
+    );
+    await query(
+      "UPDATE gallery_items SET category = 'dining', updated_at = ? WHERE category = 'events'",
+      [nowIso]
+    );
+    const popularRenames = [
+      ['/images/dishes/popular/dish-1.jpg', '/images/dishes/popular/crispy-chilli-paneer.webp'],
+      ['/images/dishes/popular/dish-1.webp', '/images/dishes/popular/crispy-chilli-paneer.webp'],
+      ['/images/dishes/popular/dish-2.jpg', '/images/dishes/popular/paneer-butter-masala.webp'],
+      ['/images/dishes/popular/dish-2.webp', '/images/dishes/popular/paneer-butter-masala.webp'],
+      ['/images/dishes/popular/dish-3.jpg', '/images/dishes/popular/solapuri-shev-bhaji.webp'],
+      ['/images/dishes/popular/dish-3.webp', '/images/dishes/popular/solapuri-shev-bhaji.webp'],
+      ['/images/dishes/popular/dish-4.jpg', '/images/dishes/popular/special-veg-thali.webp'],
+      ['/images/dishes/popular/dish-4.webp', '/images/dishes/popular/special-veg-thali.webp'],
+    ];
+    for (const [oldUrl, nextUrl] of popularRenames) {
+      await query(
+        'UPDATE popular_dishes SET image_url = ?, updated_at = ? WHERE image_url = ?',
+        [nextUrl, nowIso, oldUrl]
+      );
+    }
+
+    const invalidPopular = await query(
+      "SELECT id, title, price FROM popular_dishes WHERE price LIKE '%undefined%' OR price LIKE '%NaN%' OR price LIKE '%null%'"
+    );
+    for (const pop of invalidPopular) {
+      const dishes = await query(
+        'SELECT base_price, price_type FROM dishes WHERE name = ? AND deleted_at IS NULL ORDER BY sort_order ASC LIMIT 1',
+        [pop.title]
+      );
+      if (!dishes.length) continue;
+      let amount = Number(dishes[0].base_price);
+      if (dishes[0].price_type === 'variants') {
+        const variants = await query(
+          'SELECT base_price FROM dish_variants WHERE dish_id = (SELECT id FROM dishes WHERE name = ? AND deleted_at IS NULL LIMIT 1) ORDER BY sort_order ASC LIMIT 1',
+          [pop.title]
+        );
+        amount = Number(variants[0]?.base_price);
+      }
+      if (!Number.isFinite(amount) || amount <= 0) continue;
+      await query(
+        'UPDATE popular_dishes SET price = ?, updated_at = ? WHERE id = ?',
+        [`\u20B9${amount}`, nowIso, pop.id]
+      );
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on popular dish data cleanup:', err.message);
+  }
+
   console.log('[Migrations] Tables and indexes created successfully.');
 }
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { siteConfig } from '../../siteConfig';
 import BounceCards from '../BounceCards/BounceCards';
+import { apiUrl } from '../../utils/api';
 import './GallerySection.css';
 
 interface GallerySectionItem {
@@ -10,11 +11,11 @@ interface GallerySectionItem {
 }
 
 const fallbackImages = [
-  'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&h=600&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=600&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&h=600&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?w=600&h=600&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&h=600&fit=crop&q=80',
+  '/images/dishes/popular/crispy-chilli-paneer.webp',
+  '/images/hero-storefront.jpg',
+  '/images/dishes/popular/paneer-butter-masala.webp',
+  '/images/hero-dish-card.jpg',
+  '/images/dishes/popular/solapuri-shev-bhaji.webp',
 ];
 
 export const GallerySection: React.FC = () => {
@@ -32,7 +33,7 @@ export const GallerySection: React.FC = () => {
 
   useEffect(() => {
     const fetchGallery = () => {
-      fetch('/api/public/gallery')
+      fetch(apiUrl('/api/public/gallery'))
         .then((res) => {
           if (!res.ok) throw new Error('API unavailable');
           return res.json();
@@ -64,19 +65,18 @@ export const GallerySection: React.FC = () => {
     }
   }, []);
 
-  // Compute responsive BounceCards dimensions (Generous larger cards)
   const isMobile = windowWidth < 640;
   const isTablet = windowWidth >= 640 && windowWidth < 1024;
 
   const bounceConfig = isMobile
     ? {
-        containerWidth: Math.min(windowWidth - 24, 380),
-        containerHeight: 330,
-        cardSize: 200,
-        spread: 54,
-        pushDistance: 110,
+        containerWidth: Math.min(windowWidth - 48, 340),
+        containerHeight: 300,
+        cardSize: 185,
+        spread: 48,
+        pushDistance: 96,
         borderWidth: 5,
-        radius: 22,
+        radius: 20,
       }
     : isTablet
     ? {
@@ -110,10 +110,8 @@ export const GallerySection: React.FC = () => {
   return (
     <section className="gallery-section" id="gallery">
       <div className="container gallery-container">
-        {/* Left Side: Text Info */}
         <div className="gallery-left-wrap">
           <div className="gallery-text-block">
-            <span className="gallery-eyebrow">{gallery.eyebrow}</span>
             <h2 className="gallery-heading">{gallery.heading}</h2>
             <p className="gallery-description">{gallery.description}</p>
             <a href={gallery.button.href} className="gallery-outline-btn">
@@ -122,7 +120,6 @@ export const GallerySection: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Side: Interactive Bounce Cards */}
         <div className="gallery-right-wrap">
           <div className="gallery-bounce-wrapper">
             <BounceCards
@@ -147,9 +144,6 @@ export const GallerySection: React.FC = () => {
                 window.location.hash = '#/gallery';
               }}
             />
-            <div className="gallery-interactive-caption">
-              <span>Hover or tap cards to interact • Click to view full gallery</span>
-            </div>
           </div>
         </div>
       </div>

@@ -3,6 +3,8 @@
  * Handles CSRF token injection, session verification, Cloudinary direct client uploads with progress
  */
 
+import { apiUrl } from '../utils/api';
+
 let cachedCsrfToken = '';
 
 export function setCsrfToken(token: string) {
@@ -96,8 +98,7 @@ export async function adminFetch(endpoint: string, options: RequestInit = {}): P
     ? `/api/admin${endpoint}`
     : `/api/admin/${endpoint}`;
 
-  const API_BASE = ((import.meta as any).env?.VITE_API_URL || '').replace(/\/$/, '');
-  const targetUrl = API_BASE ? `${API_BASE}${normalizedEndpoint}` : normalizedEndpoint;
+  const targetUrl = apiUrl(normalizedEndpoint);
 
   let res: Response;
   try {

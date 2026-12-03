@@ -18,6 +18,7 @@ import {
   UtensilsCrossed,
   HelpCircle,
 } from 'lucide-react';
+import { apiUrl } from '../../utils/api';
 import './Footer.css';
 
 export const Footer: React.FC = () => {
@@ -26,7 +27,7 @@ export const Footer: React.FC = () => {
 
   useEffect(() => {
     const fetchSite = () => {
-      fetch('/api/public/site')
+      fetch(apiUrl('/api/public/site'))
         .then((res) => {
           if (!res.ok) throw new Error('API unavailable');
           return res.json();
@@ -73,7 +74,6 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="site-footer" id="site-footer">
-      {/* Full Footer Scenery Background Layer */}
       <div className="footer-scenery-background" aria-hidden="true">
         <img
           src={footer.illustrationSrc}
@@ -85,7 +85,6 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="container footer-content-container">
-        {/* Column 1: Brand & Logo */}
         <div className="footer-col footer-col-brand">
           <a href="#" className="footer-logo-link" aria-label={brand.name}>
             <img
@@ -101,17 +100,10 @@ export const Footer: React.FC = () => {
           </a>
           <h3 className="footer-brand-title">{brand.name}</h3>
           <p className="footer-tagline">{footer.tagline}</p>
-          <div className="footer-flourish" aria-hidden="true">
-            <svg width="48" height="12" viewBox="0 0 48 12" fill="none" stroke="var(--color-border)">
-              <path d="M2 6 Q 14 0, 24 6 T 46 6" />
-            </svg>
-          </div>
         </div>
 
-        {/* Column 2: Quick Links */}
         <div className="footer-col">
           <h4 className="footer-col-title">Quick Links</h4>
-          <div className="footer-title-rule" aria-hidden="true" />
           <ul className="footer-links-list">
             <li>
               <a href="#/" className="footer-icon-link">
@@ -163,10 +155,8 @@ export const Footer: React.FC = () => {
           </ul>
         </div>
 
-        {/* Column 3: Visit Us */}
         <div className="footer-col footer-col-visit">
           <h4 className="footer-col-title">Visit Us</h4>
-          <div className="footer-title-rule" aria-hidden="true" />
           <div className="visit-info-group">
             <div className="visit-info-row">
               <MapPin size={16} className="visit-icon" />
@@ -195,10 +185,8 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Column 4: Follow Us */}
         <div className="footer-col">
           <h4 className="footer-col-title">Follow Us</h4>
-          <div className="footer-title-rule" aria-hidden="true" />
           <ul className="footer-links-list footer-social-vertical">
             {instagramHref && (
               <li>
@@ -233,10 +221,8 @@ export const Footer: React.FC = () => {
           </ul>
         </div>
 
-        {/* Column 5: Legal */}
         <div className="footer-col">
           <h4 className="footer-col-title">Legal</h4>
-          <div className="footer-title-rule" aria-hidden="true" />
           <ul className="footer-links-list">
             <li>
               <a href="#/privacy-policy" className="footer-icon-link">
@@ -254,7 +240,6 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Bar: Full Width Dark Brown */}
       <div className="footer-bottom-bar">
         <div className="container bottom-bar-container">
           <span>{copyright}</span>

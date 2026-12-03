@@ -34,7 +34,7 @@ export const DishCard: React.FC<DishCardProps> = ({ dish }) => {
       <div className="dish-card-content">
         <h3 className="dish-title">{dish.title}</h3>
         <p className="dish-description">{dish.description}</p>
-        <span className="dish-price">{dish.price}</span>
+        {dish.price ? <span className="dish-price">{dish.price}</span> : null}
       </div>
     </div>
   );

@@ -217,10 +217,17 @@ export const AdminWebsite: React.FC = () => {
     });
   };
 
+  const formatMenuDishPrice = (dish: any) => {
+    const raw = dish.price_type === 'single' ? dish.base_price : dish.variants?.[0]?.base_price;
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value <= 0) return '';
+    return dish.price_type === 'single' ? `₹${value}` : `From ₹${value}`;
+  };
+
   const handlePickMenuDish = (dish: any) => {
     const coverImage = dish.images && dish.images[0] ? dish.images[0].url : '';
     const coverPubId = dish.images && dish.images[0] ? dish.images[0].public_id : '';
-    const priceStr = dish.price_type === 'single' ? `₹${dish.price}` : 'From ₹' + (dish.variants?.[0]?.price || '');
+    const priceStr = formatMenuDishPrice(dish);
 
     setIsEditingPop({
       id: `new_${Date.now()}`,
@@ -434,7 +441,7 @@ export const AdminWebsite: React.FC = () => {
             }}
           >
             <div style={{ marginBottom: '16px' }}>
-              <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 600, color: '#111827' }}>
+              <h3 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 500, color: '#111827' }}>
                 Section Heading & Subtitle
               </h3>
               <p style={{ margin: 0, fontSize: '13px', color: '#6b7280' }}>
@@ -502,19 +509,19 @@ export const AdminWebsite: React.FC = () => {
                     color: '#9ca3af',
                     display: 'block',
                     marginBottom: '8px',
-                    fontWeight: 600,
+                    fontWeight: 500,
                   }}
                 >
                   Live Homepage Header Preview
                 </span>
                 <h2
                   style={{
-                    fontFamily: 'Playfair Display, Georgia, serif',
+                    fontFamily: 'Questrial, sans-serif',
                     fontSize: '32px',
-                    fontWeight: 700,
+                    fontWeight: 400,
                     margin: '0 0 8px',
                     color: '#1a1815',
-                    lineHeight: 1.2,
+                    lineHeight: 1.12,
                   }}
                 >
                   {popularHeader.prefix ? `${popularHeader.prefix} ` : ''}
@@ -522,12 +529,11 @@ export const AdminWebsite: React.FC = () => {
                 </h2>
                 <p
                   style={{
-                    fontFamily: 'Inter, system-ui, sans-serif',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    letterSpacing: '0.14em',
+                    fontFamily: 'Montserrat, sans-serif',
+                    fontSize: '16px',
+                    fontWeight: 400,
+                    letterSpacing: '0em',
                     color: '#6b7280',
-                    textTransform: 'uppercase',
                     margin: 0,
                   }}
                 >
@@ -704,7 +710,7 @@ export const AdminWebsite: React.FC = () => {
                         <div style={{ flex: 1 }}>
                           <strong style={{ fontSize: '14px', color: 'var(--admin-text-main)' }}>{dish.name}</strong>
                           <div style={{ fontSize: '12px', color: '#888' }}>
-                            {dish.price_type === 'single' ? `₹${dish.price}` : 'Variants'}
+                            {formatMenuDishPrice(dish) || (dish.price_type === 'single' ? 'Price not set' : 'Variants')}
                           </div>
                         </div>
                         <button className="admin-btn admin-btn-outline" style={{ padding: '4px 10px', fontSize: '12px' }}>

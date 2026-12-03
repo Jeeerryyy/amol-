@@ -61,7 +61,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
             alt="Amol Veg Resto"
             style={{ width: '56px', height: '56px', borderRadius: '10px', marginBottom: '14px', objectFit: 'contain' }}
           />
-          <h1 className="admin-heading" style={{ fontSize: '22px', fontWeight: 700, margin: '0 0 6px 0', letterSpacing: '-0.02em', color: 'var(--admin-text-heading)' }}>
+          <h1 className="admin-heading" style={{ fontSize: '22px', fontWeight: 500, margin: '0 0 6px 0', letterSpacing: '-0.02em', color: 'var(--admin-text-heading)' }}>
             Owner Portal
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--admin-text-secondary)', margin: 0 }}>

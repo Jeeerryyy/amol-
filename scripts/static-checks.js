@@ -8,13 +8,14 @@ let warnings = 0;
 // 1. ASSET EXISTENCE CHECK
 console.log('1. Checking local referenced assets in public/ & dist/ ...');
 const expectedAssets = [
+  'public/hero-feast.mp4',
   'public/hero-video.mp4',
   'public/logo.png',
   'public/images/botanical-leaf.png',
   'public/images/footer-illustration.jpg',
-  'public/images/amol-sketch.jpg',
+  'public/images/hero-feast-poster.webp',
+  'public/images/hero-storefront.jpg',
   'public/menu/index.html',
-  'public/menu/hero-video.mp4',
   'public/menu/restaurant_menu_data.json',
 ];
 

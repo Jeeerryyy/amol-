@@ -1,0 +1,531 @@
+import React from 'react';
+import { Trash2, Upload, X } from 'lucide-react';
+
+interface MenuDishModalProps {
+  isOpen: boolean;
+  editingDish: any | null;
+  dishForm: any;
+  setDishForm: React.Dispatch<React.SetStateAction<any>>;
+  categories: any[];
+  pricingSettings: { markup: number; rounding: number };
+  previewSpecialPrice: number;
+  uploadingImage: boolean;
+  uploadProgress: number;
+  onImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemoveImage: (idx: number) => void;
+  onClose: () => void;
+  onSave: () => void;
+}
+
+export const MenuDishModal: React.FC<MenuDishModalProps> = ({
+  isOpen,
+  editingDish,
+  dishForm,
+  setDishForm,
+  categories,
+  pricingSettings,
+  previewSpecialPrice,
+  uploadingImage,
+  uploadProgress,
+  onImageFileChange,
+  onRemoveImage,
+  onClose,
+  onSave,
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="admin-modal-backdrop" onClick={onClose}>
+      <div className="admin-drawer" onClick={(e) => e.stopPropagation()}>
+        <div className="admin-drawer-header">
+          <h2 style={{ fontSize: '18px', fontWeight: 500, margin: 0 }}>
+            {editingDish ? `Edit "${editingDish.name}"` : 'Create New Dish'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="admin-drawer-body">
+          <div className="admin-form-group">
+            <label className="admin-label">Dish Name *</label>
+            <input
+              type="text"
+              required
+              className="admin-input"
+              value={dishForm.name}
+              onChange={(e) => setDishForm({ ...dishForm, name: e.target.value })}
+              placeholder="Enter dish name"
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="admin-form-group">
+              <label className="admin-label">Category *</label>
+              <select
+                className="admin-select"
+                value={dishForm.category_id}
+                onChange={(e) => setDishForm({ ...dishForm, category_id: e.target.value })}
+              >
+                <option value="" disabled hidden>
+                  Select category
+                </option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-label">Menu Scope</label>
+              <select
+                className="admin-select"
+                value={dishForm.scope}
+                onChange={(e) => setDishForm({ ...dishForm, scope: e.target.value })}
+              >
+                <option value="both">Both Menus</option>
+                <option value="special_only">Special Menu Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="admin-form-group">
+            <label className="admin-label">Description</label>
+            <textarea
+              className="admin-textarea"
+              value={dishForm.description}
+              onChange={(e) => setDishForm({ ...dishForm, description: e.target.value })}
+              placeholder="Enter description"
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="admin-form-group">
+              <label className="admin-label">Serving Note</label>
+              <input
+                type="text"
+                className="admin-input"
+                value={dishForm.serving_note || ''}
+                onChange={(e) => setDishForm({ ...dishForm, serving_note: e.target.value })}
+                placeholder="Enter serving note"
+              />
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-label">Spice Level</label>
+              <select
+                className="admin-select"
+                value={dishForm.spice_level}
+                onChange={(e) => setDishForm({ ...dishForm, spice_level: e.target.value })}
+              >
+                <option value="none">None</option>
+                <option value="mild">Mild</option>
+                <option value="medium">Medium</option>
+                <option value="spicy">Spicy</option>
+                <option value="extra_spicy">Extra Spicy</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="admin-form-group">
+            <label className="admin-label">Pricing Type</label>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="price_type"
+                  checked={dishForm.price_type === 'single'}
+                  onChange={() => setDishForm({ ...dishForm, price_type: 'single' })}
+                />
+                <span>Single Price</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="price_type"
+                  checked={dishForm.price_type === 'variants'}
+                  onChange={() => setDishForm({ ...dishForm, price_type: 'variants' })}
+                />
+                <span>Variants (multiple sizes/portions)</span>
+              </label>
+            </div>
+          </div>
+
+          {dishForm.price_type === 'single' ? (
+            <div
+              style={{
+                background: 'var(--admin-surface-subtle)',
+                padding: '16px',
+                borderRadius: '12px',
+                marginBottom: '18px',
+              }}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label className="admin-label">
+                    {dishForm.scope === 'special_only' ? 'Special Price (₹)' : 'Base Price (₹)'}
+                  </label>
+                  <input
+                    type="number"
+                    className="admin-input"
+                    value={dishForm.base_price ?? ''}
+                    onChange={(e) =>
+                      setDishForm({
+                        ...dishForm,
+                        base_price: e.target.value === '' ? '' : Number(e.target.value),
+                      })
+                    }
+                    placeholder="Enter the amount"
+                  />
+                </div>
+
+                {dishForm.scope !== 'special_only' && (
+                  <div>
+                    <label className="admin-label">
+                      Special Menu Price (₹)
+                      {dishForm.special_price_override !== null && (
+                        <button
+                          type="button"
+                          onClick={() => setDishForm({ ...dishForm, special_price_override: null })}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: 'var(--admin-accent)',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                            marginLeft: '6px',
+                          }}
+                        >
+                          Reset to auto
+                        </button>
+                      )}
+                    </label>
+                    <input
+                      type="number"
+                      className="admin-input"
+                      value={
+                        dishForm.special_price_override !== null
+                          ? dishForm.special_price_override
+                          : previewSpecialPrice
+                      }
+                      onChange={(e) =>
+                        setDishForm({
+                          ...dishForm,
+                          special_price_override:
+                            e.target.value === '' ? null : Number(e.target.value),
+                        })
+                      }
+                      placeholder="Enter the amount"
+                    />
+                  </div>
+                )}
+              </div>
+              {dishForm.scope !== 'special_only' && (
+                <div className="admin-hint">
+                  Auto calculated with +{pricingSettings.markup}% markup & step ₹{pricingSettings.rounding}.
+                </div>
+              )}
+            </div>
+          ) : (
+            <div
+              style={{
+                background: 'var(--admin-surface-subtle)',
+                padding: '16px',
+                borderRadius: '12px',
+                marginBottom: '18px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '8px',
+                }}
+              >
+                <span style={{ fontSize: '13px', fontWeight: 500 }}>Variants Configuration</span>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn-secondary admin-btn-sm"
+                  onClick={() =>
+                    setDishForm({
+                      ...dishForm,
+                      variants: [
+                        ...dishForm.variants,
+                        { label: '', base_price: '' as any, special_price_override: null },
+                      ],
+                    })
+                  }
+                >
+                  + Add Variant
+                </button>
+              </div>
+
+              {dishForm.variants?.map((v: any, vIdx: number) => (
+                <div
+                  key={vIdx}
+                  style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px' }}
+                >
+                  <input
+                    type="text"
+                    className="admin-input"
+                    placeholder="Enter variant label"
+                    value={v.label}
+                    onChange={(e) => {
+                      const updated = [...dishForm.variants];
+                      updated[vIdx].label = e.target.value;
+                      setDishForm({ ...dishForm, variants: updated });
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                  <input
+                    type="number"
+                    className="admin-input"
+                    placeholder="Enter the amount"
+                    value={v.base_price ?? ''}
+                    onChange={(e) => {
+                      const updated = [...dishForm.variants];
+                      updated[vIdx].base_price =
+                        e.target.value === '' ? '' : Number(e.target.value);
+                      setDishForm({ ...dishForm, variants: updated });
+                    }}
+                    style={{ width: '100px' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updated = dishForm.variants.filter((_: any, i: number) => i !== vIdx);
+                      setDishForm({ ...dishForm, variants: updated });
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--admin-danger)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="admin-form-group">
+            <label className="admin-label">Dish Images ({dishForm.images.length}/5)</label>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+              {dishForm.images.map((img: any, i: number) => (
+                <div
+                  key={i}
+                  style={{
+                    position: 'relative',
+                    width: '74px',
+                    height: '74px',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                    border: i === 0 ? '2px solid var(--admin-accent)' : '1px solid var(--admin-border)',
+                  }}
+                >
+                  <img
+                    src={img.url}
+                    alt=""
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      backgroundColor: '#F8EFE4',
+                    }}
+                  />
+                  {i === 0 && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        background: 'var(--admin-accent)',
+                        color: '#fff',
+                        fontSize: '9px',
+                        textAlign: 'center',
+                        fontWeight: 500,
+                      }}
+                    >
+                      COVER
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onRemoveImage(i)}
+                    style={{
+                      position: 'absolute',
+                      top: '2px',
+                      right: '2px',
+                      background: 'rgba(0,0,0,0.6)',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '50%',
+                      width: '18px',
+                      height: '18px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+
+              {dishForm.images.length < 5 && (
+                <label
+                  style={{
+                    width: '74px',
+                    height: '74px',
+                    border: '1.5px dashed var(--admin-border)',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    color: 'var(--admin-text-dim)',
+                    fontSize: '11px',
+                  }}
+                >
+                  <Upload size={18} />
+                  <span>{uploadingImage ? `${uploadProgress}%` : 'Upload'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={onImageFileChange}
+                  />
+                </label>
+              )}
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="admin-form-group">
+              <label className="admin-label">Dietary Tags</label>
+              <label
+                style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginBottom: '6px' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={dishForm.tags?.includes('veg')}
+                  onChange={(e) => {
+                    const tags = e.target.checked
+                      ? [...(dishForm.tags || []), 'veg']
+                      : (dishForm.tags || []).filter((t: string) => t !== 'veg');
+                    setDishForm({ ...dishForm, tags });
+                  }}
+                />
+                <span>100% Pure Veg</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
+                <input
+                  type="checkbox"
+                  checked={dishForm.tags?.includes('jain')}
+                  onChange={(e) => {
+                    const tags = e.target.checked
+                      ? [...(dishForm.tags || []), 'jain']
+                      : (dishForm.tags || []).filter((t: string) => t !== 'jain');
+                    setDishForm({ ...dishForm, tags });
+                  }}
+                />
+                <span>Jain Available</span>
+              </label>
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-label">Badges</label>
+              {["Chef's Special", 'Best Seller', 'New'].map((badge) => (
+                <label
+                  key={badge}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginBottom: '4px' }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={dishForm.badges?.includes(badge)}
+                    onChange={(e) => {
+                      const badges = e.target.checked
+                        ? [...(dishForm.badges || []), badge]
+                        : (dishForm.badges || []).filter((b: string) => b !== badge);
+                      setDishForm({ ...dishForm, badges });
+                    }}
+                  />
+                  <span>{badge}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginTop: '20px', borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
+            <span
+              style={{
+                fontSize: '12px',
+                fontWeight: 500,
+                color: 'var(--admin-text-dim)',
+                textTransform: 'uppercase',
+              }}
+            >
+              Live Card Preview (Main vs Special)
+            </span>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '10px' }}>
+              <div
+                style={{
+                  background: 'var(--admin-surface-subtle)',
+                  padding: '12px',
+                  borderRadius: 'var(--admin-radius-sm)',
+                  border: '1px solid var(--admin-border)',
+                }}
+              >
+                <div style={{ fontSize: '11px', fontWeight: 500, color: 'var(--admin-text-muted)', marginBottom: '4px' }}>
+                  MAIN MENU
+                </div>
+                <div style={{ fontWeight: 500, fontSize: '13.5px' }}>{dishForm.name || 'Dish Name'}</div>
+                <div style={{ fontSize: '12.5px', color: 'var(--admin-text-main)', marginTop: '2px' }}>
+                  {dishForm.scope === 'special_only' ? 'Not in Main' : `₹ ${dishForm.base_price}`}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: 'var(--admin-surface-subtle)',
+                  padding: '12px',
+                  borderRadius: 'var(--admin-radius-sm)',
+                  border: '1px solid var(--admin-border)',
+                }}
+              >
+                <div style={{ fontSize: '11px', fontWeight: 500, color: 'var(--admin-accent)', marginBottom: '4px' }}>
+                  SPECIAL MENU
+                </div>
+                <div style={{ fontWeight: 500, fontSize: '13.5px' }}>{dishForm.name || 'Dish Name'}</div>
+                <div style={{ fontSize: '12.5px', color: 'var(--admin-accent)', fontWeight: 500, marginTop: '2px' }}>
+                  ₹ {previewSpecialPrice}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="admin-drawer-footer">
+          <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="admin-btn admin-btn-primary" onClick={onSave}>
+            {editingDish ? 'Save Changes' : 'Create Dish'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

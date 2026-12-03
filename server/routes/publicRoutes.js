@@ -402,10 +402,10 @@ router.get('/api/public/popular-dishes', async (req, res, next) => {
   } catch (err) {
     console.warn('[Public API] Database unavailable for /api/public/popular-dishes, serving fallback dishes');
     return res.json([
-      { id: "pop-1", title: "Crispy Chilli Paneer", name: "Crispy Chilli Paneer", price: "₹150", description: "Fresh cottage cheese cubes tossed with bell peppers & spicy garlic sauce.", imageSrc: "/images/dishes/popular/dish-1.jpg", image_url: "/images/dishes/popular/dish-1.jpg" },
-      { id: "pop-2", title: "Paneer Butter Masala", name: "Paneer Butter Masala", price: "₹180", description: "Rich tomato, butter and cashew nut gravy finished with fresh cream.", imageSrc: "/images/dishes/popular/dish-2.jpg", image_url: "/images/dishes/popular/dish-2.jpg" },
-      { id: "pop-3", title: "Solapuri Shev Bhaji", name: "Solapuri Shev Bhaji", price: "₹130", description: "Authentic Solapur spicy red gravy topped with crisp gram flour sev.", imageSrc: "/images/dishes/popular/dish-3.jpg", image_url: "/images/dishes/popular/dish-3.jpg" },
-      { id: "pop-4", title: "Special Veg Thali", name: "Special Veg Thali", price: "₹220", description: "Complete traditional feast with fresh rotis, seasonal curries, dal and rice.", imageSrc: "/images/dishes/popular/dish-4.jpg", image_url: "/images/dishes/popular/dish-4.jpg" }
+      { id: "pop-1", title: "Crispy Chilli Paneer", name: "Crispy Chilli Paneer", price: "₹150", description: "Fresh cottage cheese cubes tossed with bell peppers & spicy garlic sauce.", imageSrc: "/images/dishes/popular/crispy-chilli-paneer.webp", image_url: "/images/dishes/popular/crispy-chilli-paneer.webp" },
+      { id: "pop-2", title: "Paneer Butter Masala", name: "Paneer Butter Masala", price: "₹180", description: "Rich tomato, butter and cashew nut gravy finished with fresh cream.", imageSrc: "/images/dishes/popular/paneer-butter-masala.webp", image_url: "/images/dishes/popular/paneer-butter-masala.webp" },
+      { id: "pop-3", title: "Solapuri Shev Bhaji", name: "Solapuri Shev Bhaji", price: "₹130", description: "Authentic Solapur spicy red gravy topped with crisp gram flour sev.", imageSrc: "/images/dishes/popular/solapuri-shev-bhaji.webp", image_url: "/images/dishes/popular/solapuri-shev-bhaji.webp" },
+      { id: "pop-4", title: "Special Veg Thali", name: "Special Veg Thali", price: "₹220", description: "Complete traditional feast with fresh rotis, seasonal curries, dal and rice.", imageSrc: "/images/dishes/popular/special-veg-thali.webp", image_url: "/images/dishes/popular/special-veg-thali.webp" }
     ]);
   }
 });
@@ -504,7 +504,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
         id: menuId,
         title: menuId === 'special' ? 'Special Menu' : 'Menu',
         subtitle: menuId === 'special' ? 'Exclusive Dining Delights' : 'Pure Vegetarian Delights',
-        video_url: '/menu/hero-video.mp4',
+        video_url: '/hero-video.mp4',
         poster_url: '',
       },
       categories,
@@ -530,7 +530,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
             id: menuId,
             title: menuId === 'special' ? 'Special Menu' : 'Menu',
             subtitle: menuId === 'special' ? 'Exclusive Dining Delights' : 'Pure Vegetarian Delights',
-            video_url: '/menu/hero-video.mp4',
+            video_url: '/hero-video.mp4',
             poster_url: '',
           },
           categories: raw.categories || [],

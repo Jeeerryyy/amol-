@@ -45,8 +45,8 @@ const routes = [
     changefreq: 'weekly',
     images: [
       {
-        loc: `${baseUrl}/images/amol-sketch.jpg`,
-        title: 'Amol Veg Resto Storefront Sketch',
+        loc: `${baseUrl}/images/hero-storefront.jpg`,
+        title: 'Amol Veg Resto Storefront in Sakhar Peth',
         caption: 'Our culinary journey in Sakhar Peth Solapur since 1990'
       }
     ]

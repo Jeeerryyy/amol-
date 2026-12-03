@@ -118,6 +118,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/faq",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/faq/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/index.html"
     },

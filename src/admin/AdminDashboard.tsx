@@ -96,7 +96,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               style={{
                 padding: '6px 12px',
                 fontSize: '12px',
-                fontWeight: 600,
+                fontWeight: 500,
                 border: 'none',
                 borderRadius: '6px',
                 cursor: 'pointer',
@@ -169,10 +169,10 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         {/* Today */}
         <div className="admin-card" style={{ padding: '20px', marginBottom: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>Today's Scans</span>
+            <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--admin-text-muted)' }}>Today's Scans</span>
             <QrCode size={18} color="var(--admin-accent)" />
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--admin-text-main)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 500, color: 'var(--admin-text-main)' }}>
             {kpis.today?.total || 0}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--admin-text-dim)', marginTop: '6px', display: 'flex', gap: '10px' }}>
@@ -185,10 +185,10 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         {/* 7 Days */}
         <div className="admin-card" style={{ padding: '20px', marginBottom: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>Last 7 Days</span>
+            <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--admin-text-muted)' }}>Last 7 Days</span>
             <TrendingUp size={18} color="var(--admin-success)" />
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--admin-text-main)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 500, color: 'var(--admin-text-main)' }}>
             {kpis.last7Days?.total || 0}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--admin-text-dim)', marginTop: '6px', display: 'flex', gap: '10px' }}>
@@ -201,10 +201,10 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         {/* 30 Days */}
         <div className="admin-card" style={{ padding: '20px', marginBottom: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>Last 30 Days</span>
+            <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--admin-text-muted)' }}>Last 30 Days</span>
             <Calendar size={18} color="var(--admin-text-dim)" />
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--admin-text-main)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 500, color: 'var(--admin-text-main)' }}>
             {kpis.last30Days?.total || 0}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--admin-text-dim)', marginTop: '6px', display: 'flex', gap: '10px' }}>
@@ -217,10 +217,10 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         {/* All-Time */}
         <div className="admin-card" style={{ padding: '20px', marginBottom: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--admin-text-muted)' }}>All-Time Scans</span>
+            <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--admin-text-muted)' }}>All-Time Scans</span>
             <QrCode size={18} color="var(--admin-text-main)" />
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--admin-text-main)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 500, color: 'var(--admin-text-main)' }}>
             {kpis.allTime?.total || 0}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--admin-text-dim)', marginTop: '6px', display: 'flex', gap: '10px' }}>
@@ -252,7 +252,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                   style={{
                     padding: '3px 8px',
                     fontSize: '11px',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     textTransform: 'uppercase',
                     borderRadius: '4px',
                     border: '1px solid var(--admin-border)',
@@ -344,7 +344,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                       borderRadius: '4px 4px 0 0',
                     }}
                   />
-                  <span style={{ position: 'absolute', bottom: '-22px', fontSize: '11px', fontWeight: 600, color: 'var(--admin-text-main)' }}>
+                  <span style={{ position: 'absolute', bottom: '-22px', fontSize: '11px', fontWeight: 500, color: 'var(--admin-text-main)' }}>
                     {d.day}
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 return (
                   <div key={dev}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', marginBottom: '3px' }}>
-                      <span style={{ fontWeight: 600 }}>{dev}</span>
+                      <span style={{ fontWeight: 500 }}>{dev}</span>
                       <span style={{ color: 'var(--admin-text-dim)' }}>{count} ({pct}%)</span>
                     </div>
                     <div style={{ height: '7px', background: 'var(--admin-surface-subtle)', borderRadius: '4px', overflow: 'hidden' }}>
@@ -395,16 +395,16 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--admin-surface-subtle)', borderRadius: '8px' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 600 }}>Total Active Dishes</span>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: 'var(--admin-text-main)' }}>{menuHealth.totalDishes || 0}</span>
+              <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Total Active Dishes</span>
+              <span style={{ fontSize: '16px', fontWeight: 500, color: 'var(--admin-text-main)' }}>{menuHealth.totalDishes || 0}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: menuHealth.soldOut > 0 ? 'var(--admin-danger-soft)' : 'var(--admin-surface-subtle)', borderRadius: '8px' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 600, color: menuHealth.soldOut > 0 ? 'var(--admin-danger)' : 'var(--admin-text-main)' }}>Sold Out Dishes</span>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: menuHealth.soldOut > 0 ? 'var(--admin-danger)' : 'var(--admin-text-main)' }}>{menuHealth.soldOut || 0}</span>
+              <span style={{ fontSize: '13.5px', fontWeight: 500, color: menuHealth.soldOut > 0 ? 'var(--admin-danger)' : 'var(--admin-text-main)' }}>Sold Out Dishes</span>
+              <span style={{ fontSize: '16px', fontWeight: 500, color: menuHealth.soldOut > 0 ? 'var(--admin-danger)' : 'var(--admin-text-main)' }}>{menuHealth.soldOut || 0}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--admin-surface-subtle)', borderRadius: '8px' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 600 }}>Hidden Dishes</span>
-              <span style={{ fontSize: '16px', fontWeight: 700 }}>{menuHealth.hidden || 0}</span>
+              <span style={{ fontSize: '13.5px', fontWeight: 500 }}>Hidden Dishes</span>
+              <span style={{ fontSize: '16px', fontWeight: 500 }}>{menuHealth.hidden || 0}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', color: 'var(--admin-text-dim)', paddingTop: '4px' }}>
               <span>Main Menu: <strong>{menuHealth.mainMenuCount || 0}</strong></span>
@@ -422,12 +422,12 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--admin-text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span>{reviews.averageStars || '5.0'}</span>
+              <div style={{ fontSize: '32px', fontWeight: 500, color: 'var(--admin-text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span>{reviews.averageStars || '0.0'}</span>
                 <Star size={24} fill="#f59e0b" color="#f59e0b" />
               </div>
               <div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--admin-accent)', textTransform: 'uppercase' }}>Average Rating</div>
+                <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--admin-accent)', textTransform: 'uppercase' }}>Average Rating</div>
                 <div style={{ fontSize: '12px', color: 'var(--admin-text-dim)' }}>Across all submissions</div>
               </div>
             </div>
@@ -435,11 +435,11 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div style={{ padding: '8px 10px', background: 'var(--admin-surface-subtle)', borderRadius: '8px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--admin-text-dim)' }}>Started Reviews</div>
-                <div style={{ fontSize: '16px', fontWeight: 700 }}>{reviews.started || 0}</div>
+                <div style={{ fontSize: '16px', fontWeight: 500 }}>{reviews.started || 0}</div>
               </div>
               <div style={{ padding: '8px 10px', background: 'var(--admin-surface-subtle)', borderRadius: '8px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--admin-text-dim)' }}>Submitted to Google</div>
-                <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--admin-success)' }}>{reviews.submitted || 0}</div>
+                <div style={{ fontSize: '16px', fontWeight: 500, color: 'var(--admin-success)' }}>{reviews.submitted || 0}</div>
               </div>
             </div>
 

@@ -1,159 +1,53 @@
-/* ==========================================================================
-   AMOL VEG RESTO - CINEMATIC SCROLL-DRIVEN HERO BACKGROUND
-   High-performance HTML5 Canvas with progressive frame loading
-   Clean, authentic photography without blur wash or white overlays
-   ========================================================================== */
-
-/* Screen reader only utility (FAANG accessible standard: zero visual/flow layout footprint) */
-.sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-/* 1. Outer Scroll Track: Governs the duration of the scroll animation */
-.hero-scroll-track {
+.hero-section {
   position: relative;
   width: 100%;
-  height: 240vh;
-  background-color: var(--color-cream-bg, #FAF4EC);
-}
-
-/* 2. Sticky Frame: Stays pinned in viewport while scrolling through the track */
-.hero-sticky-frame {
-  position: sticky;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: clamp(580px, calc(100svh - 65px), 840px);
+  background-color: var(--color-cream-bg);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 5;
-  background-color: var(--color-cream-bg, #FAF4EC);
-}
-
-/* ==========================================================================
-   DESKTOP HERO CONTENT (> 900px)
-   ========================================================================== */
-.hero-desktop-content {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Desktop Canvas Background Layer */
-.hero-desktop-content .hero-canvas-container {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
 }
 
-/* Static fallback poster for instant LCP */
-.hero-canvas-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: 1;
-  transition: opacity 0.35s ease;
-}
-
-.hero-canvas-poster.fade-out {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Hardware-accelerated canvas */
-.hero-scroll-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  display: block;
-}
-
-/* Content Wrapper: Holds floating hero text with smooth scroll fade */
 .hero-content-wrapper {
   position: relative;
-  z-index: 10;
+  z-index: 2;
   width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: clamp(80px, 11vh, 110px);
-  box-sizing: border-box;
-  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
-  will-change: opacity, transform;
+  padding-top: clamp(28px, 4.5vw, 52px);
 }
 
 .hero-container {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: clamp(24px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  align-items: start;
+  gap: clamp(24px, 4vw, 64px);
   width: 100%;
-  max-width: 1440px;
-  padding: 0 clamp(24px, 5vw, 64px);
-  box-sizing: border-box;
 }
 
-/* Left Column: PURE VEG. PURE TASTE. / Authentic Flavours Feel Like Home / ALWAYS AMOL. */
-.hero-col-left {
+.hero-col {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  max-width: 460px;
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  z-index: 2;
+  min-width: 0;
+  will-change: transform, opacity;
 }
 
-.hero-eyebrow {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.08em;
-  color: var(--color-text-dark, #2B170B);
-  line-height: 1.2;
-  margin-bottom: 12px;
+.hero-col-left {
+  align-items: flex-start;
+  max-width: 560px;
 }
 
 .hero-title {
-  font-family: var(--font-serif);
-  font-size: clamp(34px, 3.2vw, 46px);
-  font-weight: var(--fw-bold);
-  line-height: 1.12;
-  color: var(--color-text-dark, #2B170B);
   display: flex;
   flex-direction: column;
-  margin-bottom: 16px;
+  font-family: var(--font-heading);
+  font-size: var(--type-display-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
+  line-height: var(--type-display-lh);
+  letter-spacing: var(--type-tracking-display);
+  color: var(--color-text-dark);
+  text-wrap: balance;
+  margin: 0;
 }
 
 .hero-title-line {
@@ -164,82 +58,54 @@
   color: var(--color-accent-orange);
 }
 
-.hero-subtag {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.16em;
-  color: var(--color-text-muted, #7A695D);
-}
-
-/* Right Column: GOOD FOOD / Brings People Together / SINCE 1990. / EXPLORE MENU */
 .hero-col-right {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 320px;
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  z-index: 2;
-}
-
-.right-eyebrow {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.14em;
-  color: var(--color-text-dark, #2B170B);
-  line-height: 1.2;
-  margin-bottom: 12px;
+  align-items: flex-end;
+  text-align: right;
+  justify-self: end;
 }
 
 .hero-right-heading {
-  font-family: var(--font-serif);
-  font-size: clamp(24px, 2vw, 28px);
-  font-weight: var(--fw-bold);
-  line-height: 1.18;
-  color: var(--color-text-dark, #2B170B);
-  margin-bottom: 12px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2-size);
+  font-weight: var(--fw-heading);
+  font-style: normal;
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-tracking-h2);
+  color: var(--color-text-dark);
+  margin: 0 0 10px 0;
+  text-wrap: balance;
 }
 
 .hero-right-line {
   display: block;
 }
 
-.hero-orange-rule {
-  width: 44px;
-  height: 2px;
-  background-color: var(--color-accent-orange);
-  margin-bottom: 10px;
-}
-
 .hero-heritage {
   font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.16em;
-  color: var(--color-text-muted, #7A695D);
-  margin-bottom: 18px;
+  font-size: var(--type-body-size);
+  font-weight: var(--fw-normal);
+  line-height: var(--type-body-lh);
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+  margin: 0 0 20px 0;
 }
 
 .hero-explore-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 24px;
   background-color: var(--color-accent-orange);
-  border: 2px solid var(--color-accent-orange);
+  border: 1px solid var(--color-accent-orange);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-ui);
+  letter-spacing: 0;
   color: #ffffff;
-  padding: 6px 6px 6px 24px;
-  min-height: 48px;
-  border-radius: var(--radius-pill, 9999px);
   text-decoration: none;
-  gap: 16px;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -247,375 +113,64 @@
   background-color: var(--color-accent-orange-hover);
   border-color: var(--color-accent-orange-hover);
   color: #ffffff;
-
 }
 
-.explore-text {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.1em;
-  color: #ffffff;
-}
-
-.explore-icon-circle {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.2);
+/* Seamless copper-feast media stage anchored identically across desktop & mobile */
+.hero-media-stage {
+  position: relative;
+  width: 100%;
+  margin-top: clamp(8px, 2vw, 24px);
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+  will-change: transform;
+  transform-origin: center bottom;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000000 28%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 14%, #000000 28%);
 }
 
-.explore-arrow-icon {
-  color: #ffffff;
+.hero-media-visual {
+  width: min(1240px, 100%);
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 540px;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
 }
 
-/* ==========================================================================
-   MOBILE HERO (<= 900px)
-   ========================================================================== */
-.hero-mobile-content {
-  display: none;
-}
-
-/* Scroll Prompt Hint Indicator */
-.hero-scroll-prompt {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 15;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.hero-scroll-prompt.faded {
-  opacity: 0;
-  transform: translate(-50%, 12px);
-}
-
-.hero-prompt-text {
-  font-family: var(--font-sans);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--color-text-dark, #2B170B);
-  background: rgba(250, 244, 236, 0.94);
-  padding: 4px 12px;
-  border-radius: 9999px;
-  border: 1px solid rgba(232, 218, 203, 0.9);
-  box-shadow: 0 2px 6px rgba(43, 23, 11, 0.05);
-}
-
-.hero-prompt-icon {
-  color: var(--color-accent-orange);
-  animation: heroPromptBounce 1.8s infinite ease-in-out;
-}
-
-@keyframes heroPromptBounce {
-
-  0%,
-  100% {
-    transform: translateY(0);
+@media (max-width: 768px) {
+  .hero-section {
+    min-height: auto;
   }
 
-  50% {
-    transform: translateY(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-prompt-icon {
-    animation: none !important;
-  }
-}
-
-/* ==========================================================================
-   RESPONSIVE BREAKPOINT (<= 900px)
-   Matches mobile design and layout reference exactly (1:1 visual match)
-   ========================================================================== */
-@media (max-width: 900px) {
-  .hero-scroll-track {
-    height: 220vh !important;
-    position: relative;
-    background-color: var(--color-cream-bg, #FAF4EC);
+  .hero-content-wrapper {
+    padding-top: 28px;
   }
 
-  .hero-sticky-frame {
-    position: sticky !important;
-    top: 0 !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    overflow: hidden !important;
-    background-color: var(--color-cream-bg, #FAF4EC);
+  .hero-container {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
-  .hero-desktop-content {
-    display: none !important;
+  .hero-col-left {
+    max-width: 100%;
   }
 
-  .hero-scroll-prompt {
-    display: inline-flex !important;
-    bottom: 6px;
-    z-index: 25;
+  .hero-col-right {
+    align-items: flex-start;
+    text-align: left;
+    justify-self: start;
   }
 
-  .hero-mobile-content {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    text-align: center;
+  .hero-media-stage {
+    margin-top: 12px;
+  }
+
+  .hero-media-visual {
     width: 100%;
-    height: 100%;
-    max-height: 100dvh;
-    padding: 12px 16px 0 16px;
-    box-sizing: border-box;
-    z-index: 10;
-    position: relative;
-    overflow: hidden;
-    background-color: var(--color-cream-bg, #FAF4EC);
-  }
-
-  /* 1. Eyebrow: — PURE VEG. PURE TASTE. — */
-  .hero-mobile-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .hero-mobile-eyebrow .eyebrow-line {
-    width: 32px;
-    height: 1.5px;
-    background-color: var(--color-accent-orange);
-    border-radius: 2px;
-  }
-
-  .hero-mobile-eyebrow .eyebrow-text {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: var(--fw-bold);
-    letter-spacing: 0.16em;
-    color: var(--color-text-dark, #2B170B);
-    text-transform: uppercase;
-  }
-
-  /* 2. Headline: Authentic / Flavours, / Feel Like Home */
-  .hero-mobile-headline {
-    font-family: var(--font-serif);
-    font-size: clamp(34px, 8.8vw, 42px);
-    font-weight: var(--fw-bold);
-    line-height: 1.14;
-    color: var(--color-text-dark, #2B170B);
-    margin: 0 0 14px 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    letter-spacing: -0.01em;
-  }
-
-  .hero-mobile-line-1 {
-    display: block;
-    color: var(--color-text-dark, #2B170B);
-  }
-
-  .hero-mobile-line-2 {
-    display: block;
-    color: var(--color-accent-orange);
-    font-style: italic;
-    font-weight: var(--fw-bold);
-  }
-
-  .hero-mobile-line-3 {
-    display: block;
-    color: var(--color-text-dark, #2B170B);
-  }
-
-  /* 3. Description Paragraph */
-  .hero-mobile-desc {
-    font-family: var(--font-sans);
-    font-size: 13.5px;
-    font-weight: var(--fw-medium);
-    line-height: 1.5;
-    color: var(--color-text-muted);
-    max-width: 330px;
-    margin: 0 auto 22px auto;
-    padding: 0 4px;
-  }
-
-  /* 4. 4 Feature Badges */
-  .hero-mobile-features {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 370px;
-    margin: 0 auto 24px auto;
-    padding: 0 2px;
-    box-sizing: border-box;
-  }
-
-  .hero-feature-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0 2px;
-  }
-
-  .feature-icon-wrap {
-    color: var(--color-accent-orange);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-  }
-
-  .feature-title {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: var(--fw-bold);
-    color: var(--color-text-dark, #2B170B);
-    line-height: 1.25;
-    display: block;
-  }
-
-  .feature-subtitle {
-    font-family: var(--font-sans);
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--color-text-dark, #2B170B);
-    line-height: 1.25;
-    display: block;
-  }
-
-  .feature-divider {
-    width: 1px;
-    height: 32px;
-    background-color: rgba(43, 23, 11, 0.16);
-    align-self: center;
-    flex-shrink: 0;
-    margin: 0 2px;
-  }
-
-  /* 5. Action Buttons */
-  .hero-mobile-actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    width: 100%;
-    max-width: 360px;
-    margin: 0 auto 22px auto;
-    padding: 0 2px;
-    box-sizing: border-box;
-  }
-
-  .hero-btn-explore {
-    flex: 1;
-    height: 46px;
-    border-radius: 9999px;
-    background-color: var(--color-accent-orange);
-    color: #FFFFFF;
-    font-family: var(--font-serif);
-    font-size: 14.5px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    box-shadow: var(--shadow-sm);
-    transition: background-color 0.15s ease;
-    border: none;
-  }
-
-  .hero-btn-explore:active {
-
-    background-color: var(--color-accent-orange);
-  }
-
-  .hero-btn-reserve {
-    flex: 1;
-    height: 46px;
-    border-radius: 9999px;
-    background-color: transparent;
-    color: var(--color-text-dark, #2B170B);
-    border: 1.5px solid var(--color-text-dark, #2B170B);
-    font-family: var(--font-serif);
-    font-size: 14.5px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: background-color 0.15s ease;
-  }
-
-  .hero-btn-reserve:active {
-
-    background-color: rgba(43, 23, 11, 0.05);
-  }
-
-  /* 6. Arched Visual Graphic with Active Scroll Canvas */
-  .hero-mobile-arch-wrap {
-    position: relative;
-    width: 100vw;
-    max-width: 480px;
-    aspect-ratio: 576 / 422;
-    margin-left: -16px;
-    margin-right: -16px;
-    margin-top: auto;
-    overflow: hidden;
-    display: block;
-    flex-shrink: 0;
-  }
-
-  .hero-mobile-arch-poster {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
-    transition: opacity 0.3s ease;
-  }
-
-  .hero-mobile-arch-poster.fade-out {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .hero-mobile-arch-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    z-index: 2;
-  }
-
-  .hero-mobile-arch-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-    z-index: 3;
+    max-height: none;
+    aspect-ratio: 16 / 9;
   }
 }

@@ -276,6 +276,79 @@ describe('Security, Database & API Integrity Suite', () => {
     const legalData = await legalRes.json();
     assert.ok(typeof legalData.content_html === 'string' && legalData.content_html.length > 0);
 
+    // 8b. Dashboard invalid date rejection + Today IST range
+    const badDashRes = await fetch(`${baseUrl}/api/admin/dashboard?range=Custom&from=not-a-date`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(badDashRes.status, 400);
+
+    const todayDashRes = await fetch(`${baseUrl}/api/admin/dashboard?range=Today`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(todayDashRes.status, 200);
+    const todayDash = await todayDashRes.json();
+    assert.equal(todayDash.reviews.averageStars, '0.0', 'Empty review stars should report 0.0, not 5.0');
+
+    // 8c. Partial PUT /reviews/options/:id toggle must preserve label and return 200
+    const optListRes = await fetch(`${baseUrl}/api/admin/reviews/options`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(optListRes.status, 200);
+    const optList = await optListRes.json();
+    assert.ok(Array.isArray(optList) && optList.length >= 4);
+    const firstOptId = optList[0].id;
+    const hideOptRes = await fetch(`${baseUrl}/api/admin/reviews/options/${firstOptId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ is_visible: false }),
+    });
+    assert.equal(hideOptRes.status, 200);
+    const showOptRes = await fetch(`${baseUrl}/api/admin/reviews/options/${firstOptId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ is_visible: true }),
+    });
+    assert.equal(showOptRes.status, 200);
+
+    // 8d. Reject negative settings markup via Zod validation
+    const badSettingsRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ special_markup_percent: -10 }),
+    });
+    assert.equal(badSettingsRes.status, 400);
+
+    // 8e. Block javascript: XSS URLs on gallery & menu video endpoints
+    const badGalleryRes = await fetch(`${baseUrl}/api/admin/gallery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ url: 'javascript:alert(1)', alt_text: 'XSS test', category: 'food' }),
+    });
+    assert.equal(badGalleryRes.status, 400);
+
+    const badMenuVideoRes = await fetch(`${baseUrl}/api/admin/menus/main`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ video_url: 'javascript:alert(1)' }),
+    });
+    assert.equal(badMenuVideoRes.status, 400);
+
+    // 8f. QR codes list returns numeric aggregated scanCount & inquiry can be resolved
+    const qrListRes = await fetch(`${baseUrl}/api/admin/qr-codes`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(qrListRes.status, 200);
+    const qrList = await qrListRes.json();
+    assert.ok(Array.isArray(qrList) && qrList.length >= 3);
+    assert.equal(typeof qrList[0].scanCount, 'number');
+
+    const resolveInqRes = await fetch(`${baseUrl}/api/admin/inquiries/${inquiries[0].id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ status: 'resolved' }),
+    });
+    assert.equal(resolveInqRes.status, 200);
+
     // 9. Password change validates input and invalidates other active sessions (Session B)
     const credUpdate = await fetch(`${baseUrl}/api/admin/auth/credentials`, {
       method: 'PUT',
@@ -309,13 +382,17 @@ describe('Security, Database & API Integrity Suite', () => {
 
     const menuHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(menuHtml.includes('escapeHtml('), 'Menu template must include escapeHtml XSS guard');
+    assert.ok(menuHtml.includes('escapeHtml(cat)'), 'Menu category headings must be escaped');
+
+    const vercelConfig = fs.readFileSync(path.resolve('vercel.json'), 'utf8');
+    assert.ok(vercelConfig.includes('"/faq"'), 'Vercel config must include /faq SPA rewrite');
   });
 
   it('extracts human-readable errors from Vercel object error payloads without [object Object]', async () => {
     const esbuild = await import('esbuild');
     const bundled = await esbuild.build({
       entryPoints: [path.resolve('src/admin/adminApi.ts')],
-      bundle: false,
+      bundle: true,
       write: false,
       format: 'esm',
     });
@@ -331,10 +408,46 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(!extractErrorMessage({ error: { code: 'ERR' } }).includes('[object Object]'));
   });
 
-  it('handles Vercel serverless entrypoint (api/index.js) and same-host proxy login cleanly', async () => {
+  it('fails fast in production without DATABASE_URL unless ALLOW_EPHEMERAL_SQLITE is set, and runs api/index.js cleanly when opted in', async () => {
     const { execFileSync } = await import('node:child_process');
     const vercelTestDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amol-vercel-sim-'));
     try {
+      const failFastScript = `
+        import assert from 'node:assert/strict';
+        import app, { dbReadyPromise } from './server/index.js';
+        await dbReadyPromise;
+        const srv = app.listen(0, '127.0.0.1');
+        await new Promise((r) => srv.once('listening', r));
+        const port = srv.address().port;
+        try {
+          const healthRes = await fetch('http://127.0.0.1:' + port + '/api/health');
+          assert.equal(healthRes.status, 503, 'Production runtime without DATABASE_URL must report 503 degraded instead of opening ephemeral SQLite');
+          const body = await healthRes.json();
+          assert.equal(body.storage, 'unavailable');
+        } finally {
+          srv.close();
+          const { closeDb } = await import('./server/db/connection.js');
+          await closeDb();
+        }
+      `;
+      execFileSync(process.execPath, ['--input-type=module', '-e', failFastScript], {
+        cwd: process.cwd(),
+        env: {
+          ...process.env,
+          VERCEL: '1',
+          NODE_ENV: 'production',
+          DATABASE_URL: '',
+          SQLITE_DB_PATH: '',
+          ALLOW_EPHEMERAL_SQLITE: '',
+          TEMP: vercelTestDir,
+          TMP: vercelTestDir,
+          TMPDIR: vercelTestDir,
+          ALLOWED_ORIGIN: 'https://amolvegresto.in',
+          SITE_URL: 'https://amolvegresto.in',
+        },
+        stdio: 'pipe',
+      });
+
       const script = `
         import assert from 'node:assert/strict';
         import app, { dbReadyPromise } from './server/index.js';
@@ -375,6 +488,7 @@ describe('Security, Database & API Integrity Suite', () => {
           NODE_ENV: 'production',
           DATABASE_URL: '',
           SQLITE_DB_PATH: '',
+          ALLOW_EPHEMERAL_SQLITE: '1',
           TEMP: vercelTestDir,
           TMP: vercelTestDir,
           TMPDIR: vercelTestDir,

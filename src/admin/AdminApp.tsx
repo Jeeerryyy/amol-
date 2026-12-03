@@ -8,6 +8,7 @@ import { AdminMenus } from './AdminMenus';
 import { AdminGallery } from './AdminGallery';
 import { AdminWebsite } from './AdminWebsite';
 import { AdminReviews } from './AdminReviews';
+import { AdminInquiries } from './AdminInquiries';
 import { AdminSettings } from './AdminSettings';
 import './Admin.css';
 
@@ -52,7 +53,16 @@ export const AdminApp: React.FC = () => {
       const raw = hashPart || pathPart;
       const parts = raw.split('/').filter(Boolean);
       const section = parts[0] as AdminSection;
-      const validSections: AdminSection[] = ['dashboard', 'qrcodes', 'menus', 'gallery', 'website', 'reviews', 'settings'];
+      const validSections: AdminSection[] = [
+        'dashboard',
+        'qrcodes',
+        'menus',
+        'gallery',
+        'website',
+        'reviews',
+        'inquiries',
+        'settings',
+      ];
       if (validSections.includes(section)) {
         setActiveSection(section);
       }
@@ -93,6 +103,12 @@ export const AdminApp: React.FC = () => {
 
   useEffect(() => {
     checkAuth();
+    const handleUnauthorized = () => {
+      adminApi.clearToken();
+      setIsAuthenticated(false);
+    };
+    window.addEventListener('admin_unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('admin_unauthorized', handleUnauthorized);
   }, []);
 
   const handleSelectSection = (section: AdminSection) => {
@@ -115,7 +131,7 @@ export const AdminApp: React.FC = () => {
       <div className="admin-root" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
           <div className="admin-spinner" style={{ margin: '0 auto 16px' }} />
-          <p style={{ color: '#6B5545', fontWeight: 600 }}>Verifying admin session...</p>
+          <p style={{ color: '#6B5545', fontWeight: 500 }}>Verifying admin session...</p>
         </div>
       </div>
     );
@@ -146,6 +162,7 @@ export const AdminApp: React.FC = () => {
       {activeSection === 'gallery' && <AdminGallery />}
       {activeSection === 'website' && <AdminWebsite />}
       {activeSection === 'reviews' && <AdminReviews />}
+      {activeSection === 'inquiries' && <AdminInquiries />}
       {activeSection === 'settings' && <AdminSettings />}
     </AdminLayout>
   );
