@@ -1,21 +1,65 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { Navbar } from './components/Navbar/Navbar';
-import { Hero } from './components/Hero/Hero';
-import { PopularDishes } from './components/PopularDishes/PopularDishes';
-import { AboutSection } from './components/About/AboutSection';
-import { GallerySection } from './components/Gallery/GallerySection';
-import { TestimonialsSection } from './components/Testimonials/TestimonialsSection';
 import { Footer } from './components/Footer/Footer';
-import './styles/tokens.css';
+import { ToastProvider } from './components/ui/Overlay';
+import { HomePage } from './pages/Home/HomePage';
 
-// Code-split subpages and admin app with React.lazy for optimized bundle size & faster LCP
-const AdminApp = React.lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
-const ReviewPage = React.lazy(() => import('./pages/ReviewPage/ReviewPage').then((m) => ({ default: m.ReviewPage })));
-const LegalPage = React.lazy(() => import('./pages/LegalPage/LegalPage').then((m) => ({ default: m.LegalPage })));
-const AboutPage = React.lazy(() => import('./pages/AboutPage/AboutPage').then((m) => ({ default: m.AboutPage })));
-const ContactPage = React.lazy(() => import('./pages/ContactPage/ContactPage').then((m) => ({ default: m.ContactPage })));
-const GalleryPage = React.lazy(() => import('./pages/GalleryPage/GalleryPage').then((m) => ({ default: m.GalleryPage })));
-const FaqPage = React.lazy(() => import('./pages/FaqPage/FaqPage').then((m) => ({ default: m.FaqPage })));
+// Code-split subpages & admin portal cleanly
+const AdminApp = React.lazy(() =>
+  import('./admin/AdminApp').then((m) => ({ default: m.AdminApp }))
+);
+const AboutPage = React.lazy(() =>
+  import('./pages/AboutPage/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const GalleryPage = React.lazy(() =>
+  import('./pages/GalleryPage/GalleryPage').then((m) => ({ default: m.GalleryPage }))
+);
+const ReviewPage = React.lazy(() =>
+  import('./pages/ReviewPage/ReviewPage').then((m) => ({ default: m.ReviewPage }))
+);
+const ContactPage = React.lazy(() =>
+  import('./pages/ContactPage/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const FaqPage = React.lazy(() =>
+  import('./pages/FaqPage/FaqPage').then((m) => ({ default: m.FaqPage }))
+);
+const LegalPage = React.lazy(() =>
+  import('./pages/LegalPage/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
+
+const HASH_TO_PATH: Record<string, string> = {
+  '#/': '/',
+  '#home': '/',
+  '#/about': '/about',
+  '#about-page': '/about',
+  '#/contact': '/contact',
+  '#contact-page': '/contact',
+  '#/gallery': '/gallery',
+  '#gallery': '/gallery',
+  '#gallery-page': '/gallery',
+  '#/faq': '/faq',
+  '#faq': '/faq',
+  '#faq-page': '/faq',
+  '#/review': '/review',
+  '#review': '/review',
+  '#/privacy-policy': '/privacy-policy',
+  '#/privacy': '/privacy-policy',
+  '#privacy': '/privacy-policy',
+  '#/terms-and-conditions': '/terms-and-conditions',
+  '#/terms': '/terms-and-conditions',
+  '#terms': '/terms-and-conditions',
+  '#/admin': '/admin',
+  '#admin': '/admin',
+};
 
 const FallbackLoader: React.FC<{ fullScreen?: boolean }> = ({ fullScreen = false }) => (
   <div
@@ -24,15 +68,15 @@ const FallbackLoader: React.FC<{ fullScreen?: boolean }> = ({ fullScreen = false
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: '#FAF2E7',
+      background: '#FFF8F0',
     }}
   >
     <div
       style={{
-        width: 36,
-        height: 36,
-        border: '3px solid #E5D6C5',
-        borderTopColor: '#C84B14',
+        width: 38,
+        height: 38,
+        border: '3px solid #E8D5C0',
+        borderTopColor: '#F58220',
         borderRadius: '50%',
         animation: 'spin 0.8s linear infinite',
       }}
@@ -41,186 +85,151 @@ const FallbackLoader: React.FC<{ fullScreen?: boolean }> = ({ fullScreen = false
   </div>
 );
 
-function resolveRoute(
-  rawHash: string,
-  pathname: string
-):
-  | 'home'
-  | 'about'
-  | 'contact'
-  | 'gallery'
-  | 'faq'
-  | 'review'
-  | 'privacy-policy'
-  | 'terms-and-conditions'
-  | 'admin' {
-  const cleanHash = (rawHash || '').trim();
-  if (cleanHash && cleanHash !== '#') {
-    if (cleanHash === '#/' || cleanHash === '#home') return 'home';
-    if (cleanHash.startsWith('#/admin') || cleanHash.startsWith('#admin')) return 'admin';
-    if (cleanHash === '#/review' || cleanHash === '#review') return 'review';
-    if (
-      cleanHash === '#/privacy-policy' ||
-      cleanHash === '#/privacy' ||
-      cleanHash === '#privacy'
-    ) {
-      return 'privacy-policy';
-    }
-    if (
-      cleanHash === '#/terms-and-conditions' ||
-      cleanHash === '#/terms' ||
-      cleanHash === '#terms'
-    ) {
-      return 'terms-and-conditions';
-    }
-    if (cleanHash === '#/about' || cleanHash === '#about-page') return 'about';
-    if (cleanHash === '#/contact' || cleanHash === '#contact-page') return 'contact';
-    if (
-      cleanHash === '#/gallery' ||
-      cleanHash === '#gallery' ||
-      cleanHash === '#gallery-page'
-    ) {
-      return 'gallery';
-    }
-    if (cleanHash === '#/faq' || cleanHash === '#faq' || cleanHash === '#faq-page') {
-      return 'faq';
-    }
-  }
+function RouteEffects() {
+  const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
 
-  const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
-  if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) return 'admin';
-  if (cleanPath === '/review' || cleanPath.startsWith('/review/')) return 'review';
-  if (cleanPath === '/privacy-policy') return 'privacy-policy';
-  if (cleanPath === '/terms-and-conditions') return 'terms-and-conditions';
-  if (cleanPath === '/about') return 'about';
-  if (cleanPath === '/contact') return 'contact';
-  if (cleanPath === '/gallery') return 'gallery';
-  if (cleanPath === '/faq') return 'faq';
-  return 'home';
-}
-
-export const App: React.FC = () => {
-  const [currentHash, setCurrentHash] = useState<string>(() => {
-    return window.location.hash || '';
-  });
-
-  const [currentPath, setCurrentPath] = useState<string>(() => {
-    return window.location.pathname;
-  });
-
+  // Redirect external static menu hash anchors seamlessly to /menu/
   useEffect(() => {
-    if (window.location.hash === '#/menu' || window.location.hash === '#menu') {
-      window.location.href = '/menu/';
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleRouteChange = () => {
-      const hash = window.location.hash || '';
-      if (hash === '#/menu' || hash === '#menu') {
+    const syncHash = () => {
+      const h = (window.location.hash || '').trim();
+      if (!h || h === '#') return;
+      if (h === '#/menu' || h === '#menu') {
         window.location.href = '/menu/';
         return;
       }
-      setCurrentHash(hash);
-      setCurrentPath(window.location.pathname);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const mapped = HASH_TO_PATH[h];
+      if (mapped && mapped !== window.location.pathname) {
+        navigate(mapped, { replace: true });
+      }
     };
 
-    window.addEventListener('hashchange', handleRouteChange);
-    window.addEventListener('popstate', handleRouteChange);
-    return () => {
-      window.removeEventListener('hashchange', handleRouteChange);
-      window.removeEventListener('popstate', handleRouteChange);
-    };
-  }, []);
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, [navigate]);
 
-  const route = resolveRoute(currentHash, currentPath);
+  useEffect(() => {
+    if (pathname === '/menu' || pathname === '/menu/') {
+      window.location.href = '/menu/';
+      return;
+    }
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [pathname, hash]);
 
-  if (route === 'admin') {
-    return (
-      <Suspense fallback={<FallbackLoader fullScreen />}>
-        <AdminApp />
-      </Suspense>
-    );
-  }
+  return null;
+}
 
-  if (route === 'review') {
-    return (
-      <Suspense fallback={<FallbackLoader fullScreen />}>
-        <ReviewPage />
-      </Suspense>
-    );
-  }
+function getActivePage(pathname: string): 'home' | 'about' | 'contact' | 'gallery' | 'faq' | 'review' {
+  if (pathname.startsWith('/about')) return 'about';
+  if (pathname.startsWith('/contact')) return 'contact';
+  if (pathname.startsWith('/gallery')) return 'gallery';
+  if (pathname.startsWith('/faq')) return 'faq';
+  if (pathname.startsWith('/review')) return 'review';
+  return 'home';
+}
 
-  if (route === 'privacy-policy') {
-    return (
-      <Suspense fallback={<FallbackLoader fullScreen />}>
-        <LegalPage slug="privacy-policy" />
-      </Suspense>
-    );
-  }
-
-  if (route === 'terms-and-conditions') {
-    return (
-      <Suspense fallback={<FallbackLoader fullScreen />}>
-        <LegalPage slug="terms-and-conditions" />
-      </Suspense>
-    );
-  }
-
-  const isAboutPage = route === 'about';
-  const isContactPage = route === 'contact';
-  const isGalleryPage = route === 'gallery';
-  const isFaqPage = route === 'faq';
-
-  const activePage: 'home' | 'about' | 'contact' | 'gallery' | 'faq' =
-    isAboutPage || isContactPage || isGalleryPage || isFaqPage ? route : 'home';
+function PublicShell({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const activePage = getActivePage(pathname);
 
   return (
-    <div className="landing-page-root paper-bg">
-      {/* 1. Sticky Navigation Bar */}
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-cream text-roast">
+      <a
+        href="#main"
+        className="condensed on-ink sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] focus:rounded-[var(--radius-sm)] focus:bg-roast focus:px-4 focus:py-2 focus:text-cream"
+      >
+        Skip to content
+      </a>
       <Navbar activePage={activePage} />
-
-      <main>
-        {isAboutPage ? (
-          <Suspense fallback={<FallbackLoader />}>
-            <AboutPage />
-          </Suspense>
-        ) : isContactPage ? (
-          <Suspense fallback={<FallbackLoader />}>
-            <ContactPage />
-          </Suspense>
-        ) : isGalleryPage ? (
-          <Suspense fallback={<FallbackLoader />}>
-            <GalleryPage />
-          </Suspense>
-        ) : isFaqPage ? (
-          <Suspense fallback={<FallbackLoader />}>
-            <FaqPage />
-          </Suspense>
-        ) : (
-          <>
-            {/* 2. Hero Section */}
-            <Hero />
-
-            {/* 3. Our Popular Dishes Section */}
-            <PopularDishes />
-
-            {/* 4. About / Our Story Section */}
-            <AboutSection />
-
-            {/* 5. Gallery Preview Section */}
-            <GallerySection />
-
-            {/* 6. What Our Guests Say Section */}
-            <TestimonialsSection />
-          </>
-        )}
+      <main id="main" className="flex-1">
+        {children}
       </main>
-
-      {/* 8. Footer & Bottom Bar */}
       <Footer />
     </div>
+  );
+}
+
+export const App: React.FC = () => {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <BrowserRouter>
+          <RouteEffects />
+          <Suspense fallback={<FallbackLoader fullScreen />}>
+            <Routes>
+              {/* Fullscreen Admin Workbench (isolated from public header/footer) */}
+              <Route path="/admin/*" element={<AdminApp />} />
+
+              {/* Standalone Review Page (isolated from public header/footer) */}
+              <Route path="/review" element={<ReviewPage />} />
+              <Route path="/review/" element={<ReviewPage />} />
+
+              {/* Public Routes inside Stackd-style Navbar + Scallop Footer Shell */}
+              <Route
+                path="/"
+                element={
+                  <PublicShell>
+                    <HomePage />
+                  </PublicShell>
+                }
+              />
+              <Route
+                path="/about"
+                element={
+                  <PublicShell>
+                    <AboutPage />
+                  </PublicShell>
+                }
+              />
+              <Route
+                path="/gallery"
+                element={
+                  <PublicShell>
+                    <GalleryPage />
+                  </PublicShell>
+                }
+              />
+              <Route
+                path="/contact"
+                element={
+                  <PublicShell>
+                    <ContactPage />
+                  </PublicShell>
+                }
+              />
+              <Route
+                path="/faq"
+                element={
+                  <PublicShell>
+                    <FaqPage />
+                  </PublicShell>
+                }
+              />
+              <Route
+                path="/privacy-policy"
+                element={
+                  <PublicShell>
+                    <LegalPage slug="privacy-policy" />
+                  </PublicShell>
+                }
+              />
+              <Route
+                path="/terms-and-conditions"
+                element={
+                  <PublicShell>
+                    <LegalPage slug="terms-and-conditions" />
+                  </PublicShell>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </ToastProvider>
+    </MotionConfig>
   );
 };
 

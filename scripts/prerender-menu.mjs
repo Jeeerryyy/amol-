@@ -13,53 +13,44 @@ console.log(`Prerendering ${categories.length} categories and ${dishes.length} d
 
 const MAIN_CATEGORY_DEFS = [
   {
+    id: 'all',
+    label: 'All',
+    displayHtml: 'ALL',
+    subCategories: [],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2.5"/><rect x="18" y="5" width="9" height="9" rx="2.5"/><rect x="5" y="18" width="9" height="9" rx="2.5"/><rect x="18" y="18" width="9" height="9" rx="2.5"/></svg>`,
+  },
+  {
     id: 'fast_food',
     label: 'Fast Food',
     displayHtml: 'FAST<br>FOOD',
-    subCategories: ['Grill Sandwich', 'Pizza', 'French Fries', 'Burger'],
+    subCategories: ['Grill Sandwich', 'Pizza', 'French Fries', 'Burger', 'Cold Coffee', 'Milk Shake', 'Brownie', 'Ice Cream & Cold Drinks'],
     icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`,
   },
   {
-    id: 'chinese',
-    label: 'Chinese',
-    displayHtml: 'CHINESE',
-    subCategories: ['Chinese', 'Chinese Rice', 'Noodles'],
-    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 16.5H26.5C26.5 22.2 22.1 26.1 16 26.1C9.9 26.1 5.5 22.2 5.5 16.5Z"/><path d="M11.6 26.1H20.4"/><path d="M8.4 16.5C8.8 13.7 11.4 12.2 14.4 12.2C16.2 12.2 17.7 12.9 18.7 13.9"/><path d="M11.2 15C12.3 14.1 14 14.1 15.3 15"/><path d="M19.4 16.5L25.6 6.8"/><path d="M21.6 16.5L27.6 8.5"/></svg>`,
+    id: 'starters',
+    label: 'Starter',
+    displayHtml: 'STARTER',
+    subCategories: ['Starters', 'Paneer Starters', 'Tandoori Starters', 'Soup', 'Chinese'],
+    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`,
   },
   {
     id: 'main_course',
     label: 'Main Course',
     displayHtml: 'MAIN<br>COURSE',
-    subCategories: ['Main Course', 'Punjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti & Naan'],
+    subCategories: ['Main Course', 'Punjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Chinese Rice', 'Noodles', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti & Naan'],
     icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`,
-  },
-  {
-    id: 'starters',
-    label: 'Starters',
-    displayHtml: 'STARTERS',
-    subCategories: ['Starters', 'Paneer Starters', 'Tandoori Starters', 'Soup'],
-    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`,
-  },
-  {
-    id: 'desserts',
-    label: 'Desserts',
-    displayHtml: 'DESSERTS',
-    subCategories: ['Cold Coffee', 'Milk Shake', 'Brownie', 'Ice Cream & Cold Drinks'],
-    icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 14.2L16.8 6.9C17.8 6.2 19.1 6.3 19.9 7.1L25.8 12.8L6.2 14.2Z"/><path d="M6.2 14.2V23.8C6.2 24.7 6.9 25.4 7.8 25.3L24.6 22.8C25.3 22.7 25.8 22.1 25.8 21.4V12.8"/><path d="M6.2 19Q9.4 17.3 12.6 18.8T19 18T25.8 17.2"/></svg>`,
   },
 ];
 
 function resolveMainGroup(subCatName) {
   const lower = String(subCatName || '').trim().toLowerCase();
   for (const def of MAIN_CATEGORY_DEFS) {
-    if (def.subCategories.some((sc) => sc.toLowerCase() === lower)) {
+    if (def.id !== 'all' && def.subCategories.some((sc) => sc.toLowerCase() === lower)) {
       return def.id;
     }
   }
-  if (/coffee|shake|brownie|ice cream|drink|dessert|sweet|cake|pastry/.test(lower)) return 'desserts';
-  if (/sandwich|pizza|fries|burger|fast/.test(lower)) return 'fast_food';
-  if (/starter|soup|tikka|kabab/.test(lower)) return 'starters';
-  if (/chinese|noodle|manchurian|schezwan|fried rice/.test(lower)) return 'chinese';
+  if (/sandwich|pizza|fries|burger|fast|coffee|shake|brownie|ice cream|drink|dessert/.test(lower)) return 'fast_food';
+  if (/starter|soup|tikka|kabab|chinese(?!\s*rice)/.test(lower)) return 'starters';
   return 'main_course';
 }
 
@@ -89,7 +80,7 @@ function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg') {
 }
 
 // 1. Build Main Category Tabs HTML
-const defaultMainGroup = 'fast_food';
+const defaultMainGroup = 'all';
 const mainTabsHtml = MAIN_CATEGORY_DEFS.map((def) => {
   const isActive = def.id === defaultMainGroup;
   const safeIdAttr = escapeHtml(escapeJsSingle(def.id));
@@ -112,25 +103,7 @@ const mainTabsHtml = MAIN_CATEGORY_DEFS.map((def) => {
   `;
 }).join('');
 
-// 2. Build Initial Sub-Category Pills HTML
 const normalizedCats = categories.map((c) => (typeof c === 'string' ? c : c.name || c.label || c.id));
-const initialSubCats = [
-  'All',
-  ...normalizedCats.filter((lbl) => resolveMainGroup(lbl) === defaultMainGroup),
-];
-const subPillsHtml = initialSubCats.map((sub) => {
-  const isActive = sub === 'All';
-  const safeSubAttr = escapeHtml(escapeJsSingle(sub));
-  const safeLabel = escapeHtml(sub);
-  return `
-    <button
-      type="button"
-      class="subcat-pill-btn ${isActive ? 'active' : ''}"
-      onclick="selectSubCategory('${safeSubAttr}')"
-      aria-pressed="${isActive}"
-    >${safeLabel}</button>
-  `;
-}).join('');
 
 // 3. Build Dishes Grid HTML (prerender all 24 categories for SEO crawlers; non-default initially hidden until interaction)
 function renderDishCardHtml(d, isAboveFold = false) {
@@ -180,9 +153,9 @@ function safeDishIdAttrHelper(val) {
   return val;
 }
 
+let categoryCardsHtml = '';
+let renderedCategoriesCount = 0;
 let dishesGridHtml = '';
-let renderedDishesCount = 0;
-let initialGroupCount = 0;
 categories.forEach((cat) => {
   const catLabel = typeof cat === 'string' ? cat : cat.name || cat.label;
   const catId = typeof cat === 'string' ? cat : cat.id || cat.name;
@@ -195,26 +168,57 @@ categories.forEach((cat) => {
   });
 
   if (catDishes.length === 0) return;
-  if (mainGroup === defaultMainGroup) initialGroupCount += catDishes.length;
 
-  const hiddenClass = mainGroup === defaultMainGroup ? '' : ' ssr-hidden-group';
+  renderedCategoriesCount++;
+  const catObjImg = typeof cat === 'object' && cat !== null ? (cat.image_url || cat.image || '') : '';
+  const firstDishWithImg = catDishes.find((d) => d.images && d.images.length > 0 && d.images[0] && !String(d.images[0]).includes('dish-placeholder'));
+  const coverUrl = safeMediaUrl(catObjImg || (firstDishWithImg ? firstDishWithImg.images[0] : '/images/dish-placeholder.svg'));
+  const loadingAttr = renderedCategoriesCount <= 10 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="auto"';
+  const safeCat = escapeHtml(catLabel);
+  const safeCatAttr = escapeHtml(escapeJsSingle(catLabel));
+
+  categoryCardsHtml += `
+    <article class="menu-dish-card menu-category-card" role="button" tabindex="0" onclick="selectCategory('${safeCatAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('${safeCatAttr}');}" aria-label="Open ${safeCat} category (${catDishes.length} items)">
+      <div class="dish-card-image-box">
+        <img src="${escapeHtml(coverUrl)}" alt="${safeCat} at Amol Veg Resto" class="dish-card-img" ${loadingAttr} decoding="async" onerror="this.src='/images/dish-placeholder.svg'">
+      </div>
+      <div class="dish-card-body">
+        <h3 class="dish-card-title category-card-title">
+          <span class="dish-title-text">${safeCat}</span>
+        </h3>
+        <div class="dish-card-price category-card-cta">
+          <span>${catDishes.length} ${catDishes.length === 1 ? 'Dish' : 'Dishes'}</span>
+          <span class="category-card-arrow" aria-hidden="true">→</span>
+        </div>
+      </div>
+    </article>
+  `;
+
   dishesGridHtml += `
-    <section class="category-group-block${hiddenClass}" data-main-group="${escapeHtml(mainGroup)}" id="cat-group-${escapeHtml(catIdSlug)}" itemscope itemtype="https://schema.org/MenuSection">
+    <section class="category-group-block ssr-hidden-group" data-main-group="${escapeHtml(mainGroup)}" id="cat-group-${escapeHtml(catIdSlug)}" itemscope itemtype="https://schema.org/MenuSection">
       <header class="category-group-header">
         <h2 class="category-group-heading" itemprop="name">${escapeHtml(catLabel)}</h2>
         <span class="category-count-pill">${catDishes.length} ${catDishes.length === 1 ? 'item' : 'items'}</span>
       </header>
       <div class="dishes-cards-grid">
-        ${catDishes
-          .map((d) => {
-            renderedDishesCount++;
-            return renderDishCardHtml(d, renderedDishesCount <= 9 && mainGroup === defaultMainGroup);
-          })
-          .join('\n')}
+        ${catDishes.map((d) => renderDishCardHtml(d, false)).join('\n')}
       </div>
     </section>
   `;
 });
+
+const initialCategoryGridSection = `
+  <section class="category-group-block" aria-label="All Categories">
+    <div class="category-group-header">
+      <h2 class="category-group-heading">All Categories</h2>
+      <span class="category-count-pill">${renderedCategoriesCount} categories</span>
+    </div>
+    <div class="dishes-cards-grid">
+      ${categoryCardsHtml}
+    </div>
+  </section>
+`;
+dishesGridHtml = `${initialCategoryGridSection}\n${dishesGridHtml}`;
 
 // 4. Build Full Schema.org Menu JSON-LD
 const menuJsonLd = {
@@ -314,7 +318,7 @@ const headReplacements = `
   <meta name="description" content="Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.">
   <link rel="canonical" href="https://amolvegresto.in/menu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#FAF2E7">
+  <meta name="theme-color" content="#FFF8F0">
   <meta name="format-detection" content="telephone=yes">
   
   <!-- Open Graph -->
@@ -361,10 +365,6 @@ html = html.replace(
   '<div class="main-category-tabs-track" id="mainCategoryTrack"><!-- Rendered by prerender / JS --></div>',
   `<div class="main-category-tabs-track" id="mainCategoryTrack">${mainTabsHtml}</div>`
 );
-html = html.replace(
-  '<div class="subcat-pills-track" id="subCategoryTrack"><!-- Rendered by prerender / JS --></div>',
-  `<div class="subcat-pills-track" id="subCategoryTrack">${subPillsHtml}</div>`
-);
 
 html = html.replace(
   '<div class="dishes-container" id="dishesGrid"></div>',
@@ -378,8 +378,8 @@ if (menuData.buttons && Array.isArray(menuData.buttons)) {
 }
 
 html = html.replace(
-  /Showing <strong>\d+<\/strong> items/,
-  `Showing <strong>${initialGroupCount || dishes.length}</strong> items`
+  /Showing <strong>\d+<\/strong> (?:items|categories)/,
+  `Showing <strong>${renderedCategoriesCount}</strong> categories`
 );
 
 fs.writeFileSync(menuIndexPath, html, 'utf8');

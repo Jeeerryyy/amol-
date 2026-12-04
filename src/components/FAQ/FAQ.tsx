@@ -136,7 +136,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'delivery',
     question: 'Can I place bulk food parcel orders for family functions or office lunch?',
     answer:
-      'Yes, we cater bulk family parcel orders and corporate lunch boxes with prior notice. Call our manager directly at +91 72496 64983 for special arrangements.',
+      'Yes, we prepare bulk family parcel orders and office lunch boxes with prior notice. Call our manager directly at +91 72496 64983 for special arrangements.',
   },
   {
     id: 'del-3',

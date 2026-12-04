@@ -1,18 +1,27 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  ExternalLink,
+  MessageSquare,
+  RotateCw,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 import { REVIEW_CONFIG, ReviewOption } from '../../../review.config.js';
 import { buildLocalDraft } from '../../../reviewTemplates.js';
-import { siteConfig } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
+import { Button, ButtonLink } from '../../components/ui/Button';
+import { PureVegBadge } from '../../components/ui/Display';
 import {
-  Sparkles,
-  RotateCw,
-  Copy,
-  Check,
-  ExternalLink,
-  ArrowLeft,
-  MessageSquare,
-} from 'lucide-react';
-import './ReviewPage.css';
+  CoffeeCupDoodle,
+  DosaDoodle,
+  FriesDoodle,
+  HandiDoodle,
+  VegBurgerDoodle,
+} from '../../components/ui/Doodles';
+import { cx } from '../../lib/hooks';
 
 export const ReviewPage: React.FC = () => {
   const [stars, setStars] = useState<number>(0);
@@ -24,7 +33,6 @@ export const ReviewPage: React.FC = () => {
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [copiedToast, setCopiedToast] = useState<boolean>(false);
 
-  // Dynamic config with safe bundled fallback
   const [reviewConfigData, setReviewConfigData] = useState<{
     googleReviewUrl: string;
     options: ReviewOption[];
@@ -33,30 +41,25 @@ export const ReviewPage: React.FC = () => {
     options: REVIEW_CONFIG.OPTIONS,
   });
 
-  // Track if "started" event was sent this session
   const hasStartedRef = useRef<boolean>(false);
 
-  // Fetch dynamic review config from API on mount
   useEffect(() => {
+    window.scrollTo(0, 0);
     fetch(apiUrl('/api/public/review-config'))
-      .then((res) => {
-        if (!res.ok) throw new Error('API config unavailable');
-        return res.json();
-      })
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.options && data.options.length > 0) {
+        if (data?.options?.length) {
           setReviewConfigData({
             googleReviewUrl: data.googleReviewUrl || REVIEW_CONFIG.GOOGLE_REVIEW_URL,
             options: data.options,
           });
         }
       })
-      .catch((err) => {
-        console.warn('[Review] Using bundled config defaults:', err);
+      .catch(() => {
+        // Fallback to bundled REVIEW_CONFIG silently
       });
   }, []);
 
-  // References for debounce and streaming control
   const abortControllerRef = useRef<AbortController | null>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstTokenTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,16 +67,13 @@ export const ReviewPage: React.FC = () => {
   const userEditedRef = useRef<boolean>(false);
   const previousReviewRef = useRef<string>('');
 
-  // Keep userEditedRef in sync
   useEffect(() => {
     userEditedRef.current = userEdited;
   }, [userEdited]);
 
-  // Page title & noindex meta tag
   useEffect(() => {
     const originalTitle = document.title;
     document.title = REVIEW_CONFIG.UI.pageTitle;
-
     let metaRobots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
     let created = false;
     if (!metaRobots) {
@@ -85,16 +85,12 @@ export const ReviewPage: React.FC = () => {
     } else {
       metaRobots.setAttribute('content', 'noindex');
     }
-
     return () => {
       document.title = originalTitle;
-      if (created && metaRobots?.parentNode) {
-        metaRobots.parentNode.removeChild(metaRobots);
-      }
+      if (created && metaRobots?.parentNode) metaRobots.parentNode.removeChild(metaRobots);
     };
   }, []);
 
-  // Cleanup abort controller and timers on unmount
   useEffect(() => {
     return () => {
       if (abortControllerRef.current) abortControllerRef.current.abort();
@@ -104,10 +100,8 @@ export const ReviewPage: React.FC = () => {
     };
   }, []);
 
-  // Helper to trigger AI Polish via streaming SSE
   const requestAIPolish = useCallback(
     (currentStars: number, currentIds: string[], currentSeed: number) => {
-      // Abort any ongoing request
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
@@ -122,7 +116,6 @@ export const ReviewPage: React.FC = () => {
       let hasReceivedFirstToken = false;
       let accumulatedText = '';
 
-      // First token timeout (3000ms): if no token arrives, abort silently
       firstTokenTimeoutRef.current = setTimeout(() => {
         if (!hasReceivedFirstToken) {
           controller.abort();
@@ -130,7 +123,6 @@ export const ReviewPage: React.FC = () => {
         }
       }, REVIEW_CONFIG.FIRST_TOKEN_TIMEOUT_MS);
 
-      // Hard timeout (6000ms): abort silently
       hardTimeoutRef.current = setTimeout(() => {
         controller.abort();
         setIsPolishing(false);
@@ -152,70 +144,51 @@ export const ReviewPage: React.FC = () => {
             setIsPolishing(false);
             return;
           }
-
           const reader = res.body?.getReader();
           if (!reader) {
             setIsPolishing(false);
             return;
           }
-
           const decoder = new TextDecoder('utf-8');
           let buffer = '';
 
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
-
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
             buffer = lines.pop() || '';
-
             for (const line of lines) {
               const trimmed = line.trim();
-              if (trimmed.startsWith('data: ')) {
-                const dataStr = trimmed.slice(6).trim();
-                if (dataStr === '[DONE]') {
-                  setIsPolishing(false);
-                  return;
-                }
-
-                try {
-                  const parsed = JSON.parse(dataStr);
-                  if (parsed.fullText) {
-                    if (!userEditedRef.current) {
-                      setReviewText(parsed.fullText);
-                    }
-                  } else if (parsed.text || parsed.delta) {
-                    const token = parsed.text || parsed.delta;
-                    if (!hasReceivedFirstToken) {
-                      hasReceivedFirstToken = true;
-                      if (firstTokenTimeoutRef.current) {
-                        clearTimeout(firstTokenTimeoutRef.current);
-                        firstTokenTimeoutRef.current = null;
-                      }
-                    }
-
-                    accumulatedText += token;
-
-                    // Only update if user has NOT manually edited the review
-                    if (!userEditedRef.current) {
-                      setReviewText(accumulatedText);
+              if (!trimmed.startsWith('data: ')) continue;
+              const dataStr = trimmed.slice(6).trim();
+              if (dataStr === '[DONE]') {
+                setIsPolishing(false);
+                return;
+              }
+              try {
+                const parsed = JSON.parse(dataStr);
+                if (parsed.fullText && !userEditedRef.current) {
+                  setReviewText(parsed.fullText);
+                } else if (parsed.text || parsed.delta) {
+                  if (!hasReceivedFirstToken) {
+                    hasReceivedFirstToken = true;
+                    if (firstTokenTimeoutRef.current) {
+                      clearTimeout(firstTokenTimeoutRef.current);
+                      firstTokenTimeoutRef.current = null;
                     }
                   }
-                } catch {
-                  // Ignore JSON parse errors in malformed stream lines
+                  accumulatedText += parsed.text || parsed.delta;
+                  if (!userEditedRef.current) setReviewText(accumulatedText);
                 }
+              } catch {
+                // Ignore partial JSON lines
               }
             }
           }
-
           setIsPolishing(false);
         })
-        .catch((err) => {
-          // If aborted or failed, silently fallback to local draft with zero customer error
-          if (err.name !== 'AbortError') {
-            // Silently ignore network/server errors
-          }
+        .catch(() => {
           setIsPolishing(false);
         })
         .finally(() => {
@@ -235,21 +208,18 @@ export const ReviewPage: React.FC = () => {
     []
   );
 
-  // Handle Star change
   const handleStarSelect = (rating: number) => {
     setStars(rating);
 
-    // Send anonymous "started" event on first star tap of the session
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;
       fetch(apiUrl('/api/public/review-events'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'started', stars: rating }),
-      }).catch(() => { });
+      }).catch(() => {});
     }
 
-    // If rating is 1-3, filter out positiveOnly options (e.g. pureveg)
     let updatedIds = selectedIds;
     if (rating <= 3) {
       const allowed = new Set(
@@ -261,72 +231,46 @@ export const ReviewPage: React.FC = () => {
       setSelectedIds(updatedIds);
     }
 
-    // 0ms instant local draft update (if user hasn't typed their own edits)
     if (!userEdited) {
-      const localDraft = buildLocalDraft(rating, updatedIds, seed, reviewConfigData.options);
-      setReviewText(localDraft);
+      setReviewText(buildLocalDraft(rating, updatedIds, seed, reviewConfigData.options));
     }
 
-    // Debounced AI polish (700ms)
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     debounceTimerRef.current = setTimeout(() => {
       requestAIPolish(rating, updatedIds, seed);
     }, REVIEW_CONFIG.DEBOUNCE_MS);
   };
 
-  // Handle Option Toggle
   const handleOptionToggle = (optionId: string) => {
     const isSelected = selectedIds.includes(optionId);
     const updated = isSelected
       ? selectedIds.filter((id) => id !== optionId)
       : [...selectedIds, optionId];
-
     setSelectedIds(updated);
 
-    // 0ms instant local draft update (if user hasn't edited)
     if (!userEdited) {
-      const localDraft = buildLocalDraft(stars, updated, seed, reviewConfigData.options);
-      setReviewText(localDraft);
+      setReviewText(buildLocalDraft(stars, updated, seed, reviewConfigData.options));
     }
 
-    // Debounced AI polish
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     debounceTimerRef.current = setTimeout(() => {
       requestAIPolish(stars, updated, seed);
     }, REVIEW_CONFIG.DEBOUNCE_MS);
   };
 
-  // Handle Regenerate button click
   const handleRegenerate = () => {
     const newSeed = Math.floor(Math.random() * 100000);
     setSeed(newSeed);
-
-    // Keep current review as previousReview context for AI
     previousReviewRef.current = reviewText;
-
-    // Reset userEdited flag so fresh text replaces textarea
     setUserEdited(false);
     userEditedRef.current = false;
-
-    // Instantly generate fresh local draft with new seed
-    const localDraft = buildLocalDraft(stars, selectedIds, newSeed, reviewConfigData.options);
-    setReviewText(localDraft);
-
-    // Immediately trigger AI Polish
+    setReviewText(buildLocalDraft(stars, selectedIds, newSeed, reviewConfigData.options));
     requestAIPolish(stars, selectedIds, newSeed);
   };
 
-  // Textarea change
-  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setReviewText(e.target.value);
-    setUserEdited(true);
-    userEditedRef.current = true;
-  };
-
-  // Copy to clipboard helper
   const copyToClipboard = async (text: string) => {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
       } else {
         const ta = document.createElement('textarea');
@@ -341,340 +285,316 @@ export const ReviewPage: React.FC = () => {
       setCopiedToast(true);
       setTimeout(() => setCopiedToast(false), 2500);
     } catch {
-      // Fallback
+      // Ignore clipboard failures cleanly
     }
   };
 
-  // Submit button click
   const handleSubmit = async () => {
-    const textToSubmit = reviewText.trim() || buildLocalDraft(stars, selectedIds, seed, reviewConfigData.options);
+    const textToSubmit =
+      reviewText.trim() ||
+      buildLocalDraft(stars, selectedIds, seed, reviewConfigData.options);
 
-    // 1. Copy to clipboard
     await copyToClipboard(textToSubmit);
 
-    // 2. Log anonymous "submitted" event via sendBeacon / keepalive fetch
-    const eventPayload = JSON.stringify({
+    const payload = JSON.stringify({
       type: 'submitted',
       stars,
       optionIds: selectedIds,
     });
-
     if (navigator.sendBeacon) {
-      const blob = new Blob([eventPayload], { type: 'application/json' });
-      navigator.sendBeacon(apiUrl('/api/public/review-events'), blob);
+      navigator.sendBeacon(
+        apiUrl('/api/public/review-events'),
+        new Blob([payload], { type: 'application/json' })
+      );
     } else {
       fetch(apiUrl('/api/public/review-events'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: eventPayload,
+        body: payload,
         keepalive: true,
-      }).catch(() => { });
+      }).catch(() => {});
     }
 
-    // 3. Open Google Review URL in a new tab immediately
     window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer');
-
-    // 4. Switch to submitted screen
     setIsSubmitted(true);
   };
 
-  // Available options based on star band
   const availableOptions: ReviewOption[] =
     stars <= 3
       ? reviewConfigData.options.filter((opt: ReviewOption) => !opt.positiveOnly)
       : reviewConfigData.options;
 
-  // Render Submitted State (Review Copied)
-  if (isSubmitted) {
-    return (
-      <div className="review-page-root paper-bg">
-        <header className="review-header">
-          <div className="review-header-container">
-            <a href="#/" className="review-brand-link">
+  return (
+    <div id="review-page" className="min-h-screen bg-cream text-roast">
+      {/* Standalone Top Brand Bar + Compact Scallop Header (no global Navbar/Footer) */}
+      <header
+        className="on-ink scallop doodles-dark relative overflow-hidden bg-roast pt-5 pb-12 text-cream sm:pt-6 sm:pb-14"
+        style={{ '--scallop': 'var(--color-cream)' } as React.CSSProperties}
+      >
+        <div className="container-page relative z-10">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <a href="/" className="inline-flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label="Amol Veg Resto Home">
               <img
-                src={siteConfig.brand.logoPath}
-                alt={siteConfig.brand.name}
-                className="review-header-logo"
+                src="/logo.webp"
+                alt="Amol Veg Resto Logo"
+                width={44}
+                height={44}
+                className="round size-9 shrink-0 rounded-full border border-cream/25 object-contain sm:size-11"
               />
-              <div className="review-brand-text">
-                <span className="review-brand-title">{siteConfig.brand.name}</span>
-                <span className="review-brand-sub">
-                  {REVIEW_CONFIG.AREA}, {REVIEW_CONFIG.CITY}
-                </span>
-              </div>
+              <span className="font-display text-[16px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap text-cream lowercase sm:text-[22px]">
+                amol veg resto
+              </span>
             </a>
-            <a href="#/" className="review-back-btn">
-              <ArrowLeft size={16} />
-              <span>Back to Website</span>
-            </a>
+
+            <ButtonLink
+              to="/"
+              variant="cream"
+              size="sm"
+              className="h-9 px-3 text-[11.5px] sm:h-10 sm:px-4 sm:text-[15px]"
+              icon={<ArrowLeft aria-hidden />}
+            >
+              <span className="sm:hidden">Website</span>
+              <span className="hidden sm:inline">Back to Website</span>
+            </ButtonLink>
           </div>
-        </header>
 
-        <main className="review-main-content">
-          <div className="review-card-container review-success-card">
-            <div className="success-icon-badge" aria-hidden="true">
-              <Check size={36} strokeWidth={2.5} />
-            </div>
-
-            <h1 className="success-heading">
-              {REVIEW_CONFIG.UI.reviewCopiedState.heading}
+          <div className="mt-8 text-center sm:mt-10">
+            <h1 className="display hero-poster-on-dark mx-auto max-w-[820px] text-[clamp(38px,5.6vw,64px)]">
+              Share Your Review
             </h1>
-            <p className="success-instructions">
-              {REVIEW_CONFIG.UI.reviewCopiedState.instructions}
+            <p className="mx-auto mt-3.5 max-w-[580px] text-[15px] leading-relaxed font-medium text-on-ink-muted sm:text-[17px]">
+              Tap your rating and what stood out today — we&apos;ll help draft a quick, genuine Google review in one click.
             </p>
+          </div>
+        </div>
 
-            <div className="copied-review-preview">
-              <div className="preview-header">
-                <span className="preview-label">Your Review Text</span>
-                <span className="preview-stars" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <svg
-                      key={i}
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill={i < stars ? '#f59e0b' : '#e5e7eb'}
-                      stroke={i < stars ? '#d97706' : '#9ca3af'}
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                  ))}
-                </span>
+        <DosaDoodle className="pointer-events-none absolute top-24 left-[5%] hidden size-14 -rotate-12 text-cream/15 lg:block" />
+        <VegBurgerDoodle className="pointer-events-none absolute right-[6%] bottom-12 hidden size-14 rotate-12 text-cream/15 lg:block" />
+        <FriesDoodle className="pointer-events-none absolute bottom-10 left-[9%] hidden size-12 rotate-6 text-cream/12 xl:block" />
+        <HandiDoodle className="pointer-events-none absolute top-24 right-[10%] hidden size-12 -rotate-6 text-cream/12 xl:block" />
+        <CoffeeCupDoodle className="pointer-events-none absolute top-40 left-[14%] hidden size-10 rotate-12 text-cream/10 xl:block" />
+      </header>
+
+      <main className="container-page py-10 sm:py-14">
+        <div className="mx-auto max-w-[680px] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-6 shadow-[var(--shadow-hard-lg)] sm:p-10">
+          {isSubmitted ? (
+            <div className="flex flex-col items-center text-center">
+              <div className="round inline-flex size-16 items-center justify-center rounded-full border-2 border-roast bg-orange text-roast shadow-[var(--shadow-hard-sm)]">
+                <Check className="size-8" strokeWidth={3} aria-hidden />
               </div>
-              <p className="preview-text">{reviewText}</p>
-            </div>
 
-            <div className="success-actions-group">
-              <button
-                type="button"
-                className="btn-action-primary"
-                onClick={() =>
-                  window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer')
-                }
-              >
-                <span>{REVIEW_CONFIG.UI.reviewCopiedState.openGoogleAgainText}</span>
-                <ExternalLink size={16} />
-              </button>
+              <h2 className="display mt-5 text-[36px] text-roast sm:text-[42px]">
+                {REVIEW_CONFIG.UI.reviewCopiedState.heading}
+              </h2>
+              <p className="mt-2.5 max-w-[480px] text-[15px] leading-relaxed font-medium text-muted">
+                {REVIEW_CONFIG.UI.reviewCopiedState.instructions}
+              </p>
 
-              <button
-                type="button"
-                className="btn-action-secondary"
-                onClick={() => copyToClipboard(reviewText)}
-              >
-                {copiedToast ? <Check size={16} color="#0D9926" /> : <Copy size={16} />}
-                <span>
+              <div className="mt-6 w-full rounded-[var(--radius-md)] border-2 border-roast bg-sand p-5 text-left">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="condensed text-[14px] text-orange-text">Your Copied Review</span>
+                  <div className="flex items-center gap-1" aria-label={`${stars} stars`}>
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Star
+                        key={i}
+                        className={cx(
+                          'size-4',
+                          i < stars ? 'fill-[#F5B31B] text-roast' : 'fill-transparent text-muted/40'
+                        )}
+                        aria-hidden
+                      />
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-3 text-[15px] leading-relaxed font-semibold text-roast">
+                  {reviewText}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Button
+                  variant="primary"
+                  size="md"
+                  iconRight={<ExternalLink aria-hidden />}
+                  onClick={() =>
+                    window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer')
+                  }
+                >
+                  {REVIEW_CONFIG.UI.reviewCopiedState.openGoogleAgainText}
+                </Button>
+                <Button
+                  variant="cream"
+                  size="md"
+                  icon={copiedToast ? <Check aria-hidden /> : <Copy aria-hidden />}
+                  onClick={() => copyToClipboard(reviewText)}
+                >
                   {copiedToast
                     ? REVIEW_CONFIG.UI.reviewCopiedState.copiedSuccessToast
                     : REVIEW_CONFIG.UI.reviewCopiedState.copyAgainText}
-                </span>
-              </button>
-            </div>
+                </Button>
+              </div>
 
-            <div className="success-footer-links">
               <button
                 type="button"
-                className="link-plain-btn"
                 onClick={() => setIsSubmitted(false)}
+                className="mt-5 text-[14px] font-bold text-orange-text underline hover:text-roast"
               >
                 Edit review or try again
               </button>
             </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
+          ) : (
+            <div className="flex flex-col gap-7">
+              {/* Step 1: Stars (keeps star-btn class hook for smoke test) */}
+              <div className="text-center">
+                <div className="mb-3 flex justify-center">
+                  <PureVegBadge label="Amol Veg Resto · Solapur" />
+                </div>
+                <h2 className="display text-[32px] text-roast sm:text-[38px]">
+                  {REVIEW_CONFIG.UI.ratingHeading}
+                </h2>
 
-  return (
-    <div className="review-page-root paper-bg">
-      {/* 1. Header with logo and back link */}
-      <header className="review-header">
-        <div className="review-header-container">
-          <a href="#/" className="review-brand-link">
-            <img
-              src={siteConfig.brand.logoPath}
-              alt={siteConfig.brand.name}
-              className="review-header-logo"
-            />
-            <div className="review-brand-text">
-              <span className="review-brand-title">{siteConfig.brand.name}</span>
-              <span className="review-brand-sub">
-                {REVIEW_CONFIG.AREA}, {REVIEW_CONFIG.CITY}
-              </span>
-            </div>
-          </a>
-          <a href="#/" className="review-back-btn">
-            <ArrowLeft size={16} />
-            <span>Back to Website</span>
-          </a>
-        </div>
-      </header>
+                <div
+                  className="mt-5 flex items-center justify-center gap-2 sm:gap-3"
+                  role="radiogroup"
+                  aria-label="Star rating out of 5"
+                >
+                  {[1, 2, 3, 4, 5].map((val) => {
+                    const isSelected = stars >= val;
+                    return (
+                      <button
+                        key={val}
+                        type="button"
+                        role="radio"
+                        aria-checked={stars === val}
+                        aria-label={`${val} star${val > 1 ? 's' : ''}`}
+                        title={`${val} star${val > 1 ? 's' : ''}`}
+                        onClick={() => handleStarSelect(val)}
+                        className={cx(
+                          'star-btn round inline-flex size-13 items-center justify-center rounded-full border-2 border-roast transition-transform duration-150 hov:scale-110 prs:scale-95',
+                          isSelected
+                            ? 'bg-orange text-roast shadow-[var(--shadow-hard-sm)]'
+                            : 'bg-sand text-muted hov:border-orange'
+                        )}
+                      >
+                        <Star
+                          className={cx(
+                            'size-7 transition-colors',
+                            isSelected ? 'fill-[#FFF8F0] text-roast' : 'fill-transparent'
+                          )}
+                          strokeWidth={2.2}
+                          aria-hidden
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
 
-      {/* 2. Main Progressive Review Form */}
-      <main className="review-main-content">
-        <div className="review-card-container">
-          {/* STEP 1: Star Rating */}
-          <section className="review-step step-rating">
-            <h1 className="step-heading">{REVIEW_CONFIG.UI.ratingHeading}</h1>
-
-            <div className="rating" role="radiogroup" aria-label="Star rating out of 5">
-              {[5, 4, 3, 2, 1].map((val) => {
-                const isSelected = stars >= val;
-                return (
-                  <button
-                    key={val}
-                    type="button"
-                    role="radio"
-                    aria-checked={stars === val}
-                    aria-label={`${val} star${val > 1 ? 's' : ''}`}
-                    title={`${val} star${val > 1 ? 's' : ''}`}
-                    className={`star-btn ${isSelected ? 'is-selected' : ''}`}
-                    onClick={() => handleStarSelect(val)}
-                  >
-                    <svg
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                      strokeWidth="2"
-                      stroke="#000000"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      height="35"
-                      width="35"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="svgOne"
-                      aria-hidden="true"
-                    >
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                    <svg
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                      strokeWidth="2"
-                      stroke="#000000"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      height="35"
-                      width="35"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="svgTwo"
-                      aria-hidden="true"
-                    >
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                    <div className="ombre" />
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="star-feedback-label" aria-live="polite">
-              {stars > 0 ? (
-                <span className="star-label-text">
-                  {REVIEW_CONFIG.STAR_LABELS[stars - 1]}
-                </span>
-              ) : (
-                <span className="star-label-hint">Select a star rating to begin</span>
-              )}
-            </div>
-          </section>
-
-          {/* STEP 2: Option Chips (Revealed when stars > 0) */}
-          {stars > 0 && (
-            <section className="review-step step-options animate-slide-in">
-              <h2 className="step-subheading">
-                {stars >= 4
-                  ? REVIEW_CONFIG.UI.positiveAspectsHeading
-                  : REVIEW_CONFIG.UI.improveAspectsHeading}
-              </h2>
-
-              <div className="option-chips-grid">
-                {availableOptions.map((opt) => {
-                  const isPressed = selectedIds.includes(opt.id);
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      role="button"
-                      aria-pressed={isPressed}
-                      className={`option-chip ${isPressed ? 'chip-selected' : ''}`}
-                      onClick={() => handleOptionToggle(opt.id)}
-                    >
-                      <span className="chip-indicator">
-                        {isPressed ? <Check size={13} strokeWidth={3} /> : null}
-                      </span>
-                      <span className="chip-label">{opt.label}</span>
-                    </button>
-                  );
-                })}
+                <p aria-live="polite" className="condensed mt-3 text-[16px] text-orange-text">
+                  {stars > 0
+                    ? REVIEW_CONFIG.STAR_LABELS[stars - 1]
+                    : 'Tap a star rating above to start'}
+                </p>
               </div>
-            </section>
-          )}
 
-          {/* STEP 3: Review Box (Revealed when stars > 0) */}
-          {stars > 0 && (
-            <section className="review-step step-review-box animate-slide-in">
-              <div className="review-box-header">
-                <label htmlFor="review-textarea" className="review-box-label">
-                  <MessageSquare size={16} className="label-icon" />
-                  <span>{REVIEW_CONFIG.UI.reviewBoxLabel}</span>
-                </label>
+              {/* Step 2: Chips (.option-chip preserved) */}
+              {stars > 0 && (
+                <div className="border-t-2 border-latte pt-6">
+                  <h3 className="condensed text-[20px] text-roast">
+                    {stars >= 4
+                      ? REVIEW_CONFIG.UI.positiveAspectsHeading
+                      : REVIEW_CONFIG.UI.improveAspectsHeading}
+                  </h3>
 
-                <div className="review-box-actions">
-                  {isPolishing && (
-                    <div className="polishing-indicator" aria-live="polite">
-                      <Sparkles size={14} className="sparkle-spin" />
-                      <span>{REVIEW_CONFIG.UI.polishingIndicator}</span>
+                  <div className="mt-3.5 flex flex-wrap gap-2.5">
+                    {availableOptions.map((opt) => {
+                      const pressed = selectedIds.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={pressed}
+                          onClick={() => handleOptionToggle(opt.id)}
+                          className={cx(
+                            'option-chip inline-flex items-center gap-2 rounded-[var(--radius-sm)] border-2 px-3.5 py-2 text-[14px] font-bold transition-[transform,background-color] duration-150 prs:scale-95',
+                            pressed
+                              ? 'on-ink border-roast bg-roast text-cream shadow-[var(--shadow-hard-sm)]'
+                              : 'border-roast/25 bg-sand text-roast hov:border-roast'
+                          )}
+                        >
+                          {pressed && <Check className="size-3.5 shrink-0 text-orange" strokeWidth={3} aria-hidden />}
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Textarea (.review-textarea preserved) */}
+              {stars > 0 && (
+                <div className="border-t-2 border-latte pt-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="review-textarea"
+                      className="condensed inline-flex items-center gap-2 text-[18px] text-roast"
+                    >
+                      <MessageSquare className="size-4 text-orange-text" aria-hidden />
+                      <span>{REVIEW_CONFIG.UI.reviewBoxLabel}</span>
+                    </label>
+
+                    <div className="flex items-center gap-3">
+                      {isPolishing && (
+                        <span aria-live="polite" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-orange-text">
+                          <Sparkles className="size-3.5 animate-spin" aria-hidden />
+                          <span>{REVIEW_CONFIG.UI.polishingIndicator}</span>
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleRegenerate}
+                        className="condensed inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] border-2 border-roast bg-sand px-3 py-1 text-[13px] text-roast transition-colors hov:bg-orange"
+                      >
+                        <RotateCw className={cx('size-3.5', isPolishing && 'animate-spin')} aria-hidden />
+                        <span>{REVIEW_CONFIG.UI.regenerateButtonText}</span>
+                      </button>
                     </div>
+                  </div>
+
+                  <textarea
+                    id="review-textarea"
+                    rows={4}
+                    value={reviewText}
+                    onChange={(e) => {
+                      setReviewText(e.target.value);
+                      setUserEdited(true);
+                      userEditedRef.current = true;
+                    }}
+                    placeholder={REVIEW_CONFIG.UI.reviewPlaceholder}
+                    className="review-textarea mt-3 w-full rounded-[var(--radius-md)] border-2 border-roast/30 bg-cream px-4 py-3 text-[16px] leading-relaxed font-medium text-roast focus:border-roast focus:shadow-[var(--shadow-hard-sm)] focus:outline-none"
+                  />
+
+                  {userEdited && (
+                    <p className="mt-1.5 text-[12px] font-semibold text-muted">
+                      Custom edit mode enabled (automatic AI rewrites paused).
+                    </p>
                   )}
 
-                  <button
-                    type="button"
-                    className="btn-regenerate"
-                    onClick={handleRegenerate}
-                    title="Generate another variation"
-                  >
-                    <RotateCw size={13} className={isPolishing ? 'icon-spin' : ''} />
-                    <span>{REVIEW_CONFIG.UI.regenerateButtonText}</span>
-                  </button>
+                  <div className="mt-6 flex flex-col items-stretch gap-2.5">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={handleSubmit}
+                      iconRight={<ExternalLink aria-hidden />}
+                      className="w-full"
+                    >
+                      {REVIEW_CONFIG.UI.submitButtonText}
+                    </Button>
+                    <p className="text-center text-[13px] font-medium text-muted">
+                      {REVIEW_CONFIG.UI.submitDisclaimer}
+                    </p>
+                  </div>
                 </div>
-              </div>
-
-              <div className="textarea-wrapper">
-                <textarea
-                  id="review-textarea"
-                  className="review-textarea"
-                  value={reviewText}
-                  onChange={handleTextareaChange}
-                  placeholder={REVIEW_CONFIG.UI.reviewPlaceholder}
-                  rows={4}
-                />
-                {userEdited && (
-                  <span className="user-edited-hint">
-                    Custom edit enabled (AI auto-updates paused)
-                  </span>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* STEP 4: Sticky Submit Button (Revealed when stars > 0) */}
-          {stars > 0 && (
-            <div className="sticky-submit-container animate-slide-in">
-              <button
-                type="button"
-                className="btn-submit-review"
-                onClick={handleSubmit}
-              >
-                <span>{REVIEW_CONFIG.UI.submitButtonText}</span>
-                <ExternalLink size={18} />
-              </button>
-              <p className="submit-disclaimer">
-                {REVIEW_CONFIG.UI.submitDisclaimer}
-              </p>
+              )}
             </div>
           )}
         </div>

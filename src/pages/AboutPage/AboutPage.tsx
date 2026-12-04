@@ -1,192 +1,192 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
+import { ArrowRight, MapPin, ShoppingBag, Sparkles, Users, Wind } from 'lucide-react';
+import { AMOL_VALUES } from '../../data/amolData';
 import { siteConfig } from '../../siteConfig';
-import { BotanicalLeaf } from '../../components/common/BotanicalLeaf';
-import { Wind, Users, Sparkles, ShoppingBag, ArrowRight } from 'lucide-react';
-import './AboutPage.css';
+import { useDocumentTitle } from '../../lib/hooks';
+import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
+import { StatPlaque } from '../../components/ui/Cards';
+import { Kicker, PageHero } from '../../components/ui/Display';
 
-export const AboutPage: React.FC = () => {
+const AMENITIES = [
+  {
+    id: 'ac',
+    title: 'Air-Conditioned Dining Hall',
+    subtitle: 'Clean climate-controlled family seating for lunch & dinner.',
+    icon: Wind,
+  },
+  {
+    id: 'family',
+    title: 'Spacious Group Seating',
+    subtitle: 'Dedicated booths & long tables built for families and groups.',
+    icon: Users,
+  },
+  {
+    id: 'hygiene',
+    title: 'Spotless Hygiene Standards',
+    subtitle: 'RO-purified water, strict daily sanitization & pure veg oils.',
+    icon: Sparkles,
+  },
+  {
+    id: 'takeaway',
+    title: 'Quick Takeaway Counter',
+    subtitle: 'Spill-proof piping-hot parcel service ready when you arrive.',
+    icon: ShoppingBag,
+  },
+];
+
+export function AboutPage() {
+  useDocumentTitle('About Us');
   const { aboutPage } = siteConfig;
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  const amenities = [
-    {
-      id: 'ac',
-      title: 'Air-Conditioned Dining Hall',
-      subtitle: 'Comfortable climate-controlled ambiance',
-      icon: Wind,
-    },
-    {
-      id: 'family',
-      title: 'Spacious Family Seating',
-      subtitle: 'Dedicated comfortable seating for families',
-      icon: Users,
-    },
-    {
-      id: 'hygiene',
-      title: 'Spotless Hygiene Standards',
-      subtitle: 'Strict daily sanitization and pure cooking',
-      icon: Sparkles,
-    },
-    {
-      id: 'takeaway',
-      title: 'Quick Takeaway & Parcel Counter',
-      subtitle: 'Piping-hot meals packed swiftly to go',
-      icon: ShoppingBag,
-    },
-  ];
-
   return (
-    <div className="about-subpage" id="about-subpage">
-      <section className="about-hero-media" aria-label="Amol Veg Resto Storefront">
-        <div className="about-hero-media-wrap">
+    <div id="about-subpage" className="bg-cream text-roast">
+      <PageHero
+        title="Amol Veg Resto"
+        body={aboutPage.hero.description}
+        action={
+          <>
+            <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
+              Explore Full Menu
+            </ButtonAnchor>
+            <ButtonLink to="/contact" variant="cream" size="md">
+              Reserve a Table
+            </ButtonLink>
+          </>
+        }
+      />
+
+      {/* Storefront Showcase + Stats */}
+      <section className="container-page pt-16 pb-12">
+        <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-2 shadow-[var(--shadow-hard-lg)] sm:p-3">
           <img
             src={aboutPage.hero.sketchSrc}
             alt={aboutPage.hero.sketchAlt}
-            className="about-hero-media-img"
             loading="eager"
+            className="aspect-[16/9] max-h-[520px] w-full rounded-[var(--radius-lg)] object-cover"
           />
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {aboutPage.stats.map((stat) => (
+            <StatPlaque key={stat.label} value={stat.value} label={stat.label} />
+          ))}
         </div>
       </section>
 
-      <BotanicalLeaf position="bottom-right" width={230} opacity={0.88} />
-
-      <section className="about-intro-section" aria-label="About Amol Veg Resto">
-        <BotanicalLeaf
-          position="custom"
-          width={180}
-          opacity={0.82}
-          style={{ top: '-10px', left: '0' }}
-        />
-
-        <div className="container about-intro-container">
-          <div className="about-hero-text-block">
-            <h1 className="about-hero-title">
-              {aboutPage.hero.heading.prefix}{' '}
-              <span className="text-orange">{aboutPage.hero.heading.highlight}</span>
-            </h1>
-
-            <div className="about-hero-desc-wrap">
-              <p className="about-hero-desc">{aboutPage.hero.description}</p>
-            </div>
+      {/* Owner Quote & Story */}
+      <section className="container-page py-12">
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div className="rotate-[-1.5deg] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-3 shadow-[var(--shadow-hard-lg)]">
+            <img
+              src={aboutPage.space.secondaryImage.src}
+              alt={aboutPage.space.secondaryImage.alt}
+              loading="lazy"
+              className="aspect-[4/4] w-full rounded-[var(--radius-md)] object-cover"
+            />
           </div>
 
-          <div className="about-stats-plaque" aria-label="Restaurant Highlights & Heritage">
-            {aboutPage.stats.map((stat, i) => (
-              <React.Fragment key={stat.label}>
-                <div className="about-stat-col">
-                  <span className="stat-number">{stat.value}</span>
-                  <span className="stat-label">{stat.label}</span>
-                </div>
-                {i < aboutPage.stats.length - 1 && (
-                  <div className="stat-divider-line" aria-hidden="true" />
-                )}
-              </React.Fragment>
+          <div className="flex flex-col gap-5">
+            <Kicker>From Our Kitchen Table</Kicker>
+            <h2 className="display text-[clamp(38px,5vw,58px)] text-roast">
+              {aboutPage.owner.heading.prefix}{' '}
+              <span className="text-orange-text">{aboutPage.owner.heading.highlight}</span>
+            </h2>
+            <p className="text-[17px] leading-relaxed font-medium text-muted">
+              {aboutPage.owner.narrative}
+            </p>
+
+            <blockquote className="rounded-[var(--radius-lg)] border-2 border-roast bg-sand p-6 shadow-[var(--shadow-hard)]">
+              <p className="text-[19px] leading-relaxed font-bold text-roast">
+                “{aboutPage.owner.quote}”
+              </p>
+              <footer className="condensed mt-3 text-[15px] text-orange-text">
+                — {aboutPage.owner.author}, Founder · Amol Veg Resto
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Numbered Values */}
+      <section className="border-y-2 border-roast bg-sand py-16">
+        <div className="container-page">
+          <Kicker>What We Stand For</Kicker>
+          <h2 className="display mt-2 text-[clamp(36px,5vw,56px)] text-roast">
+            Three Promises On Every Plate
+          </h2>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {AMOL_VALUES.map((val) => (
+              <div
+                key={val.num}
+                className="flex flex-col gap-3 rounded-[var(--radius-lg)] border-2 border-roast bg-cream p-6 shadow-[var(--shadow-hard)]"
+              >
+                <span className="display text-[44px] text-orange-text">{val.num}</span>
+                <h3 className="condensed text-[24px] text-roast">{val.title}</h3>
+                <p className="text-[15px] leading-relaxed font-medium text-muted">{val.body}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <div className="container about-page-container">
-        <section className="about-owner-block" aria-label="From Our Owner">
-          <div className="about-owner-media-col">
-            <div className="about-arch-wrapper">
-              <div className="about-arch-backdrop-disc" aria-hidden="true" />
-              <div className="about-arch-card">
-                <img
-                  src={aboutPage.owner.image.src}
-                  alt={aboutPage.owner.image.alt}
-                  className="about-owner-placeholder"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="about-owner-content-col">
-            <h2 className="about-owner-heading">
-              {aboutPage.owner.heading.prefix}{' '}
-              <span className="text-orange">{aboutPage.owner.heading.highlight}</span>
-            </h2>
-
-            <p className="about-owner-narrative">{aboutPage.owner.narrative}</p>
-
-            <div className="about-quote-card">
-              <p className="about-quote-text">“{aboutPage.owner.quote}”</p>
-              <div className="about-quote-author">— {aboutPage.owner.author}</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="about-space-block" aria-label="Our Dining Space">
-          <div className="about-space-media-col">
-            <div className="about-space-stack">
-              <div className="space-primary-card">
-                <img
-                  src={aboutPage.space.mainImage.src}
-                  alt={aboutPage.space.mainImage.alt}
-                  className="space-primary-placeholder"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              <div className="space-secondary-card">
-                <img
-                  src={aboutPage.space.secondaryImage.src}
-                  alt={aboutPage.space.secondaryImage.alt}
-                  className="space-secondary-placeholder"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="about-space-content-col">
-            <h2 className="about-space-heading">
+      {/* Dining Hall & Amenities */}
+      <section className="container-page py-16">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Kicker>Our Dining Space</Kicker>
+            <h2 className="display mt-2 text-[clamp(36px,5vw,56px)] text-roast">
               {aboutPage.space.heading.prefix}{' '}
-              <span className="text-orange">{aboutPage.space.heading.highlight}</span>
+              <span className="text-orange-text">{aboutPage.space.heading.highlight}</span>
             </h2>
-
-            <p className="about-space-desc">{aboutPage.space.paragraph}</p>
-
-            <div className="about-amenities-hospitality-grid">
-              {amenities.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <div key={item.id} className="amenity-hospitality-card">
-                    <div className="amenity-hospitality-header">
-                      <IconComponent size={16} color="var(--color-accent-orange)" strokeWidth={2} aria-hidden="true" />
-                      <h3 className="amenity-hospitality-title">{item.title}</h3>
-                    </div>
-                    <p className="amenity-hospitality-sub">{item.subtitle}</p>
-                  </div>
-                );
-              })}
-            </div>
           </div>
-        </section>
+        </div>
 
-        <section className="about-visit-cta" aria-label="Visit Amol Veg Resto">
-          <div className="cta-inner-card">
-            <h2 className="cta-heading">{aboutPage.visitCta.heading}</h2>
-            <p className="cta-desc">{aboutPage.visitCta.description}</p>
-            <div className="cta-buttons-row">
-              <a href={aboutPage.visitCta.menuBtnHref} className="cta-btn cta-btn-primary">
-                <span>{aboutPage.visitCta.menuBtnText}</span>
-              </a>
-              <a href={aboutPage.visitCta.contactBtnHref} className="cta-btn cta-btn-secondary">
-                <span>{aboutPage.visitCta.contactBtnText}</span>
-                <ArrowRight size={15} />
-              </a>
-            </div>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {AMENITIES.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.id}
+                className="rounded-[var(--radius-lg)] border-2 border-roast bg-cream p-5 shadow-[var(--shadow-hard-sm)]"
+              >
+                <span className="inline-flex size-10 items-center justify-center rounded-[var(--radius-xs)] border-2 border-roast bg-orange text-roast">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="condensed mt-3 text-[20px] text-roast">{item.title}</h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{item.subtitle}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bottom CTA */}
+        <div className="on-ink mt-14 flex flex-col items-center justify-between gap-6 rounded-[var(--radius-xl)] border-2 border-roast bg-roast p-8 text-center text-cream shadow-[var(--shadow-hard-lg)] md:flex-row md:text-left">
+          <div>
+            <h2 className="display text-[clamp(32px,4vw,46px)] text-cream">
+              {aboutPage.visitCta.heading}
+            </h2>
+            <p className="mt-2 max-w-[540px] text-[15px] text-on-ink-muted">
+              {aboutPage.visitCta.description}
+            </p>
           </div>
-        </section>
-      </div>
+
+          <div className="flex flex-wrap justify-center gap-3">
+            <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
+              {aboutPage.visitCta.menuBtnText}
+            </ButtonAnchor>
+            <ButtonLink to="/contact" variant="cream" size="md" icon={<MapPin aria-hidden />}>
+              {aboutPage.visitCta.contactBtnText}
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
     </div>
   );
-};
+}
+
+export default AboutPage;

@@ -1,235 +1,264 @@
-import React, { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, Menu as MenuIcon, Phone, Star, UtensilsCrossed, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { siteConfig } from '../../siteConfig';
-import { Phone, Menu as MenuIcon, X as CloseIcon, Star } from 'lucide-react';
-import './Navbar.css';
+import { cx, useReducedMotion } from '../../lib/hooks';
+import { IconButton } from '../ui/Button';
+import { Logo, PureVegBadge } from '../ui/Display';
 
 interface NavbarProps {
-  activePage?: 'home' | 'about' | 'contact' | 'gallery' | 'faq';
+  activePage?: 'home' | 'about' | 'contact' | 'gallery' | 'faq' | 'review';
   isAboutPage?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activePage = 'home', isAboutPage }) => {
+const OVERLAY_LINKS: Array<{ to: string; label: string; external: boolean; newTab?: boolean }> = [
+  { to: '/', label: 'Home', external: false },
+  { to: '/menu/', label: 'Full Menu (280+)', external: true },
+  { to: '/about', label: 'About Us', external: false },
+  { to: '/gallery', label: 'Gallery', external: false },
+  { to: '/contact', label: 'Contact & Reserve', external: false },
+  { to: '/review', label: 'Write a Review', external: true, newTab: true },
+  { to: '/faq', label: 'FAQ', external: false },
+];
+
+const DESKTOP_NAV_LINKS = [
+  { to: '/', key: 'home', label: 'Home' },
+  { to: '/about', key: 'about', label: 'About' },
+  { to: '/gallery', key: 'gallery', label: 'Gallery' },
+  { to: '/contact', key: 'contact', label: 'Contact' },
+  { to: '/faq', key: 'faq', label: 'FAQ' },
+];
+
+export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
   const current = isAboutPage ? 'about' : activePage;
-  const { brand, navbar } = siteConfig;
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // Close mobile drawer on route/hash changes
-  useEffect(() => {
-    const handleClose = () => setMobileMenuOpen(false);
-    window.addEventListener('hashchange', handleClose);
-    return () => window.removeEventListener('hashchange', handleClose);
-  }, []);
-
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [mobileMenuOpen]);
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const links = navbar.links.map((link) => {
-    if (link.label === 'About') {
-      return {
-        ...link,
-        href: '#/about',
-        isActive: current === 'about',
-      };
-    }
-    if (link.label === 'Gallery') {
-      return {
-        ...link,
-        href: '#/gallery',
-        isActive: current === 'gallery',
-      };
-    }
-    if (link.label === 'Contact') {
-      return {
-        ...link,
-        href: '#/contact',
-        isActive: current === 'contact',
-      };
-    }
-    if (link.label === 'FAQ') {
-      return {
-        ...link,
-        href: '#/faq',
-        isActive: current === 'faq',
-      };
-    }
-    if (link.label === 'Home') {
-      return {
-        ...link,
-        href: '#/',
-        isActive: current === 'home',
-      };
-    }
-    return {
-      ...link,
-      href:
-        current !== 'home' && link.href.startsWith('#') && !link.href.startsWith('#/')
-          ? `#/${link.href}`
-          : link.href,
-      isActive: false,
-    };
-  });
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <>
-      <header className="site-navbar" id="site-navbar">
-        <div className="container navbar-container">
-          {/* Brand Group */}
-          <a href="#/" className="navbar-brand" onClick={() => setMobileMenuOpen(false)}>
+      <header
+        id="site-navbar"
+        className="site-navbar fixed inset-x-0 top-0 z-50 border-b border-roast/12 bg-white/75 text-roast backdrop-blur-md backdrop-saturate-150"
+      >
+        <div className="container-page flex h-14 items-center justify-between gap-3 sm:h-[60px] sm:gap-4">
+          {/* Left Corner: Larger Official Amol Logo + "amol veg resto" Name (no hover effects) */}
+          <Link
+            to="/"
+            onClick={() => setMenuOpen(false)}
+            className="inline-flex shrink-0 items-center gap-2 sm:gap-2.5"
+            aria-label="Amol Veg Resto Home"
+          >
             <img
-              src={brand.logoPath}
-              alt={brand.name}
-              className="navbar-logo"
-              width="48"
-              height="48"
+              src="/logo.webp"
+              alt="Amol Veg Resto Logo"
+              width={48}
+              height={48}
+              className="round size-11 rounded-full object-contain sm:size-12"
             />
-            <div className="navbar-brand-text">
-              <span className="navbar-title">{brand.name}</span>
-              <span className="navbar-tagline">{brand.taglineNavbar}</span>
-            </div>
-          </a>
+            <span className="navbar-brand-text inline-flex items-center leading-none">
+              <span className="navbar-title font-display text-[16px] font-extrabold tracking-[-0.03em] text-roast lowercase whitespace-nowrap sm:text-[21px]">
+                Amol Veg Resto
+              </span>
+            </span>
+          </Link>
 
-          {/* Navigation Links (Centered on Desktop) */}
-          <nav className="navbar-nav" aria-label="Main Navigation">
-            <ul className="nav-list">
-              {links.map((link) => (
-                <li key={link.label} className="nav-item">
-                  <a
-                    href={link.href}
-                    className={`nav-link ${link.isActive ? 'active' : ''}`}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {/* Center Desktop Navigation Links */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+            {DESKTOP_NAV_LINKS.map((item) => {
+              const isActive = current === item.key;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cx(
+                    'condensed text-[15px] tracking-[0.04em] transition-colors',
+                    isActive
+                      ? 'text-orange-text underline decoration-2 underline-offset-4'
+                      : 'text-roast hov:text-orange-text'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Right Action Container */}
-          <div className="navbar-actions">
-            {/* Desktop Call CTA (Untouched on Desktop) */}
+          {/* Right: Slim Menu Shortcut + Mobile/All Explore Curtain Trigger */}
+          <div className="flex shrink-0 items-center gap-2">
             <a
-              href={navbar.callAction.tel}
-              className="navbar-call-cta"
-              aria-label={`Call us now at ${navbar.callAction.phone}`}
+              href="/menu/"
+              className="condensed round inline-flex h-8 items-center gap-1.5 rounded-full border border-roast bg-orange px-3.5 text-[13px] text-roast transition-colors hov:bg-cream sm:px-4"
             >
-              <div className="call-icon-circle">
-                <Phone size={14} strokeWidth={2.2} color="#ffffff" />
-              </div>
-              <div className="call-text-group">
-                <span className="call-label">{navbar.callAction.label}</span>
-                <span className="call-separator">|</span>
-                <span className="call-number">{navbar.callAction.phone}</span>
-              </div>
+              <UtensilsCrossed className="size-3.5" aria-hidden />
+              <span>Menu</span>
             </a>
 
-            {/* Mobile Call Icon Button */}
-            <a
-              href={navbar.callAction.tel}
-              className="navbar-mobile-call-btn"
-              aria-label={`Call ${navbar.callAction.phone}`}
-              title="Call Restaurant"
-            >
-              <Phone size={18} strokeWidth={2.2} />
-            </a>
-
-            {/* Mobile Hamburger Toggle Button */}
             <button
               type="button"
-              className="navbar-hamburger-btn"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? (
-                <CloseIcon size={24} strokeWidth={2.4} />
-              ) : (
-                <MenuIcon size={24} strokeWidth={2.4} />
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              className={cx(
+                'condensed on-ink round inline-flex h-8 items-center gap-1.5 rounded-full border border-roast bg-roast px-3 text-[13px] text-cream transition-colors hov:bg-espresso sm:px-3.5',
+                current !== 'home' && 'border-orange'
               )}
+            >
+              <MenuIcon className="size-3.5 text-orange" aria-hidden />
+              <span className="hidden sm:inline">Explore</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer Backdrop */}
-      {mobileMenuOpen && (
-        <div
-          className="navbar-mobile-backdrop"
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile Navigation Drawer */}
-      <div className={`navbar-mobile-drawer ${mobileMenuOpen ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label="Mobile Navigation">
-        <div className="mobile-drawer-header">
-          <div className="mobile-drawer-brand">
-            <img src={brand.logoPath} alt="" className="mobile-drawer-logo" width="36" height="36" />
-            <div className="mobile-drawer-brand-text">
-              <span className="mobile-drawer-title">{brand.name}</span>
-              <span className="mobile-drawer-tagline">Pure Veg Dining • Solapur</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="mobile-drawer-close-btn"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close Menu"
-          >
-            <CloseIcon size={22} strokeWidth={2.4} />
-          </button>
-        </div>
-
-        <nav className="mobile-drawer-nav">
-          <ul className="mobile-nav-list">
-            {links.map((link) => (
-              <li key={link.label} className="mobile-nav-item">
-                <a
-                  href={link.href}
-                  className={`mobile-nav-link ${link.isActive ? 'active' : ''}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <span className="mobile-nav-label">{link.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {/* Drawer Action Footer */}
-        <div className="mobile-drawer-footer">
-          <a
-            href="#/review"
-            className="mobile-drawer-review-btn"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <Star size={15} fill="currentColor" />
-            <span>Rate & Review Us</span>
-          </a>
-
-          <div className="mobile-drawer-info">
-            <div>Sakhar Peth, Solapur</div>
-            <div className="mobile-drawer-hours">Open Daily: {siteConfig.seo.openingHoursDisplay}</div>
-          </div>
-        </div>
-      </div>
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} activePage={current} />
     </>
   );
-};
+}
+
+function MenuOverlay({
+  open,
+  onClose,
+  activePage,
+}: {
+  open: boolean;
+  onClose: () => void;
+  activePage: string;
+}) {
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          initial={reduced ? { opacity: 0 } : { clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
+          animate={reduced ? { opacity: 1 } : { clipPath: 'circle(160% at calc(100% - 44px) 44px)' }}
+          exit={reduced ? { opacity: 0 } : { clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="doodles fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-orange text-roast"
+        >
+          {/* Overlay Top Bar */}
+          <div className="container-page flex items-center justify-between py-6">
+            <Link to="/" onClick={onClose} aria-label="Amol Veg Resto Home">
+              <Logo size="lg" tone="dark" />
+            </Link>
+
+            <IconButton tone="roast" size="md" aria-label="Close navigation menu" onClick={onClose}>
+              <X aria-hidden />
+            </IconButton>
+          </div>
+
+          {/* Main Grid: Navigation Links + Pure Veg Spotlight Card (NO BurgerStack!) */}
+          <div className="container-page my-auto grid gap-10 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <nav aria-label="Primary pages">
+              <ul className="flex flex-col gap-2">
+                {OVERLAY_LINKS.map((item, idx) => {
+                  const isCurrent =
+                    (item.to === '/' && activePage === 'home') ||
+                    item.to === `/${activePage}`;
+                  const itemClass = cx(
+                    'display group inline-flex items-center gap-3 text-[clamp(34px,5.2vw,60px)] leading-[0.95] transition-transform duration-150 hov:translate-x-2',
+                    isCurrent ? 'hero-poster-word' : 'text-roast hov:text-cream'
+                  );
+
+                  return (
+                    <motion.li
+                      key={item.to}
+                      initial={reduced ? false : { opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.06 + idx * 0.04, duration: 0.25 }}
+                    >
+                      {item.external ? (
+                        <a
+                          href={item.to}
+                          target={item.newTab ? '_blank' : undefined}
+                          rel={item.newTab ? 'noopener noreferrer' : undefined}
+                          className={itemClass}
+                          onClick={onClose}
+                        >
+                          <span>{item.label}</span>
+                          <ArrowRight className="size-7 opacity-60 transition-transform group-hover:translate-x-1 group-hover:opacity-100" aria-hidden />
+                        </a>
+                      ) : (
+                        <Link to={item.to} className={itemClass} onClick={onClose}>
+                          <span>{item.label}</span>
+                        </Link>
+                      )}
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* Right Card: 100% Pure Veg Kitchen Spotlight */}
+            <div className="rounded-[var(--radius-xl)] border-2 border-roast bg-cream p-6 shadow-[var(--shadow-hard-lg)] sm:p-7">
+              <div className="flex items-center justify-between gap-2">
+                <PureVegBadge label="100% Pure Vegetarian · Since 1990" />
+                <span className="condensed inline-flex items-center gap-1 text-[13px] text-orange-text">
+                  <Star className="size-3.5 fill-[#F5B31B] text-roast" aria-hidden />
+                  Solapur Favourite
+                </span>
+              </div>
+
+              <div className="mt-4 overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-sand">
+                <img
+                  src="/images/hero-dish-card.jpg"
+                  alt="Steaming Pure Vegetarian Paneer Gravy and Tandoor Roti at Amol Veg Resto"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              </div>
+
+              <h3 className="display mt-4 text-[28px] text-roast">
+                Sakhar Peth&apos;s Family Table
+              </h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed font-medium text-muted">
+                {siteConfig.footer.visitUs.address}
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a
+                  href="/menu/"
+                  className="condensed inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-roast bg-orange px-5 text-[16px] text-roast shadow-[var(--shadow-hard-sm)] transition-transform hov:-translate-y-0.5"
+                >
+                  <span>Explore 280+ Menu</span>
+                  <ArrowRight className="size-4" aria-hidden />
+                </a>
+                <a
+                  href={siteConfig.navbar.callAction.tel}
+                  className="condensed on-ink inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-roast bg-roast px-5 text-[16px] text-cream transition-transform hov:-translate-y-0.5"
+                >
+                  <Phone className="size-4 text-orange" aria-hidden />
+                  <span>{siteConfig.navbar.callAction.phone}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="container-page flex flex-wrap items-center justify-between gap-2 border-t-2 border-roast/15 py-4 text-[13px] font-bold">
+            <span>Open Daily: 11:00 AM – 11:30 PM</span>
+            <span>Amol Veg Resto · Solapur, Maharashtra</span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export default Navbar;

@@ -1,44 +1,37 @@
-import React, { useState, useEffect } from 'react';
-import { siteConfig } from '../../siteConfig';
+import React, { useEffect, useState } from 'react';
 import {
-  MapPin,
-  Route,
-  ExternalLink,
-  Phone,
-  Clock,
-  User,
-  Mail,
-  Calendar,
-  MessageSquare,
-  ChevronDown,
-  Star,
-  ArrowRight,
   CheckCircle,
+  Clock,
+  ExternalLink,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Route,
+  Send,
+  Star,
 } from 'lucide-react';
-import { BotanicalLeaf } from '../../components/common/BotanicalLeaf';
+import { siteConfig } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
-import './ContactPage.css';
+import { cx, useDocumentTitle } from '../../lib/hooks';
+import { Button, ButtonAnchor } from '../../components/ui/Button';
+import { Notice, PageHero, PureVegBadge } from '../../components/ui/Display';
+import { SelectField, TextArea, TextField } from '../../components/ui/Form';
 
-export const ContactPage: React.FC = () => {
+export function ContactPage() {
+  useDocumentTitle('Contact & Table Reservations');
   const { contactPage } = siteConfig;
   const [siteData, setSiteData] = useState<any>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-
-    fetch(apiUrl('/api/public/site'))
-      .then((res) => {
-        if (!res.ok) throw new Error('API unavailable');
-        return res.json();
-      })
+    const controller = new AbortController();
+    fetch(apiUrl('/api/public/site'), { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.content) {
-          setSiteData(data.content);
-        }
+        if (data?.content) setSiteData(data.content);
       })
-      .catch((err) => {
-        console.warn('[ContactPage] Using bundled fallback:', err);
-      });
+      .catch(() => {});
+    return () => controller.abort();
   }, []);
 
   const contactInfo = siteData?.contact || {};
@@ -49,7 +42,9 @@ export const ContactPage: React.FC = () => {
     ? `tel:${contactInfo.phone.replace(/\s+/g, '')}`
     : contactPage.info.call.tel;
   const displayHours = footerInfo.opening_hours || contactPage.info.hours.detail;
-  const displayAddress = contactInfo.address || 'Gala No 2, Plot 16/1, Karnik Nagar Rd, Sakhar Peth, Solapur – 413006';
+  const displayAddress =
+    contactInfo.address ||
+    'Gala No 2, Plot 16/1, Karnik Nagar Rd, Near Ashok Chowk, Sakhar Peth, Solapur – 413006';
   const displayMapsUrl = contactInfo.maps_url || siteConfig.seo.googleMapsUrl;
   const whatsappDigits = (contactInfo.whatsapp || siteConfig.footer.visitUs.phone).replace(/\D/g, '');
 
@@ -60,12 +55,10 @@ export const ContactPage: React.FC = () => {
     type: '',
     message: '',
   });
-
   const [rating, setRating] = useState<number>(0);
-  const [hoverRating, setHoverRating] = useState<number>(0);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [submitError, setSubmitError] = useState<string>('');
-  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -99,272 +92,260 @@ export const ContactPage: React.FC = () => {
           typeof json?.error === 'string'
             ? json.error
             : typeof json?.error?.message === 'string'
-            ? json.error.message
-            : typeof json?.message === 'string'
-            ? json.message
-            : 'Unable to submit your message. Please try again or call us.';
+              ? json.error.message
+              : typeof json?.message === 'string'
+                ? json.message
+                : 'Unable to submit your message. Please try again or call us.';
         setSubmitError(apiErr);
         return;
       }
       setIsSubmitted(true);
     } catch {
-      setSubmitError('Network error while sending message. Please call +91 72496 64983 or message us on WhatsApp.');
+      setSubmitError('Network error while sending message. Please call +91 72496 64983 or WhatsApp us.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="contact-subpage" id="contact-subpage">
-      <BotanicalLeaf position="top-left" width={210} opacity={0.88} />
-      <BotanicalLeaf position="bottom-right" width={220} opacity={0.88} />
+    <div id="contact-subpage" className="bg-cream text-roast">
+      <PageHero
+        title="Get In Touch"
+        body={contactPage.subtitle}
+      />
 
-      <div className="container contact-container">
-        <header className="contact-page-header">
-          <h1 className="contact-page-title">
-            {contactPage.heading.prefix}{' '}
-            <span className="text-orange">{contactPage.heading.highlight}</span>
-          </h1>
-
-          <p className="contact-page-subtitle">
-            Have a question, feedback or a reservation request? We&apos;re here to help.
-          </p>
-        </header>
-
-        <div className="contact-main-card">
-          <div className="contact-card-inner">
-            <aside className="contact-info-column" aria-label="Contact Information">
-              <div className="contact-info-header">
-                <h2 className="contact-info-title">Reach Us</h2>
+      {/* Location Map Visual + Form Grid */}
+      <section className="container-page pt-14 pb-16">
+        <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
+          {/* Left: Stylized Sakhar Peth Landmark Card + Direct Reach Details */}
+          <div className="flex flex-col gap-6">
+            <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-5 shadow-[var(--shadow-hard)]">
+              <div className="flex items-center justify-between gap-2">
+                <PureVegBadge label="Open Today · 11AM – 11:30PM" />
+                <span className="condensed text-[13px] text-orange-text">Sakhar Peth</span>
               </div>
 
-              <div className="contact-info-item">
-                <div className="contact-item-header">
-                  <MapPin size={16} strokeWidth={2} color="var(--color-accent-orange)" aria-hidden="true" />
-                  <h3 className="contact-item-title">{contactPage.info.location.title}</h3>
+              {/* Custom Solapur City Map Visual Linking Directly to Google Maps */}
+              <a
+                href={displayMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open Amol Veg Resto Solapur location on Google Maps"
+                className="group relative mt-4 block w-full overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-cream"
+              >
+                <img
+                  src="/images/solapur-map.jpg"
+                  alt="Illustrated map of Solapur showing Amol Veg Resto on Karnik Nagar Rd near Ashok Chowk and Uphar Bakery"
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                />
+              </a>
+
+              <div className="mt-5 flex flex-col gap-4">
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-1 size-5 shrink-0 text-orange-text" aria-hidden />
+                  <div>
+                    <h2 className="condensed text-[17px] text-roast">{contactPage.info.location.title}</h2>
+                    <p className="mt-0.5 text-[14px] leading-relaxed font-medium text-muted">
+                      {displayAddress}
+                    </p>
+                  </div>
                 </div>
-                <p className="contact-item-detail">{displayAddress}</p>
-                <a
+
+                <div className="flex items-start gap-3">
+                  <Phone className="mt-0.5 size-5 shrink-0 text-orange-text" aria-hidden />
+                  <div>
+                    <h2 className="condensed text-[17px] text-roast">{contactPage.info.call.title}</h2>
+                    <a href={displayTel} className="mt-0.5 inline-block text-[15px] font-extrabold text-roast hover:text-orange-text">
+                      {displayPhone}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="mt-0.5 size-5 shrink-0 text-orange-text" aria-hidden />
+                  <div>
+                    <h2 className="condensed text-[17px] text-roast">{contactPage.info.hours.title}</h2>
+                    <p className="mt-0.5 text-[14px] font-semibold text-muted">{displayHours}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <ButtonAnchor
                   href={displayMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-directions-link"
+                  variant="dark"
+                  size="sm"
+                  icon={<Route aria-hidden />}
+                  iconRight={<ExternalLink aria-hidden />}
                 >
-                  <Route size={14} />
-                  <span>Get Directions on Google Maps</span>
-                  <ExternalLink size={12} />
-                </a>
+                  Open Google Maps
+                </ButtonAnchor>
+                <ButtonAnchor
+                  href={`https://wa.me/${whatsappDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="cream"
+                  size="sm"
+                  icon={<MessageCircle aria-hidden />}
+                >
+                  WhatsApp Chat
+                </ButtonAnchor>
               </div>
+            </div>
+          </div>
 
-              <div className="contact-info-item">
-                <div className="contact-item-header">
-                  <Phone size={16} strokeWidth={2} color="var(--color-accent-orange)" aria-hidden="true" />
-                  <h3 className="contact-item-title">{contactPage.info.call.title}</h3>
+          {/* Right: Working Inquiry Form */}
+          <div
+            id="contact-form-card"
+            className="scroll-mt-28 rounded-[var(--radius-xl)] border-2 border-roast bg-white p-6 shadow-[var(--shadow-hard-lg)] sm:p-8"
+          >
+            <h2 className="display text-[36px] text-roast">
+              {contactPage.form.heading.prefix}{' '}
+              <span className="text-orange-text">{contactPage.form.heading.highlight}</span>
+            </h2>
+            <p className="mt-1 text-[15px] font-medium text-muted">
+              Book a family table, inquire about takeaway parcels, or send your event date.
+            </p>
+
+            {isSubmitted ? (
+              <div className="mt-6 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border-2 border-roast bg-sand p-6">
+                <CheckCircle className="size-10 text-leaf" aria-hidden />
+                <h3 className="display text-[30px] text-roast">Message Received!</h3>
+                <p className="text-[15px] leading-relaxed font-medium text-muted">
+                  Thank you for reaching out to Amol Veg Resto. Our Sakhar Peth team will get back to you promptly.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <ButtonAnchor
+                    href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hello Amol Veg Resto, I am ${formData.name || 'a guest'}: ${formData.message}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="primary"
+                    size="sm"
+                    icon={<MessageCircle aria-hidden />}
+                  >
+                    Chat on WhatsApp
+                  </ButtonAnchor>
+                  <Button
+                    variant="cream"
+                    size="sm"
+                    onClick={() => {
+                      setIsSubmitted(false);
+                      setFormData({ name: '', phone: '', email: '', type: '', message: '' });
+                      setRating(0);
+                    }}
+                  >
+                    Send Another Inquiry
+                  </Button>
                 </div>
-                <a href={displayTel} className="contact-item-detail contact-phone-link">
-                  {displayPhone}
-                </a>
               </div>
+            ) : (
+              <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
+                {submitError && <Notice tone="error">{submitError}</Notice>}
 
-              <div className="contact-info-item">
-                <div className="contact-item-header">
-                  <Clock size={16} strokeWidth={2} color="var(--color-accent-orange)" aria-hidden="true" />
-                  <h3 className="contact-item-title">{contactPage.info.hours.title}</h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    label="Full Name"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Enter your full name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                  <TextField
+                    label="Phone Number"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="+91 ..."
+                    value={formData.phone}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
-                <p className="contact-item-detail">{displayHours}</p>
-              </div>
-            </aside>
 
-            <div className="contact-vertical-divider" aria-hidden="true" />
-
-            <section className="contact-form-column" aria-label="Send a Message">
-              <h2 className="contact-form-heading">
-                {contactPage.form.heading.prefix}{' '}
-                <span className="text-orange">{contactPage.form.heading.highlight}</span>
-              </h2>
-
-              {isSubmitted ? (
-                <div className="contact-success-banner" role="alert">
-                  <CheckCircle size={32} color="var(--color-accent-orange)" />
-                  <div className="success-text-wrap">
-                    <h3 className="success-title">Message Received</h3>
-                    <p className="success-desc">
-                      Thank you for reaching out to Amol Veg Resto. Our team has logged your inquiry and will reply shortly.
-                    </p>
-                  </div>
-                  <div className="contact-success-actions">
-                    <a
-                      href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hello Amol Veg Resto, I am ${formData.name || 'a guest'}: ${formData.message}`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="send-another-btn whatsapp-cta-btn"
-                    >
-                      Chat on WhatsApp
-                    </a>
-                    <button
-                      type="button"
-                      className="send-another-btn"
-                      onClick={() => {
-                        setIsSubmitted(false);
-                        setFormData({
-                          name: '',
-                          phone: '',
-                          email: '',
-                          type: '',
-                          message: '',
-                        });
-                        setRating(0);
-                      }}
-                    >
-                      Send Another Message
-                    </button>
-                  </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    label="Email Address"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                  <SelectField
+                    label="Inquiry Type"
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Choose an option</option>
+                    <option value="Reservation">Reservation / Table Booking</option>
+                    <option value="Parcel">Takeaway / Bulk Parcel</option>
+                    <option value="Inquiry">General Inquiry</option>
+                    <option value="Feedback">Feedback / Review</option>
+                  </SelectField>
                 </div>
-              ) : (
-                <form className="contact-form" onSubmit={handleSubmit}>
-                  <div className="form-row form-row-split">
-                    <div className="form-input-group">
-                      <span className="input-icon-wrap" aria-hidden="true">
-                        <User size={18} color="#8B776D" />
-                      </span>
-                      <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="Enter your full name"
-                        autoComplete="name"
-                        aria-label="Enter your full name"
-                        required
-                        className="form-input"
-                      />
-                    </div>
 
-                    <div className="form-input-group">
-                      <span className="input-icon-wrap" aria-hidden="true">
-                        <Phone size={18} color="#8B776D" />
-                      </span>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="Enter your phone number"
-                        autoComplete="tel"
-                        aria-label="Enter your phone number"
-                        required
-                        className="form-input"
-                      />
-                    </div>
-                  </div>
+                <TextArea
+                  label="Your Message"
+                  name="message"
+                  placeholder="Share preferred timing, guest count, or questions..."
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                />
 
-                  <div className="form-row">
-                    <div className="form-input-group">
-                      <span className="input-icon-wrap" aria-hidden="true">
-                        <Mail size={18} color="#8B776D" />
-                      </span>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="Enter your email address"
-                        autoComplete="email"
-                        aria-label="Enter your email address"
-                        required
-                        className="form-input"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-input-group select-group">
-                      <span className="input-icon-wrap" aria-hidden="true">
-                        <Calendar size={18} color="#8B776D" />
-                      </span>
-                      <select
-                        name="type"
-                        value={formData.type}
-                        onChange={handleChange}
-                        className="form-input form-select"
-                        aria-label="Select an option"
-                        required
+                {/* Optional quick experience star picker */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border-2 border-latte bg-sand/60 px-4 py-2.5">
+                  <span className="condensed text-[14px] text-roast">
+                    {contactPage.form.ratingLabel} (optional)
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setRating(s)}
+                        aria-label={`Rate ${s} stars`}
+                        className="p-1 transition-transform hov:scale-110"
                       >
-                        <option value="" disabled hidden>Select an option</option>
-                        <option value="Reservation">Reservation / Table Booking</option>
-                        <option value="Inquiry">General Inquiry</option>
-                        <option value="Feedback">Feedback / Review</option>
-                        <option value="Catering">Event / Catering</option>
-                      </select>
-                      <span className="select-arrow-wrap" aria-hidden="true">
-                        <ChevronDown size={16} color="#8B776D" />
-                      </span>
-                    </div>
+                        <Star
+                          className={cx(
+                            'size-5',
+                            s <= rating ? 'fill-[#F5B31B] text-roast' : 'fill-transparent text-muted/50'
+                          )}
+                          aria-hidden
+                        />
+                      </button>
+                    ))}
                   </div>
+                </div>
 
-                  <div className="form-row">
-                    <div className="form-input-group textarea-group">
-                      <span className="input-icon-wrap textarea-icon-wrap" aria-hidden="true">
-                        <MessageSquare size={18} color="#8B776D" />
-                      </span>
-                      <textarea
-                        name="message"
-                        value={formData.message}
-                        onChange={handleChange}
-                        placeholder="Enter your message"
-                        aria-label="Enter your message"
-                        rows={4}
-                        required
-                        className="form-input form-textarea"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="rating-section">
-                    <span className="rating-label">{contactPage.form.ratingLabel}</span>
-                    <div className="star-rating-row" role="radiogroup" aria-label="Rate your experience out of 5 stars">
-                      {[1, 2, 3, 4, 5].map((starValue) => {
-                        const isFilled = (hoverRating || rating) >= starValue;
-                        return (
-                          <button
-                            key={starValue}
-                            type="button"
-                            className={`star-btn ${isFilled ? 'filled' : ''}`}
-                            onClick={() => setRating(starValue)}
-                            onMouseEnter={() => setHoverRating(starValue)}
-                            onMouseLeave={() => setHoverRating(0)}
-                            aria-label={`${starValue} Star${starValue > 1 ? 's' : ''}`}
-                            role="radio"
-                            aria-checked={rating === starValue}
-                          >
-                            <Star
-                              size={26}
-                              strokeWidth={1.8}
-                              stroke="#C85A17"
-                              fill={isFilled ? '#FD8006' : 'transparent'}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {submitError && (
-                    <div className="contact-error-banner" role="alert">
-                      {submitError}
-                    </div>
-                  )}
-
-                  <button type="submit" className="contact-submit-btn" disabled={isSubmitting}>
-                    <span>{isSubmitting ? 'Sending Message...' : contactPage.form.buttonText}</span>
-                    <ArrowRight size={16} strokeWidth={2} />
-                  </button>
-                </form>
-              )}
-            </section>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={isSubmitting}
+                  iconRight={<Send aria-hidden />}
+                  className="mt-1 w-full"
+                >
+                  {contactPage.form.buttonText} Inquiry
+                </Button>
+              </form>
+            )}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
-};
+}
+
+export default ContactPage;

@@ -1,52 +1,101 @@
-import React, { useEffect } from 'react';
-import { FAQ } from '../../components/FAQ/FAQ';
-import { BotanicalLeaf } from '../../components/common/BotanicalLeaf';
-import { Home, ChevronRight } from 'lucide-react';
-import './FaqPage.css';
+import { useEffect, useState } from 'react';
+import { ArrowRight, HelpCircle } from 'lucide-react';
+import { FAQ_CATEGORIES, FAQ_DATA } from '../../components/FAQ/FAQ';
+import { siteConfig } from '../../siteConfig';
+import { useDocumentTitle } from '../../lib/hooks';
+import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
+import { Disclosure } from '../../components/ui/Cards';
+import { PageHero } from '../../components/ui/Display';
+import { Chip } from '../../components/ui/Form';
 
-export const FaqPage: React.FC = () => {
+export function FaqPage() {
+  useDocumentTitle('Frequently Asked Questions');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+
   useEffect(() => {
     window.scrollTo(0, 0);
-    const originalTitle = document.title;
-    document.title = 'Frequently Asked Questions | Amol Veg Resto Solapur';
-    return () => {
-      document.title = originalTitle;
-    };
   }, []);
 
+  const visibleFaqs =
+    activeCategory === 'all'
+      ? FAQ_DATA
+      : FAQ_DATA.filter((item) => item.category === activeCategory);
+
   return (
-    <div className="faq-page-wrapper">
-      {/* Breadcrumb Navigation Bar */}
-      <div className="faq-breadcrumb-bar">
-        <div className="container">
-          <nav aria-label="Breadcrumb" className="faq-breadcrumb-nav">
-            <ol className="faq-breadcrumb-list">
-              <li>
-                <a href="#/" className="faq-breadcrumb-link">
-                  <Home size={14} className="breadcrumb-icon" />
-                  <span>Home</span>
-                </a>
-              </li>
-              <li className="faq-breadcrumb-separator" aria-hidden="true">
-                <ChevronRight size={13} />
-              </li>
-              <li aria-current="page" className="faq-breadcrumb-current">
-                FAQ
-              </li>
-            </ol>
-          </nav>
+    <div id="faq-page" className="bg-cream text-roast">
+      <PageHero
+        title="Frequently Asked Questions"
+        body="Quick answers to common questions about Amol Veg Resto — kitchen timings, pure-veg standards, Jain prep, parking & party parcels."
+      />
+
+      <section className="container-page py-14">
+        <div className="mx-auto max-w-[860px]">
+          <div className="sr-only">
+            <h2 className="faq-heading">Frequently Asked Questions</h2>
+            <p className="faq-subtitle">Quick answers to common questions about Amol Veg Resto.</p>
+          </div>
+
+          <div
+            role="toolbar"
+            aria-label="Filter questions by topic"
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
+            <Chip
+              selected={activeCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
+              count={FAQ_DATA.length}
+            >
+              All Topics
+            </Chip>
+            {FAQ_CATEGORIES.map((cat) => (
+              <Chip
+                key={cat.id}
+                selected={activeCategory === cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                count={FAQ_DATA.filter((f) => f.category === cat.id).length}
+              >
+                {cat.label}
+              </Chip>
+            ))}
+          </div>
+
+          <div className="mt-10 rounded-[var(--radius-xl)] border-2 border-roast bg-white px-6 py-2 shadow-[var(--shadow-hard)] sm:px-8">
+            {visibleFaqs.map((item, idx) => (
+              <Disclosure
+                key={item.id}
+                q={item.question}
+                a={item.answer}
+                defaultOpen={idx === 0}
+              />
+            ))}
+          </div>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-6 text-center shadow-[var(--shadow-hard)] sm:flex-row sm:text-left">
+            <div className="flex items-start gap-3">
+              <span className="round inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-roast bg-orange text-roast">
+                <HelpCircle className="size-5" aria-hidden />
+              </span>
+              <div>
+                <h3 className="condensed text-[20px] text-roast">Still Need Quick Help?</h3>
+                <p className="text-[14px] font-medium text-muted">
+                  Call us on {siteConfig.navbar.callAction.phone} or drop a table/parcel inquiry.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <ButtonLink to="/contact" variant="dark" size="sm" iconRight={<ArrowRight aria-hidden />}>
+                Contact / Reserve
+              </ButtonLink>
+              <ButtonAnchor href={siteConfig.seo.googleMapsUrl} target="_blank" rel="noopener noreferrer" variant="cream" size="sm">
+                Directions
+              </ButtonAnchor>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {/* Main FAQ Section Component */}
-      <main className="faq-page-main">
-        <FAQ />
-      </main>
-
-      {/* Decorative Botanical Leaf Accents */}
-      <BotanicalLeaf position="bottom-right" width={220} opacity={0.8} />
+      </section>
     </div>
   );
-};
+}
 
 export default FaqPage;

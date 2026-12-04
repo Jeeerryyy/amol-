@@ -77,7 +77,7 @@ export const AdminInquiries: React.FC = () => {
         <div>
           <h1 className="admin-page-title">Customer Inquiries</h1>
           <p className="admin-page-subtitle">
-            Review catering, reservation, and contact messages submitted from your website.
+            Review table reservation, parcel inquiry, and feedback messages submitted from your website.
           </p>
         </div>
 

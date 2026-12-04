@@ -1,14 +1,29 @@
+import fs from 'fs';
+import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     react(),
     {
       name: 'serve-menu-html',
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
+          const urlPath = (req.url || '').split('?')[0];
+          if (urlPath.startsWith('/hero-frames/')) {
+            const safeName = path.basename(urlPath);
+            const frameFile = path.resolve('public/hero-frames', safeName);
+            if (fs.existsSync(frameFile)) {
+              res.setHeader('Content-Type', 'image/jpeg');
+              res.setHeader('Cache-Control', 'public, max-age=86400');
+              fs.createReadStream(frameFile).pipe(res);
+              return;
+            }
+          }
           if (req.url === '/menu' || req.url === '/menu/') {
             req.url = '/menu/index.html';
           } else if (req.url === '/special-menu' || req.url === '/special-menu/') {

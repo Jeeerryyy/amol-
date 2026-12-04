@@ -1,54 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ExternalLink, MapPin, MessageCircle, Phone, Star, UtensilsCrossed } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { siteConfig } from '../../siteConfig';
-import {
-  Home,
-  User,
-  Image as ImageIcon,
-  Phone,
-  MapPin,
-  Route,
-  Clock,
-  FileText,
-  ExternalLink,
-  Instagram,
-  Facebook,
-  MessageCircle,
-  Youtube,
-  Star,
-  UtensilsCrossed,
-  HelpCircle,
-} from 'lucide-react';
 import { apiUrl } from '../../utils/api';
-import './Footer.css';
 
-export const Footer: React.FC = () => {
-  const { brand, footer } = siteConfig;
+export function Footer() {
+  const { footer } = siteConfig;
   const [siteData, setSiteData] = useState<any>(null);
 
   useEffect(() => {
-    const fetchSite = () => {
-      fetch(apiUrl('/api/public/site'))
-        .then((res) => {
-          if (!res.ok) throw new Error('API unavailable');
-          return res.json();
-        })
-        .then((data) => {
-          if (data && data.content) {
-            setSiteData(data.content);
-          }
-        })
-        .catch((err) => {
-          console.warn('[Footer] Using default footer settings:', err);
-        });
-    };
-
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      const handle = (window as any).requestIdleCallback(fetchSite, { timeout: 4500 });
-      return () => (window as any).cancelIdleCallback(handle);
-    } else {
-      const timer = setTimeout(fetchSite, 2500);
-      return () => clearTimeout(timer);
-    }
+    const controller = new AbortController();
+    fetch(apiUrl('/api/public/site'), { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.content) setSiteData(data.content);
+      })
+      .catch(() => {
+        // Keep static siteConfig fallbacks silently
+      });
+    return () => controller.abort();
   }, []);
 
   const contact = siteData?.contact || {};
@@ -59,208 +29,139 @@ export const Footer: React.FC = () => {
   const phone = contact.phone || footer.visitUs.phone;
   const telHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, '')}` : footer.visitUs.tel;
   const mapsHref = contact.maps_url || footer.visitUs.directionsUrl;
-
-  const isValidExternalUrl = (u?: string) => Boolean(u && u !== '#' && /^https?:\/\//i.test(u));
-  const instagramHref = isValidExternalUrl(contact.instagram) ? contact.instagram : '';
-  const facebookHref = isValidExternalUrl(contact.facebook) ? contact.facebook : '';
-  const whatsappHref = contact.whatsapp
-    ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`
-    : footer.socials[2]?.url || 'https://wa.me/917249664983';
-
+  const whatsappDigits = (contact.whatsapp || footer.visitUs.phone).replace(/\D/g, '');
   const copyright = footerContent.copyright_text || footer.bottomBar.copyright;
   const fssaiText = footerContent.fssai_license
     ? `FSSAI Lic. No: ${footerContent.fssai_license}`
     : footer.bottomBar.fssai;
 
   return (
-    <footer className="site-footer" id="site-footer">
-      <div className="footer-scenery-background" aria-hidden="true">
-        <img
-          src={footer.illustrationSrc}
-          alt={footer.illustrationAlt || ''}
-          className="footer-scenery-image"
-          loading="lazy"
-        />
-        <div className="footer-bg-overlay" />
-      </div>
+    <div id="site-footer" className="site-footer">
+      <div className="scallop-top" style={{ '--scallop-top': 'var(--color-roast)' } as React.CSSProperties} aria-hidden />
+      <footer className="on-ink bg-roast pt-10 pb-10 text-cream">
+        <div className="container-page">
+          {/* Top Brand + Quick CTA Band */}
+          <div className="flex flex-col justify-between gap-6 border-b border-cream/15 pb-10 md:flex-row md:items-end">
+            <div>
+              <Link
+                to="/"
+                aria-label="Amol Veg Resto Home"
+                className="inline-flex items-center gap-3.5"
+              >
+                <img
+                  src="/logo.webp"
+                  alt="Amol Veg Resto Logo"
+                  width={56}
+                  height={56}
+                  className="round size-13 shrink-0 rounded-full border-2 border-cream/25 object-contain sm:size-15"
+                />
+                <span className="font-display text-[26px] leading-none font-bold tracking-[-0.02em] text-cream lowercase sm:text-[32px]">
+                  amol veg resto
+                </span>
+              </Link>
+              <p className="mt-3 max-w-[440px] text-[16px] leading-relaxed text-on-ink-muted">
+                {footer.tagline} Serving authentic Sakhar Peth &amp; Pure Vegetarian delicacies in Solapur since 1990.
+              </p>
+            </div>
 
-      <div className="container footer-content-container">
-        <div className="footer-col footer-col-brand">
-          <a href="#" className="footer-logo-link" aria-label={brand.name}>
-            <img
-              src={brand.logoPath || '/logo.webp'}
-              srcSet="/logo.webp 1x, /logo.png 2x"
-              alt={brand.name}
-              className="footer-logo"
-              width="110"
-              height="110"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <h3 className="footer-brand-title">{brand.name}</h3>
-          <p className="footer-tagline">{footer.tagline}</p>
-        </div>
-
-        <div className="footer-col">
-          <h4 className="footer-col-title">Quick Links</h4>
-          <ul className="footer-links-list">
-            <li>
-              <a href="#/" className="footer-icon-link">
-                <Home size={15} className="link-icon" />
-                <span>Home</span>
-              </a>
-            </li>
-            <li>
-              <a href="/menu/" className="footer-icon-link">
-                <UtensilsCrossed size={15} className="link-icon" />
-                <span>Menu</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/about" className="footer-icon-link">
-                <User size={15} className="link-icon" />
-                <span>About</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/gallery" className="footer-icon-link">
-                <ImageIcon size={15} className="link-icon" />
-                <span>Gallery</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/contact" className="footer-icon-link">
-                <Phone size={15} className="link-icon" />
-                <span>Contact</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/faq" className="footer-icon-link">
-                <HelpCircle size={15} className="link-icon" />
-                <span>FAQ</span>
-              </a>
-            </li>
-            <li>
+            <div className="flex flex-wrap gap-3">
               <a
-                href="#/review"
+                href="/menu/"
+                className="condensed inline-flex h-12 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-orange bg-orange px-6 text-[17px] text-roast transition-transform hov:-translate-y-0.5 hov:bg-cream"
+              >
+                <UtensilsCrossed className="size-4" aria-hidden />
+                <span>Explore Menu</span>
+                <ArrowRight className="size-4" aria-hidden />
+              </a>
+              <a
+                href="/review"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="footer-icon-link"
+                className="condensed inline-flex h-12 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-cream/30 bg-espresso px-6 text-[17px] text-cream transition-colors hov:border-orange hov:text-orange"
               >
-                <Star size={15} className="link-icon" />
+                <Star className="size-4 text-orange" aria-hidden />
                 <span>Review Us</span>
               </a>
-            </li>
-          </ul>
-        </div>
+            </div>
+          </div>
 
-        <div className="footer-col footer-col-visit">
-          <h4 className="footer-col-title">Visit Us</h4>
-          <div className="visit-info-group">
-            <div className="visit-info-row">
-              <MapPin size={16} className="visit-icon" />
-              <span className="visit-address">{address}</span>
-            </div>
-            <div className="visit-info-row">
-              <Clock size={16} className="visit-icon" />
-              <span>{hours}</span>
-            </div>
-            <div className="visit-info-row">
-              <Phone size={16} className="visit-icon" />
-              <a href={telHref} className="visit-phone-link">
-                {phone}
+          {/* Columns */}
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Col 1: Visit */}
+            <div>
+              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Visit Solapur Kitchen</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-on-ink-muted">{address}</p>
+              <a
+                href={mapsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-orange hover:underline"
+              >
+                <MapPin className="size-4 shrink-0" aria-hidden />
+                <span>Get Google Maps Directions</span>
+                <ExternalLink className="size-3" aria-hidden />
               </a>
             </div>
-            <a
-              href={mapsHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-directions-btn"
-            >
-              <Route size={14} />
-              <span>Get Directions</span>
-              <ExternalLink size={13} />
-            </a>
+
+            {/* Col 2: Explore */}
+            <div>
+              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Explore</h3>
+              <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+                <li><Link to="/" className="text-on-ink-muted hover:text-cream">Home</Link></li>
+                <li><a href="/menu/" className="text-on-ink-muted hover:text-cream">Digital Menu (280+)</a></li>
+                <li><Link to="/about" className="text-on-ink-muted hover:text-cream">Our Story (Since 1990)</Link></li>
+                <li><Link to="/gallery" className="text-on-ink-muted hover:text-cream">Photo Gallery</Link></li>
+              </ul>
+            </div>
+
+            {/* Col 3: Services */}
+            <div>
+              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Dining &amp; Service</h3>
+              <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+                <li><Link to="/contact" className="text-on-ink-muted hover:text-cream">Table Reservations</Link></li>
+                <li><a href="/review" target="_blank" rel="noopener noreferrer" className="text-on-ink-muted hover:text-cream">Share Google Review</a></li>
+                <li><Link to="/faq" className="text-on-ink-muted hover:text-cream">Common Questions (FAQ)</Link></li>
+                <li>
+                  <a
+                    href={`https://wa.me/${whatsappDigits}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-on-ink-muted hover:text-cream"
+                  >
+                    <MessageCircle className="size-4 text-orange" aria-hidden />
+                    <span>WhatsApp Order / Inquiry</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Contact & Hours */}
+            <div>
+              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Open Daily</h3>
+              <p className="mt-3 text-[15px] font-bold text-cream">{hours}</p>
+              <a
+                href={telHref}
+                className="mt-2 inline-flex items-center gap-2 text-[16px] font-extrabold text-orange hover:underline"
+              >
+                <Phone className="size-4" aria-hidden />
+                <span>{phone}</span>
+              </a>
+              <p className="mt-3 text-[13px] text-on-ink-muted">{fssaiText}</p>
+            </div>
+          </div>
+
+          {/* Bottom Legal Strip */}
+          <div className="mt-10 flex flex-col justify-between gap-3 border-t border-cream/15 pt-6 text-[13px] text-on-ink-muted sm:flex-row sm:items-center">
+            <p>{copyright}</p>
+            <div className="flex flex-wrap gap-5">
+              <Link to="/privacy-policy" className="hover:text-cream">Privacy Policy</Link>
+              <Link to="/terms-and-conditions" className="hover:text-cream">Terms &amp; Conditions</Link>
+            </div>
           </div>
         </div>
-
-        <div className="footer-col">
-          <h4 className="footer-col-title">Follow Us</h4>
-          <ul className="footer-links-list footer-social-vertical">
-            {instagramHref && (
-              <li>
-                <a href={instagramHref} className="footer-social-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
-                  <span className="social-icon-btn"><Instagram size={14} /></span>
-                  <span>Instagram</span>
-                </a>
-              </li>
-            )}
-            {facebookHref && (
-              <li>
-                <a href={facebookHref} className="footer-social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
-                  <span className="social-icon-btn"><Facebook size={14} /></span>
-                  <span>Facebook</span>
-                </a>
-              </li>
-            )}
-            <li>
-              <a href={whatsappHref} className="footer-social-link" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
-                <span className="social-icon-btn"><MessageCircle size={14} /></span>
-                <span>WhatsApp</span>
-              </a>
-            </li>
-            {isValidExternalUrl(contact.youtube) && (
-              <li>
-                <a href={contact.youtube} className="footer-social-link" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
-                  <span className="social-icon-btn"><Youtube size={14} /></span>
-                  <span>YouTube</span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
-
-        <div className="footer-col">
-          <h4 className="footer-col-title">Legal</h4>
-          <ul className="footer-links-list">
-            <li>
-              <a href="#/privacy-policy" className="footer-icon-link">
-                <FileText size={15} className="link-icon" />
-                <span>Privacy Policy</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/terms-and-conditions" className="footer-icon-link">
-                <FileText size={15} className="link-icon" />
-                <span>Terms & Conditions</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="footer-bottom-bar">
-        <div className="container bottom-bar-container">
-          <span>{copyright}</span>
-          <span className="bottom-bar-sep">|</span>
-          <span>{fssaiText}</span>
-          <span className="bottom-bar-sep">|</span>
-          {isValidExternalUrl(footer.bottomBar.agencyUrl) ? (
-            <a
-              href={footer.bottomBar.agencyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="agency-credit-link"
-            >
-              <span>{footer.bottomBar.agencyName}</span>
-              <ExternalLink size={12} />
-            </a>
-          ) : (
-            <span className="agency-credit-link">{footer.bottomBar.agencyName}</span>
-          )}
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
-};
+}
+
+export default Footer;

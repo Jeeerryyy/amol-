@@ -1,23 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { siteConfig, GalleryPageItem } from '../../siteConfig';
-import { PlaceholderImage } from '../../components/common/PlaceholderImage';
-import {
-  LayoutGrid,
-  UtensilsCrossed,
-  Store,
-  Users,
-  ConciergeBell,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  MapPin,
-  Utensils,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Maximize2, Utensils, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { siteConfig, type GalleryPageItem } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
-import './GalleryPage.css';
+import { useDocumentTitle, useReducedMotion } from '../../lib/hooks';
+import { ButtonAnchor, IconButton } from '../../components/ui/Button';
+import { PageHero, PureVegBadge } from '../../components/ui/Display';
+import { Chip } from '../../components/ui/Form';
 
-export const GalleryPage: React.FC = () => {
+export function GalleryPage() {
+  useDocumentTitle('Photo Gallery');
+  const reduced = useReducedMotion();
   const { galleryPage } = siteConfig;
   const [itemsList, setItemsList] = useState<GalleryPageItem[]>(galleryPage.items);
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -25,18 +18,16 @@ export const GalleryPage: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const controller = new AbortController();
 
-    fetch(apiUrl('/api/public/gallery'))
-      .then((res) => {
-        if (!res.ok) throw new Error('API unavailable');
-        return res.json();
-      })
+    fetch(apiUrl('/api/public/gallery'), { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
       .then((data: any[]) => {
         if (Array.isArray(data) && data.length > 0) {
           const mapped: GalleryPageItem[] = data.map((item) => ({
-            id: item.id,
+            id: String(item.id),
             title: item.alt_text || item.caption || 'Amol Veg Gallery',
-            category: (item.category as any) || 'food',
+            category: item.category || 'food',
             caption: item.caption || item.alt_text || '',
             imageSrc: item.url,
             aspect: item.aspect === 'wide' ? 'wide' : 'standard',
@@ -44,9 +35,11 @@ export const GalleryPage: React.FC = () => {
           setItemsList(mapped);
         }
       })
-      .catch((err) => {
-        console.warn('[GalleryPage] Using bundled fallback gallery:', err);
+      .catch(() => {
+        // Use bundled fallback gallery items silently
       });
+
+    return () => controller.abort();
   }, []);
 
   const filteredItems =
@@ -54,13 +47,9 @@ export const GalleryPage: React.FC = () => {
       ? itemsList
       : itemsList.filter((item) => item.category === activeCategory);
 
-  const row1Items = itemsList.slice(0, 3);
-  const row2Items = itemsList.slice(3, 7);
-  const remainingItems = itemsList.slice(7);
-
   useEffect(() => {
+    if (activeLightboxIndex === null) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeLightboxIndex === null) return;
       if (e.key === 'Escape') setActiveLightboxIndex(null);
       if (e.key === 'ArrowLeft') {
         setActiveLightboxIndex((prev) =>
@@ -78,218 +67,172 @@ export const GalleryPage: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeLightboxIndex, filteredItems.length]);
 
-  const getCategoryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'grid':
-        return LayoutGrid;
-      case 'utensils':
-        return UtensilsCrossed;
-      case 'store':
-        return Store;
-      case 'users':
-        return Users;
-      case 'cloche':
-        return ConciergeBell;
-      default:
-        return LayoutGrid;
-    }
-  };
-
-  const openLightbox = (item: GalleryPageItem) => {
-    const index = filteredItems.findIndex((i) => i.id === item.id);
-    if (index !== -1) {
-      setActiveLightboxIndex(index);
-    }
-  };
-
   const currentLightboxItem =
     activeLightboxIndex !== null ? filteredItems[activeLightboxIndex] : null;
 
-  const renderGalleryCard = (item: GalleryPageItem, cardClass: string, eager = false) => (
-    <article
-      key={item.id}
-      className={`gallery-card ${cardClass}`.trim()}
-      onClick={() => openLightbox(item)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && openLightbox(item)}
-      aria-label={`View photo: ${item.title}`}
-    >
-      <div className="gallery-card-inner">
-        <div className="gallery-card-media">
-          {item.imageSrc ? (
-            <img
-              src={item.imageSrc}
-              alt={item.title}
-              className="gallery-card-img"
-              loading={eager ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-          ) : (
-            <PlaceholderImage label={item.title} height="100%" />
-          )}
-
-          <div className="gallery-hover-overlay">
-            <span className="overlay-zoom-btn">
-              <Maximize2 size={15} />
-              <span>Preview</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-
   return (
-    <div className="gallery-subpage" id="gallery-page">
-      <div className="container gallery-page-container">
-        <header className="gallery-page-header">
-          <h1 className="gallery-page-heading">
-            {galleryPage.heading.prefix}{' '}
-            <span className="text-orange">{galleryPage.heading.highlight}</span>
-          </h1>
+    <div id="gallery-page" className="bg-cream text-roast">
+      <PageHero
+        title="Moments At Amol Veg"
+        body={galleryPage.subtitle}
+      />
 
-          <p className="gallery-page-subtitle">{galleryPage.subtitle}</p>
-        </header>
-
-        <nav
-          className="gallery-filter-navbar"
-          role="tablist"
-          aria-label="Gallery category filters"
-        >
-          {galleryPage.categories.map((category) => {
-            const Icon = getCategoryIcon(category.icon);
-            const isActive = activeCategory === category.id;
-
-            return (
-              <button
-                key={category.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`gallery-filter-pill ${isActive ? 'active' : ''}`}
-                onClick={() => setActiveCategory(category.id)}
-              >
-                <Icon size={16} strokeWidth={2} className="pill-icon" />
-                <span className="pill-label">{category.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <main className="gallery-display-stage">
-          {activeCategory === 'all' ? (
-            <div className="gallery-reference-layout">
-              <div className="gallery-row gallery-row-top" aria-label="Featured gallery highlights">
-                {row1Items.map((item) => renderGalleryCard(item, 'card-wide', true))}
-              </div>
-
-              <div className="gallery-row gallery-row-bottom" aria-label="Dining and kitchen gallery">
-                {row2Items.map((item) => renderGalleryCard(item, 'card-standard', true))}
-              </div>
-
-              {remainingItems.length > 0 && (
-                <div className="gallery-filtered-grid">
-                  {remainingItems.map((item) => renderGalleryCard(item, ''))}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="gallery-filtered-grid">
-              {filteredItems.map((item, idx) => renderGalleryCard(item, '', idx < 4))}
-            </div>
-          )}
-        </main>
-
-        <section className="gallery-experience-cta" aria-label="Visit us">
-          <div className="experience-cta-content">
-            <h2 className="experience-cta-title">Taste These Flavours in Person</h2>
-            <p className="experience-cta-desc">
-              Nothing compares to the aroma of fresh dosas and sambar served piping hot in Sakhar Peth, Solapur.
-            </p>
-            <div className="experience-cta-actions">
-              <a href="/menu/" className="gallery-cta-btn-primary">
-                <Utensils size={15} />
-                <span>Explore Menu</span>
-              </a>
-              <a
-                href={siteConfig.footer.visitUs.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="gallery-cta-btn-secondary"
-              >
-                <MapPin size={15} />
-                <span>Get Directions</span>
-              </a>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {currentLightboxItem && (
+      <section className="container-page py-14">
+        {/* Category Chips */}
         <div
-          className="gallery-lightbox-backdrop"
-          onClick={() => setActiveLightboxIndex(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={currentLightboxItem.title}
+          role="toolbar"
+          aria-label="Filter photo gallery"
+          className="flex flex-wrap items-center justify-center gap-2.5"
         >
-          <div
-            className="gallery-lightbox-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="lightbox-close-btn"
-              onClick={() => setActiveLightboxIndex(null)}
-              aria-label="Close photo preview"
+          {galleryPage.categories.map((cat) => (
+            <Chip
+              key={cat.id}
+              selected={activeCategory === cat.id}
+              onClick={() => {
+                setActiveCategory(cat.id);
+                setActiveLightboxIndex(null);
+              }}
+              count={
+                cat.id === 'all'
+                  ? itemsList.length
+                  : itemsList.filter((i) => i.category === cat.id).length
+              }
             >
-              <X size={20} />
-            </button>
-
-            {filteredItems.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="lightbox-nav-btn prev-btn"
-                  onClick={() =>
-                    setActiveLightboxIndex((prev) =>
-                      prev !== null ? (prev > 0 ? prev - 1 : filteredItems.length - 1) : null
-                    )
-                  }
-                  aria-label="Previous photo"
-                >
-                  <ChevronLeft size={24} />
-                </button>
-                <button
-                  type="button"
-                  className="lightbox-nav-btn next-btn"
-                  onClick={() =>
-                    setActiveLightboxIndex((prev) =>
-                      prev !== null ? (prev < filteredItems.length - 1 ? prev + 1 : 0) : null
-                    )
-                  }
-                  aria-label="Next photo"
-                >
-                  <ChevronRight size={24} />
-                </button>
-              </>
-            )}
-
-            <div className="lightbox-image-stage">
-              {currentLightboxItem.imageSrc ? (
-                <img
-                  src={currentLightboxItem.imageSrc}
-                  alt={currentLightboxItem.title}
-                  className="lightbox-img"
-                />
-              ) : (
-                <PlaceholderImage label={currentLightboxItem.title} height="440px" />
-              )}
-            </div>
-          </div>
+              {cat.label}
+            </Chip>
+          ))}
         </div>
-      )}
+
+        {/* Grid */}
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredItems.map((item, idx) => (
+            <motion.article
+              key={item.id}
+              whileHover={reduced ? undefined : { y: -4 }}
+              transition={{ duration: 0.22 }}
+              className="group overflow-hidden rounded-[var(--radius-lg)] border-2 border-roast bg-white shadow-[var(--shadow-hard)] transition-shadow hov:shadow-[var(--shadow-hard-lg)]"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveLightboxIndex(idx)}
+                className="flex w-full flex-col text-left focus-visible:outline-none"
+                aria-label={`Open full preview of ${item.title}`}
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-roast bg-sand">
+                  <img
+                    src={item.imageSrc || '/images/hero-dish-card.jpg'}
+                    alt={item.title}
+                    loading={idx < 3 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                  />
+                  <span className="condensed round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border-2 border-roast bg-cream/95 px-3 py-1 text-[12px] text-roast shadow-[var(--shadow-hard-sm)]">
+                    <Maximize2 className="size-3.5" aria-hidden />
+                    Zoom
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1.5 p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="condensed text-[21px] text-roast">{item.title}</h2>
+                    <PureVegBadge label={item.category} />
+                  </div>
+                  <p className="text-[14px] leading-relaxed text-muted">{item.caption}</p>
+                </div>
+              </button>
+            </motion.article>
+          ))}
+        </div>
+
+        <div className="mt-14 flex flex-col items-center gap-4 text-center">
+          <p className="condensed text-[18px] text-roast">Craving What You See?</p>
+          <ButtonAnchor href="/menu/" variant="primary" size="lg" icon={<Utensils aria-hidden />}>
+            Explore All 280+ Pure Veg Dishes
+          </ButtonAnchor>
+        </div>
+      </section>
+
+      {/* Lightbox Modal */}
+      <AnimatePresence>
+        {currentLightboxItem && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={currentLightboxItem.title}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-scrim/80 p-4 backdrop-blur-xs"
+            onClick={() => setActiveLightboxIndex(null)}
+          >
+            <motion.div
+              initial={reduced ? false : { opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[820px] overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-cream shadow-[var(--shadow-float)]"
+            >
+              <div className="flex items-center justify-between gap-4 border-b-2 border-latte px-5 py-3.5">
+                <h3 className="condensed text-[22px] text-roast">{currentLightboxItem.title}</h3>
+                <IconButton
+                  tone="sand"
+                  size="sm"
+                  aria-label="Close photo preview"
+                  onClick={() => setActiveLightboxIndex(null)}
+                >
+                  <X aria-hidden />
+                </IconButton>
+              </div>
+
+              <div className="relative bg-roast">
+                <img
+                  src={currentLightboxItem.imageSrc || '/images/hero-dish-card.jpg'}
+                  alt={currentLightboxItem.title}
+                  className="max-h-[65vh] w-full object-contain"
+                />
+                {filteredItems.length > 1 && (
+                  <>
+                    <div className="absolute top-1/2 left-3 -translate-y-1/2">
+                      <IconButton
+                        tone="cream"
+                        size="sm"
+                        aria-label="Previous photo"
+                        onClick={() =>
+                          setActiveLightboxIndex((i) =>
+                            i !== null ? (i > 0 ? i - 1 : filteredItems.length - 1) : 0
+                          )
+                        }
+                      >
+                        <ChevronLeft aria-hidden />
+                      </IconButton>
+                    </div>
+                    <div className="absolute top-1/2 right-3 -translate-y-1/2">
+                      <IconButton
+                        tone="cream"
+                        size="sm"
+                        aria-label="Next photo"
+                        onClick={() =>
+                          setActiveLightboxIndex((i) =>
+                            i !== null ? (i < filteredItems.length - 1 ? i + 1 : 0) : 0
+                          )
+                        }
+                      >
+                        <ChevronRight aria-hidden />
+                      </IconButton>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-sand px-5 py-3.5 text-[14px] font-semibold text-roast">
+                <span>{currentLightboxItem.caption}</span>
+                <span className="condensed text-orange-text">
+                  {(activeLightboxIndex ?? 0) + 1} / {filteredItems.length}
+                </span>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
-};
+}
+
+export default GalleryPage;

@@ -1,17 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { apiUrl } from '../../utils/api';
-import './LegalPage.css';
+import { useDocumentTitle } from '../../lib/hooks';
+import { ButtonLink } from '../../components/ui/Button';
+import { PageHero } from '../../components/ui/Display';
 
 interface LegalPageProps {
   slug: 'privacy-policy' | 'terms-and-conditions';
 }
 
 export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
-  const [data, setData] = useState<{ title: string; content_html: string; updated_at?: string } | null>(null);
+  const defaultTitle = slug === 'privacy-policy' ? 'Privacy Policy' : 'Terms & Conditions';
+  useDocumentTitle(defaultTitle);
+
+  const [data, setData] = useState<{
+    title: string;
+    content_html: string;
+    updated_at?: string;
+  } | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     setLoading(true);
     fetch(apiUrl(`/api/public/legal/${slug}`))
       .then((res) => {
@@ -22,8 +32,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
         setData(json);
         setLoading(false);
       })
-      .catch((err) => {
-        console.warn('[Legal] Falling back to bundled text:', err);
+      .catch(() => {
         if (slug === 'privacy-policy') {
           setData({
             title: 'Privacy Policy',
@@ -56,35 +65,44 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
   }, [slug]);
 
   return (
-    <div className="legal-page-root paper-bg">
-      <div className="legal-container">
-        <div className="legal-back-nav">
-          <a href="#/" className="legal-back-btn">
-            <ArrowLeft size={16} />
-            <span>Back to Home</span>
-          </a>
-        </div>
+    <div id="legal-page" className="bg-cream text-roast">
+      <PageHero
+        title={data?.title || defaultTitle}
+        body="Transparency and guest trust across our Solapur restaurant and digital services."
+        action={
+          <ButtonLink to="/" variant="primary" size="sm" icon={<ArrowLeft aria-hidden />}>
+            Back to Home
+          </ButtonLink>
+        }
+      />
 
-        <article className="legal-card">
-          <div className="legal-header">
-            <h1 className="legal-title">{data?.title || (slug === 'privacy-policy' ? 'Privacy Policy' : 'Terms and Conditions')}</h1>
-            {data?.updated_at && (
-              <p className="legal-date">Last Updated: {new Date(data.updated_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-            )}
-          </div>
-
-          <div className="legal-divider" />
+      <section className="container-page py-14">
+        <article className="mx-auto max-w-[820px] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-6 shadow-[var(--shadow-hard)] sm:p-10">
+          {data?.updated_at && (
+            <p className="condensed mb-4 text-[14px] text-orange-text">
+              Last Updated:{' '}
+              {new Date(data.updated_at).toLocaleDateString('en-IN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </p>
+          )}
 
           {loading ? (
-            <div className="legal-loading">Loading legal documentation...</div>
+            <p className="py-8 text-center text-[15px] font-semibold text-muted">
+              Loading document...
+            </p>
           ) : (
             <div
-              className="legal-content-body"
+              className="prose max-w-none space-y-4 text-[16px] leading-relaxed text-roast [&_h2]:display [&_h2]:mt-6 [&_h2]:text-[32px] [&_h3]:condensed [&_h3]:mt-5 [&_h3]:text-[22px] [&_h3]:text-orange-text [&_p]:text-muted"
               dangerouslySetInnerHTML={{ __html: data?.content_html || '' }}
             />
           )}
         </article>
-      </div>
+      </section>
     </div>
   );
 };
+
+export default LegalPage;
