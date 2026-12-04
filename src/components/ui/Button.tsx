@@ -19,13 +19,13 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-10 px-4 text-[15px]',
-  md: 'h-12 px-6 text-[17px]',
-  lg: 'h-14 px-8 text-[20px]',
+  sm: 'min-h-10 px-3.5 py-2 text-[13.5px] sm:px-4 sm:text-[15px]',
+  md: 'min-h-12 px-4 py-2.5 text-[15px] sm:px-6 sm:text-[17px]',
+  lg: 'min-h-13 px-4 py-3 text-[15px] sm:min-h-14 sm:px-7 sm:text-[19px]',
 };
 
 const base =
-  'condensed inline-flex items-center justify-center gap-2 rounded-[var(--radius-sm)] select-none whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:scale-[0.97] disabled:pointer-events-none disabled:opacity-45';
+  'condensed inline-flex max-w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] text-center leading-tight select-none whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:scale-[0.97] disabled:pointer-events-none disabled:opacity-45';
 
 function Content({
   children,
@@ -42,13 +42,13 @@ function Content({
     <>
       {loading ? (
         <span
-          className="round size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          className="round size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
           aria-hidden
         />
       ) : (
         icon && <span className="inline-flex shrink-0 [&>svg]:size-4">{icon}</span>
       )}
-      <span>{children}</span>
+      <span className="min-w-0 break-words">{children}</span>
       {!loading && iconRight && <span className="inline-flex shrink-0 [&>svg]:size-4">{iconRight}</span>}
     </>
   );

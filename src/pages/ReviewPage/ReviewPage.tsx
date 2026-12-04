@@ -375,8 +375,8 @@ export const ReviewPage: React.FC = () => {
         <CoffeeCupDoodle className="pointer-events-none absolute top-40 left-[14%] hidden size-10 rotate-12 text-cream/10 xl:block" />
       </header>
 
-      <main className="container-page py-10 sm:py-14">
-        <div className="mx-auto max-w-[680px] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-6 shadow-[var(--shadow-hard-lg)] sm:p-10">
+      <main className="container-page py-8 sm:py-14">
+        <div className="mx-auto max-w-[680px] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-4 shadow-[var(--shadow-hard-lg)] sm:p-10">
           {isSubmitted ? (
             <div className="flex flex-col items-center text-center">
               <div className="round inline-flex size-16 items-center justify-center rounded-full border-2 border-roast bg-orange text-roast shadow-[var(--shadow-hard-sm)]">
@@ -411,7 +411,7 @@ export const ReviewPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <div className="mt-6 flex w-full flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
                 <Button
                   variant="primary"
                   size="md"
@@ -454,7 +454,7 @@ export const ReviewPage: React.FC = () => {
                 </h2>
 
                 <div
-                  className="mt-5 flex items-center justify-center gap-2 sm:gap-3"
+                  className="mt-5 flex items-center justify-center gap-1.5 sm:gap-3"
                   role="radiogroup"
                   aria-label="Star rating out of 5"
                 >
@@ -470,7 +470,7 @@ export const ReviewPage: React.FC = () => {
                         title={`${val} star${val > 1 ? 's' : ''}`}
                         onClick={() => handleStarSelect(val)}
                         className={cx(
-                          'star-btn round inline-flex size-13 items-center justify-center rounded-full border-2 border-roast transition-transform duration-150 hov:scale-110 prs:scale-95',
+                          'star-btn round inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-roast transition-transform duration-150 hov:scale-110 prs:scale-95 sm:size-13',
                           isSelected
                             ? 'bg-orange text-roast shadow-[var(--shadow-hard-sm)]'
                             : 'bg-sand text-muted hov:border-orange'
@@ -478,7 +478,7 @@ export const ReviewPage: React.FC = () => {
                       >
                         <Star
                           className={cx(
-                            'size-7 transition-colors',
+                            'size-5 transition-colors sm:size-7',
                             isSelected ? 'fill-[#FFF8F0] text-roast' : 'fill-transparent'
                           )}
                           strokeWidth={2.2}
@@ -489,23 +489,23 @@ export const ReviewPage: React.FC = () => {
                   })}
                 </div>
 
-                <p aria-live="polite" className="condensed mt-3 text-[16px] text-orange-text">
+                <p aria-live="polite" className="condensed mt-3 min-h-[24px] text-[16px] text-orange-text">
                   {stars > 0
                     ? REVIEW_CONFIG.STAR_LABELS[stars - 1]
                     : 'Tap a star rating above to start'}
                 </p>
               </div>
 
-              {/* Step 2: Chips (.option-chip preserved) */}
+              {/* Step 2: Fixed Uniform Options Grid (.option-chip preserved; zero reflow on toggle) */}
               {stars > 0 && (
                 <div className="border-t-2 border-latte pt-6">
-                  <h3 className="condensed text-[20px] text-roast">
+                  <h3 className="condensed min-h-[24px] text-[18px] text-roast sm:text-[20px]">
                     {stars >= 4
                       ? REVIEW_CONFIG.UI.positiveAspectsHeading
                       : REVIEW_CONFIG.UI.improveAspectsHeading}
                   </h3>
 
-                  <div className="mt-3.5 flex flex-wrap gap-2.5">
+                  <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                     {availableOptions.map((opt) => {
                       const pressed = selectedIds.includes(opt.id);
                       return (
@@ -515,14 +515,24 @@ export const ReviewPage: React.FC = () => {
                           aria-pressed={pressed}
                           onClick={() => handleOptionToggle(opt.id)}
                           className={cx(
-                            'option-chip inline-flex items-center gap-2 rounded-[var(--radius-sm)] border-2 px-3.5 py-2 text-[14px] font-bold transition-[transform,background-color] duration-150 prs:scale-95',
+                            'option-chip flex min-h-[46px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border-2 px-3 py-2 text-left text-[13px] font-bold transition-colors duration-150 sm:text-[13.5px]',
                             pressed
-                              ? 'on-ink border-roast bg-roast text-cream shadow-[var(--shadow-hard-sm)]'
+                              ? 'on-ink border-roast bg-roast text-cream shadow-[var(--shadow-hard-xs)]'
                               : 'border-roast/25 bg-sand text-roast hov:border-roast'
                           )}
                         >
-                          {pressed && <Check className="size-3.5 shrink-0 text-orange" strokeWidth={3} aria-hidden />}
-                          <span>{opt.label}</span>
+                          <span className="min-w-0 flex-1 leading-tight">{opt.label}</span>
+                          <span
+                            className={cx(
+                              'inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors',
+                              pressed
+                                ? 'border-orange bg-orange text-roast'
+                                : 'border-roast/25 bg-white/80 text-transparent'
+                            )}
+                            aria-hidden
+                          >
+                            <Check className="size-3" strokeWidth={3} />
+                          </span>
                         </button>
                       );
                     })}
@@ -533,31 +543,41 @@ export const ReviewPage: React.FC = () => {
               {/* Step 3: Textarea (.review-textarea preserved) */}
               {stars > 0 && (
                 <div className="border-t-2 border-latte pt-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2 sm:items-center">
                     <label
                       htmlFor="review-textarea"
-                      className="condensed inline-flex items-center gap-2 text-[18px] text-roast"
+                      className="condensed inline-flex min-w-0 items-center gap-1.5 text-[14px] leading-tight text-roast sm:gap-2 sm:text-[18px]"
                     >
-                      <MessageSquare className="size-4 text-orange-text" aria-hidden />
-                      <span>{REVIEW_CONFIG.UI.reviewBoxLabel}</span>
+                      <MessageSquare className="size-4 shrink-0 text-orange-text" aria-hidden />
+                      <span className="leading-tight">{REVIEW_CONFIG.UI.reviewBoxLabel}</span>
                     </label>
 
-                    <div className="flex items-center gap-3">
-                      {isPolishing && (
-                        <span aria-live="polite" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-orange-text">
-                          <Sparkles className="size-3.5 animate-spin" aria-hidden />
-                          <span>{REVIEW_CONFIG.UI.polishingIndicator}</span>
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleRegenerate}
-                        className="condensed inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] border-2 border-roast bg-sand px-3 py-1 text-[13px] text-roast transition-colors hov:bg-orange"
-                      >
-                        <RotateCw className={cx('size-3.5', isPolishing && 'animate-spin')} aria-hidden />
-                        <span>{REVIEW_CONFIG.UI.regenerateButtonText}</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRegenerate}
+                      className="condensed inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-xs)] border-2 border-roast bg-sand px-3 py-1 text-[12.5px] text-roast transition-colors hov:bg-orange sm:text-[13px]"
+                    >
+                      <RotateCw className={cx('size-3.5', isPolishing && 'animate-spin')} aria-hidden />
+                      <span>{REVIEW_CONFIG.UI.regenerateButtonText}</span>
+                    </button>
+                  </div>
+
+                  {/* Reserved status line prevents AI polishing indicator from shifting layout */}
+                  <div className="mt-1.5 flex min-h-[20px] items-center text-[12px] font-semibold">
+                    {isPolishing ? (
+                      <span aria-live="polite" className="inline-flex items-center gap-1.5 font-bold text-orange-text">
+                        <Sparkles className="size-3.5 animate-spin" aria-hidden />
+                        <span>{REVIEW_CONFIG.UI.polishingIndicator}</span>
+                      </span>
+                    ) : userEdited ? (
+                      <span className="text-muted">
+                        Custom edit mode enabled (automatic AI rewrites paused).
+                      </span>
+                    ) : (
+                      <span className="text-muted">
+                        Tap options above to tailor your draft, or edit directly.
+                      </span>
+                    )}
                   </div>
 
                   <textarea
@@ -570,14 +590,8 @@ export const ReviewPage: React.FC = () => {
                       userEditedRef.current = true;
                     }}
                     placeholder={REVIEW_CONFIG.UI.reviewPlaceholder}
-                    className="review-textarea mt-3 w-full rounded-[var(--radius-md)] border-2 border-roast/30 bg-cream px-4 py-3 text-[16px] leading-relaxed font-medium text-roast focus:border-roast focus:shadow-[var(--shadow-hard-sm)] focus:outline-none"
+                    className="review-textarea mt-2 w-full rounded-[var(--radius-md)] border-2 border-roast/30 bg-cream px-3.5 py-3 text-[15px] leading-relaxed font-medium text-roast focus:border-roast focus:shadow-[var(--shadow-hard-sm)] focus:outline-none sm:px-4 sm:text-[16px]"
                   />
-
-                  {userEdited && (
-                    <p className="mt-1.5 text-[12px] font-semibold text-muted">
-                      Custom edit mode enabled (automatic AI rewrites paused).
-                    </p>
-                  )}
 
                   <div className="mt-6 flex flex-col items-stretch gap-2.5">
                     <Button

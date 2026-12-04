@@ -267,12 +267,13 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
   const safeReviews = reviews.length ? reviews : [];
   if (!safeReviews.length) return null;
 
-  const active = safeReviews[index % safeReviews.length];
+  const activeIndex = index % safeReviews.length;
+  const active = safeReviews[activeIndex];
   const nextCard = safeReviews[(index + 1) % safeReviews.length];
   const next = () => setIndex((i) => (i + 1) % safeReviews.length);
 
   return (
-    <div className="relative mx-auto w-full max-w-[460px] pr-2 pb-2 sm:pr-0 sm:pb-0">
+    <div id="reviews-stack-card" className="relative mx-auto w-full max-w-[460px] pr-2 pb-2 sm:pr-0 sm:pb-0">
       {/* Back deck card for tactile stacked depth */}
       <div
         aria-hidden="true"
@@ -282,7 +283,10 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
       </div>
 
       {/* Front active interactive card */}
-      <div className="relative rounded-[var(--radius-xl)] border-2 border-roast bg-cream p-6 shadow-[var(--shadow-hard-lg)] sm:p-8">
+      <div
+        data-review-card
+        className="relative rounded-[var(--radius-xl)] border-2 border-roast bg-cream p-5 shadow-[var(--shadow-hard-lg)] sm:p-8"
+      >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1" aria-label="Rated 5 stars">
             {Array.from({ length: 5 }, (_, i) => (
@@ -295,29 +299,53 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
             ))}
           </div>
           <span className="condensed rounded-[var(--radius-xs)] border border-roast bg-sand px-2.5 py-0.5 text-[12px] text-roast">
-            {(index % safeReviews.length) + 1} / {safeReviews.length}
+            {activeIndex + 1} / {safeReviews.length}
           </span>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.blockquote
-            key={active.id || index}
-            initial={reduced ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.12 }}
-            className="mt-5 min-h-[112px] text-[18px] leading-relaxed font-semibold text-roast sm:text-[19px]"
-          >
-            “{active.quote}”
-          </motion.blockquote>
-        </AnimatePresence>
+        {/* Fixed-height CSS Grid sizer prevents card height from jumping between reviews */}
+        <div className="mt-5 grid items-start">
+          {safeReviews.map((rev) => (
+            <p
+              key={`quote-sizer-${rev.id}`}
+              aria-hidden="true"
+              className="invisible pointer-events-none col-start-1 row-start-1 text-[17px] leading-relaxed font-semibold text-roast select-none sm:text-[19px]"
+            >
+              “{rev.quote}”
+            </p>
+          ))}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-latte pt-4">
-          <cite className="condensed text-[16px] text-orange-text not-italic">
-            — {active.attribution}
-          </cite>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.blockquote
+              key={active.id || activeIndex}
+              initial={reduced ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="col-start-1 row-start-1 text-[17px] leading-relaxed font-semibold text-roast sm:text-[19px]"
+            >
+              “{active.quote}”
+            </motion.blockquote>
+          </AnimatePresence>
+        </div>
 
-          <Button size="sm" variant="dark" onClick={next}>
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-latte pt-4">
+          <div className="grid min-w-0 items-center">
+            {safeReviews.map((rev) => (
+              <span
+                key={`attr-sizer-${rev.id}`}
+                aria-hidden="true"
+                className="condensed invisible pointer-events-none col-start-1 row-start-1 text-[14px] text-orange-text not-italic select-none sm:text-[16px]"
+              >
+                — {rev.attribution}
+              </span>
+            ))}
+            <cite className="condensed col-start-1 row-start-1 text-[14px] text-orange-text not-italic sm:text-[16px]">
+              — {active.attribution}
+            </cite>
+          </div>
+
+          <Button size="sm" variant="dark" onClick={next} className="shrink-0">
             Next review
           </Button>
         </div>
