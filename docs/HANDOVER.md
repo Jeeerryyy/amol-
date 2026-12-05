@@ -35,24 +35,22 @@ amol-veg-resto/
 │   ├── App.tsx                  # Public application router & URL hash dispatcher
 │   └── main.tsx                 # React DOM entry point
 ├── server/                       # Unified Express 5 backend server
-│   ├── aiClient.js              # Google Gemini AI streaming integration
-│   ├── auth.js                  # Argon2id/Bcrypt hashing, sessions & CSRF middleware
-│   ├── cloudinary.js            # Signed upload signature generation & asset deletion
-│   ├── db.js                    # Dual-engine DB client (Postgres & node:sqlite)
-│   ├── migrations.js            # DDL database migration runner with index definitions
-│   ├── pricing.js               # Dynamic pricing engine (markup & rounding)
-│   ├── qrGenerator.js           # PNG, SVG & A5 print PDF generator (PDFKit)
+│   ├── assets/qr-templates/     # Custom printable Menu & Review QR stand SVG/PNG templates
+│   ├── config/                  # Env loader, constants & CSP/security config
+│   ├── controllers/             # Gemini AI review streaming controller
 │   ├── db/
 │   │   ├── connection.js        # Dual-engine PostgreSQL/SQLite query & fallback wrapper
-│   │   ├── migrations.js        # 21-table DDL & index initializer
+│   │   ├── migrations.js        # Table DDL & index initializer
 │   │   └── seed.js              # Idempotent seed script for initial owner & data
 │   ├── index.js                 # Express server bootstrap, CORS, trust proxy & SPA fallback
 │   ├── middleware/              # Auth/CSRF, rate limiters, security headers, error handler
-│   ├── services/                # Pricing, Cloudinary, QR/PDFKit, CSV/JSON export, Gemini AI
+│   ├── services/                # Pricing, Cloudinary, styled QR/Stand PDF/SVG, CSV export, Gemini AI
+│   ├── validation/              # Zod request validation schemas
 │   └── routes/
 │       ├── adminRoutes.js       # Secured admin endpoints with CSRF & sanitization
+│       ├── admin/               # Modular catalog, dashboard, QR, website, review routes
 │       ├── authRoutes.js        # Login, logout, session check, credential updates
-│       └── publicRoutes.js      # Public cached endpoints, /contact & /q/:code redirects
+│       └── publicRoutes.js      # Public cached endpoints, /contact & /qr/:code redirects
 ├── tests/                        # Automated Node & Playwright test suites
 │   ├── security-and-integrity.test.mjs # Unit, security & API integration suite (test:unit)
 │   ├── audit-runner.js          # Full E2E audit suite
@@ -122,7 +120,7 @@ The database client (`server/db/connection.js`) features a resilient dual-engine
 
 - **Password Hashing**: Uses `bcryptjs` with salt rounds = 12.
 - **Session Tokens**: Cryptographically random 64-character hexadecimal tokens stored in the `sessions` table as `<token>:<csrf>` and validated via strict hex format checks + exact prefix matching (zero `LIKE` wildcard surface). Memory fallback checks expiration and activates only when DB is offline.
-- **Session Cookie**: Cookie name `amol_admin_session`. Properties: `httpOnly: true`, `Secure: true` (in production), `SameSite: Strict`, rolling 7-day expiration.
+- **Session Cookie**: Cookie name `amol_admin_session`. Properties: `httpOnly: true`, `Secure: true` in production/HTTPS, `SameSite: Lax` (switching automatically to `SameSite: None; Secure` on cross-site HTTPS origin requests), rolling 7-day expiration.
 - **CSRF Protection**: All non-GET admin mutations require an active session plus a matching `x-csrf-token` header generated on login. Password updates revoke all other active sessions.
 - **CORS & Proxy**: Trust proxy enabled (`app.set('trust proxy', 1)`). CORS restricts origins to `ALLOWED_ORIGIN`, `SITE_URL`, Vercel deployment URLs (`VERCEL_URL` / `VERCEL_BRANCH_URL`), and localhost dev origins in non-production.
 - **Rate Limiting**:
@@ -144,7 +142,7 @@ The database client (`server/db/connection.js`) features a resilient dual-engine
 
 To avoid server memory exhaustion and bypass proxy upload limits, media uploads follow a **direct browser-to-cloud signed architecture**:
 1. Client requests a cryptographic upload signature from `POST /api/admin/cloudinary-sign` (session required).
-2. Server validates folder whitelist (`restaurant/menu`, `restaurant/dishes`, `restaurant/gallery`, `restaurant/popular`, `restaurant/seo`) and returns a timestamped HMAC signature.
+2. Server validates folder whitelist (`amol-veg-resto/menu`, `amol-veg-resto/dishes`, `amol-veg-resto/gallery`, `amol-veg-resto/popular`, `amol-veg-resto/seo`, plus legacy `restaurant/*` compatibility) and returns a timestamped HMAC signature.
 3. Client browser uploads directly to `https://api.cloudinary.com/v1_1/<cloud_name>/auto/upload` with live upload progress bar.
 4. Server deletes deprecated assets from Cloudinary when dishes, gallery items, or videos are updated or deleted (`server/services/cloudinaryService.js`).
 
@@ -195,6 +193,10 @@ server {
 ## 8. Operational Troubleshooting & Secret Rotation
 
 - **Lost Owner Password**: Run `npm run reset-password` via SSH/CLI (`RESET_PASSWORD="..." npm run reset-password`).
-- **Rotating Credentials / Revoking Sessions**: Update email/password in **Admin > Settings > Account** (`PUT /api/admin/auth/credentials`); updating the password automatically revokes all other active sessions.
-- **Verification**: Run unit/security tests with `npm run test:unit`, typechecking with `npm run lint`, static checks with `node scripts/static-checks.js`, and Playwright smoke tests with `npm test`.
+- **Rotating Credentials / Revoking Sessions**: Update email/password in **Admin > Settings > Account** (`PUT /api/admin/auth/credentials`); updating the password automatically revokes all other active sessions. Before final client handover, rotate `DATABASE_URL` password, `AI_API_KEY`, `IP_HASH_SALT`, and the owner login password.
+- **Supabase + Vercel Serverless Note**: Vercel Serverless Functions require an IPv4-compatible PostgreSQL endpoint. Use your Supabase **Transaction/Session Pooler URI** (`*.pooler.supabase.com:6543` with `DATABASE_SSL=true`) rather than a direct IPv6-only `db.*.supabase.co` host.
+- **Single-Source Legal & Analytics Config**: All legal text (Privacy Policy, Terms & Conditions), FSSAI placeholder fallback, digital menu disclaimer, and optional analytics cookie banner settings live in [`legal.config.js`](../legal.config.js). Cookie consent only renders when analytics (`LEGAL_CONFIG.ANALYTICS.enabled` or analytics script tags) are active.
+- **Google Place ID & New Menu Admin Tools**: Default review redirect targets Place ID `ChIJs1lJkU3bxTsRjoXzzGtpTJw` (`https://search.google.com/local/writereview?placeid=ChIJs1lJkU3bxTsRjoXzzGtpTJw`) and can be managed live in **Admin > Reviews > Google Link**. **Admin > Menus** also includes **Import CSV** (`/api/admin/dishes/import`), **Trash** restore/purge (`/api/admin/dishes/trash`), and optional per-dish `order_url` & `video_url` overrides.
+- **QR Stand Exports & Scan Integrity (`server/services/qrService.js`, `server/routes/publicRoutes.js`)**: Dynamic QR codes encode permanent `/qr/:slug` redirects, exclude admin `?test=1` links, `HEAD` probes, prefetches, `/admin` referers, and bots/link previewers from `scans`, and render custom orange leaf-squircle QR codes embedded onto `menu-stand.svg` and `review-stand.svg` for `Stand PDF` (300 DPI + vector QR), `Stand SVG`, `Stand PNG`, and standalone `QR PNG`/`QR SVG` downloads.
+- **Verification**: Run unit/security tests with `npm run test:unit`, typechecking with `npm run lint`, production build with `npm run build`, static checks with `node scripts/static-checks.js`, schema checks with `npm run seo:validate`, and Playwright smoke tests with `npm test`.
 

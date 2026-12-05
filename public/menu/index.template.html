@@ -10,8 +10,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="icon" type="image/webp" href="/logo-96.webp">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="dns-prefetch" href="https://res.cloudinary.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1243,6 +1245,99 @@
       box-shadow: var(--shadow-hard-xs);
     }
 
+    .menu-dynamic-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin: 0 0 12px 0;
+      padding: 8px 14px;
+      background: #FFFDF8;
+      border: 2px solid var(--color-ink-border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-hard-xs);
+      text-align: center;
+    }
+
+    .menu-dynamic-title {
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-text-dark);
+      letter-spacing: 0.02em;
+    }
+
+    .menu-dynamic-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-accent-orange);
+    }
+
+    .menu-disclaimer {
+      margin: 22px 0 8px;
+      padding: 12px 14px 4px;
+      border-top: 1px dashed rgba(42, 23, 16, 0.22);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #6B4F43;
+    }
+
+    .modal-dish-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 12px 0;
+    }
+
+    .modal-dish-meta:empty {
+      display: none;
+    }
+
+    .dish-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--color-ink-border);
+      background: var(--color-cream-card);
+      color: var(--color-text-dark);
+    }
+
+    .dish-meta-pill.accent {
+      background: var(--color-accent-orange);
+      color: #FFFFFF;
+    }
+
+    .dish-meta-pill.jain {
+      background: #E8F5E9;
+      color: #1B5E20;
+      border-color: #2E7D32;
+    }
+
+    .dish-card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      background: var(--color-accent-orange);
+      color: #FFFFFF;
+      border: 1.5px solid var(--color-ink-border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      max-width: calc(100% - 44px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .menu-toast-banner {
       position: fixed;
       bottom: 24px;
@@ -1473,6 +1568,93 @@
         max-height: 260px;
       }
     }
+
+    @keyframes menuShimmer {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    .dish-card-image-box:not(.loaded) {
+      background: linear-gradient(90deg, #F6E9DA 25%, #FFF8F0 50%, #F6E9DA 75%);
+      background-size: 200% 100%;
+      animation: menuShimmer 1.35s ease-in-out infinite;
+    }
+
+    .dish-card-img.dish-lazy-img {
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .dish-card-img.dish-lazy-img.is-loaded {
+      opacity: 1;
+    }
+
+    .hero-lowdata-play {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: max-content;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      border: 2px solid var(--color-cream-bg);
+      background: rgba(42, 23, 16, 0.88);
+      color: var(--color-cream-bg);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      z-index: 4;
+      box-shadow: var(--shadow-hard-sm);
+    }
+
+    .hero-lowdata-play:hover {
+      background: var(--color-accent-orange);
+      color: var(--color-text-dark);
+      border-color: var(--color-ink-border);
+    }
+
+    .menu-skeleton-card {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .menu-skeleton-box {
+      width: 100%;
+      aspect-ratio: 1 / 0.88;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #F6E9DA 25%, #FFF8F0 50%, #F6E9DA 75%);
+      background-size: 200% 100%;
+      animation: menuShimmer 1.35s ease-in-out infinite;
+    }
+
+    .menu-skeleton-line {
+      border-radius: 6px;
+      background: linear-gradient(90deg, #F6E9DA 25%, #FFF8F0 50%, #F6E9DA 75%);
+      background-size: 200% 100%;
+      animation: menuShimmer 1.35s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dish-card-image-box:not(.loaded),
+      .menu-skeleton-box,
+      .menu-skeleton-line {
+        animation: none !important;
+      }
+      .dish-card-img.dish-lazy-img {
+        opacity: 1 !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -1501,11 +1683,24 @@
       </a>
     </header>
 
+    <div id="menuDynamicBar" class="menu-dynamic-bar" style="display: none;">
+      <span id="menuDynamicTitle" class="menu-dynamic-title"></span>
+      <span id="menuDynamicSubtitle" class="menu-dynamic-subtitle"></span>
+    </div>
+
     <!-- CONTINUOUS LOOP HERO VIDEO PLAYER -->
     <section class="menu-hero-video-section" aria-label="Amol Veg Resto Kitchen Showcase">
       <div class="hero-video-wrapper" id="heroVideoWrapper">
         <video id="heroVideo" class="hero-video-player" src="/hero-video.mp4"
-          poster="/images/hero-storefront.jpg" autoplay muted playsinline loop preload="auto"></video>
+          poster="/images/hero-feast-poster.webp" muted playsinline loop preload="none"></video>
+
+        <button type="button" class="hero-lowdata-play" id="heroLowDataPlay" onclick="triggerHeroVideoPlay()"
+          aria-label="Play kitchen showcase video">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span>Play Kitchen Video</span>
+        </button>
 
         <div class="hero-video-corner-controls">
           <button type="button" class="hero-ctrl-btn" id="videoMuteBtn" onclick="toggleHeroMute()"
@@ -1544,7 +1739,8 @@
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="Search for dishes..."
+          <label for="searchInput" class="sr-only">Search</label>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search"
             oninput="handleSearch(this.value)">
           <button type="button" id="searchClearBtn" class="search-clear-btn" onclick="clearSearch()"
             style="display: none;" aria-label="Clear search">
@@ -1561,6 +1757,7 @@
 
     <!-- DISHES CONTAINER -->
     <div class="dishes-container" id="dishesGrid"></div>
+    <p class="menu-disclaimer" id="menuDisclaimer">All prices are in INR; applicable taxes extra as per government norms. Menu items, portions, and rates are subject to daily kitchen availability. Please inform our staff in advance regarding Jain preparation or food allergen requirements.</p>
   </div>
 
   <!-- DISH DETAIL MODAL -->
@@ -1587,10 +1784,12 @@
             </button>
           </div>
           <div class="modal-thumbnails-strip" id="modalThumbStrip"></div>
+          <video id="modalDishVideo" controls playsinline style="display: none; width: 100%; border-radius: 12px; margin-top: 10px; border: 1.5px solid var(--color-ink-border); background: #000;"></video>
         </div>
         <div class="modal-info-column">
           <h2 class="modal-dish-title" id="modalDishTitle"></h2>
           <div class="modal-dish-price" id="modalDishPrice"></div>
+          <div class="modal-dish-meta" id="modalDishMeta"></div>
           <p class="modal-dish-description" id="modalDishDesc"></p>
           <div class="modal-divider"></div>
           <div class="modal-attributes-row">
@@ -1784,10 +1983,40 @@
       return allMeta.filter(meta => meta.groupId === groupId);
     }
 
-    // Continuous Looping Hero Video Controls
+    // Network-aware Video Playback & Delivery Helpers
+    function getMenuNetworkProfile() {
+      const conn = navigator && navigator.connection;
+      const effectiveType = String(conn && conn.effectiveType || '4g').toLowerCase();
+      const saveData = Boolean(conn && conn.saveData);
+      const isUltraSlow = saveData || effectiveType === 'slow-2g' || effectiveType === '2g';
+      const isSlow = isUltraSlow || effectiveType === '3g';
+      return { effectiveType, saveData, isSlow, isUltraSlow };
+    }
+
+    let heroUserEnabledPlay = false;
+
+    function updateLowDataPlayButton(visible) {
+      const btn = document.getElementById('heroLowDataPlay');
+      if (btn) btn.style.display = visible ? 'inline-flex' : 'none';
+    }
+
+    function triggerHeroVideoPlay() {
+      heroUserEnabledPlay = true;
+      updateLowDataPlayButton(false);
+      const v = document.getElementById('heroVideo');
+      if (!v) return;
+      v.preload = 'metadata';
+      v.muted = true;
+      v.play().catch(() => {});
+    }
+
     function ensureHeroVideoPlaying() {
       const v = document.getElementById('heroVideo');
       if (!v) return;
+      if (getMenuNetworkProfile().isUltraSlow && !heroUserEnabledPlay) {
+        updateLowDataPlayButton(true);
+        return;
+      }
       v.loop = true;
       v.playsInline = true;
       if ((v.paused || v.ended) && !document.hidden) {
@@ -1802,6 +2031,8 @@
       const v = document.getElementById('heroVideo');
       const icon = document.getElementById('videoMuteIcon');
       if (!v) return;
+      heroUserEnabledPlay = true;
+      updateLowDataPlayButton(false);
       v.muted = !v.muted;
       ensureHeroVideoPlaying();
       if (icon) {
@@ -1826,13 +2057,23 @@
     (function bindHeroVideoEvents() {
       const v = document.getElementById('heroVideo');
       if (!v) return;
+      const net = getMenuNetworkProfile();
       v.muted = true;
       v.loop = true;
       v.playsInline = true;
+      if (net.isUltraSlow) {
+        v.preload = 'none';
+        updateLowDataPlayButton(true);
+        return;
+      }
+      v.preload = net.isSlow ? 'metadata' : 'auto';
       v.addEventListener('loadeddata', ensureHeroVideoPlaying);
       v.addEventListener('canplay', ensureHeroVideoPlaying);
+      v.addEventListener('play', () => updateLowDataPlayButton(false));
       v.addEventListener('pause', () => {
-        if (!document.hidden) ensureHeroVideoPlaying();
+        if (!document.hidden && (!net.isSlow || heroUserEnabledPlay)) {
+          ensureHeroVideoPlaying();
+        }
       });
       v.addEventListener('ended', () => {
         v.currentTime = 0;
@@ -1841,7 +2082,11 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) ensureHeroVideoPlaying();
       });
-      ensureHeroVideoPlaying();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => ensureHeroVideoPlaying());
+      } else {
+        ensureHeroVideoPlaying();
+      }
     })();
 
     let isSyncingButtons = false;
@@ -1901,16 +2146,36 @@
         .replace(/'/g, "\\'");
     }
 
-    function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg') {
+    function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg', optimizeWidth = 480) {
       if (!raw || typeof raw !== 'string') return fallback;
       const trimmed = raw.trim();
       if (!trimmed || /^(javascript|data|vbscript):/i.test(trimmed) || trimmed.startsWith('//')) {
         return fallback;
       }
       if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/') || trimmed.startsWith('./')) {
+        const marker = '/image/upload/';
+        if (/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(trimmed)) {
+          const idx = trimmed.indexOf(marker);
+          const after = trimmed.slice(idx + marker.length);
+          const firstSeg = after.split('/')[0] || '';
+          if (!(/^(?:[a-z]{1,3}_[^,/]+,?)+$/i.test(firstSeg) && !/^v\d+$/i.test(firstSeg))) {
+            const q = getMenuNetworkProfile().isSlow ? 'q_auto:eco' : 'q_auto:good';
+            return `${trimmed.slice(0, idx + marker.length)}f_auto,${q},c_limit,w_${optimizeWidth}/${after}`;
+          }
+        }
         return trimmed;
       }
       return fallback;
+    }
+
+    function hydrateLoadedImages(root = document) {
+      const imgs = (root || document).querySelectorAll('.dish-card-img');
+      imgs.forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          img.classList.add('is-loaded');
+          if (img.parentNode) img.parentNode.classList.add('loaded');
+        }
+      });
     }
 
     function safeActionHref(raw) {
@@ -1991,14 +2256,27 @@
       renderDishes();
     }
 
+    let searchDebounceTimer = null;
     function handleSearch(val) {
-      currentSearch = (val || '').toLowerCase().trim();
+      const next = (val || '').toLowerCase().trim();
       const clearBtn = document.getElementById('searchClearBtn');
       if (clearBtn) {
-        clearBtn.style.display = currentSearch ? 'flex' : 'none';
+        clearBtn.style.display = next ? 'flex' : 'none';
       }
-      renderMainCategoryTabs();
-      renderDishes();
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+      const commit = () => {
+        currentSearch = next;
+        renderMainCategoryTabs();
+        renderDishes();
+      };
+      if (!next) {
+        commit();
+      } else {
+        searchDebounceTimer = setTimeout(commit, 90);
+      }
     }
 
     function clearSearch() {
@@ -2030,7 +2308,7 @@
       return `
         <article class="menu-dish-card menu-category-card" role="button" tabindex="0" onclick="selectCategory('${safeCatAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('${safeCatAttr}');}" aria-label="Open ${safeCat} category (${count} items)">
           <div class="dish-card-image-box">
-            <img src="${escapeHtml(imgUrl)}" alt="${safeCat} at Amol Veg Resto" class="dish-card-img" loading="lazy" decoding="async" onerror="this.src='/images/dish-placeholder.svg'">
+            <img src="${escapeHtml(imgUrl)}" alt="${safeCat} at Amol Veg Resto" class="dish-card-img dish-lazy-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');" onerror="this.src='/images/dish-placeholder.svg'; this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');">
           </div>
           <div class="dish-card-body">
             <h3 class="dish-card-title category-card-title">
@@ -2059,11 +2337,13 @@
 
       const safeName = escapeHtml(d.name);
       const safeDishIdAttr = escapeHtml(escapeJsSingleQuoted(d.id));
+      const topBadge = Array.isArray(d.badges) && d.badges.length > 0 ? d.badges[0] : (Array.isArray(d.tags) && d.tags.includes('jain') ? 'Jain' : '');
 
       return `
         <article class="${cardClasses}" onclick="openDish('${safeDishIdAttr}')">
           <div class="dish-card-image-box">
-            <img src="${escapeHtml(imgUrl)}" alt="${safeName}" class="dish-card-img" loading="lazy" decoding="async" onerror="this.src='/images/dish-placeholder.svg'">
+            <img src="${escapeHtml(imgUrl)}" alt="${safeName}" class="dish-card-img dish-lazy-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');" onerror="this.src='/images/dish-placeholder.svg'; this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');">
+            ${topBadge && !isSoldOut ? `<span class="dish-card-badge">${escapeHtml(topBadge)}</span>` : ''}
             ${isSoldOut ? '<span class="dish-soldout-badge">Sold Out</span>' : ''}
             <button type="button" class="dish-card-fullscreen-btn" onclick="event.stopPropagation(); openDishImageFullscreen('${safeDishIdAttr}')" aria-label="View ${safeName} image in full screen" title="View full screen">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
@@ -2237,6 +2517,25 @@
         descEl.style.display = 'none';
       }
 
+      const metaEl = document.getElementById('modalDishMeta');
+      if (metaEl) {
+        const pills = [];
+        if (Array.isArray(dish.badges)) {
+          dish.badges.forEach(b => pills.push(`<span class="dish-meta-pill accent">${escapeHtml(b)}</span>`));
+        }
+        if (Array.isArray(dish.tags) && dish.tags.includes('jain')) {
+          pills.push('<span class="dish-meta-pill jain">Jain Available</span>');
+        }
+        const spiceMap = { mild: 'Mild Spice', medium: 'Medium Spice', spicy: 'Spicy', extra_spicy: 'Extra Spicy' };
+        if (dish.spice_level && spiceMap[dish.spice_level]) {
+          pills.push(`<span class="dish-meta-pill">${escapeHtml(spiceMap[dish.spice_level])}</span>`);
+        }
+        if (dish.serving_note && String(dish.serving_note).trim()) {
+          pills.push(`<span class="dish-meta-pill">${escapeHtml(String(dish.serving_note).trim())}</span>`);
+        }
+        metaEl.innerHTML = pills.join('');
+      }
+
       const isSoldOut = dish.is_available === 0 || dish.is_available === false;
       const img0 = (dish.images && dish.images.length > 0 && dish.images[0]) ? dish.images[0] : '/images/dish-placeholder.svg';
       const mainImgEl = document.getElementById('modalMainImg');
@@ -2293,6 +2592,19 @@
         thumbStrip.innerHTML = '';
       }
 
+      const vidEl = document.getElementById('modalDishVideo');
+      if (vidEl) {
+        const safeVid = dish.video_url ? safeMediaUrl(dish.video_url, '') : '';
+        if (safeVid) {
+          vidEl.src = safeVid;
+          vidEl.style.display = 'block';
+        } else {
+          vidEl.pause();
+          vidEl.removeAttribute('src');
+          vidEl.style.display = 'none';
+        }
+      }
+
       document.getElementById('dishModal').classList.add('open');
     }
 
@@ -2319,14 +2631,34 @@
       if (!row) return;
 
       const enabledList = (menuActionButtons || []).filter(b => b.is_enabled === 1 || b.is_enabled === true || b.is_enabled === '1');
-      if (enabledList.length === 0) {
+      const customOrderHref = dish?.order_url ? safeActionHref(dish.order_url) : '#';
+      const hasCustomOrderUrl = customOrderHref !== '#';
+
+      if (enabledList.length === 0 && !hasCustomOrderUrl) {
         row.innerHTML = '';
         row.style.display = 'none';
         return;
       }
       row.style.display = 'flex';
 
-      row.innerHTML = enabledList.map(b => {
+      const customOverrideBtnHtml = hasCustomOrderUrl
+        ? `
+          <a
+            href="${escapeHtml(isSoldOut ? '#' : customOrderHref)}"
+            ${isSoldOut ? '' : 'target="_blank" rel="noopener noreferrer"'}
+            class="uiverse-menu-btn"
+            style="--btn-base-bg: #1E7B46; --btn-hover-bg: #EA580C; color: #FFFFFF !important; border: 2px solid #2A1710; ${isSoldOut ? 'opacity:0.5; pointer-events:none; cursor:not-allowed;' : ''}"
+          >
+            <span class="btn-hover-circle"></span>
+            <span class="btn-content-label">
+              ${getButtonIconSvg('custom')}
+              <span>${isSoldOut ? 'Currently Sold Out' : 'Order Direct'}</span>
+            </span>
+          </a>
+        `
+        : '';
+
+      row.innerHTML = customOverrideBtnHtml + enabledList.map(b => {
         const bg = /^#[0-9a-f]{3,8}$/i.test((b.bg_color || '').trim()) ? b.bg_color.trim() : '#1F2937';
         const hoverBg = /^#[0-9a-f]{3,8}$/i.test((b.hover_color || '').trim()) ? b.hover_color.trim() : '#EA580C';
         const iconSvg = getButtonIconSvg(b.type);
@@ -2502,6 +2834,12 @@
 
     function closeModal() {
       closeFullscreenImage();
+      const vidEl = document.getElementById('modalDishVideo');
+      if (vidEl) {
+        vidEl.pause();
+        vidEl.removeAttribute('src');
+        vidEl.style.display = 'none';
+      }
       window.currentModalDish = null;
       document.getElementById('dishModal').classList.remove('open');
       document.body.style.overflow = '';
@@ -2514,28 +2852,174 @@
       setTimeout(() => t.classList.remove('show'), 3500);
     }
 
-    // Immediate client render using prerendered data before live API hydration
-    const initialParams = new URLSearchParams(window.location.search);
-    const initialCategoryParam = initialParams.get('category') || initialParams.get('cat');
-    if (initialCategoryParam && allDishes.length > 0) {
-      const targetSlug = slugifyCat(initialCategoryParam);
-      const matchedMeta = getCategoryMetaList().find(
-        m => m.slug === targetSlug || m.label.toLowerCase() === initialCategoryParam.toLowerCase()
-      );
-      if (matchedMeta) {
-        currentSelectedCategory = matchedMeta.label;
+    // Immediate client render using prerendered / cached data before live API hydration
+    function renderMenuSkeletons() {
+      const container = document.getElementById('dishesGrid');
+      const countEl = document.getElementById('resultsCount');
+      if (!container) return;
+      if (countEl) countEl.innerHTML = 'Loading fresh menu...';
+      const cards = Array.from({ length: 8 }).map(() => `
+        <article class="menu-dish-card menu-skeleton-card" aria-hidden="true">
+          <div class="menu-skeleton-box"></div>
+          <div class="dish-card-body" style="gap: 8px;">
+            <div class="menu-skeleton-line" style="height: 14px; width: 78%;"></div>
+            <div class="menu-skeleton-line" style="height: 22px; width: 52%;"></div>
+          </div>
+        </article>
+      `).join('');
+      container.innerHTML = `
+        <section class="category-group-block" aria-busy="true" aria-label="Loading menu">
+          <div class="dishes-cards-grid">${cards}</div>
+        </section>
+      `;
+    }
+
+    const searchParams = new URLSearchParams(window.location.search);
+    const initialCategoryParam = searchParams.get('category') || searchParams.get('cat');
+    const isSpecial = window.location.pathname.includes('special') || searchParams.get('menu') === 'special' || searchParams.has('special');
+    const menuType = isSpecial ? 'special' : 'main';
+    const MENU_CACHE_KEY = `amol_menu_swr_${menuType}`;
+    const MENU_CACHE_MAX_AGE = 12 * 60 * 60 * 1000;
+
+    function readMenuCache() {
+      try {
+        const raw = window.localStorage.getItem(MENU_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > MENU_CACHE_MAX_AGE) {
+          return null;
+        }
+        return parsed.data || null;
+      } catch {
+        return null;
       }
     }
 
-    if (allDishes.length > 0) {
-      renderMainCategoryTabs();
-      renderDishes();
+    function writeMenuCache(data) {
+      try {
+        window.localStorage.setItem(MENU_CACHE_KEY, JSON.stringify({ data, savedAt: Date.now() }));
+      } catch {
+        // Ignore quota / private browsing
+      }
     }
 
-    // Determine Main vs Special menu mode
-    const searchParams = initialParams;
-    const isSpecial = window.location.pathname.includes('special') || searchParams.get('menu') === 'special' || searchParams.has('special');
-    const menuType = isSpecial ? 'special' : 'main';
+    function selectInitialCategoryFromQuery() {
+      if (initialCategoryParam && allDishes.length > 0 && !currentSelectedCategory) {
+        const targetSlug = slugifyCat(initialCategoryParam);
+        const matchedMeta = getCategoryMetaList().find(
+          m => m.slug === targetSlug || m.label.toLowerCase() === initialCategoryParam.toLowerCase()
+        );
+        if (matchedMeta) {
+          currentSelectedCategory = matchedMeta.label;
+        }
+      }
+    }
+
+    let lastAppliedDigest = '';
+    function applyMenuPayload(data, { fromFallbackJson = false, persistCache = false } = {}) {
+      if (!data) return;
+      const digest = JSON.stringify({
+        cats: (data.categories || []).length,
+        dishes: (data.dishes || []).map(d => [d.id, d.price, d.is_available, d.name]),
+        btns: (data.buttons || []).map(b => [b.id, b.is_enabled, b.label]),
+        menu: data.menu ? [data.menu.title, data.menu.subtitle, data.menu.video_url] : null,
+      });
+
+      if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
+        categories = data.categories;
+      }
+
+      if (Array.isArray(data.dishes)) {
+        allDishes = data.dishes.map(d => {
+          const item = Object.assign({}, d);
+          if (item.category_id && data.categories) {
+            const foundCat = data.categories.find(c => c.id === item.category_id || c.name === item.category_id);
+            item.category = foundCat ? (foundCat.name || foundCat.id) : item.category_id;
+          }
+          if (fromFallbackJson && isSpecial) {
+            item.price = item.special_price || Math.round(item.price * 1.10);
+          }
+          return item;
+        });
+      }
+
+      if (Array.isArray(data.buttons)) {
+        menuActionButtons = data.buttons;
+        if (window.currentModalDish && document.getElementById('dishModal')?.classList.contains('open')) {
+          renderModalActionButtons(window.currentModalDish, window.currentModalPrice, window.currentModalIsSoldOut);
+        }
+      }
+
+      if (data.menu_disclaimer) {
+        const discEl = document.getElementById('menuDisclaimer');
+        if (discEl) discEl.textContent = String(data.menu_disclaimer);
+      }
+
+      if (data.menu) {
+        const dynBar = document.getElementById('menuDynamicBar');
+        const dynTitle = document.getElementById('menuDynamicTitle');
+        const dynSub = document.getElementById('menuDynamicSubtitle');
+        const mTitle = String(data.menu.title || '').trim();
+        const mSub = String(data.menu.subtitle || '').trim();
+        const hasCustomHeader =
+          isSpecial ||
+          (mTitle && mTitle !== 'Menu') ||
+          (mSub && mSub !== 'Pure Vegetarian Delights');
+        if (dynBar && dynTitle && dynSub && (hasCustomHeader || mTitle)) {
+          dynTitle.textContent = mTitle || (isSpecial ? 'Special Menu' : 'Menu');
+          dynSub.textContent = mSub || '';
+          dynSub.style.display = mSub ? 'inline' : 'none';
+          dynBar.style.display = 'flex';
+        }
+
+        if (data.menu.video_url) {
+          const videoEl = document.getElementById('heroVideo');
+          if (videoEl) {
+            const currentResolved = videoEl.getAttribute('src') ? new URL(videoEl.getAttribute('src'), window.location.origin).href : '';
+            const nextResolved = new URL(data.menu.video_url, window.location.origin).href;
+            if (currentResolved !== nextResolved) {
+              videoEl.src = data.menu.video_url;
+              if (data.menu.poster_url) videoEl.poster = data.menu.poster_url;
+              ensureHeroVideoPlaying();
+            }
+          }
+        }
+      }
+
+      if (data.seo) {
+        if (data.seo.title) document.title = data.seo.title;
+        if (data.seo.meta_description) {
+          let descTag = document.querySelector('meta[name="description"]');
+          if (!descTag) {
+            descTag = document.createElement('meta');
+            descTag.name = 'description';
+            document.head.appendChild(descTag);
+          }
+          descTag.content = data.seo.meta_description;
+        }
+        if (data.seo.noindex !== undefined) {
+          let robotsTag = document.querySelector('meta[name="robots"]');
+          if (!robotsTag) {
+            robotsTag = document.createElement('meta');
+            robotsTag.name = 'robots';
+            document.head.appendChild(robotsTag);
+          }
+          robotsTag.content = Number(data.seo.noindex) ? 'noindex, nofollow' : 'index, follow';
+        }
+      }
+
+      if (persistCache) {
+        writeMenuCache(data);
+      }
+
+      selectInitialCategoryFromQuery();
+      if (digest !== lastAppliedDigest) {
+        lastAppliedDigest = digest;
+        renderMainCategoryTabs();
+        renderDishes();
+        hydrateLoadedImages(document);
+      }
+    }
 
     if (isSpecial) {
       document.title = 'Special Menu | Amol Veg Resto';
@@ -2548,70 +3032,41 @@
       metaRobots.content = 'noindex';
     }
 
-    // Load live API menu data with static JSON fallback
-    fetch(`/api/public/menu/${menuType}`)
+    // Hydrate from SWR cache first for Special Menu or cold low-network renders
+    const cachedMenuData = readMenuCache();
+    if (cachedMenuData && Array.isArray(cachedMenuData.dishes) && cachedMenuData.dishes.length > 0) {
+      applyMenuPayload(cachedMenuData);
+    } else if (allDishes.length > 0 && !isSpecial) {
+      selectInitialCategoryFromQuery();
+      renderMainCategoryTabs();
+      renderDishes();
+      hydrateLoadedImages(document);
+    } else {
+      renderMainCategoryTabs();
+      renderMenuSkeletons();
+    }
+
+    // Load live API menu data with network-aware timeout + static JSON fallback
+    const menuFetchTimeout = getMenuNetworkProfile().isSlow ? 10000 : 7000;
+    const menuAbortController = typeof AbortController === 'function' ? new AbortController() : null;
+    const menuTimer = menuAbortController ? setTimeout(() => menuAbortController.abort(), menuFetchTimeout) : null;
+
+    fetch(`/api/public/menu/${menuType}`, menuAbortController ? { signal: menuAbortController.signal } : undefined)
       .then(r => {
         if (!r.ok) throw new Error('API unavailable');
         return r.json();
       })
       .then(data => {
-        if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
-          categories = data.categories;
-        }
-
-        allDishes = (data.dishes || []).map(d => {
-          if (d.category_id && data.categories) {
-            const foundCat = data.categories.find(c => c.id === d.category_id || c.name === d.category_id);
-            d.category = foundCat ? (foundCat.name || foundCat.id) : d.category_id;
-          }
-          return d;
-        });
-
-        if (Array.isArray(data.buttons)) {
-          menuActionButtons = data.buttons;
-          if (window.currentModalDish && document.getElementById('dishModal')?.classList.contains('open')) {
-            renderModalActionButtons(window.currentModalDish, window.currentModalPrice, window.currentModalIsSoldOut);
-          }
-        }
-
-        if (data.menu && data.menu.video_url) {
-          const videoEl = document.getElementById('heroVideo');
-          if (videoEl) {
-            const currentResolved = videoEl.getAttribute('src') ? new URL(videoEl.getAttribute('src'), window.location.origin).href : '';
-            const nextResolved = new URL(data.menu.video_url, window.location.origin).href;
-            if (currentResolved !== nextResolved) {
-              videoEl.src = data.menu.video_url;
-              if (data.menu.poster_url) videoEl.poster = data.menu.poster_url;
-              ensureHeroVideoPlaying();
-            }
-          }
-        }
-
-        renderMainCategoryTabs();
-        renderDishes();
+        if (menuTimer) clearTimeout(menuTimer);
+        applyMenuPayload(data, { persistCache: true });
       })
       .catch(err => {
+        if (menuTimer) clearTimeout(menuTimer);
         console.warn('[Menu] API fallback to local JSON', err);
+        if (allDishes.length > 0 && !isSpecial) return;
         fetch('/menu/restaurant_menu_data.json')
           .then(r => r.json())
-          .then(data => {
-            if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
-              categories = data.categories;
-            }
-
-            if (Array.isArray(data.buttons)) {
-              menuActionButtons = data.buttons;
-            }
-
-            allDishes = (data.dishes || []).map(d => {
-              if (isSpecial) {
-                d.price = d.special_price || Math.round(d.price * 1.10);
-              }
-              return d;
-            });
-            renderMainCategoryTabs();
-            renderDishes();
-          });
+          .then(data => applyMenuPayload(data, { fromFallbackJson: true }));
       });
 
     syncMenuButtons();

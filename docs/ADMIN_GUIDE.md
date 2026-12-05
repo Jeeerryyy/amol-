@@ -52,9 +52,10 @@ During a busy shift when an item runs out of stock:
 3. Toggle the switch to **Sold Out**.
 4. On your digital menu, the dish card will immediately show a gentle "Sold Out" tag and disable ordering so customers are not disappointed. When fresh ingredients arrive, simply toggle it back on!
 
-### Editing or Deleting a Dish
-- Tap the **Edit (Pencil)** icon next to any dish to change its price, description, or photo.
-- Tap the **Trash** icon to remove a dish.
+### Editing, Bulk Importing, or Restoring Deleted Dishes
+- Tap the **Edit (Pencil)** icon next to any dish to change its price, description, photo, optional dish video URL, or per-dish order link override.
+- Tap **Import CSV** in the top right of **Menus** to preview and batch-upload multiple dishes from a spreadsheet.
+- Tap the **Trash** icon on any dish to move it to Trash without losing its photos. Switch to the **Trash** tab in **Menus** at any time to **Restore** a dish back to your menu or **Purge** it permanently.
 
 ---
 
@@ -85,11 +86,15 @@ Your digital menu features an appetizing looping video at the top:
 
 You don't need to hire a designer to create QR codes for your tables:
 1. Go to **QR Codes** in your dashboard.
-2. You will see your active QR codes (Main Menu and Special Menu).
-3. Next to any QR code, you can download:
-   - **PNG Image**: High-resolution image to give to your local print shop.
-   - **Print-Ready PDF**: A beautifully styled table-tent flyer that you can print directly on any standard printer and place on your dining tables!
-4. **Temporary Pause**: If you ever need to pause your digital menu, simply toggle the switch to **Disabled**. Customers who scan will see a polite "Menu Temporarily Offline" page directing them to your staff.
+2. You will see your active QR codes (**Main Menu Stand**, **Special Menu Stand**, and **Review Us**).
+3. Choose or preview the **Printable Stand Design** (`Menu Stand SVG` or `Review Stand SVG`) directly with the **Preview** button.
+4. Download full print-ready stands with the custom orange designed QR built in:
+   - **Stand PDF**: Print-ready custom stand flyer (`6×9 in`, crisp vector QR) ready for any print shop.
+   - **Stand SVG**: Editable full vector template including the styled orange QR.
+   - **Stand PNG**: High-resolution (`1800×2700`) printable image.
+   - **Download All Stand PDFs**: Button in the top-right to export printable PDFs for all active QRs at once.
+   - Standalone **QR PNG** / **QR SVG** downloads and an Admin **Test** button (excluded from customer scan counts) are also available on every card.
+5. **Temporary Pause**: If you ever need to pause any QR stand, simply click the **Active / Paused** badge. Customers who scan will see a polite fallback page directing them to your staff or menu.
 
 ---
 

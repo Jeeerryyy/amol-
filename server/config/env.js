@@ -1,7 +1,9 @@
 import dotenv from 'dotenv';
 import crypto from 'crypto';
 
-dotenv.config();
+if (!process.env.VERCEL) {
+  dotenv.config({ quiet: true });
+}
 
 const runtimeSaltFallback = crypto.randomBytes(16).toString('hex');
 

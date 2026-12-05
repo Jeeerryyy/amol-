@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { adminFetch } from './adminApi';
+import { adminApi, adminFetch } from './adminApi';
+import { AdminDashboardSkeleton } from './AdminSkeleton';
 import {
   QrCode,
   TrendingUp,
@@ -19,35 +20,42 @@ interface DashboardProps {
 export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [range, setRange] = useState<string>('7D');
   const [peakFilter, setPeakFilter] = useState<'all' | 'main' | 'special'>('all');
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [data, setData] = useState<any>(() => adminApi.getCached(`/dashboard?range=7D`));
+  const [loading, setLoading] = useState<boolean>(() => !adminApi.getCached(`/dashboard?range=7D`));
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDashboard = () => {
-    setLoading(true);
+  const fetchDashboard = (targetRange = range) => {
+    const endpoint = `/dashboard?range=${targetRange}`;
+    const cached = adminApi.getCached(endpoint);
+    if (cached) {
+      setData(cached);
+      setLoading(false);
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
-    adminFetch(`/api/admin/dashboard?range=${range}`)
+    adminFetch(`/api/admin${endpoint}`)
       .then((res) => {
         setData(res);
         setLoading(false);
+        setRefreshing(false);
       })
       .catch((err) => {
         console.error('[Dashboard] Error:', err);
         setError(err.message || 'Failed to load dashboard metrics');
         setLoading(false);
+        setRefreshing(false);
       });
   };
 
   useEffect(() => {
-    fetchDashboard();
+    fetchDashboard(range);
   }, [range]);
 
   if (loading && !data) {
-    return (
-      <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--admin-text-muted)' }}>
-        Loading dashboard analytics...
-      </div>
-    );
+    return <AdminDashboardSkeleton />;
   }
 
   if (error && !data) {
@@ -56,7 +64,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <p style={{ color: 'var(--admin-danger)', marginBottom: '16px', fontSize: '15px' }}>{error}</p>
         <button
           type="button"
-          onClick={fetchDashboard}
+          onClick={() => fetchDashboard(range)}
           className="admin-btn admin-btn-primary"
           style={{ display: 'inline-flex', padding: '10px 24px' }}
         >
@@ -82,7 +90,15 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       {/* Top Controls & Title */}
       <div className="admin-page-header">
         <div>
-          <h1 className="admin-page-title">Dashboard Overview</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h1 className="admin-page-title">Dashboard Overview</h1>
+            {refreshing && (
+              <span className="admin-sync-badge">
+                <span className="admin-sync-dot" aria-hidden="true" />
+                Updating...
+              </span>
+            )}
+          </div>
           <p className="admin-page-subtitle">Real-time scan metrics, menu status & guest engagement</p>
         </div>
 

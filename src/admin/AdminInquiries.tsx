@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Inbox, CheckCircle2, RotateCcw, Trash2, Phone, Mail, RefreshCw } from 'lucide-react';
 import { adminApi } from './adminApi';
+import { AdminInquiriesSkeleton } from './AdminSkeleton';
 
 interface ContactInquiry {
   id: string;
@@ -13,14 +14,17 @@ interface ContactInquiry {
 }
 
 export const AdminInquiries: React.FC = () => {
-  const [inquiries, setInquiries] = useState<ContactInquiry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedInquiries = adminApi.getCached<ContactInquiry[]>('/inquiries');
+  const [inquiries, setInquiries] = useState<ContactInquiry[]>(cachedInquiries || []);
+  const [loading, setLoading] = useState(!cachedInquiries);
+  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<'all' | 'new' | 'resolved'>('all');
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadInquiries = async () => {
-    setLoading(true);
+    if (inquiries.length === 0) setLoading(true);
+    else setRefreshing(true);
     setError(null);
     try {
       const data = await adminApi.get<ContactInquiry[]>('/inquiries');
@@ -29,6 +33,7 @@ export const AdminInquiries: React.FC = () => {
       setError(err.message || 'Failed to load inquiries');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -85,10 +90,10 @@ export const AdminInquiries: React.FC = () => {
           type="button"
           className="admin-btn admin-btn-secondary"
           onClick={loadInquiries}
-          disabled={loading}
+          disabled={loading || refreshing}
         >
           <RefreshCw size={15} />
-          <span>Refresh</span>
+          <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
         </button>
       </div>
 
@@ -129,11 +134,8 @@ export const AdminInquiries: React.FC = () => {
         </div>
       )}
 
-      {loading ? (
-        <div className="admin-loading-state">
-          <div className="admin-spinner" />
-          <p>Loading customer inquiries...</p>
-        </div>
+      {loading && inquiries.length === 0 ? (
+        <AdminInquiriesSkeleton />
       ) : filtered.length === 0 ? (
         <div className="admin-empty-state">
           <Inbox size={32} color="var(--admin-text-tertiary)" />

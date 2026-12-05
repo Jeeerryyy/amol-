@@ -22,8 +22,14 @@ import {
   VegBurgerDoodle,
 } from '../../components/ui/Doodles';
 import { cx } from '../../lib/hooks';
+import { usePublicSite } from '../../lib/publicSite';
+import { readPublicCache, writePublicCache } from '../../lib/swrCache';
+import { fetchWithTimeout } from '../../utils/network';
+
+const REVIEW_CONFIG_CACHE_KEY = 'review_config';
 
 export const ReviewPage: React.FC = () => {
+  usePublicSite('review', REVIEW_CONFIG.UI.pageTitle, undefined, true);
   const [stars, setStars] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [reviewText, setReviewText] = useState<string>('');
@@ -36,28 +42,37 @@ export const ReviewPage: React.FC = () => {
   const [reviewConfigData, setReviewConfigData] = useState<{
     googleReviewUrl: string;
     options: ReviewOption[];
-  }>({
-    googleReviewUrl: REVIEW_CONFIG.GOOGLE_REVIEW_URL,
-    options: REVIEW_CONFIG.OPTIONS,
+  }>(() => {
+    const cached = readPublicCache<{ googleReviewUrl: string; options: ReviewOption[] }>(REVIEW_CONFIG_CACHE_KEY);
+    return cached?.options?.length
+      ? cached
+      : {
+          googleReviewUrl: REVIEW_CONFIG.GOOGLE_REVIEW_URL,
+          options: REVIEW_CONFIG.OPTIONS,
+        };
   });
 
   const hasStartedRef = useRef<boolean>(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    fetch(apiUrl('/api/public/review-config'))
+    const controller = new AbortController();
+    fetchWithTimeout(apiUrl('/api/public/review-config'), { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.options?.length) {
-          setReviewConfigData({
+          const next = {
             googleReviewUrl: data.googleReviewUrl || REVIEW_CONFIG.GOOGLE_REVIEW_URL,
             options: data.options,
-          });
+          };
+          setReviewConfigData(next);
+          writePublicCache(REVIEW_CONFIG_CACHE_KEY, next);
         }
       })
       .catch(() => {
-        // Fallback to bundled REVIEW_CONFIG silently
+        // Fallback to cached / bundled REVIEW_CONFIG silently
       });
+    return () => controller.abort();
   }, []);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -70,26 +85,6 @@ export const ReviewPage: React.FC = () => {
   useEffect(() => {
     userEditedRef.current = userEdited;
   }, [userEdited]);
-
-  useEffect(() => {
-    const originalTitle = document.title;
-    document.title = REVIEW_CONFIG.UI.pageTitle;
-    let metaRobots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-    let created = false;
-    if (!metaRobots) {
-      metaRobots = document.createElement('meta');
-      metaRobots.name = 'robots';
-      metaRobots.content = 'noindex';
-      document.head.appendChild(metaRobots);
-      created = true;
-    } else {
-      metaRobots.setAttribute('content', 'noindex');
-    }
-    return () => {
-      document.title = originalTitle;
-      if (created && metaRobots?.parentNode) metaRobots.parentNode.removeChild(metaRobots);
-    };
-  }, []);
 
   useEffect(() => {
     return () => {

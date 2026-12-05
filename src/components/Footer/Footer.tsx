@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, ExternalLink, MapPin, MessageCircle, Phone, Star, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../../siteConfig';
+import { LEGAL_CONFIG, getFssaiFooterText } from '../../../legal.config.js';
 import { apiUrl } from '../../utils/api';
+import { readPublicCache } from '../../lib/swrCache';
+import type { PublicSitePayload } from '../../lib/publicSite';
 
 export function Footer() {
   const { footer } = siteConfig;
-  const [siteData, setSiteData] = useState<any>(null);
+  const [siteData, setSiteData] = useState<any>(() => readPublicCache<PublicSitePayload>('site')?.content ?? null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,13 +30,16 @@ export function Footer() {
   const address = contact.address || footer.visitUs.address;
   const hours = footerContent.opening_hours || footer.visitUs.hours;
   const phone = contact.phone || footer.visitUs.phone;
+  const altPhone = contact.alternate_phone || '';
+  const contactEmail = contact.email || '';
+  const instagramUrl = contact.instagram || '';
+  const facebookUrl = contact.facebook || '';
   const telHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, '')}` : footer.visitUs.tel;
   const mapsHref = contact.maps_url || footer.visitUs.directionsUrl;
   const whatsappDigits = (contact.whatsapp || footer.visitUs.phone).replace(/\D/g, '');
   const copyright = footerContent.copyright_text || footer.bottomBar.copyright;
-  const fssaiText = footerContent.fssai_license
-    ? `FSSAI Lic. No: ${footerContent.fssai_license}`
-    : footer.bottomBar.fssai;
+  const fssaiText = getFssaiFooterText(footerContent.fssai_license);
+  const footerNote = footerContent.note || '';
 
   return (
     <div id="site-footer" className="site-footer">
@@ -49,10 +55,12 @@ export function Footer() {
                 className="inline-flex items-center gap-3.5"
               >
                 <img
-                  src="/logo.webp"
+                  src="/logo-96.webp"
                   alt="Amol Veg Resto Logo"
                   width={56}
                   height={56}
+                  loading="lazy"
+                  decoding="async"
                   className="round size-13 shrink-0 rounded-full border-2 border-cream/25 object-contain sm:size-15"
                 />
                 <span className="font-display text-[26px] leading-none font-bold tracking-[-0.02em] text-cream lowercase sm:text-[32px]">
@@ -146,7 +154,32 @@ export function Footer() {
                 <Phone className="size-4" aria-hidden />
                 <span>{phone}</span>
               </a>
+              {altPhone && altPhone !== phone && (
+                <p className="mt-1 text-[13px] font-semibold text-on-ink-muted">{altPhone}</p>
+              )}
+              {contactEmail && (
+                <a href={`mailto:${contactEmail}`} className="mt-1 block text-[13px] text-on-ink-muted hover:text-cream">
+                  {contactEmail}
+                </a>
+              )}
               <p className="mt-3 text-[13px] text-on-ink-muted">{fssaiText}</p>
+              {footerNote && (
+                <p className="mt-1.5 text-[12px] text-on-ink-muted">{footerNote}</p>
+              )}
+              {(instagramUrl || facebookUrl) && (
+                <div className="mt-3 flex flex-wrap gap-3 text-[13px]">
+                  {instagramUrl && (
+                    <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-orange hover:underline">
+                      Instagram
+                    </a>
+                  )}
+                  {facebookUrl && (
+                    <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="text-orange hover:underline">
+                      Facebook
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -154,8 +187,8 @@ export function Footer() {
           <div className="mt-10 flex flex-col justify-between gap-3 border-t border-cream/15 pt-6 text-[13px] text-on-ink-muted sm:flex-row sm:items-center">
             <p>{copyright}</p>
             <div className="flex flex-wrap gap-5">
-              <Link to="/privacy-policy" className="hover:text-cream">Privacy Policy</Link>
-              <Link to="/terms-and-conditions" className="hover:text-cream">Terms &amp; Conditions</Link>
+              <Link to={LEGAL_CONFIG.ROUTES.privacy} className="hover:text-cream">Privacy Policy</Link>
+              <Link to={LEGAL_CONFIG.ROUTES.terms} className="hover:text-cream">Terms &amp; Conditions</Link>
             </div>
           </div>
         </div>

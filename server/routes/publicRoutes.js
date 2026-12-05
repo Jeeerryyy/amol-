@@ -7,6 +7,7 @@ import { query } from '../db/connection.js';
 import { env } from '../config/env.js';
 import { checkQrRateLimit, checkContactRateLimit } from '../middleware/rateLimiter.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
+import { LEGAL_CONFIG } from '../../legal.config.js';
 import { contactInquirySchema } from '../validation/schemas.js';
 
 const router = express.Router();
@@ -32,10 +33,13 @@ export function clearPublicCache(key) {
   }
 }
 
-function sendCachedJson(res, data, ttlSeconds = 60) {
+function sendCachedJson(res, data, maxAgeSeconds = 30) {
   const jsonStr = JSON.stringify(data);
   const etag = `"${crypto.createHash('md5').update(jsonStr).digest('hex')}"`;
-  res.setHeader('Cache-Control', `public, max-age=${Math.min(30, ttlSeconds)}, stale-while-revalidate=${ttlSeconds * 2}`);
+  res.setHeader(
+    'Cache-Control',
+    `public, max-age=${maxAgeSeconds}, stale-while-revalidate=${Math.max(300, maxAgeSeconds * 10)}`
+  );
   res.setHeader('ETag', etag);
   if (res.req?.headers['if-none-match'] === etag) {
     return res.status(304).end();
@@ -229,6 +233,60 @@ function renderQrFallbackPage({
 </html>`;
 }
 
+// Filter out non-scan traffic (Admin UI tests, HEAD checks, browser prefetches, bots/link previewers)
+const NON_SCAN_QUERY_VALUES = new Set(['1', 'true', 'yes']);
+
+const NON_SCAN_UA_PATTERN =
+  /\b(bot|crawler|spider|slurp|bingpreview|yandex|baidu|duckduckbot|sogou|exabot|ia_archiver|petalbot|semrush|ahrefs|mj12bot|dotbot|bytespider|gptbot|claudebot|oai-searchbot|perplexitybot|whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|discordbot|slackbot|slack-imgproxy|linkedinbot|pinterest|skypeuripreview|viber|kakaotalk-scrap|snapchat|embedly|redditbot|vkshare|w3c_validator|applebot|cron-job\.org|uptimerobot|pingdom|statuscake|betteruptime|freshping|datadog|newrelic|site24x7|gtmetrix|pagespeed|lighthouse|chrome-lighthouse|linkchecker|curl|wget|python-requests|python-urllib|aiohttp|httpx|node-fetch|undici|axios|okhttp|go-http-client|apache-httpclient|powershell|postmanruntime|insomnia|httpie|headlesschrome|phantomjs|playwright|puppeteer|selenium|webdriver|cypress)\b/i;
+
+/**
+ * Determine whether a /qr/:code request represents a real customer QR scan.
+ */
+export function shouldCountQrScan(req) {
+  if (!req || req.method !== 'GET') return false;
+
+  const queryParams = req.query || {};
+  for (const key of ['test', 'preview', 'noscan']) {
+    const val = String(queryParams[key] ?? '').trim().toLowerCase();
+    if (NON_SCAN_QUERY_VALUES.has(val)) return false;
+  }
+
+  const getHeader = (name) => {
+    if (typeof req.get === 'function') return req.get(name) || '';
+    return req.headers?.[name.toLowerCase()] || '';
+  };
+
+  const purposeHeaders = [
+    getHeader('sec-purpose'),
+    getHeader('purpose'),
+    getHeader('x-purpose'),
+    getHeader('x-moz'),
+  ]
+    .join(' ')
+    .toLowerCase();
+  if (/prefetch|prerender|preview/i.test(purposeHeaders)) return false;
+
+  const secFetchDest = String(getHeader('sec-fetch-dest')).trim().toLowerCase();
+  if (secFetchDest && secFetchDest !== 'document') return false;
+
+  const referer = String(getHeader('referer')).trim();
+  if (referer) {
+    try {
+      const refUrl = new URL(referer);
+      if (refUrl.pathname.startsWith('/admin')) return false;
+    } catch {
+      if (/^\/admin(\/|$)/i.test(referer) || /\/admin\b/i.test(referer)) return false;
+    }
+  }
+
+  const ua = String(getHeader('user-agent')).trim();
+  if (!ua) return false;
+  if (/^node(\/|\s|$)/i.test(ua)) return false;
+  if (NON_SCAN_UA_PATTERN.test(ua)) return false;
+
+  return true;
+}
+
 // ============================================================================
 // 1. DYNAMIC QR SCAN REDIRECT (/qr/:code and /q/:code)
 // Permanent dynamic redirect URL encoded once, destination fully editable anytime.
@@ -297,20 +355,22 @@ async function handleDynamicQrRedirect(req, res) {
       );
     }
 
-    // 2. Scan Logging: Log every scan (time, device) before redirecting
-    try {
-      const { device_type, os, browser } = parseUserAgent(ua);
-      const scanId = `scan_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
-      const timestamp = new Date().toISOString();
-      const ipHash = crypto.createHash('sha256').update(`${clientIp}:${ua}:${env.ipHashSalt || 'salt'}`).digest('hex');
+    // 2. Scan Logging: Log genuine human QR scans (skip Admin tests, bots, prefetches, HEAD probes)
+    if (shouldCountQrScan(req)) {
+      try {
+        const { device_type, os, browser } = parseUserAgent(ua);
+        const scanId = `scan_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+        const timestamp = new Date().toISOString();
+        const ipHash = crypto.createHash('sha256').update(`${clientIp}:${ua}:${env.ipHashSalt || 'salt'}`).digest('hex');
 
-      // Fast non-blocking query to record scan without delaying customer redirect
-      query(
-        'INSERT INTO scans (id, qr_id, ip_hash, device_type, os, browser, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [scanId, qr.id, ipHash, device_type, os, browser, timestamp]
-      ).catch((err) => console.error('[QR Scan Log Error]', err));
-    } catch (logErr) {
-      console.error('[QR Scan Parse Error]', logErr);
+        // Fast non-blocking query to record scan without delaying customer redirect
+        query(
+          'INSERT INTO scans (id, qr_id, ip_hash, device_type, os, browser, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+          [scanId, qr.id, ipHash, device_type, os, browser, timestamp]
+        ).catch((err) => console.error('[QR Scan Log Error]', err));
+      } catch (logErr) {
+        console.error('[QR Scan Parse Error]', logErr);
+      }
     }
 
     // 3. Fast 302 Redirect (<150ms response) with Cache-Control: no-store
@@ -346,7 +406,10 @@ router.get('/api/public/site', async (req, res, next) => {
   if (cached) return sendCachedJson(res, cached);
 
   try {
-    const contentRows = await query('SELECT * FROM site_content');
+    const [contentRows, seoRows] = await Promise.all([
+      query('SELECT * FROM site_content'),
+      query('SELECT * FROM seo_pages'),
+    ]);
     const siteData = {};
     for (const r of contentRows) {
       try {
@@ -356,7 +419,6 @@ router.get('/api/public/site', async (req, res, next) => {
       }
     }
 
-    const seoRows = await query('SELECT * FROM seo_pages');
     const seoData = {};
     for (const s of seoRows) {
       seoData[s.id] = s;
@@ -438,12 +500,10 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
   if (cached) return sendCachedJson(res, cached);
 
   try {
-    const [menuDetails] = await query('SELECT * FROM menus WHERE id = $1', [menuId]);
-
     let dishSql = `
       SELECT id, name, description, category_id, serving_note, price_type,
              ${menuId === 'special' ? 'special_price AS price' : 'base_price AS price'},
-             tags, spice_level, badges, is_available, sort_order
+             tags, spice_level, badges, is_available, order_url, video_url, sort_order
       FROM dishes
       WHERE is_visible = 1 AND deleted_at IS NULL
     `;
@@ -456,22 +516,32 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 
     dishSql += ' ORDER BY sort_order ASC, created_at DESC';
 
-    const dishes = await query(dishSql);
+    const variantSql = `
+      SELECT dish_id, id, label, ${menuId === 'special' ? 'special_price AS price' : 'base_price AS price'}, sort_order
+      FROM dish_variants
+      ORDER BY sort_order ASC
+    `;
 
-    // Batch fetch images & variants
-    const allImages = await query('SELECT dish_id, url FROM dish_images ORDER BY sort_order ASC');
+    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons] =
+      await Promise.all([
+        query('SELECT * FROM menus WHERE id = $1', [menuId]),
+        query(dishSql),
+        query('SELECT dish_id, url FROM dish_images ORDER BY sort_order ASC'),
+        query(variantSql),
+        query('SELECT * FROM categories WHERE visible = 1 ORDER BY sort_order ASC'),
+        query('SELECT * FROM seo_pages WHERE id = $1', [menuId === 'special' ? 'special-menu' : 'menu']),
+        query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC'),
+      ]);
+
+    const menuDetails = menuRows?.[0];
+    const seo = seoRows?.[0];
+
     const imageMap = new Map();
     for (const img of allImages) {
       if (!imageMap.has(img.dish_id)) imageMap.set(img.dish_id, []);
       imageMap.get(img.dish_id).push(img.url);
     }
 
-    const variantSql = `
-      SELECT dish_id, id, label, ${menuId === 'special' ? 'special_price AS price' : 'base_price AS price'}, sort_order
-      FROM dish_variants
-      ORDER BY sort_order ASC
-    `;
-    const allVariants = await query(variantSql);
     const variantMap = new Map();
     for (const v of allVariants) {
       if (!variantMap.has(v.dish_id)) variantMap.set(v.dish_id, []);
@@ -493,11 +563,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       }
     }
 
-    const allCategories = await query('SELECT * FROM categories WHERE visible = 1 ORDER BY sort_order ASC');
     const categories = allCategories.filter((cat) => categoryIdsWithDishes.has(cat.id));
-
-    const [seo] = await query('SELECT * FROM seo_pages WHERE id = $1', [menuId === 'special' ? 'special-menu' : 'menu']);
-    const buttons = await query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC');
 
     const payload = {
       menu: menuDetails || {
@@ -510,6 +576,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       categories,
       dishes,
       buttons: buttons || [],
+      menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
       seo: seo || {
         title: menuId === 'special' ? 'Special Menu | Amol Veg Resto' : 'Menu | Amol Veg Resto',
         meta_description: 'Pure vegetarian dining at Amol Veg Resto.',
@@ -539,6 +606,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
             { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#1E7B46', hover_color: '#ea580c', is_enabled: 1, sort_order: 1 },
             { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2B170B', hover_color: '#C04A0C', is_enabled: 1, sort_order: 2 }
           ],
+          menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
           seo: {
             title: menuId === 'special' ? 'Special Menu | Amol Veg Resto' : 'Menu | Amol Veg Resto',
             meta_description: 'Pure vegetarian dining at Amol Veg Resto.',
@@ -668,10 +736,13 @@ router.get('/api/public/legal/:id', async (req, res, next) => {
     return sendCachedJson(res, pages[0], 300);
   } catch (err) {
     console.warn(`[Public API] Database unavailable for /api/public/legal/${id}, serving fallback`);
+    const fallback = LEGAL_CONFIG.PAGES[id];
     return sendCachedJson(res, {
       id,
-      title: id === 'privacy-policy' ? 'Privacy Policy' : 'Terms & Conditions',
-      content_html: `<p>Welcome to Amol Veg Resto. For any questions regarding our policies, please contact +91 72496 64983.</p>`
+      title: fallback?.title || (id === 'privacy-policy' ? 'Privacy Policy' : 'Terms & Conditions'),
+      content_html:
+        fallback?.contentHtml ||
+        `<p>Welcome to ${LEGAL_CONFIG.BUSINESS.legalName}. For policy inquiries contact ${LEGAL_CONFIG.BUSINESS.contactEmail}.</p>`,
     }, 300);
   }
 });

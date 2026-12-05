@@ -54,8 +54,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       <header className="admin-header">
         <div className="admin-header-brand">
           <img
-            src="/logo.png"
+            src="/logo-96.webp"
             alt="Amol Veg Resto"
+            width={36}
+            height={36}
+            decoding="async"
             className="admin-header-logo"
           />
           <div>

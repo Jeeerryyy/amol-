@@ -167,9 +167,14 @@ router.delete('/categories/:id', async (req, res, next) => {
 // ============================================================================
 router.get('/dishes', async (req, res, next) => {
   try {
-    const { category, scope, availability, visibility, search } = req.query;
+    const { category, scope, availability, visibility, search, summary } = req.query;
+    const isSummary = summary === '1' || summary === 'true';
 
-    let sql = 'SELECT * FROM dishes WHERE deleted_at IS NULL';
+    const columns = isSummary
+      ? 'id, name, category_id, price_type, base_price, special_price, is_available, is_visible, scope, sort_order'
+      : '*';
+
+    let sql = `SELECT ${columns} FROM dishes WHERE deleted_at IS NULL`;
     const params = [];
 
     if (category) {
@@ -195,40 +200,279 @@ router.get('/dishes', async (req, res, next) => {
 
     sql += ' ORDER BY sort_order ASC, created_at DESC';
 
-    const [dishes, allImages, allVariants] = await Promise.all([
+    if (isSummary) {
+      const [rows, allImages] = await Promise.all([
+        query(sql, params),
+        query('SELECT dish_id, url FROM dish_images ORDER BY sort_order ASC'),
+      ]);
+      const firstImageByDish = new Map();
+      for (const img of allImages) {
+        if (!firstImageByDish.has(img.dish_id)) {
+          firstImageByDish.set(img.dish_id, img.url);
+        }
+      }
+      for (const dish of rows) {
+        const cover = firstImageByDish.get(dish.id);
+        dish.images = cover ? [{ url: cover }] : [];
+      }
+      return res.json(rows);
+    }
+
+    const [dishRows, allImages, allVariants] = await Promise.all([
       query(sql, params),
       query('SELECT * FROM dish_images ORDER BY sort_order ASC'),
       query('SELECT * FROM dish_variants ORDER BY sort_order ASC'),
     ]);
 
-    const imageMap = new Map();
-    for (const img of allImages) {
-      if (!imageMap.has(img.dish_id)) imageMap.set(img.dish_id, []);
-      imageMap.get(img.dish_id).push(img);
-    }
-
-    const variantMap = new Map();
-    for (const v of allVariants) {
-      if (!variantMap.has(v.dish_id)) variantMap.set(v.dish_id, []);
-      variantMap.get(v.dish_id).push(v);
-    }
-
-    for (const dish of dishes) {
-      dish.images = imageMap.get(dish.id) || [];
-      dish.variants = variantMap.get(dish.id) || [];
-      try {
-        dish.tags = typeof dish.tags === 'string' ? JSON.parse(dish.tags || '[]') : dish.tags || [];
-        dish.badges =
-          typeof dish.badges === 'string' ? JSON.parse(dish.badges || '[]') : dish.badges || [];
-      } catch {
-        dish.tags = [];
-        dish.badges = [];
-      }
-    }
-
-    return res.json(dishes);
+    return res.json(mapDishRelations(dishRows, allImages, allVariants));
   } catch (err) {
     next(err);
+  }
+});
+
+function mapDishRelations(dishes, allImages, allVariants) {
+  if (!Array.isArray(dishes) || dishes.length === 0) return [];
+
+  const imageMap = new Map();
+  for (const img of allImages) {
+    if (!imageMap.has(img.dish_id)) imageMap.set(img.dish_id, []);
+    imageMap.get(img.dish_id).push(img);
+  }
+
+  const variantMap = new Map();
+  for (const v of allVariants) {
+    if (!variantMap.has(v.dish_id)) variantMap.set(v.dish_id, []);
+    variantMap.get(v.dish_id).push(v);
+  }
+
+  for (const dish of dishes) {
+    dish.images = imageMap.get(dish.id) || [];
+    dish.variants = variantMap.get(dish.id) || [];
+    try {
+      dish.tags = typeof dish.tags === 'string' ? JSON.parse(dish.tags || '[]') : dish.tags || [];
+      dish.badges =
+        typeof dish.badges === 'string' ? JSON.parse(dish.badges || '[]') : dish.badges || [];
+    } catch {
+      dish.tags = [];
+      dish.badges = [];
+    }
+  }
+  return dishes;
+}
+
+async function attachDishRelations(dishes) {
+  if (!Array.isArray(dishes) || dishes.length === 0) return [];
+  const [allImages, allVariants] = await Promise.all([
+    query('SELECT * FROM dish_images ORDER BY sort_order ASC'),
+    query('SELECT * FROM dish_variants ORDER BY sort_order ASC'),
+  ]);
+  return mapDishRelations(dishes, allImages, allVariants);
+}
+
+router.get('/dishes/trash', async (_req, res, next) => {
+  try {
+    const trashed = await query(
+      'SELECT * FROM dishes WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
+    );
+    return res.json(await attachDishRelations(trashed));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/dishes/:id/restore', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rows = await query('SELECT * FROM dishes WHERE id = $1 AND deleted_at IS NOT NULL', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Deleted dish not found in trash' });
+    }
+    const dish = rows[0];
+    let targetCategoryId = req.body?.category_id || dish.category_id;
+    const catCheck = await query('SELECT id FROM categories WHERE id = $1', [targetCategoryId]);
+    if (catCheck.length === 0) {
+      const fallbackCat = await query('SELECT id FROM categories ORDER BY sort_order ASC LIMIT 1');
+      if (fallbackCat.length === 0) {
+        return res.status(400).json({ error: 'Please create a category before restoring this dish.' });
+      }
+      targetCategoryId = fallbackCat[0].id;
+    }
+
+    await query('UPDATE dishes SET deleted_at = NULL, category_id = $1, updated_at = $2 WHERE id = $3', [
+      targetCategoryId,
+      new Date().toISOString(),
+      id,
+    ]);
+    clearPublicCache('menu');
+    return res.json({ success: true, category_id: targetCategoryId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/dishes/:id/permanent', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rows = await query('SELECT id FROM dishes WHERE id = $1 AND deleted_at IS NOT NULL', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Dish not found in trash' });
+    }
+    const images = await query('SELECT public_id FROM dish_images WHERE dish_id = $1', [id]);
+    for (const img of images) {
+      if (img.public_id) {
+        await cloudinaryService.deleteAsset(img.public_id, 'image');
+      }
+    }
+    await withTransaction(async () => {
+      await query('DELETE FROM dish_images WHERE dish_id = $1', [id]);
+      await query('DELETE FROM dish_variants WHERE dish_id = $1', [id]);
+      await query('DELETE FROM dishes WHERE id = $1', [id]);
+    });
+    clearPublicCache('menu');
+    return res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/dishes/import', async (req, res) => {
+  try {
+    const { rows = [], skipDuplicates = true } = req.body || {};
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return res.status(400).json({ error: 'No CSV rows provided for import.' });
+    }
+    if (rows.length > 500) {
+      return res.status(400).json({ error: 'Maximum 500 dishes can be imported per batch.' });
+    }
+
+    const { markup, rounding } = await getPricingSettings();
+    const existingCats = await query('SELECT * FROM categories ORDER BY sort_order ASC');
+    const existingDishes = await query('SELECT name, category_id FROM dishes WHERE deleted_at IS NULL');
+
+    const catByName = new Map(existingCats.map((c) => [String(c.name || '').trim().toLowerCase(), c.id]));
+    const catById = new Set(existingCats.map((c) => c.id));
+    const existingKeySet = new Set(
+      existingDishes.map((d) => `${String(d.name || '').trim().toLowerCase()}::${d.category_id}`)
+    );
+
+    const now = new Date().toISOString();
+    let createdCount = 0;
+    let skippedCount = 0;
+    const errors = [];
+
+    await withTransaction(async () => {
+      for (let i = 0; i < rows.length; i++) {
+        const raw = rows[i] || {};
+        const name = String(raw.name || '').trim();
+        const catRaw = String(raw.category || raw.category_id || '').trim();
+        const basePrice = Number(raw.base_price);
+
+        if (!name || !catRaw || !Number.isFinite(basePrice) || basePrice <= 0) {
+          errors.push(`Row ${i + 1}: Name, category, and valid price (>0) are required.`);
+          continue;
+        }
+
+        let categoryId = catById.has(catRaw) ? catRaw : catByName.get(catRaw.toLowerCase());
+        if (!categoryId) {
+          categoryId = `cat_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+          await query(
+            'INSERT INTO categories (id, name, description, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+            [categoryId, catRaw, '', 1, existingCats.length + catByName.size + 1, now, now]
+          );
+          catByName.set(catRaw.toLowerCase(), categoryId);
+          catById.add(categoryId);
+        }
+
+        const dedupeKey = `${name.toLowerCase()}::${categoryId}`;
+        if (existingKeySet.has(dedupeKey)) {
+          if (skipDuplicates) {
+            skippedCount++;
+            continue;
+          }
+        }
+        existingKeySet.add(dedupeKey);
+
+        const scope = ['both', 'special_only'].includes(String(raw.scope || '').trim())
+          ? String(raw.scope).trim()
+          : 'both';
+        const hasOverride =
+          raw.special_price_override !== null &&
+          raw.special_price_override !== undefined &&
+          raw.special_price_override !== '' &&
+          Number.isFinite(Number(raw.special_price_override));
+        const specialPrice =
+          scope === 'special_only'
+            ? basePrice
+            : hasOverride
+            ? Number(raw.special_price_override)
+            : calculateSpecialPrice(basePrice, markup, rounding);
+
+        const orderUrl = raw.order_url && isSafeActionUrl(String(raw.order_url).trim())
+          ? String(raw.order_url).trim()
+          : null;
+        const videoUrl = raw.video_url && isSafeMediaUrl(String(raw.video_url).trim())
+          ? String(raw.video_url).trim()
+          : null;
+
+        const tags = Array.isArray(raw.tags)
+          ? raw.tags
+          : String(raw.tags || 'veg')
+              .split(/[;|,]/)
+              .map((t) => t.trim().toLowerCase())
+              .filter(Boolean);
+        const badges = Array.isArray(raw.badges)
+          ? raw.badges
+          : String(raw.badges || '')
+              .split(/[;|]/)
+              .map((b) => b.trim())
+              .filter(Boolean);
+
+        const dishId = `dish_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+        await query(
+          `INSERT INTO dishes (
+            id, name, description, category_id, serving_note, price_type, base_price, special_price,
+            special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
+            order_url, video_url, sort_order, created_at, updated_at
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+          [
+            dishId,
+            name,
+            String(raw.description || '').trim(),
+            categoryId,
+            String(raw.serving_note || '').trim(),
+            'single',
+            basePrice,
+            specialPrice,
+            hasOverride ? Number(raw.special_price_override) : null,
+            JSON.stringify(tags.length ? tags : ['veg']),
+            ['none', 'mild', 'medium', 'spicy', 'extra_spicy'].includes(String(raw.spice_level || '').trim())
+              ? String(raw.spice_level).trim()
+              : 'none',
+            JSON.stringify(badges),
+            raw.is_available === 0 || raw.is_available === '0' || raw.is_available === false ? 0 : 1,
+            raw.is_visible === 0 || raw.is_visible === '0' || raw.is_visible === false ? 0 : 1,
+            scope,
+            orderUrl,
+            videoUrl,
+            existingDishes.length + createdCount + 1,
+            now,
+            now,
+          ]
+        );
+        createdCount++;
+      }
+    });
+
+    clearPublicCache('menu');
+    return res.json({
+      success: true,
+      created: createdCount,
+      skipped: skippedCount,
+      errors,
+    });
+  } catch (err) {
+    console.error('[Admin] CSV dish import error:', err);
+    return res.status(500).json({ error: 'Failed to import CSV dishes' });
   }
 });
 
@@ -250,8 +494,19 @@ router.post('/dishes', async (req, res) => {
       is_available = 1,
       is_visible = 1,
       scope = 'both',
+      order_url = '',
+      video_url = '',
       sort_order = 0,
     } = req.body || {};
+
+    const cleanOrderUrl = String(order_url || '').trim();
+    const cleanVideoUrl = String(video_url || '').trim();
+    if (cleanOrderUrl && !isSafeActionUrl(cleanOrderUrl)) {
+      return res.status(400).json({ error: 'Invalid dish order link URL protocol.' });
+    }
+    if (cleanVideoUrl && !isSafeMediaUrl(cleanVideoUrl)) {
+      return res.status(400).json({ error: 'Invalid dish video URL protocol.' });
+    }
 
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Dish name is required' });
     if (!category_id) return res.status(400).json({ error: 'Category is required' });
@@ -315,8 +570,9 @@ router.post('/dishes', async (req, res) => {
       await query(
         `INSERT INTO dishes (
           id, name, description, category_id, serving_note, price_type, base_price, special_price,
-          special_price_override, tags, spice_level, badges, is_available, is_visible, scope, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+          special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
+          order_url, video_url, sort_order, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
         [
           id,
           String(name).trim(),
@@ -333,6 +589,8 @@ router.post('/dishes', async (req, res) => {
           is_available ? 1 : 0,
           is_visible ? 1 : 0,
           scope,
+          cleanOrderUrl || null,
+          cleanVideoUrl || null,
           Number(sort_order) || 0,
           now,
           now,
@@ -523,6 +781,16 @@ router.put('/dishes/:id', async (req, res) => {
     const is_visible =
       body.is_visible !== undefined ? (body.is_visible ? 1 : 0) : existing.is_visible;
     const scope = body.scope !== undefined ? body.scope : existing.scope;
+    const cleanOrderUrl =
+      body.order_url !== undefined ? String(body.order_url || '').trim() : String(existing.order_url || '').trim();
+    const cleanVideoUrl =
+      body.video_url !== undefined ? String(body.video_url || '').trim() : String(existing.video_url || '').trim();
+    if (cleanOrderUrl && !isSafeActionUrl(cleanOrderUrl)) {
+      return res.status(400).json({ error: 'Invalid dish order link URL protocol.' });
+    }
+    if (cleanVideoUrl && !isSafeMediaUrl(cleanVideoUrl)) {
+      return res.status(400).json({ error: 'Invalid dish video URL protocol.' });
+    }
     const sort_order = body.sort_order !== undefined ? body.sort_order : existing.sort_order;
 
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Dish name cannot be empty' });
@@ -580,8 +848,8 @@ router.put('/dishes/:id', async (req, res) => {
           name = $1, description = $2, category_id = $3, serving_note = $4, price_type = $5,
           base_price = $6, special_price = $7, special_price_override = $8, tags = $9,
           spice_level = $10, badges = $11, is_available = $12, is_visible = $13, scope = $14,
-          sort_order = $15, updated_at = $16
-        WHERE id = $17`,
+          order_url = $15, video_url = $16, sort_order = $17, updated_at = $18
+        WHERE id = $19`,
         [
           String(name).trim(),
           description || '',
@@ -597,6 +865,8 @@ router.put('/dishes/:id', async (req, res) => {
           is_available,
           is_visible,
           scope,
+          cleanOrderUrl || null,
+          cleanVideoUrl || null,
           Number(sort_order) || 0,
           now,
           id,
@@ -696,13 +966,6 @@ router.delete('/dishes/:id', async (req, res, next) => {
     }
 
     const now = new Date().toISOString();
-    const images = await query('SELECT public_id FROM dish_images WHERE dish_id = $1', [id]);
-    for (const img of images) {
-      if (img.public_id) {
-        await cloudinaryService.deleteAsset(img.public_id, 'image');
-      }
-    }
-
     await query('UPDATE dishes SET deleted_at = $1 WHERE id = $2', [now, id]);
     clearPublicCache('menu');
     return res.json({ success: true });
@@ -725,8 +988,9 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
       await query(
         `INSERT INTO dishes (
           id, name, description, category_id, serving_note, price_type, base_price, special_price,
-          special_price_override, tags, spice_level, badges, is_available, is_visible, scope, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+          special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
+          order_url, video_url, sort_order, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
         [
           newId,
           `${original.name} (Copy)`,
@@ -743,6 +1007,8 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
           original.is_available,
           original.is_visible,
           original.scope,
+          original.order_url || null,
+          original.video_url || null,
           (original.sort_order || 0) + 1,
           now,
           now,

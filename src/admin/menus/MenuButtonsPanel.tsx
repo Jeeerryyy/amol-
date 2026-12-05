@@ -161,7 +161,7 @@ export const MenuButtonsPanel: React.FC<MenuButtonsPanelProps> = ({
                       }}
                     >
                       {btn.type === 'whatsapp' && (
-                        <span>Phone: {btn.phone || '+91 72496 64983'} (Auto dish prefill)</span>
+                        <span>Phone: {btn.phone || 'Not set'} (Auto dish prefill)</span>
                       )}
                       {btn.type === 'call_waiter' && <span>Notifies table service bell on screen</span>}
                       {(btn.type === 'zomato' || btn.type === 'swiggy' || btn.type === 'custom') && (

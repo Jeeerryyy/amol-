@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { LEGAL_CONFIG } from '../legal.config.js';
 
 const menuDataPath = path.resolve('public/menu/restaurant_menu_data.json');
 const menuTemplatePath = path.resolve('public/menu/index.template.html');
@@ -70,11 +71,20 @@ function escapeJsSingle(str) {
     .replace(/'/g, "\\'");
 }
 
-function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg') {
+function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg', optimizeWidth = 480) {
   if (!raw || typeof raw !== 'string') return fallback;
   const trimmed = raw.trim();
   if (!trimmed || /^(javascript|data|vbscript):/i.test(trimmed) || trimmed.startsWith('//')) {
     return fallback;
+  }
+  const marker = '/image/upload/';
+  if (/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(trimmed)) {
+    const idx = trimmed.indexOf(marker);
+    const after = trimmed.slice(idx + marker.length);
+    const firstSeg = after.split('/')[0] || '';
+    if (!(/^(?:[a-z]{1,3}_[^,/]+,?)+$/i.test(firstSeg) && !/^v\d+$/i.test(firstSeg))) {
+      return `${trimmed.slice(0, idx + marker.length)}f_auto,q_auto:good,c_limit,w_${optimizeWidth}/${after}`;
+    }
   }
   return trimmed;
 }
@@ -126,7 +136,7 @@ function renderDishCardHtml(d, isAboveFold = false) {
   return `
     <article class="${cardClasses}" onclick="openDish('${safeDishIdAttrHelper(safeIdAttr)}')" itemscope itemtype="https://schema.org/MenuItem">
       <div class="dish-card-image-box">
-        <img src="${escapeHtml(imgUrl)}" alt="${safeName} at Amol Veg Resto Solapur" class="dish-card-img" ${loadingAttr} decoding="async" itemprop="image" onerror="this.src='/images/dish-placeholder.svg'">
+        <img src="${escapeHtml(imgUrl)}" alt="${safeName} at Amol Veg Resto Solapur" class="dish-card-img" ${loadingAttr} decoding="async" itemprop="image" onload="this.parentNode && this.parentNode.classList.add('loaded')" onerror="this.src='/images/dish-placeholder.svg'; this.parentNode && this.parentNode.classList.add('loaded')">
         ${isSoldOut ? '<span class="dish-soldout-badge">Sold Out</span>' : ''}
         <button type="button" class="dish-card-fullscreen-btn" onclick="event.stopPropagation(); openDishImageFullscreen('${safeIdAttr}')" aria-label="View ${safeName} image in full screen" title="View full screen">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
@@ -180,7 +190,7 @@ categories.forEach((cat) => {
   categoryCardsHtml += `
     <article class="menu-dish-card menu-category-card" role="button" tabindex="0" onclick="selectCategory('${safeCatAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('${safeCatAttr}');}" aria-label="Open ${safeCat} category (${catDishes.length} items)">
       <div class="dish-card-image-box">
-        <img src="${escapeHtml(coverUrl)}" alt="${safeCat} at Amol Veg Resto" class="dish-card-img" ${loadingAttr} decoding="async" onerror="this.src='/images/dish-placeholder.svg'">
+        <img src="${escapeHtml(coverUrl)}" alt="${safeCat} at Amol Veg Resto" class="dish-card-img" ${loadingAttr} decoding="async" onload="this.parentNode && this.parentNode.classList.add('loaded')" onerror="this.src='/images/dish-placeholder.svg'; this.parentNode && this.parentNode.classList.add('loaded')">
       </div>
       <div class="dish-card-body">
         <h3 class="dish-card-title category-card-title">
@@ -369,6 +379,11 @@ html = html.replace(
 html = html.replace(
   '<div class="dishes-container" id="dishesGrid"></div>',
   `<div class="dishes-container" id="dishesGrid">${dishesGridHtml}</div>`
+);
+
+html = html.replace(
+  /<p class="menu-disclaimer" id="menuDisclaimer">[\s\S]*?<\/p>/,
+  `<p class="menu-disclaimer" id="menuDisclaimer">${escapeHtml(LEGAL_CONFIG.MENU_DISCLAIMER)}</p>`
 );
 
 html = html.replace('let allDishes = [];', () => 'let allDishes = ' + JSON.stringify(dishes) + ';');

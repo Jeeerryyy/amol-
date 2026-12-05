@@ -38,20 +38,44 @@
       ]
     },
     {
-      "source": "/(assets|images|favicon.*|logo.*)/(.*)",
+      "source": "/(assets|images|hero-frames|icons)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/(favicon.*|logo.*|android-chrome-.*|apple-touch-icon.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/menu/restaurant_menu_data.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
     }
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "public/menu/restaurant_menu_data.json"
+      "includeFiles": "{public/menu/restaurant_menu_data.json,server/assets/qr-templates/**}"
     }
   },
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "0 6 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

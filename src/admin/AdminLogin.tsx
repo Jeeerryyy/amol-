@@ -57,8 +57,11 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
       >
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <img
-            src="/logo.png"
+            src="/logo-96.webp"
             alt="Amol Veg Resto"
+            width={56}
+            height={56}
+            decoding="async"
             style={{ width: '56px', height: '56px', borderRadius: '10px', marginBottom: '14px', objectFit: 'contain' }}
           />
           <h1 className="admin-heading" style={{ fontSize: '22px', fontWeight: 500, margin: '0 0 6px 0', letterSpacing: '-0.02em', color: 'var(--admin-text-heading)' }}>
@@ -91,9 +94,10 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
 
         <form onSubmit={handleSubmit}>
           <div className="admin-form-group">
-            <label className="admin-label">Owner Email</label>
+            <label htmlFor="admin-login-email" className="admin-label">Owner Email</label>
             <div style={{ position: 'relative' }}>
               <input
+                id="admin-login-email"
                 type="email"
                 required
                 value={email}
@@ -117,9 +121,10 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
           </div>
 
           <div className="admin-form-group">
-            <label className="admin-label">Password</label>
+            <label htmlFor="admin-login-password" className="admin-label">Password</label>
             <div style={{ position: 'relative' }}>
               <input
+                id="admin-login-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}

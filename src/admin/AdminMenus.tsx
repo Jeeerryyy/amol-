@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { adminFetch, uploadToCloudinary } from './adminApi';
+import React, { useState, useEffect, useMemo, useDeferredValue } from 'react';
+import { adminApi, adminFetch, uploadToCloudinary } from './adminApi';
+import { AdminMenusSkeleton } from './AdminSkeleton';
+import { optimizeImageUrl } from '../utils/network';
 import {
   UtensilsCrossed,
   Plus,
@@ -15,26 +17,50 @@ import {
   ArrowDown,
   Layers,
   Sliders,
+  AlertCircle,
+  RotateCcw,
+  Upload,
 } from 'lucide-react';
 import { MenuVideoPanel } from './menus/MenuVideoPanel';
 import { MenuButtonsPanel } from './menus/MenuButtonsPanel';
 import { MenuDishModal } from './menus/MenuDishModal';
 import { MenuCategoryModals } from './menus/MenuCategoryModals';
 import { MenuButtonModal } from './menus/MenuButtonModal';
+import { MenuCsvImportModal } from './menus/MenuCsvImportModal';
 
 export const AdminMenus: React.FC = () => {
-  const [activeMenuTab, setActiveMenuTab] = useState<'dishes' | 'categories' | 'video' | 'buttons'>('dishes');
+  const cachedCategories = adminApi.getCached<any[]>('/categories');
+  const cachedDishes = adminApi.getCached<any[]>('/dishes');
+  const cachedTrash = adminApi.getCached<any[]>('/dishes/trash');
+  const cachedSettings = adminApi.getCached<{ special_markup_percent: number; rounding_step: number }>('/settings');
+  const cachedMenus = adminApi.getCached<any[]>('/menus');
+  const cachedButtons = adminApi.getCached<any[]>('/menu-buttons');
+  const hasWarmCache = Boolean(Array.isArray(cachedDishes) && Array.isArray(cachedCategories));
+
+  const [activeMenuTab, setActiveMenuTab] = useState<'dishes' | 'categories' | 'video' | 'buttons' | 'trash'>('dishes');
   const [menuScopeFilter, setMenuScopeFilter] = useState<'all' | 'main' | 'special'>('all');
 
   // Categories & Dishes state
-  const [categories, setCategories] = useState<any[]>([]);
-  const [dishes, setDishes] = useState<any[]>([]);
-  const [pricingSettings, setPricingSettings] = useState<{ markup: number; rounding: number }>({ markup: 10, rounding: 1 });
-  const [loading, setLoading] = useState<boolean>(true);
-  const [toastMsg, setToastMsg] = useState<string>('');
+  const [categories, setCategories] = useState<any[]>(Array.isArray(cachedCategories) ? cachedCategories : []);
+  const [dishes, setDishes] = useState<any[]>(Array.isArray(cachedDishes) ? cachedDishes : []);
+  const [trashedDishes, setTrashedDishes] = useState<any[]>(Array.isArray(cachedTrash) ? cachedTrash : []);
+  const [isCsvModalOpen, setIsCsvModalOpen] = useState<boolean>(false);
+  const [uploadingDishVideo, setUploadingDishVideo] = useState<boolean>(false);
+  const [pricingSettings, setPricingSettings] = useState<{ markup: number; rounding: number }>({
+    markup: cachedSettings?.special_markup_percent ?? 10,
+    rounding: cachedSettings?.rounding_step ?? 1,
+  });
+  const [loading, setLoading] = useState<boolean>(!hasWarmCache);
+  const [refreshing, setRefreshing] = useState<boolean>(hasWarmCache);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [isSavingDish, setIsSavingDish] = useState<boolean>(false);
+  const [isSavingCategory, setIsSavingCategory] = useState<boolean>(false);
+  const [isSavingButton, setIsSavingButton] = useState<boolean>(false);
+  const [isSavingVideo, setIsSavingVideo] = useState<boolean>(false);
+  const [busyActionId, setBusyActionId] = useState<string | null>(null);
 
   // Menu Buttons state
-  const [buttons, setButtons] = useState<any[]>([]);
+  const [buttons, setButtons] = useState<any[]>(Array.isArray(cachedButtons) ? cachedButtons : []);
   const [isButtonModalOpen, setIsButtonModalOpen] = useState<boolean>(false);
   const [editingButton, setEditingButton] = useState<any | null>(null);
   const [buttonForm, setButtonForm] = useState<{
@@ -49,20 +75,22 @@ export const AdminMenus: React.FC = () => {
     sort_order: number;
   }>({
     type: 'whatsapp',
-    label: 'Order via WhatsApp',
+    label: '',
     url: '',
-    phone: '+91 72496 64983',
+    phone: '',
     bg_color: '#1E7B46',
     hover_color: '#EA580C',
     is_enabled: 1,
     sort_order: 1,
   });
 
-  // Filters & Search
+  // Filters & Search + Responsive Pagination
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [availFilter, setAvailFilter] = useState<string>('');
   const [visFilter, setVisFilter] = useState<string>('');
+  const [visibleLimit, setVisibleLimit] = useState<number>(50);
 
   // Selected dishes for bulk actions
   const [selectedDishIds, setSelectedDishIds] = useState<string[]>([]);
@@ -103,29 +131,35 @@ export const AdminMenus: React.FC = () => {
   const [reassignTargetCat, setReassignTargetCat] = useState<string>('');
 
   // Video Management State
-  const [menuData, setMenuData] = useState<any[]>([]);
+  const [menuData, setMenuData] = useState<any[]>(Array.isArray(cachedMenus) ? cachedMenus : []);
   const [selectedMenuForVideo, setSelectedMenuForVideo] = useState<'main' | 'special'>('main');
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 3500);
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3800);
   };
 
   const loadAll = async () => {
-    setLoading(true);
+    if (dishes.length === 0 && categories.length === 0) {
+      setLoading(true);
+    } else {
+      setRefreshing(true);
+    }
     try {
-      const [cats, dishList, pSettings, menus, btnList] = await Promise.all([
+      const [cats, dishList, trashList, pSettings, menus, btnList] = await Promise.all([
         adminFetch('/api/admin/categories'),
         adminFetch('/api/admin/dishes'),
+        adminFetch('/api/admin/dishes/trash').catch(() => []),
         adminFetch('/api/admin/settings'),
         adminFetch('/api/admin/menus'),
         adminFetch('/api/admin/menu-buttons'),
       ]);
       setCategories(cats);
       setDishes(dishList);
+      setTrashedDishes(Array.isArray(trashList) ? trashList : []);
       setPricingSettings({
-        markup: pSettings.special_markup_percent,
-        rounding: pSettings.rounding_step,
+        markup: pSettings?.special_markup_percent ?? 10,
+        rounding: pSettings?.rounding_step ?? 1,
       });
       setMenuData(menus);
       setButtons(btnList || []);
@@ -133,7 +167,23 @@ export const AdminMenus: React.FC = () => {
       console.error(err);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  };
+
+  const refreshDishesOnly = async () => {
+    const dishList = await adminFetch('/api/admin/dishes');
+    if (Array.isArray(dishList)) setDishes(dishList);
+  };
+
+  const refreshTrashOnly = async () => {
+    const trashList = await adminFetch('/api/admin/dishes/trash').catch(() => null);
+    if (Array.isArray(trashList)) setTrashedDishes(trashList);
+  };
+
+  const refreshCategoriesOnly = async () => {
+    const cats = await adminFetch('/api/admin/categories');
+    if (Array.isArray(cats)) setCategories(cats);
   };
 
   const loadButtons = async () => {
@@ -148,35 +198,32 @@ export const AdminMenus: React.FC = () => {
   };
 
   const handleButtonTypeChange = (newType: string) => {
-    const presets: Record<string, { label: string; bg_color: string; hover_color: string; url?: string; phone?: string }> = {
-      whatsapp: { label: 'Order via WhatsApp', bg_color: '#1E7B46', hover_color: '#EA580C', phone: '+91 72496 64983' },
-      call_waiter: { label: 'Call Waiter', bg_color: '#FAF4EC', hover_color: '#EADECF' },
-      zomato: { label: 'Order on Zomato', bg_color: '#E23744', hover_color: '#B81D29', url: 'https://www.zomato.com/solapur' },
-      swiggy: { label: 'Order on Swiggy', bg_color: '#FC8019', hover_color: '#D8660C', url: 'https://www.swiggy.com/restaurants' },
-      custom: { label: 'Explore More', bg_color: '#1F2937', hover_color: '#EA580C', url: 'https://amolresto.com' },
+    const colorPresets: Record<string, { bg_color: string; hover_color: string }> = {
+      whatsapp: { bg_color: '#1E7B46', hover_color: '#EA580C' },
+      call_waiter: { bg_color: '#FAF4EC', hover_color: '#EADECF' },
+      zomato: { bg_color: '#E23744', hover_color: '#B81D29' },
+      swiggy: { bg_color: '#FC8019', hover_color: '#D8660C' },
+      custom: { bg_color: '#1F2937', hover_color: '#EA580C' },
     };
 
-    const preset = presets[newType] || presets.custom;
+    const colors = colorPresets[newType] || colorPresets.custom;
     setButtonForm((prev) => ({
       ...prev,
       type: newType,
-      label: preset.label,
-      bg_color: preset.bg_color,
-      hover_color: preset.hover_color,
-      url: preset.url || '',
-      phone: preset.phone || '',
+      bg_color: colors.bg_color,
+      hover_color: colors.hover_color,
     }));
   };
 
   const handleOpenCreateButton = () => {
     setEditingButton(null);
     setButtonForm({
-      type: 'zomato',
-      label: 'Order on Zomato',
-      url: 'https://www.zomato.com/solapur',
+      type: 'custom',
+      label: '',
+      url: '',
       phone: '',
-      bg_color: '#E23744',
-      hover_color: '#B81D29',
+      bg_color: '#1F2937',
+      hover_color: '#EA580C',
       is_enabled: 1,
       sort_order: buttons.length + 1,
     });
@@ -200,10 +247,12 @@ export const AdminMenus: React.FC = () => {
   };
 
   const handleSaveButton = async () => {
+    if (isSavingButton) return;
     if (!buttonForm.label.trim()) {
-      showToast('Button label is required');
+      showToast('Button label is required', 'error');
       return;
     }
+    setIsSavingButton(true);
     try {
       if (editingButton) {
         const updated = await adminFetch(`/api/admin/menu-buttons/${editingButton.id}`, {
@@ -223,7 +272,9 @@ export const AdminMenus: React.FC = () => {
       setIsButtonModalOpen(false);
       loadButtons();
     } catch (err: any) {
-      showToast(err.message || 'Failed to save action button');
+      showToast(err.message || 'Failed to save action button', 'error');
+    } finally {
+      setIsSavingButton(false);
     }
   };
 
@@ -239,7 +290,7 @@ export const AdminMenus: React.FC = () => {
       loadButtons();
     } catch (err: any) {
       setButtons(previous);
-      showToast(err.message || 'Failed to delete action button');
+      showToast(err.message || 'Failed to delete action button', 'error');
     }
   };
 
@@ -257,7 +308,7 @@ export const AdminMenus: React.FC = () => {
     } catch (err: any) {
       // Revert on error
       setButtons(prev => prev.map(b => (b.id === btn.id ? { ...b, is_enabled: btn.is_enabled } : b)));
-      showToast(err.message || 'Failed to toggle button status');
+      showToast(err.message || 'Failed to toggle button status', 'error');
     }
   };
 
@@ -288,7 +339,7 @@ export const AdminMenus: React.FC = () => {
       showToast('Buttons reordered');
     } catch (err: any) {
       setButtons(previous);
-      showToast(err.message || 'Failed to reorder buttons');
+      showToast(err.message || 'Failed to reorder buttons', 'error');
     }
   };
 
@@ -296,21 +347,32 @@ export const AdminMenus: React.FC = () => {
     loadAll();
   }, []);
 
-  // Filtered dishes
-  const filteredDishes = dishes.filter((d) => {
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      const matchName = d.name?.toLowerCase().includes(q);
-      const matchDesc = d.description?.toLowerCase().includes(q);
-      if (!matchName && !matchDesc) return false;
-    }
-    if (categoryFilter && d.category_id !== categoryFilter) return false;
-    if (menuScopeFilter === 'main' && d.scope === 'special_only') return false;
-    if (menuScopeFilter === 'special' && d.scope !== 'both' && d.scope !== 'special_only') return false;
-    if (availFilter !== '' && String(d.is_available) !== availFilter) return false;
-    if (visFilter !== '' && String(d.is_visible) !== visFilter) return false;
-    return true;
-  });
+  useEffect(() => {
+    setVisibleLimit(50);
+  }, [deferredSearchQuery, categoryFilter, menuScopeFilter, availFilter, visFilter]);
+
+  // Filtered dishes (memoized + deferred search for smooth 60fps typing across 280+ rows)
+  const filteredDishes = useMemo(() => {
+    const q = deferredSearchQuery.trim().toLowerCase();
+    return dishes.filter((d) => {
+      if (q) {
+        const matchName = d.name?.toLowerCase().includes(q);
+        const matchDesc = d.description?.toLowerCase().includes(q);
+        if (!matchName && !matchDesc) return false;
+      }
+      if (categoryFilter && d.category_id !== categoryFilter) return false;
+      if (menuScopeFilter === 'main' && d.scope === 'special_only') return false;
+      if (menuScopeFilter === 'special' && d.scope !== 'both' && d.scope !== 'special_only') return false;
+      if (availFilter !== '' && String(d.is_available) !== availFilter) return false;
+      if (visFilter !== '' && String(d.is_visible) !== visFilter) return false;
+      return true;
+    });
+  }, [dishes, deferredSearchQuery, categoryFilter, menuScopeFilter, availFilter, visFilter]);
+
+  const visibleDishes = useMemo(
+    () => filteredDishes.slice(0, visibleLimit),
+    [filteredDishes, visibleLimit]
+  );
 
   // Open Dish Drawer for Create
   const handleOpenCreateDish = () => {
@@ -331,6 +393,8 @@ export const AdminMenus: React.FC = () => {
       is_available: 1,
       is_visible: 1,
       scope: 'both',
+      order_url: '',
+      video_url: '',
     });
     setIsDishDrawerOpen(true);
   };
@@ -348,24 +412,29 @@ export const AdminMenus: React.FC = () => {
 
   // Save Dish
   const handleSaveDish = async () => {
-    if (!dishForm.name.trim()) return alert('Dish name is required');
-    if (!dishForm.category_id) return alert('Category is required');
+    if (isSavingDish) return;
+    if (!dishForm.name.trim()) return showToast('Dish name is required', 'error');
+    if (!dishForm.category_id) return showToast('Category is required', 'error');
 
     if (dishForm.price_type === 'single') {
       if (isNaN(Number(dishForm.base_price)) || Number(dishForm.base_price) <= 0) {
-        return alert('Dish price must be a positive number greater than 0');
+        return showToast('Dish price must be a positive number greater than 0', 'error');
       }
     } else if (dishForm.price_type === 'variants') {
       if (!dishForm.variants || dishForm.variants.length === 0) {
-        return alert('At least one variant is required');
+        return showToast('At least one variant is required', 'error');
       }
       for (const v of dishForm.variants) {
+        if (!v.label || !String(v.label).trim()) {
+          return showToast('Please enter a label for every variant', 'error');
+        }
         if (isNaN(Number(v.base_price)) || Number(v.base_price) <= 0) {
-          return alert(`Price for variant "${v.label}" must be greater than 0`);
+          return showToast(`Price for variant "${v.label}" must be greater than 0`, 'error');
         }
       }
     }
 
+    setIsSavingDish(true);
     try {
       if (editingDish) {
         await adminFetch(`/api/admin/dishes/${editingDish.id}`, {
@@ -381,62 +450,91 @@ export const AdminMenus: React.FC = () => {
         showToast(`Created dish "${dishForm.name}"`);
       }
       setIsDishDrawerOpen(false);
-      loadAll();
+      await refreshDishesOnly();
     } catch (err: any) {
-      alert(err.message || 'Failed to save dish');
+      showToast(err.message || 'Failed to save dish', 'error');
+    } finally {
+      setIsSavingDish(false);
     }
   };
 
   // Duplicate Dish
   const handleDuplicateDish = async (dishId: string) => {
+    if (busyActionId) return;
+    setBusyActionId(dishId);
     try {
       await adminFetch(`/api/admin/dishes/${dishId}/duplicate`, { method: 'POST' });
       showToast('Dish duplicated successfully');
-      loadAll();
+      await refreshDishesOnly();
     } catch (err: any) {
-      alert(err.message || 'Duplicate failed');
+      showToast(err.message || 'Duplicate failed', 'error');
+    } finally {
+      setBusyActionId(null);
     }
   };
 
-  // Delete Dish
+  // Delete Dish (optimistic UI update, avoids re-fetching all 6 endpoints)
   const handleDeleteDish = async (dishId: string, name: string) => {
     if (!window.confirm(`Are you sure you want to delete "${name}"?`)) return;
+    if (busyActionId) return;
+    setBusyActionId(dishId);
+    const prevDishes = dishes;
+    const removed = dishes.find((d) => d.id === dishId);
+    setDishes((curr) => curr.filter((d) => d.id !== dishId));
+    setSelectedDishIds((curr) => curr.filter((id) => id !== dishId));
     try {
       await adminFetch(`/api/admin/dishes/${dishId}`, { method: 'DELETE' });
       showToast(`Deleted "${name}"`);
-      loadAll();
+      if (removed) {
+        setTrashedDishes((curr) => [{ ...removed, deleted_at: new Date().toISOString() }, ...curr]);
+      } else {
+        refreshTrashOnly();
+      }
     } catch (err: any) {
-      alert(err.message || 'Delete failed');
+      setDishes(prevDishes);
+      showToast(err.message || 'Delete failed', 'error');
+    } finally {
+      setBusyActionId(null);
     }
   };
 
-  // Toggle Availability
+  // Toggle Availability (optimistic UI update)
   const handleToggleAvailable = async (dish: any) => {
+    if (busyActionId) return;
+    setBusyActionId(dish.id);
     const updated = dish.is_available === 1 ? 0 : 1;
+    setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, is_available: updated } : d)));
     try {
       await adminFetch(`/api/admin/dishes/${dish.id}`, {
         method: 'PUT',
         body: JSON.stringify({ ...dish, is_available: updated }),
       });
       showToast(`Marked "${dish.name}" ${updated ? 'Available' : 'Sold Out'}`);
-      loadAll();
     } catch (err: any) {
-      alert(err.message);
+      setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, is_available: dish.is_available } : d)));
+      showToast(err.message || 'Failed to update availability', 'error');
+    } finally {
+      setBusyActionId(null);
     }
   };
 
-  // Toggle Visibility
+  // Toggle Visibility (optimistic UI update)
   const handleToggleVisible = async (dish: any) => {
+    if (busyActionId) return;
+    setBusyActionId(dish.id);
     const updated = dish.is_visible === 1 ? 0 : 1;
+    setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, is_visible: updated } : d)));
     try {
       await adminFetch(`/api/admin/dishes/${dish.id}`, {
         method: 'PUT',
         body: JSON.stringify({ ...dish, is_visible: updated }),
       });
       showToast(`Marked "${dish.name}" ${updated ? 'Visible' : 'Hidden'}`);
-      loadAll();
     } catch (err: any) {
-      alert(err.message);
+      setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, is_visible: dish.is_visible } : d)));
+      showToast(err.message || 'Failed to update visibility', 'error');
+    } finally {
+      setBusyActionId(null);
     }
   };
 
@@ -446,7 +544,7 @@ export const AdminMenus: React.FC = () => {
     if (!files || files.length === 0) return;
 
     if (dishForm.images.length >= 5) {
-      return alert('Maximum 5 images allowed per dish.');
+      return showToast('Maximum 5 images allowed per dish.', 'error');
     }
 
     setUploadingImage(true);
@@ -456,7 +554,7 @@ export const AdminMenus: React.FC = () => {
       const file = files[0];
       const uploaded = await uploadToCloudinary({
         file,
-        folder: 'restaurant/dishes',
+        folder: 'amol-veg-resto/dishes',
         resourceType: 'image',
         onProgress: (pct: number) => setUploadProgress(pct),
       });
@@ -465,17 +563,85 @@ export const AdminMenus: React.FC = () => {
       setDishForm({ ...dishForm, images: newImages });
       showToast('Image uploaded successfully.');
     } catch (err: any) {
-      alert(err.message || 'Image upload failed');
+      showToast(err.message || 'Image upload failed', 'error');
     } finally {
       setUploadingImage(false);
       setUploadProgress(0);
     }
   };
 
+  // Add persistent Image URL directly into the current dish form
+  const handleAddImageUrl = (rawUrl: string) => {
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return;
+    if (dishForm.images.length >= 5) {
+      showToast('Maximum 5 images allowed per dish.', 'error');
+      return;
+    }
+    if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith('/')) {
+      showToast('Image URL must start with https:// or /', 'error');
+      return;
+    }
+    setDishForm({ ...dishForm, images: [...dishForm.images, { url: trimmed, public_id: null }] });
+    showToast('Dish image URL added');
+  };
+
   // Remove Dish Image
   const handleRemoveImage = (idx: number) => {
     const updated = dishForm.images.filter((_: any, i: number) => i !== idx);
     setDishForm({ ...dishForm, images: updated });
+  };
+
+  // Dish Video Upload (Cloudinary)
+  const handleDishVideoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingDishVideo(true);
+    try {
+      const result = await uploadToCloudinary({
+        file,
+        folder: 'amol-veg-resto/dishes',
+        resourceType: 'video',
+      });
+      setDishForm((prev: any) => ({ ...prev, video_url: result.url }));
+      showToast('Dish video uploaded');
+    } catch (err: any) {
+      showToast(err.message || 'Dish video upload failed', 'error');
+    } finally {
+      setUploadingDishVideo(false);
+    }
+  };
+
+  // Restore Dish from Trash
+  const handleRestoreDish = async (dish: any) => {
+    if (busyActionId) return;
+    setBusyActionId(dish.id);
+    try {
+      await adminFetch(`/api/admin/dishes/${dish.id}/restore`, { method: 'POST' });
+      showToast(`Restored "${dish.name}"`);
+      setTrashedDishes((curr) => curr.filter((d) => d.id !== dish.id));
+      refreshDishesOnly();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to restore dish', 'error');
+    } finally {
+      setBusyActionId(null);
+    }
+  };
+
+  // Permanently Purge Trashed Dish
+  const handlePermanentDeleteDish = async (dish: any) => {
+    if (busyActionId) return;
+    if (!window.confirm(`Permanently delete "${dish.name}"? This cannot be undone.`)) return;
+    setBusyActionId(dish.id);
+    try {
+      await adminFetch(`/api/admin/dishes/${dish.id}/permanent`, { method: 'DELETE' });
+      showToast(`Permanently deleted "${dish.name}"`);
+      setTrashedDishes((curr) => curr.filter((d) => d.id !== dish.id));
+    } catch (err: any) {
+      showToast(err.message || 'Failed to permanently delete dish', 'error');
+    } finally {
+      setBusyActionId(null);
+    }
   };
 
   // Bulk Actions
@@ -492,11 +658,11 @@ export const AdminMenus: React.FC = () => {
       setSelectedDishIds([]);
       loadAll();
     } catch (err: any) {
-      alert(err.message || 'Bulk action failed');
+      showToast(err.message || 'Bulk action failed', 'error');
     }
   };
 
-  // Reorder dishes up/down
+  // Reorder dishes up/down sequentially (prevents silent failures when adjacent rows share sort_order)
   const handleMoveDishOrder = async (index: number, direction: 'up' | 'down') => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= filteredDishes.length) return;
@@ -504,25 +670,37 @@ export const AdminMenus: React.FC = () => {
     const current = filteredDishes[index];
     const target = filteredDishes[targetIndex];
 
-    const items = [
-      { id: current.id, sort_order: target.sort_order || targetIndex },
-      { id: target.id, sort_order: current.sort_order || index },
-    ];
+    const masterIdxA = dishes.findIndex((d) => d.id === current.id);
+    const masterIdxB = dishes.findIndex((d) => d.id === target.id);
+    if (masterIdxA === -1 || masterIdxB === -1) return;
+
+    const prevDishes = [...dishes];
+    const nextDishes = [...dishes];
+    const [moved] = nextDishes.splice(masterIdxA, 1);
+    const insertIdx = masterIdxA < masterIdxB ? masterIdxB : masterIdxB;
+    nextDishes.splice(insertIdx, 0, moved);
+
+    const normalized = nextDishes.map((d, i) => ({ ...d, sort_order: i + 1 }));
+    setDishes(normalized);
 
     try {
       await adminFetch('/api/admin/dishes/reorder/batch', {
         method: 'PUT',
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({
+          items: normalized.map((d) => ({ id: d.id, sort_order: d.sort_order })),
+        }),
       });
-      loadAll();
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      setDishes(prevDishes);
+      showToast(err.message || 'Failed to reorder dishes', 'error');
     }
   };
 
   // Categories CRUD
   const handleSaveCategory = async () => {
-    if (!catForm.name.trim()) return alert('Category name is required');
+    if (isSavingCategory) return;
+    if (!catForm.name.trim()) return showToast('Category name is required', 'error');
+    setIsSavingCategory(true);
     try {
       if (catForm.id) {
         await adminFetch(`/api/admin/categories/${catForm.id}`, {
@@ -538,9 +716,11 @@ export const AdminMenus: React.FC = () => {
         showToast(`Added category "${catForm.name}"`);
       }
       setIsCatModalOpen(false);
-      loadAll();
+      await refreshCategoriesOnly();
     } catch (err: any) {
-      alert(err.message || 'Failed to save category');
+      showToast(err.message || 'Failed to save category', 'error');
+    } finally {
+      setIsSavingCategory(false);
     }
   };
 
@@ -554,13 +734,18 @@ export const AdminMenus: React.FC = () => {
     } catch (err: any) {
       // If category has dishes, server returns 400 requiring choice
       const count = dishes.filter((d) => d.category_id === cat.id).length;
+      if (count === 0) {
+        showToast(err.message || 'Failed to delete category', 'error');
+        return;
+      }
       setDeleteCatChoice({ catId: cat.id, dishCount: count });
       setReassignTargetCat(categories.find((c) => c.id !== cat.id)?.id || '');
     }
   };
 
   const handleConfirmCategoryChoice = async (deleteDishesToo: boolean) => {
-    if (!deleteCatChoice) return;
+    if (!deleteCatChoice || isSavingCategory) return;
+    setIsSavingCategory(true);
     try {
       const url = deleteDishesToo
         ? `/api/admin/categories/${deleteCatChoice.catId}?deleteDishes=true`
@@ -571,31 +756,35 @@ export const AdminMenus: React.FC = () => {
       setDeleteCatChoice(null);
       loadAll();
     } catch (err: any) {
-      alert(err.message || 'Failed to delete category');
+      showToast(err.message || 'Failed to delete category', 'error');
+    } finally {
+      setIsSavingCategory(false);
     }
   };
 
-  // Reorder Categories
+  // Reorder Categories sequentially
   const handleMoveCategoryOrder = async (index: number, direction: 'up' | 'down') => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= categories.length) return;
 
-    const current = categories[index];
-    const target = categories[targetIndex];
+    const prevCats = [...categories];
+    const nextCats = [...categories];
+    const [moved] = nextCats.splice(index, 1);
+    nextCats.splice(targetIndex, 0, moved);
 
-    const items = [
-      { id: current.id, sort_order: target.sort_order || targetIndex },
-      { id: target.id, sort_order: current.sort_order || index },
-    ];
+    const normalized = nextCats.map((c, i) => ({ ...c, sort_order: i + 1 }));
+    setCategories(normalized);
 
     try {
       await adminFetch('/api/admin/categories/reorder/batch', {
         method: 'PUT',
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({
+          items: normalized.map((c) => ({ id: c.id, sort_order: c.sort_order })),
+        }),
       });
-      loadAll();
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      setCategories(prevCats);
+      showToast(err.message || 'Failed to reorder categories', 'error');
     }
   };
 
@@ -621,6 +810,8 @@ export const AdminMenus: React.FC = () => {
   }, [selectedMenuForVideo, menuData]);
 
   const handleSaveMenuVideo = async () => {
+    if (isSavingVideo) return;
+    setIsSavingVideo(true);
     try {
       await adminFetch(`/api/admin/menus/${selectedMenuForVideo}`, {
         method: 'PUT',
@@ -636,7 +827,9 @@ export const AdminMenus: React.FC = () => {
       showToast('Menu video & titles updated.');
       loadAll();
     } catch (err: any) {
-      alert(err.message || 'Failed to update menu video');
+      showToast(err.message || 'Failed to update menu video', 'error');
+    } finally {
+      setIsSavingVideo(false);
     }
   };
 
@@ -648,35 +841,71 @@ export const AdminMenus: React.FC = () => {
     try {
       const res = await uploadToCloudinary({
         file: files[0],
-        folder: 'restaurant/menu',
+        folder: 'amol-veg-resto/menu',
         resourceType: 'video',
       });
       setVideoUrl(res.url);
       setVideoPublicId(res.public_id);
       showToast('Video uploaded. Remember to click Save.');
     } catch (err: any) {
-      alert(err.message || 'Video upload failed');
+      showToast(err.message || 'Video upload failed', 'error');
     } finally {
       setUploadingVideo(false);
     }
   };
 
+  const calcAutoSpecial = (baseVal: number) =>
+    Math.round((baseVal * (1 + pricingSettings.markup / 100)) / pricingSettings.rounding) * pricingSettings.rounding;
+
+  const formatVariantRange = (variants: any[], useSpecial: boolean) => {
+    const vals = (variants || [])
+      .map((v) => {
+        if (!useSpecial) return Number(v.base_price) || 0;
+        if (dishForm.scope === 'special_only') return Number(v.base_price) || 0;
+        if (v.special_price_override !== null && v.special_price_override !== '' && v.special_price_override !== undefined) {
+          return Number(v.special_price_override);
+        }
+        return v.special_price ? Number(v.special_price) : calcAutoSpecial(Number(v.base_price) || 0);
+      })
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (vals.length === 0) return '—';
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    return min === max ? `₹ ${min}` : `₹ ${min}–${max}`;
+  };
+
   // Special Price Preview Helper
   const previewSpecialPrice =
-    dishForm.scope === 'special_only'
+    dishForm.price_type === 'variants'
+      ? Number(
+          formatVariantRange(dishForm.variants || [], true)
+            .replace(/[^0-9]/g, ' ')
+            .trim()
+            .split(/\s+/)[0] || 0
+        )
+      : dishForm.scope === 'special_only'
       ? Number(dishForm.base_price) || 0
       : dishForm.special_price_override !== null && dishForm.special_price_override !== ''
       ? Number(dishForm.special_price_override)
-      : Math.round(
-          (Number(dishForm.base_price) * (1 + pricingSettings.markup / 100)) / pricingSettings.rounding
-        ) * pricingSettings.rounding;
+      : calcAutoSpecial(Number(dishForm.base_price) || 0);
+
+  if (loading && dishes.length === 0 && categories.length === 0) {
+    return <AdminMenusSkeleton />;
+  }
 
   return (
     <div>
-      {/* Page Header */}
       <div className="admin-page-header">
         <div className="admin-page-header-text">
-          <h1 className="admin-page-title">Menus Management</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h1 className="admin-page-title">Menus Management</h1>
+            {refreshing && (
+              <span className="admin-sync-badge">
+                <span className="admin-sync-dot" aria-hidden="true" />
+                Updating...
+              </span>
+            )}
+          </div>
           <p className="admin-page-subtitle">
             Manage Dishes, Shared Categories & Hero Video for Main & Special Menus
           </p>
@@ -684,10 +913,20 @@ export const AdminMenus: React.FC = () => {
 
         <div className="admin-page-header-actions">
           {activeMenuTab === 'dishes' && (
-            <button type="button" className="admin-btn admin-btn-primary" onClick={handleOpenCreateDish}>
-              <Plus size={16} />
-              <span>Create Dish</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="admin-btn admin-btn-secondary"
+                onClick={() => setIsCsvModalOpen(true)}
+              >
+                <Upload size={16} />
+                <span>Import CSV</span>
+              </button>
+              <button type="button" className="admin-btn admin-btn-primary" onClick={handleOpenCreateDish}>
+                <Plus size={16} />
+                <span>Create Dish</span>
+              </button>
+            </>
           )}
           {activeMenuTab === 'categories' && (
             <button
@@ -715,12 +954,12 @@ export const AdminMenus: React.FC = () => {
         </div>
       </div>
 
-      {toastMsg && (
+      {toast && (
         <div
           style={{
             padding: '12px 16px',
-            backgroundColor: 'var(--admin-success-soft)',
-            color: 'var(--admin-success)',
+            backgroundColor: toast.type === 'error' ? 'var(--admin-danger-soft)' : 'var(--admin-success-soft)',
+            color: toast.type === 'error' ? 'var(--admin-danger)' : 'var(--admin-success)',
             borderRadius: 'var(--admin-radius-md)',
             marginBottom: '18px',
             fontWeight: 500,
@@ -729,8 +968,8 @@ export const AdminMenus: React.FC = () => {
             gap: '8px',
           }}
         >
-          <Check size={18} />
-          <span>{toastMsg}</span>
+          {toast.type === 'error' ? <AlertCircle size={18} /> : <Check size={18} />}
+          <span>{toast.message}</span>
         </div>
       )}
 
@@ -768,6 +1007,14 @@ export const AdminMenus: React.FC = () => {
           <Sliders size={16} />
           <span>Menu Buttons ({buttons.length})</span>
         </button>
+        <button
+          type="button"
+          className={`admin-tab-btn ${activeMenuTab === 'trash' ? 'active' : ''}`}
+          onClick={() => setActiveMenuTab('trash')}
+        >
+          <Trash2 size={16} />
+          <span>Trash ({trashedDishes.length})</span>
+        </button>
       </div>
 
       {/* TAB 1: DISHES */}
@@ -782,6 +1029,7 @@ export const AdminMenus: React.FC = () => {
             <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
               <input
                 type="text"
+                aria-label="Search dishes"
                 placeholder="Search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -802,10 +1050,11 @@ export const AdminMenus: React.FC = () => {
 
             {/* Scope Filter */}
             <select
+              aria-label="Filter by menu scope"
               value={menuScopeFilter}
               onChange={(e: any) => setMenuScopeFilter(e.target.value)}
               className="admin-select"
-              style={{ flex: '0 1 130px', minWidth: '115px', minHeight: '38px', fontSize: '13px' }}
+              style={{ flex: '1 1 150px', minWidth: '148px', minHeight: '38px', fontSize: '13px' }}
             >
               <option value="all">All Menus</option>
               <option value="main">Main Menu Only</option>
@@ -814,10 +1063,11 @@ export const AdminMenus: React.FC = () => {
 
             {/* Category Filter */}
             <select
+              aria-label="Filter by category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="admin-select"
-              style={{ flex: '0 1 150px', minWidth: '125px', minHeight: '38px', fontSize: '13px' }}
+              style={{ flex: '1 1 170px', minWidth: '160px', minHeight: '38px', fontSize: '13px' }}
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -829,10 +1079,11 @@ export const AdminMenus: React.FC = () => {
 
             {/* Availability Filter */}
             <select
+              aria-label="Filter by availability"
               value={availFilter}
               onChange={(e) => setAvailFilter(e.target.value)}
               className="admin-select"
-              style={{ flex: '0 1 130px', minWidth: '115px', minHeight: '38px', fontSize: '13px' }}
+              style={{ flex: '1 1 155px', minWidth: '150px', minHeight: '38px', fontSize: '13px' }}
             >
               <option value="">All Availability</option>
               <option value="1">Available</option>
@@ -841,22 +1092,17 @@ export const AdminMenus: React.FC = () => {
 
             {/* Visibility Filter */}
             <select
+              aria-label="Filter by visibility"
               value={visFilter}
               onChange={(e) => setVisFilter(e.target.value)}
               className="admin-select"
-              style={{ flex: '0 1 120px', minWidth: '110px', minHeight: '38px', fontSize: '13px' }}
+              style={{ flex: '1 1 145px', minWidth: '142px', minHeight: '38px', fontSize: '13px' }}
             >
               <option value="">All Visibility</option>
               <option value="1">Visible</option>
               <option value="0">Hidden</option>
             </select>
           </div>
-
-          {loading && dishes.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-muted)' }}>
-              <p>Loading dishes...</p>
-            </div>
-          )}
 
           {/* Bulk Actions Bar if items selected */}
           {selectedDishIds.length > 0 && (
@@ -959,9 +1205,10 @@ export const AdminMenus: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredDishes.map((dish, idx) => {
+                  visibleDishes.map((dish, idx) => {
                     const catName = categories.find((c) => c.id === dish.category_id)?.name || dish.category_id;
-                    const imgUrl = dish.images?.[0]?.url || '/logo.png';
+                    const rawImgUrl = dish.images?.[0]?.url;
+                    const imgUrl = rawImgUrl ? optimizeImageUrl(rawImgUrl, 120) : '/images/dish-placeholder.svg';
                     const isSelected = selectedDishIds.includes(dish.id);
 
                     return (
@@ -980,8 +1227,12 @@ export const AdminMenus: React.FC = () => {
                           <img
                             src={imgUrl}
                             alt=""
-                            style={{ width: '44px', height: '44px', borderRadius: '8px', objectFit: 'contain', backgroundColor: '#F8EFE4' }}
-                            onError={(e: any) => (e.target.src = '/logo.png')}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: '44px', height: '44px', borderRadius: '8px', objectFit: 'cover', backgroundColor: '#F8EFE4' }}
+                            onError={(e) => {
+                              e.currentTarget.src = '/images/dish-placeholder.svg';
+                            }}
                           />
                         </td>
                         <td>
@@ -1002,16 +1253,20 @@ export const AdminMenus: React.FC = () => {
                           </div>
                         </td>
                         <td style={{ color: 'var(--admin-text-muted)', fontSize: '13px' }}>{catName}</td>
-                        <td style={{ fontWeight: 500 }}>
+                        <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
                           {dish.scope === 'special_only' ? (
                             <span style={{ color: 'var(--admin-text-dim)' }}>—</span>
+                          ) : dish.price_type === 'variants' && dish.variants?.length ? (
+                            formatVariantRange(dish.variants, false)
                           ) : (
                             `₹ ${dish.base_price}`
                           )}
                         </td>
-                        <td style={{ fontWeight: 500, color: 'var(--admin-accent)' }}>
-                          ₹ {dish.special_price}
-                          {dish.special_price_override !== null && (
+                        <td style={{ fontWeight: 500, color: 'var(--admin-accent)', whiteSpace: 'nowrap' }}>
+                          {dish.price_type === 'variants' && dish.variants?.length
+                            ? formatVariantRange(dish.variants, true)
+                            : `₹ ${dish.special_price}`}
+                          {dish.special_price_override !== null && dish.price_type !== 'variants' && (
                             <span style={{ fontSize: '11px', color: 'var(--admin-text-dim)', marginLeft: '4px' }}>
                               (Manual)
                             </span>
@@ -1099,6 +1354,31 @@ export const AdminMenus: React.FC = () => {
                 )}
               </tbody>
             </table>
+            {filteredDishes.length > 0 && (
+              <div className="admin-pagination-bar">
+                <span style={{ fontSize: '13px', color: 'var(--admin-text-secondary)' }}>
+                  Showing <strong>{visibleDishes.length}</strong> of <strong>{filteredDishes.length}</strong> dishes
+                </span>
+                {visibleLimit < filteredDishes.length && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-secondary admin-btn-sm"
+                      onClick={() => setVisibleLimit((prev) => prev + 50)}
+                    >
+                      Load Next 50
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-ghost admin-btn-sm"
+                      onClick={() => setVisibleLimit(filteredDishes.length)}
+                    >
+                      Show All ({filteredDishes.length})
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1210,6 +1490,7 @@ export const AdminMenus: React.FC = () => {
           }}
           uploadingVideo={uploadingVideo}
           onUploadVideo={handleVideoUpload}
+          isSaving={isSavingVideo}
           onSave={handleSaveMenuVideo}
         />
       )}
@@ -1226,6 +1507,89 @@ export const AdminMenus: React.FC = () => {
         />
       )}
 
+      {/* TAB 5: SOFT-DELETED DISHES TRASH */}
+      {activeMenuTab === 'trash' && (
+        <div className="admin-card">
+          <div style={{ marginBottom: '14px' }}>
+            <h3 style={{ margin: '0 0 4px', fontSize: '17px', color: 'var(--admin-text-heading)' }}>
+              Deleted Dishes Trash
+            </h3>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--admin-text-muted)' }}>
+              Restore accidentally deleted dishes back to your menus, or purge them permanently.
+            </p>
+          </div>
+          {trashedDishes.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '32px', color: 'var(--admin-text-muted)' }}>
+              Trash is empty.
+            </div>
+          ) : (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Dish Name</th>
+                    <th>Price</th>
+                    <th>Deleted On</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trashedDishes.map((td) => (
+                    <tr key={td.id}>
+                      <td>
+                        <strong>{td.name}</strong>
+                      </td>
+                      <td>
+                        {td.price_type === 'variants' && td.variants?.length
+                          ? `₹ ${td.variants[0]?.base_price ?? 0}+`
+                          : `₹ ${td.base_price ?? 0}`}
+                      </td>
+                      <td style={{ fontSize: '12.5px', color: 'var(--admin-text-muted)' }}>
+                        {td.deleted_at ? new Date(td.deleted_at).toLocaleDateString('en-IN') : '—'}
+                      </td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn-secondary admin-btn-sm"
+                          disabled={busyActionId === td.id}
+                          onClick={() => handleRestoreDish(td)}
+                          style={{ marginRight: '8px' }}
+                        >
+                          <RotateCcw size={13} />
+                          <span>Restore</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn-danger admin-btn-sm"
+                          disabled={busyActionId === td.id}
+                          onClick={() => handlePermanentDeleteDish(td)}
+                        >
+                          <Trash2 size={13} />
+                          <span>Purge</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* CSV IMPORT PREVIEW MODAL */}
+      <MenuCsvImportModal
+        isOpen={isCsvModalOpen}
+        onClose={() => setIsCsvModalOpen(false)}
+        existingDishes={dishes}
+        categories={categories}
+        onImported={(msg) => {
+          showToast(msg);
+          loadAll();
+        }}
+        onError={(msg) => showToast(msg, 'error')}
+      />
+
       {/* DISH CREATE / EDIT DRAWER */}
       <MenuDishModal
         isOpen={isDishDrawerOpen}
@@ -1237,9 +1601,13 @@ export const AdminMenus: React.FC = () => {
         previewSpecialPrice={previewSpecialPrice}
         uploadingImage={uploadingImage}
         uploadProgress={uploadProgress}
+        uploadingVideo={uploadingDishVideo}
+        isSaving={isSavingDish}
         onImageFileChange={handleImageFileChange}
+        onDishVideoFileChange={handleDishVideoFileChange}
+        onAddImageUrl={handleAddImageUrl}
         onRemoveImage={handleRemoveImage}
-        onClose={() => setIsDishDrawerOpen(false)}
+        onClose={() => !isSavingDish && setIsDishDrawerOpen(false)}
         onSave={handleSaveDish}
       />
 
@@ -1248,14 +1616,15 @@ export const AdminMenus: React.FC = () => {
         isCatModalOpen={isCatModalOpen}
         catForm={catForm}
         setCatForm={setCatForm}
-        onCloseCatModal={() => setIsCatModalOpen(false)}
+        isSaving={isSavingCategory}
+        onCloseCatModal={() => !isSavingCategory && setIsCatModalOpen(false)}
         onSaveCategory={handleSaveCategory}
         deleteCatChoice={deleteCatChoice}
         categories={categories}
         reassignTargetCat={reassignTargetCat}
         setReassignTargetCat={setReassignTargetCat}
         onConfirmCategoryChoice={handleConfirmCategoryChoice}
-        onCancelDeleteChoice={() => setDeleteCatChoice(null)}
+        onCancelDeleteChoice={() => !isSavingCategory && setDeleteCatChoice(null)}
       />
 
       {/* MENU BUTTON CREATE / EDIT MODAL */}
@@ -1264,8 +1633,9 @@ export const AdminMenus: React.FC = () => {
         editingButton={editingButton}
         buttonForm={buttonForm}
         setButtonForm={setButtonForm}
+        isSaving={isSavingButton}
         onTypeChange={handleButtonTypeChange}
-        onClose={() => setIsButtonModalOpen(false)}
+        onClose={() => !isSavingButton && setIsButtonModalOpen(false)}
         onSave={handleSaveButton}
       />
     </div>

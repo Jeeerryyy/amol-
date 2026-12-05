@@ -3,16 +3,26 @@ import { ChevronLeft, ChevronRight, Maximize2, Utensils, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react';
 import { siteConfig, type GalleryPageItem } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
-import { useDocumentTitle, useReducedMotion } from '../../lib/hooks';
+import { useReducedMotion } from '../../lib/hooks';
+import { usePublicSite } from '../../lib/publicSite';
 import { ButtonAnchor, IconButton } from '../../components/ui/Button';
 import { PageHero, PureVegBadge } from '../../components/ui/Display';
 import { Chip } from '../../components/ui/Form';
+import { SkeletonCardGrid } from '../../components/ui/Skeleton';
+import { SmartImage } from '../../components/ui/SmartImage';
+import { readPublicCache, writePublicCache } from '../../lib/swrCache';
+import { fetchWithTimeout } from '../../utils/network';
+
+const GALLERY_CACHE_KEY = 'gallery_items';
 
 export function GalleryPage() {
-  useDocumentTitle('Photo Gallery');
+  usePublicSite('gallery', 'Photo Gallery');
   const reduced = useReducedMotion();
   const { galleryPage } = siteConfig;
-  const [itemsList, setItemsList] = useState<GalleryPageItem[]>(galleryPage.items);
+  const [itemsList, setItemsList] = useState<GalleryPageItem[]>(
+    () => readPublicCache<GalleryPageItem[]>(GALLERY_CACHE_KEY) || galleryPage.items
+  );
+  const [galleryLoaded, setGalleryLoaded] = useState<boolean>(() => Boolean(readPublicCache(GALLERY_CACHE_KEY)));
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
 
@@ -20,10 +30,10 @@ export function GalleryPage() {
     window.scrollTo(0, 0);
     const controller = new AbortController();
 
-    fetch(apiUrl('/api/public/gallery'), { signal: controller.signal })
+    fetchWithTimeout(apiUrl('/api/public/gallery'), { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: any[]) => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           const mapped: GalleryPageItem[] = data.map((item) => ({
             id: String(item.id),
             title: item.alt_text || item.caption || 'Amol Veg Gallery',
@@ -33,10 +43,12 @@ export function GalleryPage() {
             aspect: item.aspect === 'wide' ? 'wide' : 'standard',
           }));
           setItemsList(mapped);
+          writePublicCache(GALLERY_CACHE_KEY, mapped);
+          setGalleryLoaded(true);
         }
       })
       .catch(() => {
-        // Use bundled fallback gallery items silently
+        setGalleryLoaded(true);
       });
 
     return () => controller.abort();
@@ -104,6 +116,16 @@ export function GalleryPage() {
         </div>
 
         {/* Grid */}
+        {!galleryLoaded && filteredItems.length === 0 ? (
+          <div className="mt-10">
+            <SkeletonCardGrid count={6} />
+          </div>
+        ) : galleryLoaded && filteredItems.length === 0 ? (
+          <div className="mt-10 rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-10 text-center">
+            <p className="condensed text-[20px] text-roast">No gallery photos available right now</p>
+            <p className="mt-1 text-[14px] text-muted">Check back soon or browse our freshly updated digital menu.</p>
+          </div>
+        ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => (
             <motion.article
@@ -119,11 +141,13 @@ export function GalleryPage() {
                 aria-label={`Open full preview of ${item.title}`}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-roast bg-sand">
-                  <img
-                    src={item.imageSrc || '/images/hero-dish-card.jpg'}
+                  <SmartImage
+                    src={item.imageSrc}
+                    fallbackSrc="/images/hero-dish-card.jpg"
                     alt={item.title}
+                    optimizeWidth={720}
                     loading={idx < 3 ? 'eager' : 'lazy'}
-                    decoding="async"
+                    containerClassName="size-full"
                     className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
                   />
                   <span className="condensed round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border-2 border-roast bg-cream/95 px-3 py-1 text-[12px] text-roast shadow-[var(--shadow-hard-sm)]">
@@ -143,6 +167,7 @@ export function GalleryPage() {
             </motion.article>
           ))}
         </div>
+        )}
 
         <div className="mt-14 flex flex-col items-center gap-4 text-center">
           <p className="condensed text-[18px] text-roast">Craving What You See?</p>
@@ -182,9 +207,13 @@ export function GalleryPage() {
               </div>
 
               <div className="relative bg-roast">
-                <img
-                  src={currentLightboxItem.imageSrc || '/images/hero-dish-card.jpg'}
+                <SmartImage
+                  src={currentLightboxItem.imageSrc}
+                  fallbackSrc="/images/hero-dish-card.jpg"
                   alt={currentLightboxItem.title}
+                  optimizeWidth={1280}
+                  loading="eager"
+                  containerClassName="min-h-[260px] bg-roast"
                   className="max-h-[65vh] w-full object-contain"
                 />
                 {filteredItems.length > 1 && (

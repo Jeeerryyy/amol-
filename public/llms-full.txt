@@ -26,7 +26,8 @@
 - **Latitude:** 17.6681849
 - **Longitude:** 75.9245468
 - **Google Maps Direct Link:** https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76
-- **Google Place ID:** ChIJv1lJkU3bxTsRjoXzzWxpxJw
+- **Google Place ID:** ChIJs1lJkU3bxTsRjoXzzGtpTJw
+- **Google Write Review URL:** https://search.google.com/local/writereview?placeid=ChIJs1lJkU3bxTsRjoXzzGtpTJw
 
 ---
 

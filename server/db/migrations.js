@@ -1,5 +1,7 @@
 import { exec, query, isPostgres } from './connection.js';
 
+export const SCHEMA_VERSION = '2026-12-05-v1';
+
 export async function runMigrations() {
   console.log('[Migrations] Running database table setup & indexes...');
 
@@ -59,6 +61,8 @@ export async function runMigrations() {
       is_available INTEGER NOT NULL DEFAULT 1,
       is_visible INTEGER NOT NULL DEFAULT 1,
       scope TEXT NOT NULL DEFAULT 'both',
+      order_url TEXT,
+      video_url TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
@@ -260,6 +264,26 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on qr_codes.slug migration:', err.message);
+  }
+
+  // Migration: Ensure dishes.order_url and dishes.video_url exist on legacy DBs
+  try {
+    const existingCols = isPostgres
+      ? (
+          await query(
+            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url')"
+          )
+        ).map((c) => c.name)
+      : (await query('PRAGMA table_info(dishes)')).map((c) => c.name);
+
+    if (!existingCols.includes('order_url')) {
+      await query('ALTER TABLE dishes ADD COLUMN order_url TEXT');
+    }
+    if (!existingCols.includes('video_url')) {
+      await query('ALTER TABLE dishes ADD COLUMN video_url TEXT');
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on dishes order_url/video_url migration:', err.message);
   }
 
   // Migration: Clean legacy TODO draft banner from seeded legal_pages (PG + SQLite compatible)

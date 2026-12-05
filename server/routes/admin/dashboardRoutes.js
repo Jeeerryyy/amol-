@@ -33,7 +33,7 @@ router.post('/cloudinary-sign', (req, res) => {
   try {
     const { folder, resourceType } = req.body || {};
     const signatureData = cloudinaryService.generateUploadSignature({
-      folder: folder || 'restaurant/dishes',
+      folder: folder || 'amol-veg-resto/dishes',
       resourceType: resourceType || 'image',
     });
     return res.json(signatureData);
@@ -92,31 +92,60 @@ router.get('/dashboard', async (req, res) => {
     const sevenDaysAgo = new Date(now.getTime() - 7 * DAY_MS).toISOString();
     const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS).toISOString();
 
-    const [allScans] = await query('SELECT COUNT(*) as count FROM scans');
-    const [allMainScans] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu'");
-    const [allSpecialScans] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'special'");
+    const scanAggSql = `
+      SELECT
+        COUNT(*) AS all_total,
+        SUM(CASE WHEN qr_id = 'menu' THEN 1 ELSE 0 END) AS all_main,
+        SUM(CASE WHEN qr_id = 'special' THEN 1 ELSE 0 END) AS all_special,
+        SUM(CASE WHEN created_at >= $1 THEN 1 ELSE 0 END) AS today_total,
+        SUM(CASE WHEN qr_id = 'menu' AND created_at >= $1 THEN 1 ELSE 0 END) AS today_main,
+        SUM(CASE WHEN qr_id = 'special' AND created_at >= $1 THEN 1 ELSE 0 END) AS today_special,
+        SUM(CASE WHEN created_at >= $2 THEN 1 ELSE 0 END) AS d7_total,
+        SUM(CASE WHEN qr_id = 'menu' AND created_at >= $2 THEN 1 ELSE 0 END) AS d7_main,
+        SUM(CASE WHEN qr_id = 'special' AND created_at >= $2 THEN 1 ELSE 0 END) AS d7_special,
+        SUM(CASE WHEN created_at >= $3 THEN 1 ELSE 0 END) AS d30_total,
+        SUM(CASE WHEN qr_id = 'menu' AND created_at >= $3 THEN 1 ELSE 0 END) AS d30_main,
+        SUM(CASE WHEN qr_id = 'special' AND created_at >= $3 THEN 1 ELSE 0 END) AS d30_special
+      FROM scans
+    `;
 
-    const [todayScans] = await query('SELECT COUNT(*) as count FROM scans WHERE created_at >= $1', [todayStart]);
-    const [todayMain] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu' AND created_at >= $1", [todayStart]);
-    const [todaySpecial] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'special' AND created_at >= $1", [todayStart]);
+    const dishAggSql = `
+      SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN is_available = 0 THEN 1 ELSE 0 END) AS sold_out,
+        SUM(CASE WHEN is_visible = 0 THEN 1 ELSE 0 END) AS hidden,
+        SUM(CASE WHEN scope = 'special_only' THEN 1 ELSE 0 END) AS special_only,
+        SUM(CASE WHEN scope = 'both' THEN 1 ELSE 0 END) AS both_scope
+      FROM dishes
+      WHERE deleted_at IS NULL
+    `;
 
-    const [sevenDaysScans] = await query('SELECT COUNT(*) as count FROM scans WHERE created_at >= $1', [sevenDaysAgo]);
-    const [sevenDaysMain] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu' AND created_at >= $1", [sevenDaysAgo]);
-    const [sevenDaysSpecial] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'special' AND created_at >= $1", [sevenDaysAgo]);
+    const reviewAggSql = `
+      SELECT
+        SUM(CASE WHEN event_type = 'started' THEN 1 ELSE 0 END) AS started,
+        SUM(CASE WHEN event_type = 'submitted' THEN 1 ELSE 0 END) AS submitted,
+        AVG(CASE WHEN event_type = 'submitted' AND stars IS NOT NULL THEN stars ELSE NULL END) AS avg_stars
+      FROM review_events
+    `;
 
-    const [thirtyDaysScans] = await query('SELECT COUNT(*) as count FROM scans WHERE created_at >= $1', [thirtyDaysAgo]);
-    const [thirtyDaysMain] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu' AND created_at >= $1", [thirtyDaysAgo]);
-    const [thirtyDaysSpecial] = await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'special' AND created_at >= $1", [thirtyDaysAgo]);
+    const [scanAggRows, rangeScans, dishAggRows, reviewAggRows] = await Promise.all([
+      query(scanAggSql, [todayStart, sevenDaysAgo, thirtyDaysAgo]),
+      endDate
+        ? query(
+            'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE created_at >= $1 AND created_at <= $2 ORDER BY created_at ASC',
+            [startDate, endDate]
+          )
+        : query(
+            'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE created_at >= $1 ORDER BY created_at ASC',
+            [startDate]
+          ),
+      query(dishAggSql),
+      query(reviewAggSql),
+    ]);
 
-    const rangeScans = endDate
-      ? await query(
-          'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE created_at >= $1 AND created_at <= $2 ORDER BY created_at ASC',
-          [startDate, endDate]
-        )
-      : await query(
-          'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE created_at >= $1 ORDER BY created_at ASC',
-          [startDate]
-        );
+    const scanAgg = scanAggRows?.[0] || {};
+    const dishAgg = dishAggRows?.[0] || {};
+    const revAgg = reviewAggRows?.[0] || {};
 
     const hoursCount = Array.from({ length: 24 }, (_, hour) => ({
       hour,
@@ -165,42 +194,32 @@ router.get('/dashboard', async (req, res) => {
       osCount[osName] = (osCount[osName] || 0) + 1;
     }
 
-    const [dishesTotal] = await query('SELECT COUNT(*) as count FROM dishes WHERE deleted_at IS NULL');
-    const [dishesSoldOut] = await query('SELECT COUNT(*) as count FROM dishes WHERE is_available = 0 AND deleted_at IS NULL');
-    const [dishesHidden] = await query('SELECT COUNT(*) as count FROM dishes WHERE is_visible = 0 AND deleted_at IS NULL');
-    const [dishesSpecialOnly] = await query("SELECT COUNT(*) as count FROM dishes WHERE scope = 'special_only' AND deleted_at IS NULL");
-    const [dishesBoth] = await query("SELECT COUNT(*) as count FROM dishes WHERE scope = 'both' AND deleted_at IS NULL");
-
-    const [revStarted] = await query("SELECT COUNT(*) as count FROM review_events WHERE event_type = 'started'");
-    const [revSubmitted] = await query("SELECT COUNT(*) as count FROM review_events WHERE event_type = 'submitted'");
-    const [revAvgStars] = await query(
-      "SELECT AVG(stars) as avg_stars FROM review_events WHERE event_type = 'submitted' AND stars IS NOT NULL"
-    );
-
-    const avgStarsNum = Number(revAvgStars?.avg_stars);
+    const avgStarsNum = Number(revAgg?.avg_stars);
     const averageStars = Number.isFinite(avgStarsNum) && avgStarsNum > 0 ? avgStarsNum.toFixed(1) : '0.0';
+    const revStartedCount = Number(revAgg?.started ?? 0);
+    const revSubmittedCount = Number(revAgg?.submitted ?? 0);
 
     return res.json({
       kpis: {
         today: {
-          total: Number(todayScans?.count ?? 0),
-          main: Number(todayMain?.count ?? 0),
-          special: Number(todaySpecial?.count ?? 0),
+          total: Number(scanAgg?.today_total ?? 0),
+          main: Number(scanAgg?.today_main ?? 0),
+          special: Number(scanAgg?.today_special ?? 0),
         },
         last7Days: {
-          total: Number(sevenDaysScans?.count ?? 0),
-          main: Number(sevenDaysMain?.count ?? 0),
-          special: Number(sevenDaysSpecial?.count ?? 0),
+          total: Number(scanAgg?.d7_total ?? 0),
+          main: Number(scanAgg?.d7_main ?? 0),
+          special: Number(scanAgg?.d7_special ?? 0),
         },
         last30Days: {
-          total: Number(thirtyDaysScans?.count ?? 0),
-          main: Number(thirtyDaysMain?.count ?? 0),
-          special: Number(thirtyDaysSpecial?.count ?? 0),
+          total: Number(scanAgg?.d30_total ?? 0),
+          main: Number(scanAgg?.d30_main ?? 0),
+          special: Number(scanAgg?.d30_special ?? 0),
         },
         allTime: {
-          total: Number(allScans?.count ?? 0),
-          main: Number(allMainScans?.count ?? 0),
-          special: Number(allSpecialScans?.count ?? 0),
+          total: Number(scanAgg?.all_total ?? 0),
+          main: Number(scanAgg?.all_main ?? 0),
+          special: Number(scanAgg?.all_special ?? 0),
         },
       },
       // Bound raw event list payload size while preserving aggregates across the entire range
@@ -211,17 +230,17 @@ router.get('/dashboard', async (req, res) => {
       devices: devicesCount,
       osBreakdown: osCount,
       menuHealth: {
-        totalDishes: Number(dishesTotal?.count ?? 0),
-        soldOut: Number(dishesSoldOut?.count ?? 0),
-        hidden: Number(dishesHidden?.count ?? 0),
-        mainMenuCount: Number(dishesBoth?.count ?? 0),
-        specialMenuCount: Number(dishesBoth?.count ?? 0) + Number(dishesSpecialOnly?.count ?? 0),
+        totalDishes: Number(dishAgg?.total ?? 0),
+        soldOut: Number(dishAgg?.sold_out ?? 0),
+        hidden: Number(dishAgg?.hidden ?? 0),
+        mainMenuCount: Number(dishAgg?.both_scope ?? 0),
+        specialMenuCount: Number(dishAgg?.both_scope ?? 0) + Number(dishAgg?.special_only ?? 0),
       },
       reviews: {
-        started: Number(revStarted?.count ?? 0),
-        submitted: Number(revSubmitted?.count ?? 0),
-        conversionPercent: Number(revStarted?.count ?? 0)
-          ? Math.round((Number(revSubmitted?.count ?? 0) / Number(revStarted.count)) * 100)
+        started: revStartedCount,
+        submitted: revSubmittedCount,
+        conversionPercent: revStartedCount
+          ? Math.round((revSubmittedCount / revStartedCount) * 100)
           : 0,
         averageStars,
       },

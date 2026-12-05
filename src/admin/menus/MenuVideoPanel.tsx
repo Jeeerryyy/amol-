@@ -12,6 +12,7 @@ interface MenuVideoPanelProps {
   onChangeVideoUrl: (val: string) => void;
   onClearVideo: () => void;
   uploadingVideo: boolean;
+  isSaving?: boolean;
   onUploadVideo: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSave: () => void;
 }
@@ -27,6 +28,7 @@ export const MenuVideoPanel: React.FC<MenuVideoPanelProps> = ({
   onChangeVideoUrl,
   onClearVideo,
   uploadingVideo,
+  isSaving = false,
   onUploadVideo,
   onSave,
 }) => (
@@ -133,8 +135,8 @@ export const MenuVideoPanel: React.FC<MenuVideoPanelProps> = ({
         </div>
       )}
 
-      <button type="button" className="admin-btn admin-btn-primary" onClick={onSave}>
-        Save Menu Video & Headers
+      <button type="button" className="admin-btn admin-btn-primary" disabled={isSaving || uploadingVideo} onClick={onSave}>
+        {isSaving ? 'Saving...' : 'Save Menu Video & Headers'}
       </button>
     </div>
   </div>

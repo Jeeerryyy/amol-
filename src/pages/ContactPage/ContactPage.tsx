@@ -12,32 +12,28 @@ import {
 } from 'lucide-react';
 import { siteConfig } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
-import { cx, useDocumentTitle } from '../../lib/hooks';
+import { cx } from '../../lib/hooks';
+import { usePublicSite } from '../../lib/publicSite';
 import { Button, ButtonAnchor } from '../../components/ui/Button';
 import { Notice, PageHero, PureVegBadge } from '../../components/ui/Display';
 import { SelectField, TextArea, TextField } from '../../components/ui/Form';
+import { SmartImage } from '../../components/ui/SmartImage';
 
 export function ContactPage() {
-  useDocumentTitle('Contact & Table Reservations');
   const { contactPage } = siteConfig;
-  const [siteData, setSiteData] = useState<any>(null);
+  const sitePayload = usePublicSite('contact', 'Contact & Table Reservations');
+  const siteData = sitePayload?.content || null;
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const controller = new AbortController();
-    fetch(apiUrl('/api/public/site'), { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.content) setSiteData(data.content);
-      })
-      .catch(() => {});
-    return () => controller.abort();
   }, []);
 
   const contactInfo = siteData?.contact || {};
   const footerInfo = siteData?.footer || {};
 
   const displayPhone = contactInfo.phone || contactPage.info.call.detail;
+  const displayAltPhone = contactInfo.alternate_phone || '';
+  const displayEmail = contactInfo.email || '';
   const displayTel = contactInfo.phone
     ? `tel:${contactInfo.phone.replace(/\s+/g, '')}`
     : contactPage.info.call.tel;
@@ -47,6 +43,8 @@ export function ContactPage() {
     'Gala No 2, Plot 16/1, Karnik Nagar Rd, Near Ashok Chowk, Sakhar Peth, Solapur – 413006';
   const displayMapsUrl = contactInfo.maps_url || siteConfig.seo.googleMapsUrl;
   const whatsappDigits = (contactInfo.whatsapp || siteConfig.footer.visitUs.phone).replace(/\D/g, '');
+  const instagramUrl = contactInfo.instagram || '';
+  const facebookUrl = contactInfo.facebook || '';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -121,7 +119,7 @@ export function ContactPage() {
           <div className="flex flex-col gap-6">
             <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-5 shadow-[var(--shadow-hard)]">
               <div className="flex items-center justify-between gap-2">
-                <PureVegBadge label="Open Today · 11AM – 11:30PM" />
+                <PureVegBadge label={`Open Today · ${displayHours}`} />
                 <span className="condensed text-[13px] text-orange-text">Sakhar Peth</span>
               </div>
 
@@ -133,11 +131,13 @@ export function ContactPage() {
                 aria-label="Open Amol Veg Resto Solapur location on Google Maps"
                 className="group relative mt-4 block w-full overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-cream"
               >
-                <img
+                <SmartImage
                   src="/images/solapur-map.jpg"
+                  fallbackSrc="/images/solapur-map.jpg"
                   alt="Illustrated map of Solapur showing Amol Veg Resto on Karnik Nagar Rd near Ashok Chowk and Uphar Bakery"
+                  optimizeWidth={960}
                   loading="lazy"
-                  decoding="async"
+                  containerClassName="w-full min-h-[180px]"
                   className="block h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                 />
               </a>
@@ -160,6 +160,14 @@ export function ContactPage() {
                     <a href={displayTel} className="mt-0.5 inline-block text-[15px] font-extrabold text-roast hover:text-orange-text">
                       {displayPhone}
                     </a>
+                    {displayAltPhone && displayAltPhone !== displayPhone && (
+                      <div className="mt-0.5 text-[14px] font-bold text-muted">{displayAltPhone}</div>
+                    )}
+                    {displayEmail && (
+                      <a href={`mailto:${displayEmail}`} className="mt-0.5 block text-[13px] font-semibold text-muted hover:text-orange-text">
+                        {displayEmail}
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -194,6 +202,28 @@ export function ContactPage() {
                 >
                   WhatsApp Chat
                 </ButtonAnchor>
+                {instagramUrl && (
+                  <ButtonAnchor
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="cream"
+                    size="sm"
+                  >
+                    Instagram
+                  </ButtonAnchor>
+                )}
+                {facebookUrl && (
+                  <ButtonAnchor
+                    href={facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="cream"
+                    size="sm"
+                  >
+                    Facebook
+                  </ButtonAnchor>
+                )}
               </div>
             </div>
           </div>
@@ -261,7 +291,7 @@ export function ContactPage() {
                     name="phone"
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+91 ..."
+                    placeholder="Enter your phone number"
                     value={formData.phone}
                     onChange={handleChange}
                     required
@@ -274,7 +304,7 @@ export function ContactPage() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="name@example.com"
+                    placeholder="Enter your email address"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -286,7 +316,7 @@ export function ContactPage() {
                     onChange={handleChange}
                     required
                   >
-                    <option value="">Choose an option</option>
+                    <option value="" disabled hidden>Select an option</option>
                     <option value="Reservation">Reservation / Table Booking</option>
                     <option value="Parcel">Takeaway / Bulk Parcel</option>
                     <option value="Inquiry">General Inquiry</option>
@@ -297,7 +327,7 @@ export function ContactPage() {
                 <TextArea
                   label="Your Message"
                   name="message"
-                  placeholder="Share preferred timing, guest count, or questions..."
+                  placeholder="Enter your message"
                   value={formData.message}
                   onChange={handleChange}
                   required

@@ -314,7 +314,7 @@
     background-size: 220px 220px;
   }
 
-  /* Clean editorial serif contrast styling on Orange & Deep Roast sections */
+  /* Editorial poster-type styling on Orange & Deep Roast sections */
   .hero-poster-word {
     color: var(--color-cream);
     text-shadow: 0 3px 0 var(--color-roast);
@@ -323,6 +323,17 @@
   .hero-poster-on-dark {
     color: var(--color-cream);
     text-shadow: 0 3px 0 rgba(245, 130, 32, 0.45);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      #f0e2cf 20%,
+      #fbf4ea 50%,
+      #f0e2cf 80%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.35s ease-in-out infinite;
   }
 }
 
@@ -340,6 +351,7 @@
   .animate-marquee-reverse,
   .animate-bob,
   .animate-pop,
+  .skeleton-shimmer,
   [class*='animate-'] {
     animation: none !important;
     transition-duration: 0.01ms !important;

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { adminApi, CloudinaryUploadResult } from './adminApi';
+import { AdminGallerySkeleton } from './AdminSkeleton';
+import { optimizeImageUrl } from '../utils/network';
 import {
   Image as ImageIcon,
   Plus,
@@ -33,8 +35,9 @@ export interface GalleryItem {
 }
 
 export const AdminGallery: React.FC = () => {
-  const [items, setItems] = useState<GalleryItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const cachedItems = adminApi.getCached<GalleryItem[]>('/gallery');
+  const [items, setItems] = useState<GalleryItem[]>(Array.isArray(cachedItems) ? cachedItems : []);
+  const [loading, setLoading] = useState<boolean>(!Array.isArray(cachedItems));
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -76,7 +79,7 @@ export const AdminGallery: React.FC = () => {
   // Load gallery items from server
   const loadGallery = async () => {
     try {
-      setLoading(true);
+      if (items.length === 0) setLoading(true);
       const res = await adminApi.get<GalleryItem[]>('/gallery');
       if (Array.isArray(res)) {
         setItems(res);
@@ -152,7 +155,7 @@ export const AdminGallery: React.FC = () => {
       setUploadProgress(10);
       const res: CloudinaryUploadResult = await adminApi.uploadToCloudinary(
         file,
-        'restaurant/gallery',
+        'amol-veg-resto/gallery',
         (p: number) => setUploadProgress(p)
       );
       setUploadProgress(null);
@@ -387,7 +390,8 @@ export const AdminGallery: React.FC = () => {
             type="text"
             className="admin-form-input"
             style={{ paddingLeft: '36px', height: '36px', fontSize: '13px' }}
-            placeholder="Search photos by title or alt text..."
+            placeholder="Search"
+            aria-label="Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -431,11 +435,8 @@ export const AdminGallery: React.FC = () => {
       </div>
 
       {/* GALLERY GRID */}
-      {loading ? (
-        <div style={{ padding: '60px 0', textAlign: 'center' }}>
-          <div className="admin-spinner" style={{ margin: '0 auto 16px' }} />
-          <p style={{ color: 'var(--admin-text-muted)', fontSize: '13px' }}>Loading gallery photos...</p>
-        </div>
+      {loading && items.length === 0 ? (
+        <AdminGallerySkeleton />
       ) : filteredItems.length === 0 ? (
         <div className="admin-card" style={{ padding: '48px 24px', textAlign: 'center' }}>
           <ImageIcon size={48} color="var(--admin-text-dim)" style={{ margin: '0 auto 12px', display: 'block' }} />
@@ -486,6 +487,7 @@ export const AdminGallery: React.FC = () => {
               >
                 {/* Media Container */}
                 <div
+                  className="admin-img-box"
                   style={{
                     position: 'relative',
                     width: '100%',
@@ -496,16 +498,20 @@ export const AdminGallery: React.FC = () => {
                 >
                   {item.url ? (
                     <img
-                      src={item.url}
+                      src={optimizeImageUrl(item.url, 640)}
                       alt={item.alt_text}
+                      loading="lazy"
+                      decoding="async"
                       style={{
                         width: '100%',
                         height: '100%',
                         objectFit: 'cover',
                         display: 'block',
                       }}
+                      onLoad={(e) => e.currentTarget.parentElement?.classList.add('loaded')}
                       onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
+                        e.currentTarget.parentElement?.classList.add('loaded');
+                        e.currentTarget.style.display = 'none';
                       }}
                     />
                   ) : (
@@ -788,7 +794,7 @@ export const AdminGallery: React.FC = () => {
                     <input
                       type="text"
                       className="admin-form-input"
-                      placeholder="Enter photo URL (e.g. https://... or /images/...)"
+                      placeholder="Enter photo URL"
                       value={formState.url}
                       onChange={(e) => {
                         setFormState({ ...formState, url: e.target.value });
@@ -833,7 +839,7 @@ export const AdminGallery: React.FC = () => {
                 <input
                   type="text"
                   className="admin-form-input"
-                  placeholder="Enter descriptive alt text (e.g. Crisp Golden Masala Dosa with Chutneys)"
+                  placeholder="Enter alt text"
                   value={formState.alt_text}
                   onChange={(e) => setFormState({ ...formState, alt_text: e.target.value })}
                   required
@@ -849,14 +855,14 @@ export const AdminGallery: React.FC = () => {
                 <input
                   type="text"
                   className="admin-form-input"
-                  placeholder="Enter caption shown to visitors on the website"
+                  placeholder="Enter caption"
                   value={formState.caption}
                   onChange={(e) => setFormState({ ...formState, caption: e.target.value })}
                 />
               </div>
 
               {/* Category & Aspect Ratio */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="admin-grid-2">
                 <div>
                   <label className="admin-form-label">Category</label>
                   <select

@@ -10,8 +10,12 @@ import {
   type SignatureDish,
 } from '../../data/amolData';
 import { useMediaQuery, useReducedMotion } from '../../lib/hooks';
+import { usePublicSite } from '../../lib/publicSite';
+import { readPublicCache, writePublicCache } from '../../lib/swrCache';
 import { siteConfig } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
+import { fetchWithTimeout } from '../../utils/network';
+import { SmartImage } from '../../components/ui/SmartImage';
 import { HeroScroll } from '../../components/HeroScroll/HeroScroll';
 import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
 import { DishCard, PhotoCard, ReviewStack, StackedCardCarousel } from '../../components/ui/Cards';
@@ -76,28 +80,40 @@ function GalleryFeatureCard({ stacked = false, reduced }: { stacked?: boolean; r
 export function HomePage() {
   const reduced = useReducedMotion();
   const isMobileDeck = useMediaQuery('(max-width: 767px)');
-  const [dishes, setDishes] = useState<SignatureDish[]>(SIGNATURE_DISHES);
-  const [popularHeader, setPopularHeader] = useState({
-    prefix: siteConfig.popularDishes.heading.prefix,
-    highlight: siteConfig.popularDishes.heading.highlight,
-    subtitle: siteConfig.popularDishes.subtitle,
-  });
+  const sitePayload = usePublicSite('home', siteConfig.seo.homeTitle, siteConfig.seo.homeDescription);
+  const [dishes, setDishes] = useState<SignatureDish[]>(
+    () => readPublicCache<SignatureDish[]>('popular_dishes') || SIGNATURE_DISHES
+  );
+  const [popularLoaded, setPopularLoaded] = useState(false);
+  const [googleReviewHref, setGoogleReviewHref] = useState<string>(
+    () => readPublicCache<string>('google_review_href') || siteConfig.testimonials.googleReviewsLink.href
+  );
   const [selectedDish, setSelectedDish] = useState<SignatureDish | null>(null);
+
+  const liveContact = sitePayload?.content?.contact || {};
+  const popHeader = sitePayload?.content?.popular_header;
+  const popularHeader = {
+    prefix: popHeader?.prefix ?? siteConfig.popularDishes.heading.prefix,
+    highlight: popHeader?.highlight ?? siteConfig.popularDishes.heading.highlight,
+    subtitle: popHeader?.subtitle ?? siteConfig.popularDishes.subtitle,
+  };
+  const visitUsAddress = liveContact.address || siteConfig.footer.visitUs.address;
+  const mapsDirectionsUrl = liveContact.maps_url || siteConfig.seo.googleMapsUrl;
 
   useEffect(() => {
     const controller = new AbortController();
 
     const loadLive = async () => {
       try {
-        const [resDishes, resSite] = await Promise.all([
-          fetch(apiUrl('/api/public/popular-dishes'), { signal: controller.signal }),
-          fetch(apiUrl('/api/public/site'), { signal: controller.signal }),
+        const [resDishes, resRev] = await Promise.all([
+          fetchWithTimeout(apiUrl('/api/public/popular-dishes'), { signal: controller.signal }),
+          fetchWithTimeout(apiUrl('/api/public/review-config'), { signal: controller.signal }),
         ]);
 
         if (resDishes.ok) {
           const data = await resDishes.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const mapped: SignatureDish[] = data.slice(0, 4).map((d, idx) => ({
+          if (Array.isArray(data)) {
+            const mapped: SignatureDish[] = data.slice(0, 12).map((d, idx) => ({
               id: String(d.id || `live-${idx}`),
               title: d.title || d.name || `Special Dish ${idx + 1}`,
               description: d.description || 'Freshly prepared pure vegetarian house speciality.',
@@ -107,22 +123,20 @@ export function HomePage() {
               imageSrc: d.image_url || d.imageSrc || SIGNATURE_DISHES[idx]?.imageSrc,
             }));
             setDishes(mapped);
+            writePublicCache('popular_dishes', mapped);
+            setPopularLoaded(true);
           }
         }
 
-        if (resSite.ok) {
-          const site = await resSite.json();
-          const popHeader = site?.content?.popular_header;
-          if (popHeader) {
-            setPopularHeader({
-              prefix: popHeader.prefix ?? siteConfig.popularDishes.heading.prefix,
-              highlight: popHeader.highlight ?? siteConfig.popularDishes.heading.highlight,
-              subtitle: popHeader.subtitle ?? siteConfig.popularDishes.subtitle,
-            });
+        if (resRev.ok) {
+          const rev = await resRev.json();
+          if (rev?.googleReviewUrl) {
+            setGoogleReviewHref(rev.googleReviewUrl);
+            writePublicCache('google_review_href', rev.googleReviewUrl);
           }
         }
       } catch {
-        // Keep bundled SIGNATURE_DISHES cleanly on network failure
+        // Keep bundled SIGNATURE_DISHES / SWR cache cleanly on network failure
       }
     };
 
@@ -229,7 +243,11 @@ export function HomePage() {
             </ButtonAnchor>
           </div>
 
-          {isMobileDeck ? (
+          {popularLoaded && dishes.length === 0 ? (
+            <div className="mt-8 rounded-[var(--radius-lg)] border-2 border-roast bg-sand p-8 text-center">
+              <p className="condensed text-[18px] text-roast">Explore our full 280+ dishes on the live menu</p>
+            </div>
+          ) : isMobileDeck ? (
             <StackedCardCarousel
               id="mobile-dishes-carousel"
               ariaLabel="Our Popular Dishes"
@@ -272,10 +290,12 @@ export function HomePage() {
                 className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-cream shadow-[var(--shadow-hard-sm)] transition-[transform,box-shadow] duration-150 hov:-translate-y-1 hov:shadow-[var(--shadow-hard)]"
               >
                 <div className="aspect-square w-full overflow-hidden border-b-2 border-roast bg-sand">
-                  <img
+                  <SmartImage
                     src={cat.imageSrc}
                     alt={cat.alt}
-                    decoding="sync"
+                    loading="lazy"
+                    optimizeWidth={320}
+                    containerClassName="size-full"
                     className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.07]"
                   />
                 </div>
@@ -333,11 +353,12 @@ export function HomePage() {
           </div>
 
           <div className="round aspect-[4/3.45] w-full overflow-hidden rounded-tl-[110px] rounded-tr-[18px] rounded-br-[18px] rounded-bl-[110px] bg-espresso shadow-[0_22px_48px_rgba(42,23,16,0.14)] sm:rounded-tl-[165px] sm:rounded-tr-[22px] sm:rounded-br-[22px] sm:rounded-bl-[165px]">
-            <img
+            <SmartImage
               src="/images/hero-dish-card.jpg"
               alt="Steaming rich Paneer Butter Masala curry served in a hammered copper handi at Amol Veg Resto"
               loading="lazy"
-              decoding="async"
+              optimizeWidth={720}
+              containerClassName="size-full"
               className="size-full object-cover object-center transition-transform duration-500 ease-out hov:scale-[1.03]"
             />
           </div>
@@ -376,7 +397,7 @@ export function HomePage() {
                 Write a Review
               </ButtonAnchor>
               <ButtonAnchor
-                href={siteConfig.testimonials.googleReviewsLink.href}
+                href={googleReviewHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="outline"
@@ -402,7 +423,7 @@ export function HomePage() {
             Hungry Now? Drop By Or Order Ahead
           </h2>
           <p className="mt-4 max-w-[540px] text-[16px] leading-relaxed font-medium text-muted">
-            {siteConfig.footer.visitUs.address}
+            {visitUsAddress}
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3.5">
@@ -410,7 +431,7 @@ export function HomePage() {
               Explore Menu
             </ButtonAnchor>
             <ButtonAnchor
-              href={siteConfig.seo.googleMapsUrl}
+              href={mapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               variant="dark"

@@ -6,6 +6,7 @@ interface MenuCategoryModalsProps {
   setCatForm: React.Dispatch<
     React.SetStateAction<{ id?: string; name: string; description: string; visible: boolean }>
   >;
+  isSaving?: boolean;
   onCloseCatModal: () => void;
   onSaveCategory: () => void;
   deleteCatChoice: { catId: string; dishCount: number } | null;
@@ -20,6 +21,7 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
   isCatModalOpen,
   catForm,
   setCatForm,
+  isSaving = false,
   onCloseCatModal,
   onSaveCategory,
   deleteCatChoice,
@@ -71,11 +73,11 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
           </div>
 
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '20px' }}>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={onCloseCatModal}>
+            <button type="button" className="admin-btn admin-btn-secondary" disabled={isSaving} onClick={onCloseCatModal}>
               Cancel
             </button>
-            <button type="button" className="admin-btn admin-btn-primary" onClick={onSaveCategory}>
-              Save Category
+            <button type="button" className="admin-btn admin-btn-primary" disabled={isSaving} onClick={onSaveCategory}>
+              {isSaving ? 'Saving...' : 'Save Category'}
             </button>
           </div>
         </div>
@@ -114,6 +116,7 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
               type="button"
               className="admin-btn admin-btn-primary"
               style={{ marginTop: '10px' }}
+              disabled={isSaving}
               onClick={() => onConfirmCategoryChoice(false)}
             >
               Reassign Dishes & Delete Category
@@ -127,6 +130,7 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
             <button
               type="button"
               className="admin-btn admin-btn-danger"
+              disabled={isSaving}
               onClick={() => onConfirmCategoryChoice(true)}
             >
               Delete Category AND All Dishes

@@ -6,6 +6,7 @@ import { query } from './connection.js';
 import { runMigrations } from './migrations.js';
 import { env } from '../config/env.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
+import { LEGAL_CONFIG } from '../../legal.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,8 +33,10 @@ async function batchInsert(table, columns, rows, chunkSize = 40) {
   }
 }
 
-export async function seedDatabase() {
-  await runMigrations();
+export async function seedDatabase({ skipMigrations = false } = {}) {
+  if (!skipMigrations) {
+    await runMigrations();
+  }
 
   console.log('[Seed] Checking and seeding database...');
   const now = new Date().toISOString();
@@ -132,6 +135,14 @@ export async function seedDatabase() {
       REVIEW_CONFIG.GOOGLE_REVIEW_URL,
       now,
     ]);
+  } else if (
+    existingGoogleUrl[0]?.value === 'https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76' ||
+    existingGoogleUrl[0]?.value === 'https://search.google.com/local/writereview?placeid=ChIJs1lJkU3bxTsRjoXzzGxpTGw'
+  ) {
+    await query("UPDATE review_settings SET value = $1, updated_at = $2 WHERE key = 'google_review_url'", [
+      REVIEW_CONFIG.GOOGLE_REVIEW_URL,
+      now,
+    ]);
   }
 
   const existingOptions = await query('SELECT id FROM review_options');
@@ -158,29 +169,13 @@ export async function seedDatabase() {
   const defaultLegal = [
     {
       id: 'privacy-policy',
-      title: 'Privacy Policy',
-      content_html: `
-        <h2>Privacy Policy for Amol Veg Resto</h2>
-        <p>Last updated: ${new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>
-        <p>At Amol Veg Resto, we take privacy seriously. When you use our digital menu or leave a review, we collect minimal data required to provide a seamless dining experience.</p>
-        <h3>Information We Collect</h3>
-        <p>We do not collect names, credit card numbers, or personal identifying information on our public digital menu. We record anonymous QR scan metrics (device type, operating system, and visit timestamp) to optimize service speed.</p>
-        <h3>Contact & Inquiries</h3>
-        <p>For any questions regarding privacy, please contact us at owner@amolvegresto.in or call our restaurant counter.</p>
-      `,
+      title: LEGAL_CONFIG.PAGES['privacy-policy'].title,
+      content_html: LEGAL_CONFIG.PAGES['privacy-policy'].contentHtml,
     },
     {
       id: 'terms-and-conditions',
-      title: 'Terms & Conditions',
-      content_html: `
-        <h2>Terms & Conditions</h2>
-        <p>Last updated: ${new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>
-        <p>Welcome to Amol Veg Resto. By accessing our website and digital paper menu, you agree to comply with and be bound by the following terms.</p>
-        <h3>Menu Pricing & Availability</h3>
-        <p>All prices listed on our digital menu are in Indian Rupees (INR) and are inclusive of applicable taxes unless stated otherwise. Prices and dish availability are subject to change without notice based on fresh market produce.</p>
-        <h3>Pure Vegetarian Guarantee</h3>
-        <p>Amol Veg Resto strictly operates a 100% pure vegetarian kitchen facility with separate handling and clean hygiene standards.</p>
-      `,
+      title: LEGAL_CONFIG.PAGES['terms-and-conditions'].title,
+      content_html: LEGAL_CONFIG.PAGES['terms-and-conditions'].contentHtml,
     },
   ];
 
@@ -201,22 +196,71 @@ export async function seedDatabase() {
       id: 'home',
       title: 'Amol Veg Resto | Best Pure Veg Restaurant in Solapur',
       meta_description: 'Authentic 100% pure vegetarian dining in Sakhar Peth, Solapur. South Indian dosas, rich North Indian curries, Chinese, Punjabi thalis & mocktails.',
-      og_image_url: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
+      og_image_url: '/images/hero-storefront.jpg',
       noindex: 0,
     },
     {
       id: 'menu',
       title: 'Digital Menu & Prices | Amol Veg Resto Solapur',
       meta_description: 'Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.',
-      og_image_url: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80',
+      og_image_url: '/images/hero-dish-card.jpg',
       noindex: 0,
     },
     {
       id: 'special-menu',
       title: 'Special Menu | Amol Veg Resto Solapur',
       meta_description: 'Exclusive Dining Delights and Chef Specials at Amol Veg Resto Solapur.',
-      og_image_url: '',
+      og_image_url: '/images/hero-dish-card.jpg',
       noindex: 1, // Hidden from search engine crawlers
+    },
+    {
+      id: 'about',
+      title: 'About Us | Amol Veg Resto Solapur',
+      meta_description: 'A pure vegetarian restaurant in Sakhar Peth, Solapur since 1990 serving fresh South Indian, North Indian, Chinese & Thalis.',
+      og_image_url: '/images/hero-storefront.jpg',
+      noindex: 0,
+    },
+    {
+      id: 'gallery',
+      title: 'Photo Gallery | Amol Veg Resto Solapur',
+      meta_description: 'Moments from our kitchen, pure vegetarian dishes, and clean air-conditioned family dining hall in Sakhar Peth, Solapur.',
+      og_image_url: '/images/hero-dish-card.jpg',
+      noindex: 0,
+    },
+    {
+      id: 'contact',
+      title: 'Contact & Table Reservations | Amol Veg Resto Solapur',
+      meta_description: 'Visit Amol Veg Resto in Sakhar Peth, Solapur, call +91 72496 64983, or book a family table & takeaway parcel.',
+      og_image_url: '/images/solapur-map.jpg',
+      noindex: 0,
+    },
+    {
+      id: 'faq',
+      title: 'Frequently Asked Questions | Amol Veg Resto Solapur',
+      meta_description: 'Answers about opening hours, pure-veg & Jain food preparation, AC family seating, parking, and takeaway parcels in Solapur.',
+      og_image_url: '/images/hero-storefront.jpg',
+      noindex: 0,
+    },
+    {
+      id: 'review',
+      title: 'Share Your Review | Amol Veg Resto',
+      meta_description: 'Share your dining feedback for Amol Veg Resto, Solapur.',
+      og_image_url: '/images/hero-storefront.jpg',
+      noindex: 1,
+    },
+    {
+      id: 'privacy-policy',
+      title: 'Privacy Policy | Amol Veg Resto Solapur',
+      meta_description: 'Privacy policy for Amol Veg Resto website, digital menu, and QR services.',
+      og_image_url: '/images/hero-storefront.jpg',
+      noindex: 0,
+    },
+    {
+      id: 'terms-and-conditions',
+      title: 'Terms & Conditions | Amol Veg Resto Solapur',
+      meta_description: 'Terms and conditions for Amol Veg Resto digital menu and restaurant services.',
+      og_image_url: '/images/hero-storefront.jpg',
+      noindex: 0,
     },
   ];
 
@@ -482,6 +526,87 @@ export async function seedDatabase() {
       );
     }
     console.log('[Seed] Seeded default customizable menu action buttons.');
+  }
+
+  // 9. SEED POPULAR DISHES IF EMPTY
+  const existingPopular = await query('SELECT id FROM popular_dishes LIMIT 1');
+  if (existingPopular.length === 0) {
+    const defaultPopular = [
+      {
+        id: 'pop-1',
+        title: 'Crispy Chilli Paneer',
+        description: 'Fresh cottage cheese cubes tossed with bell peppers & spicy garlic sauce.',
+        price: '₹150',
+        image_url: '/images/dishes/popular/crispy-chilli-paneer.webp',
+        sort_order: 1,
+      },
+      {
+        id: 'pop-2',
+        title: 'Paneer Butter Masala',
+        description: 'Rich tomato, butter and cashew nut gravy finished with fresh cream.',
+        price: '₹180',
+        image_url: '/images/dishes/popular/paneer-butter-masala.webp',
+        sort_order: 2,
+      },
+      {
+        id: 'pop-3',
+        title: 'Solapuri Shev Bhaji',
+        description: 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.',
+        price: '₹130',
+        image_url: '/images/dishes/popular/solapuri-shev-bhaji.webp',
+        sort_order: 3,
+      },
+      {
+        id: 'pop-4',
+        title: 'Special Veg Thali',
+        description: 'Complete traditional feast with fresh rotis, seasonal curries, dal and rice.',
+        price: '₹220',
+        image_url: '/images/dishes/popular/special-veg-thali.webp',
+        sort_order: 4,
+      },
+    ];
+    for (const p of defaultPopular) {
+      await query(
+        'INSERT INTO popular_dishes (id, title, description, price, image_url, image_public_id, is_visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+        [p.id, p.title, p.description, p.price, p.image_url, null, 1, p.sort_order, now, now]
+      );
+    }
+    console.log('[Seed] Seeded default 4 popular dishes.');
+  }
+
+  // 10. SEED SITE CONTENT DEFAULTS IF MISSING
+  const defaultSiteContent = {
+    contact: {
+      phone: '+91 72496 64983',
+      alternate_phone: '+91 81491 73027',
+      email: 'owner@amolvegresto.in',
+      address: 'Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Sakhar Peth, Solapur, Maharashtra - 413006',
+      maps_url: 'https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76',
+      instagram: '',
+      facebook: '',
+      whatsapp: '+91 72496 64983',
+    },
+    footer: {
+      fssai_license: '',
+      opening_hours: '11:00 AM – 11:30 PM',
+      copyright_text: '© 2026 Amol Veg Resto. All rights reserved.',
+      note: '100% Pure Vegetarian • Freshly Prepared Daily',
+    },
+    popular_header: {
+      prefix: 'Our',
+      highlight: 'Popular Dishes',
+      subtitle: 'SIMPLE INGREDIENTS, MEMORABLE FLAVOURS.',
+    },
+  };
+  for (const [key, dataObj] of Object.entries(defaultSiteContent)) {
+    const existing = await query('SELECT key FROM site_content WHERE key = $1', [key]);
+    if (existing.length === 0) {
+      await query('INSERT INTO site_content (key, data, updated_at) VALUES ($1, $2, $3)', [
+        key,
+        JSON.stringify(dataObj),
+        now,
+      ]);
+    }
   }
 
   console.log('[Seed] Database initialization complete.');

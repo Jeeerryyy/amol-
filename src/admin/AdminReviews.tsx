@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Star, X, Info, ChevronUp, ChevronDown } from 'lucide-react';
 import { adminApi } from './adminApi';
+import { AdminReviewsSkeleton } from './AdminSkeleton';
 
 interface ReviewOption {
   id: string;
@@ -23,20 +24,23 @@ interface ReviewStats {
 }
 
 export const AdminReviews: React.FC = () => {
+  const cachedConfig = adminApi.getCached<{ googleReviewUrl: string; options: ReviewOption[] }>('/reviews/config');
+  const cachedStats = adminApi.getCached<ReviewStats>('/reviews/stats');
   const [activeTab, setActiveTab] = useState<'options' | 'link' | 'stats'>('options');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedConfig);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Google Link State
-  const [googleUrl, setGoogleUrl] = useState('');
+  const [googleUrl, setGoogleUrl] = useState(cachedConfig?.googleReviewUrl || '');
   const [linkSaving, setLinkSaving] = useState(false);
 
   // Review Options State
-  const [options, setOptions] = useState<ReviewOption[]>([]);
+  const [options, setOptions] = useState<ReviewOption[]>(cachedConfig?.options || []);
   const [isEditingOption, setIsEditingOption] = useState<ReviewOption | null>(null);
+  const [savingOption, setSavingOption] = useState(false);
 
   // Review Stats State
-  const [stats, setStats] = useState<ReviewStats | null>(null);
+  const [stats, setStats] = useState<ReviewStats | null>(cachedStats);
 
   // Confirmation dialog
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -52,7 +56,9 @@ export const AdminReviews: React.FC = () => {
   };
 
   const loadData = async () => {
-    setLoading(true);
+    if (!adminApi.getCached('/reviews/config')) {
+      setLoading(true);
+    }
     try {
       const [configRes, statsRes] = await Promise.all([
         adminApi.get<{ googleReviewUrl: string; options: ReviewOption[] }>('/reviews/config'),
@@ -105,7 +111,7 @@ export const AdminReviews: React.FC = () => {
   // Save Option (Add / Edit)
   const handleSaveOption = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isEditingOption) return;
+    if (!isEditingOption || savingOption) return;
 
     if (!isEditingOption.label.trim()) {
       showToast('Option label is required', 'error');
@@ -116,6 +122,7 @@ export const AdminReviews: React.FC = () => {
       return;
     }
 
+    setSavingOption(true);
     try {
       if (isEditingOption.id.startsWith('new_')) {
         await adminApi.post('/reviews/options', {
@@ -133,6 +140,8 @@ export const AdminReviews: React.FC = () => {
       setOptions(updated || []);
     } catch (err: any) {
       showToast(err.message || 'Failed to save review option', 'error');
+    } finally {
+      setSavingOption(false);
     }
   };
 
@@ -210,13 +219,10 @@ export const AdminReviews: React.FC = () => {
 
   const visibleCount = options.filter((o) => o.is_visible === 1).length;
 
-  if (loading) {
+  if (loading && options.length === 0) {
     return (
       <div className="admin-page-container">
-        <div className="admin-loading-state">
-          <div className="admin-spinner" />
-          <p>Loading review system controls...</p>
-        </div>
+        <AdminReviewsSkeleton />
       </div>
     );
   }
@@ -266,8 +272,8 @@ export const AdminReviews: React.FC = () => {
           ===================================================================== */}
       {activeTab === 'options' && (
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+            <div style={{ flex: '1 1 240px', minWidth: 0 }}>
               <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
                 Quick tags that diners can select to generate their review draft. Keep between 3 and 14 tags active.
               </p>
@@ -277,6 +283,7 @@ export const AdminReviews: React.FC = () => {
             </div>
             <button
               className="admin-btn admin-btn-primary"
+              style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
               disabled={visibleCount >= 14}
               onClick={() =>
                 setIsEditingOption({
@@ -422,11 +429,11 @@ export const AdminReviews: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' }}>
-                    <button type="button" className="admin-btn admin-btn-outline" onClick={() => setIsEditingOption(null)}>
+                    <button type="button" className="admin-btn admin-btn-outline" disabled={savingOption} onClick={() => setIsEditingOption(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="admin-btn admin-btn-primary">
-                      Save Option
+                    <button type="submit" className="admin-btn admin-btn-primary" disabled={savingOption}>
+                      {savingOption ? 'Saving...' : 'Save Option'}
                     </button>
                   </div>
                 </form>
@@ -525,7 +532,7 @@ export const AdminReviews: React.FC = () => {
           </div>
 
           {/* Breakdown: Star Distribution & Most Selected Options */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="admin-grid-2">
             {/* Star Distribution */}
             <div className="admin-card">
               <h3 style={{ margin: '0 0 16px', fontSize: '16px', color: 'var(--admin-text-heading)' }}>Star Rating Distribution</h3>

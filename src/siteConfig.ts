@@ -2,6 +2,7 @@
  * AMOL VEG RESTO - Central Website Data & Configuration
  * Single source of truth for all editable content, navigation, contact details, and prices.
  */
+import { LEGAL_CONFIG } from '../legal.config.js';
 
 export interface NavLink {
   label: string;
@@ -407,7 +408,7 @@ export const siteConfig = {
     ] as ReviewItem[],
     googleReviewsLink: {
       text: "Read more reviews on Google",
-      href: "https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76",
+      href: "https://search.google.com/local/writereview?placeid=ChIJs1lJkU3bxTsRjoXzzGtpTJw",
     },
   },
 
@@ -435,12 +436,12 @@ export const siteConfig = {
       { platform: "YouTube", url: "#" },
     ] as SocialLink[],
     legal: [
-      { label: "Privacy Policy", href: "#privacy" },
-      { label: "Terms & Conditions", href: "#terms" },
+      { label: "Privacy Policy", href: LEGAL_CONFIG.ROUTES.privacy },
+      { label: "Terms & Conditions", href: LEGAL_CONFIG.ROUTES.terms },
     ],
     bottomBar: {
       copyright: "© 2026 Amol Veg Resto. All rights reserved.",
-      fssai: "100% Pure Vegetarian • Registered Food Business",
+      fssai: LEGAL_CONFIG.FSSAI.placeholder,
       agencyName: "Website by Nirvanaa Studios",
       agencyUrl: "#",
     },

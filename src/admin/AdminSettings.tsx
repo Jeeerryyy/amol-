@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { KeyRound, Download, FileSpreadsheet } from 'lucide-react';
 import { adminApi } from './adminApi';
+import { AdminSettingsSkeleton } from './AdminSkeleton';
 import { apiUrl } from '../utils/api';
 
 interface PricingSettings {
@@ -9,21 +10,26 @@ interface PricingSettings {
 }
 
 export const AdminSettings: React.FC = () => {
+  const cachedMe = adminApi.getCached<{ email?: string; user?: { email?: string } }>('/auth/me');
+  const cachedPricing = adminApi.getCached<PricingSettings>('/settings');
   const [activeTab, setActiveTab] = useState<'account' | 'pricing' | 'export'>('account');
+  const [loading, setLoading] = useState<boolean>(!cachedPricing);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Account State
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(cachedMe?.email || cachedMe?.user?.email || '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [accountSaving, setAccountSaving] = useState(false);
 
   // Pricing State
-  const [pricing, setPricing] = useState<PricingSettings>({
-    special_markup_percent: 10,
-    rounding_step: 1,
-  });
+  const [pricing, setPricing] = useState<PricingSettings>(
+    cachedPricing || {
+      special_markup_percent: 10,
+      rounding_step: 1,
+    }
+  );
   const [pricingSaving, setPricingSaving] = useState(false);
 
   // Export State
@@ -40,13 +46,16 @@ export const AdminSettings: React.FC = () => {
   const loadSettings = async () => {
     try {
       const [userRes, priceRes] = await Promise.all([
-        adminApi.get<{ email: string }>('/auth/me'),
+        adminApi.get<{ email?: string; user?: { email?: string } }>('/auth/me'),
         adminApi.get<PricingSettings>('/settings'),
       ]);
-      if (userRes?.email) setEmail(userRes.email);
+      const resolvedEmail = userRes?.email || userRes?.user?.email;
+      if (resolvedEmail) setEmail(resolvedEmail);
       if (priceRes) setPricing(priceRes);
     } catch (err: any) {
       showToast(err.message || 'Failed to load settings', 'error');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -107,6 +116,14 @@ export const AdminSettings: React.FC = () => {
     const url = apiUrl(`/api/admin${endpoint}`);
     window.open(url, '_blank');
   };
+
+  if (loading && !cachedPricing) {
+    return (
+      <div className="admin-page-container">
+        <AdminSettingsSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="admin-page-container">
@@ -247,7 +264,7 @@ export const AdminSettings: React.FC = () => {
               Dishes marked for "Both menus" automatically calculate their Special Menu price based on the base price plus this markup percentage, rounded to the selected step. Dishes with a manual override will never be modified.
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="admin-grid-2">
               <div>
                 <label className="admin-form-label">Global Markup (%) *</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -289,7 +306,7 @@ export const AdminSettings: React.FC = () => {
             {/* Live Calculation Preview Box */}
             <div style={{ padding: '16px', background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-sm)' }}>
               <strong style={{ fontSize: '13px', color: 'var(--admin-text-main)' }}>Formula Live Demonstration:</strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginTop: '10px', textAlign: 'center' }}>
+              <div className="admin-grid-4" style={{ marginTop: '10px', textAlign: 'center' }}>
                 {[100, 110, 120, 150].map((base) => {
                   const marked = base * (1 + pricing.special_markup_percent / 100);
                   const step = pricing.rounding_step || 1;

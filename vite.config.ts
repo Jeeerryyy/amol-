@@ -24,9 +24,9 @@ export default defineConfig({
               return;
             }
           }
-          if (req.url === '/menu' || req.url === '/menu/') {
+          if (urlPath === '/menu' || urlPath === '/menu/') {
             req.url = '/menu/index.html';
-          } else if (req.url === '/special-menu' || req.url === '/special-menu/') {
+          } else if (urlPath === '/special-menu' || urlPath === '/special-menu/') {
             req.url = '/menu/index.html';
           }
           next();

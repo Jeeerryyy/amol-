@@ -1,7 +1,12 @@
 import express from 'express';
 import { query } from '../../db/connection.js';
 import { checkDownloadRateLimit } from '../../middleware/rateLimiter.js';
-import { generateQRCode, generateTableTentPDF } from '../../services/qrService.js';
+import {
+  generateQRCode,
+  generateStandSVG,
+  generateTableTentPDF,
+  resolveStandTemplate,
+} from '../../services/qrService.js';
 import { qrCreateSchema, qrUpdateSchema } from '../../validation/schemas.js';
 import { isSafeRedirectDestination, parseSchemaBody } from './shared.js';
 
@@ -19,36 +24,70 @@ router.get('/qr-codes/:id/download', async (req, res, next) => {
 
     const { id } = req.params;
     const format = String(req.query.format || 'png').toLowerCase();
-    if (!['png', 'svg', 'pdf'].includes(format)) {
-      return res.status(400).json({ error: 'Unsupported format. Use png, svg, or pdf.' });
+    const requestedTemplate = String(req.query.template || '').toLowerCase();
+    const disposition = req.query.inline === '1' ? 'inline' : 'attachment';
+    if (!['png', 'svg', 'pdf', 'stand-svg', 'stand-pdf'].includes(format)) {
+      return res
+        .status(400)
+        .json({ error: 'Unsupported format. Use png, svg, pdf, stand-svg, or stand-pdf.' });
     }
 
     const qrs = await query('SELECT * FROM qr_codes WHERE id = $1 OR slug = $1', [id]);
     if (qrs.length === 0) return res.status(404).send('QR Code not found');
 
     const qr = qrs[0];
-    const siteUrl = (process.env.SITE_URL || 'http://localhost:5173').replace(/\/$/, '');
+    const reqHost = String(req.get('x-forwarded-host') || req.get('host') || '')
+      .split(',')[0]
+      .trim();
+    const reqProto = String(req.get('x-forwarded-proto') || req.protocol || 'https')
+      .split(',')[0]
+      .trim();
+    const fallbackOrigin = reqHost ? `${reqProto}://${reqHost}` : 'http://localhost:5173';
+    const siteUrl = (process.env.SITE_URL || fallbackOrigin).replace(/\/$/, '');
     const slug = (qr.slug || qr.id).replace(/[^a-z0-9_-]/gi, '-');
     const encodedQrUrl = `${siteUrl}/qr/${slug}`;
+    const resolvedTemplate = resolveStandTemplate({
+      id: qr.id,
+      slug: qr.slug,
+      label: qr.label,
+      destination: qr.destination,
+      template: requestedTemplate,
+    });
 
     if (format === 'svg') {
       const svgString = await generateQRCode(encodedQrUrl, 'svg');
       res.setHeader('Content-Type', 'image/svg+xml');
-      res.setHeader('Content-Disposition', `attachment; filename="${slug}-qr.svg"`);
+      res.setHeader('Content-Disposition', `${disposition}; filename="${slug}-qr.svg"`);
       return res.send(svgString);
-    } else if (format === 'pdf') {
+    } else if (format === 'stand-svg') {
+      const standSvg = await generateStandSVG({
+        qrUrl: encodedQrUrl,
+        id: qr.id,
+        slug: qr.slug,
+        label: qr.label,
+        destination: qr.destination,
+        template: resolvedTemplate,
+      });
+      res.setHeader('Content-Type', 'image/svg+xml');
+      res.setHeader('Content-Disposition', `${disposition}; filename="${slug}-${resolvedTemplate}-stand.svg"`);
+      return res.send(standSvg);
+    } else if (format === 'pdf' || format === 'stand-pdf') {
       const pdfBuffer = await generateTableTentPDF({
         qrUrl: encodedQrUrl,
+        id: qr.id,
+        slug: qr.slug,
         label: qr.label,
+        destination: qr.destination,
+        template: resolvedTemplate,
         restaurantName: 'Amol Veg Resto',
       });
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${slug}-table-tent-a5.pdf"`);
+      res.setHeader('Content-Disposition', `${disposition}; filename="${slug}-${resolvedTemplate}-stand.pdf"`);
       return res.send(pdfBuffer);
     } else {
       const pngBuffer = await generateQRCode(encodedQrUrl, 'png');
       res.setHeader('Content-Type', 'image/png');
-      res.setHeader('Content-Disposition', `attachment; filename="${slug}-qr.png"`);
+      res.setHeader('Content-Disposition', `${disposition}; filename="${slug}-qr.png"`);
       return res.send(pngBuffer);
     }
   } catch (err) {
@@ -77,6 +116,7 @@ router.get('/qr-codes', async (req, res, next) => {
       const byId = countByKey.get(String(qr.id)) || 0;
       const bySlug = qr.slug && qr.slug !== qr.id ? countByKey.get(String(qr.slug)) || 0 : 0;
       qr.scanCount = byId + bySlug;
+      qr.recommendedTemplate = resolveStandTemplate(qr);
     }
 
     return res.json(qrs);

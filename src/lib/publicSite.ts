@@ -1,0 +1,139 @@
+import { useEffect, useState } from 'react';
+import { apiUrl } from '../utils/api';
+import { fetchWithTimeout } from '../utils/network';
+import { readPublicCache, writePublicCache } from './swrCache';
+
+export interface PublicSeoRecord {
+  id: string;
+  title?: string;
+  meta_description?: string;
+  og_image_url?: string | null;
+  noindex?: number | boolean;
+}
+
+export interface PublicSitePayload {
+  content: {
+    contact?: Record<string, string>;
+    footer?: Record<string, string>;
+    popular_header?: { prefix?: string; highlight?: string; subtitle?: string };
+  };
+  seo: Record<string, PublicSeoRecord>;
+}
+
+let inFlightPromise: Promise<PublicSitePayload | null> | null = null;
+
+export async function fetchPublicSite(forceFresh = false): Promise<PublicSitePayload | null> {
+  if (!forceFresh && inFlightPromise) {
+    return inFlightPromise;
+  }
+
+  const req = fetchWithTimeout(apiUrl('/api/public/site'))
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const json = (await res.json()) as PublicSitePayload;
+      if (json && typeof json === 'object') {
+        writePublicCache('site', json);
+      }
+      return json;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlightPromise = null;
+    });
+
+  inFlightPromise = req;
+  return req;
+}
+
+function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function applySeoPayload(
+  payload: PublicSitePayload,
+  pageId: string,
+  fallbackTitle?: string,
+  fallbackDescription?: string,
+  defaultNoindex = false
+) {
+  const pageSeo = payload.seo?.[pageId];
+  const nextTitle = pageSeo?.title?.trim() || fallbackTitle;
+  const nextDesc = pageSeo?.meta_description?.trim() || fallbackDescription;
+
+  if (nextTitle) {
+    document.title = nextTitle;
+    upsertMeta('property', 'og:title', nextTitle);
+    upsertMeta('name', 'twitter:title', nextTitle);
+  }
+  if (nextDesc) {
+    upsertMeta('name', 'description', nextDesc);
+    upsertMeta('property', 'og:description', nextDesc);
+    upsertMeta('name', 'twitter:description', nextDesc);
+  }
+  if (pageSeo?.og_image_url) {
+    const resolvedOg = pageSeo.og_image_url.startsWith('/')
+      ? `${window.location.origin}${pageSeo.og_image_url}`
+      : pageSeo.og_image_url;
+    upsertMeta('property', 'og:image', resolvedOg);
+  }
+
+  const shouldNoindex =
+    pageSeo && pageSeo.noindex !== undefined
+      ? Boolean(Number(pageSeo.noindex))
+      : defaultNoindex;
+  upsertMeta(
+    'name',
+    'robots',
+    shouldNoindex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  );
+}
+
+/**
+ * Loads live site content & applies SEO metadata from /api/public/site with SWR caching.
+ */
+export function usePublicSite(
+  pageId: string,
+  fallbackTitle?: string,
+  fallbackDescription?: string,
+  defaultNoindex = false
+) {
+  const [sitePayload, setSitePayload] = useState<PublicSitePayload | null>(() =>
+    readPublicCache<PublicSitePayload>('site')
+  );
+
+  useEffect(() => {
+    let active = true;
+    const prevTitle = document.title;
+    if (fallbackTitle) {
+      document.title = fallbackTitle.includes('Amol Veg Resto')
+        ? fallbackTitle
+        : `${fallbackTitle} | Amol Veg Resto Solapur`;
+    }
+
+    const cached = readPublicCache<PublicSitePayload>('site');
+    if (cached) {
+      applySeoPayload(cached, pageId, fallbackTitle, fallbackDescription, defaultNoindex);
+    }
+
+    fetchPublicSite(true).then((payload) => {
+      if (!active || !payload) return;
+      setSitePayload(payload);
+      applySeoPayload(payload, pageId, fallbackTitle, fallbackDescription, defaultNoindex);
+    });
+
+    return () => {
+      active = false;
+      if (fallbackTitle) document.title = prevTitle;
+    };
+  }, [pageId, fallbackTitle, fallbackDescription, defaultNoindex]);
+
+  return sitePayload;
+}

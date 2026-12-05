@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { ArrowRight, MapPin, ShoppingBag, Sparkles, Users, Wind } from 'lucide-react';
 import { AMOL_VALUES } from '../../data/amolData';
 import { siteConfig } from '../../siteConfig';
-import { useDocumentTitle } from '../../lib/hooks';
+import { usePublicSite } from '../../lib/publicSite';
 import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
 import { StatPlaque } from '../../components/ui/Cards';
 import { Kicker, PageHero } from '../../components/ui/Display';
+import { SmartImage } from '../../components/ui/SmartImage';
 
 const AMENITIES = [
   {
@@ -35,7 +36,7 @@ const AMENITIES = [
 ];
 
 export function AboutPage() {
-  useDocumentTitle('About Us');
+  usePublicSite('about', 'About Us');
   const { aboutPage } = siteConfig;
 
   useEffect(() => {
@@ -62,11 +63,14 @@ export function AboutPage() {
       {/* Storefront Showcase + Stats */}
       <section className="container-page pt-16 pb-12">
         <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-2 shadow-[var(--shadow-hard-lg)] sm:p-3">
-          <img
+          <SmartImage
             src={aboutPage.hero.sketchSrc}
+            fallbackSrc="/images/hero-storefront.jpg"
             alt={aboutPage.hero.sketchAlt}
+            optimizeWidth={1280}
             loading="eager"
-            className="aspect-[16/9] max-h-[520px] w-full rounded-[var(--radius-lg)] object-cover"
+            containerClassName="aspect-[16/9] max-h-[520px] w-full rounded-[var(--radius-lg)]"
+            className="size-full object-cover"
           />
         </div>
 
@@ -81,11 +85,14 @@ export function AboutPage() {
       <section className="container-page py-12">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="rotate-[-1.5deg] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-3 shadow-[var(--shadow-hard-lg)]">
-            <img
+            <SmartImage
               src={aboutPage.space.secondaryImage.src}
+              fallbackSrc="/images/hero-dish-card.jpg"
               alt={aboutPage.space.secondaryImage.alt}
+              optimizeWidth={640}
               loading="lazy"
-              className="aspect-[4/4] w-full rounded-[var(--radius-md)] object-cover"
+              containerClassName="aspect-[4/4] w-full rounded-[var(--radius-md)]"
+              className="size-full object-cover"
             />
           </div>
 

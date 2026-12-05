@@ -14,6 +14,7 @@ import type { SignatureDish, ShowcasePhoto } from '../../data/amolData';
 import { cx, useReducedMotion } from '../../lib/hooks';
 import { PureVegBadge } from './Display';
 import { Button } from './Button';
+import { SmartImage } from './SmartImage';
 
 export function DishCard({
   dish,
@@ -34,11 +35,12 @@ export function DishCard({
         className="flex flex-1 flex-col text-left focus-visible:outline-none"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-roast bg-sand">
-          <img
+          <SmartImage
             src={dish.imageSrc || '/images/hero-dish-card.jpg'}
             alt={dish.title}
             loading="lazy"
-            decoding="async"
+            optimizeWidth={560}
+            containerClassName="size-full"
             className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.06]"
           />
           <div className="absolute top-3 left-3">
@@ -87,11 +89,12 @@ export function PhotoCard({
       )}
     >
       <div className="aspect-[4/4.3] overflow-hidden rounded-[var(--radius-sm)] border border-roast/20 bg-sand">
-        <img
+        <SmartImage
           src={photo.src}
           alt={photo.alt}
           loading="lazy"
-          decoding="async"
+          optimizeWidth={560}
+          containerClassName="size-full"
           className="size-full object-cover"
         />
       </div>

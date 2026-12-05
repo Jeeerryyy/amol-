@@ -49,10 +49,11 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
             aria-label="Amol Veg Resto Home"
           >
             <img
-              src="/logo.webp"
+              src="/logo-96.webp"
               alt="Amol Veg Resto Logo"
               width={48}
               height={48}
+              decoding="async"
               className="round size-11 rounded-full object-contain sm:size-12"
             />
             <span className="navbar-brand-text inline-flex items-center leading-none">

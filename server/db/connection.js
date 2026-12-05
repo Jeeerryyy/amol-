@@ -21,6 +21,8 @@ export let isPostgres = hasPostgresUrl;
 let pgPool = null;
 let sqliteDb = null;
 let connectionInitPromise = null;
+let lastConnectionFailure = null;
+const CONNECTION_FAILURE_COOLDOWN_MS = 2000;
 const txStorage = new AsyncLocalStorage();
 let sqliteTxChain = Promise.resolve();
 
@@ -74,6 +76,8 @@ async function getSqliteDb() {
 
 async function initConnection() {
   if (hasPostgresUrl) {
+    const connectTimeoutMs = env.isVercel ? 4500 : 10000;
+    let probeTimer = null;
     try {
       const { default: pg } = await import('pg');
       pgPool = new pg.Pool({
@@ -81,7 +85,7 @@ async function initConnection() {
         ssl: env.databaseSsl ? { rejectUnauthorized: false } : false,
         max: env.isVercel ? 5 : 15,
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 10000,
+        connectionTimeoutMillis: connectTimeoutMs,
         allowExitOnIdle: env.isVercel,
       });
 
@@ -90,15 +94,30 @@ async function initConnection() {
       });
 
       const probePromise = pgPool.query('SELECT 1 as ping');
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('PostgreSQL connection timeout (10s)')), 10000)
-      );
+      const timeoutPromise = new Promise((_, reject) => {
+        probeTimer = setTimeout(
+          () => reject(new Error(`PostgreSQL connection timeout (${connectTimeoutMs}ms)`)),
+          connectTimeoutMs
+        );
+      });
       await Promise.race([probePromise, timeoutPromise]);
+      lastConnectionFailure = null;
       isPostgres = true;
       console.log('[DB] Connected to PostgreSQL managed database');
       return;
     } catch (err) {
       console.warn(`[DB Warning] Failed to connect to PostgreSQL (${err.message}).`);
+      if (
+        env.isVercel &&
+        /db\.[^.]+\.supabase\.co/i.test(env.databaseUrl) &&
+        (/ENETUNREACH|EHOSTUNREACH|ENOTFOUND|timeout/i.test(err.message) ||
+          err.code === 'ENETUNREACH' ||
+          err.code === 'EHOSTUNREACH')
+      ) {
+        console.error(
+          '[DB Hint] Direct Supabase host (db.*.supabase.co) may be IPv6-only. Set DATABASE_URL in Vercel to the IPv4 Supabase Pooler URI (*.pooler.supabase.com:6543 or :5432).'
+        );
+      }
       if (pgPool) {
         try {
           await pgPool.end();
@@ -112,6 +131,11 @@ async function initConnection() {
       }
       console.warn('[DB Warning] Automatically falling back to local SQLite database.');
       isPostgres = false;
+    } finally {
+      if (probeTimer) {
+        clearTimeout(probeTimer);
+        probeTimer = null;
+      }
     }
   } else {
     if (requirePostgres) {
@@ -131,11 +155,22 @@ async function initConnection() {
 }
 
 export async function ensureConnectionReady() {
+  if (
+    lastConnectionFailure &&
+    Date.now() - lastConnectionFailure.at < CONNECTION_FAILURE_COOLDOWN_MS
+  ) {
+    throw lastConnectionFailure.err;
+  }
   if (!connectionInitPromise) {
-    connectionInitPromise = initConnection().catch((err) => {
-      connectionInitPromise = null;
-      throw err;
-    });
+    connectionInitPromise = initConnection()
+      .then(() => {
+        lastConnectionFailure = null;
+      })
+      .catch((err) => {
+        connectionInitPromise = null;
+        lastConnectionFailure = { err, at: Date.now() };
+        throw err;
+      });
   }
   return connectionInitPromise;
 }

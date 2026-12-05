@@ -10,7 +10,9 @@ import {
 } from 'react-router-dom';
 import { Navbar } from './components/Navbar/Navbar';
 import { Footer } from './components/Footer/Footer';
+import { CookieBanner } from './components/ui/CookieBanner';
 import { ToastProvider } from './components/ui/Overlay';
+import { PageSuspenseFallback } from './components/ui/Skeleton';
 import { HomePage } from './pages/Home/HomePage';
 
 // Code-split subpages & admin portal cleanly
@@ -61,29 +63,10 @@ const HASH_TO_PATH: Record<string, string> = {
   '#admin': '/admin',
 };
 
-const FallbackLoader: React.FC<{ fullScreen?: boolean }> = ({ fullScreen = false }) => (
-  <div
-    style={{
-      minHeight: fullScreen ? '100vh' : '60vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: '#FFF8F0',
-    }}
-  >
-    <div
-      style={{
-        width: 38,
-        height: 38,
-        border: '3px solid #E8D5C0',
-        borderTopColor: '#F58220',
-        borderRadius: '50%',
-        animation: 'spin 0.8s linear infinite',
-      }}
-    />
-    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-  </div>
-);
+const FallbackLoader: React.FC = () => {
+  const { pathname } = useLocation();
+  return <PageSuspenseFallback isAdmin={pathname.startsWith('/admin')} />;
+};
 
 function RouteEffects() {
   const { pathname, hash } = useLocation();
@@ -148,6 +131,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <Footer />
+      <CookieBanner />
     </div>
   );
 }
@@ -158,7 +142,7 @@ export const App: React.FC = () => {
       <ToastProvider>
         <BrowserRouter>
           <RouteEffects />
-          <Suspense fallback={<FallbackLoader fullScreen />}>
+          <Suspense fallback={<FallbackLoader />}>
             <Routes>
               {/* Fullscreen Admin Workbench (isolated from public header/footer) */}
               <Route path="/admin/*" element={<AdminApp />} />

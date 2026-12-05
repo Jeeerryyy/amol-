@@ -4,6 +4,11 @@ export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 export const CLOUDINARY_ALLOWED_FOLDERS = [
+  'amol-veg-resto/menu',
+  'amol-veg-resto/dishes',
+  'amol-veg-resto/gallery',
+  'amol-veg-resto/popular',
+  'amol-veg-resto/seo',
   'restaurant/menu',
   'restaurant/dishes',
   'restaurant/gallery',
@@ -19,6 +24,6 @@ export const RATE_LIMITS = {
 };
 
 export const SECURITY_HEADERS = {
-  CSP_ADMIN: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com; connect-src 'self' https://api.cloudinary.com https://generativelanguage.googleapis.com; media-src 'self' blob: https://res.cloudinary.com https://videos.pexels.com;",
+  CSP_ADMIN: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.cloudinary.com https://generativelanguage.googleapis.com; media-src 'self' blob: https:;",
 };
 

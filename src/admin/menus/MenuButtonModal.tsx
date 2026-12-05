@@ -19,6 +19,7 @@ interface MenuButtonModalProps {
   editingButton: any | null;
   buttonForm: MenuButtonForm;
   setButtonForm: React.Dispatch<React.SetStateAction<MenuButtonForm>>;
+  isSaving?: boolean;
   onTypeChange: (newType: string) => void;
   onClose: () => void;
   onSave: () => void;
@@ -29,6 +30,7 @@ export const MenuButtonModal: React.FC<MenuButtonModalProps> = ({
   editingButton,
   buttonForm,
   setButtonForm,
+  isSaving = false,
   onTypeChange,
   onClose,
   onSave,
@@ -92,7 +94,7 @@ export const MenuButtonModal: React.FC<MenuButtonModalProps> = ({
             required
             value={buttonForm.label}
             onChange={(e) => setButtonForm({ ...buttonForm, label: e.target.value })}
-            placeholder="e.g. Order via WhatsApp or Order on Zomato"
+            placeholder="Enter button label"
           />
         </div>
 
@@ -106,7 +108,7 @@ export const MenuButtonModal: React.FC<MenuButtonModalProps> = ({
               className="admin-input"
               value={buttonForm.url}
               onChange={(e) => setButtonForm({ ...buttonForm, url: e.target.value })}
-              placeholder="https://www.zomato.com/solapur"
+              placeholder="Enter your website URL"
             />
           </div>
         )}
@@ -115,11 +117,12 @@ export const MenuButtonModal: React.FC<MenuButtonModalProps> = ({
           <div className="admin-form-group">
             <label className="admin-label">WhatsApp Number *</label>
             <input
-              type="text"
+              type="tel"
+              autoComplete="tel"
               className="admin-input"
               value={buttonForm.phone}
               onChange={(e) => setButtonForm({ ...buttonForm, phone: e.target.value })}
-              placeholder="+91 72496 64983"
+              placeholder="Enter your phone number"
             />
             <small
               style={{
@@ -304,11 +307,11 @@ export const MenuButtonModal: React.FC<MenuButtonModalProps> = ({
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-          <button type="button" className="admin-btn admin-btn-ghost" onClick={onClose}>
+          <button type="button" className="admin-btn admin-btn-ghost" disabled={isSaving} onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="admin-btn admin-btn-primary" onClick={onSave}>
-            {editingButton ? 'Save Changes' : 'Create Button'}
+          <button type="button" className="admin-btn admin-btn-primary" disabled={isSaving} onClick={onSave}>
+            {isSaving ? 'Saving...' : editingButton ? 'Save Changes' : 'Create Button'}
           </button>
         </div>
       </div>

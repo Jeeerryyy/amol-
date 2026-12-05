@@ -333,7 +333,7 @@ describe('Security, Database & API Integrity Suite', () => {
     });
     assert.equal(badMenuVideoRes.status, 400);
 
-    // 8f. QR codes list returns numeric aggregated scanCount & inquiry can be resolved
+    // 8f. QR codes list returns numeric aggregated scanCount & recommended stand templates
     const qrListRes = await fetch(`${baseUrl}/api/admin/qr-codes`, {
       headers: { Cookie: cookieA },
     });
@@ -341,6 +341,46 @@ describe('Security, Database & API Integrity Suite', () => {
     const qrList = await qrListRes.json();
     assert.ok(Array.isArray(qrList) && qrList.length >= 3);
     assert.equal(typeof qrList[0].scanCount, 'number');
+
+    const menuQrItem = qrList.find((q) => q.id === 'menu');
+    const specialQrItem = qrList.find((q) => q.id === 'special');
+    const reviewQrItem = qrList.find((q) => q.id === 'review');
+    assert.equal(menuQrItem?.recommendedTemplate, 'menu');
+    assert.equal(specialQrItem?.recommendedTemplate, 'menu');
+    assert.equal(reviewQrItem?.recommendedTemplate, 'review');
+
+    // 8g. Custom orange designed QR + Stand SVG/PDF downloads
+    const menuStandSvgRes = await fetch(`${baseUrl}/api/admin/qr-codes/menu/download?format=stand-svg`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(menuStandSvgRes.status, 200);
+    assert.ok(menuStandSvgRes.headers.get('content-type')?.includes('image/svg+xml'));
+    const menuStandSvgText = await menuStandSvgRes.text();
+    assert.ok(menuStandSvgText.includes('id="amol-styled-qr"') && menuStandSvgText.includes('#F76E06'));
+
+    const reviewStandSvgRes = await fetch(`${baseUrl}/api/admin/qr-codes/review/download?format=stand-svg`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(reviewStandSvgRes.status, 200);
+    const reviewStandSvgText = await reviewStandSvgRes.text();
+    assert.ok(reviewStandSvgText.includes('id="amol-styled-qr"') && reviewStandSvgText.includes('amolStandQrGrad_review'));
+
+    const menuStandPdfRes = await fetch(`${baseUrl}/api/admin/qr-codes/menu/download?format=stand-pdf`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(menuStandPdfRes.status, 200);
+    assert.equal(menuStandPdfRes.headers.get('content-type'), 'application/pdf');
+    const menuPdfBytes = Buffer.from(await menuStandPdfRes.arrayBuffer());
+    assert.ok(menuPdfBytes.subarray(0, 5).toString() === '%PDF-' && menuPdfBytes.length > 50000);
+
+    const reviewPdfRes = await fetch(`${baseUrl}/api/admin/qr-codes/review/download?format=pdf`, {
+      headers: { Cookie: cookieA },
+    });
+    assert.equal(reviewPdfRes.status, 200);
+    const reviewPdfBytes = Buffer.from(await reviewPdfRes.arrayBuffer());
+    assert.ok(reviewPdfBytes.subarray(0, 5).toString() === '%PDF-' && reviewPdfBytes.length > 50000);
+    const adminCsp = reviewPdfRes.headers.get('content-security-policy') || '';
+    assert.ok(adminCsp.includes('blob:'), 'Admin CSP must allow blob: URLs for stand preview and PNG rasterization');
 
     const resolveInqRes = await fetch(`${baseUrl}/api/admin/inquiries/${inquiries[0].id}`, {
       method: 'PUT',
@@ -408,6 +448,138 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(!extractErrorMessage({ error: { code: 'ERR' } }).includes('[object Object]'));
   });
 
+  it('counts genuine QR scans only and ignores admin tests, HEAD requests, prefetches, and bots/previewers', async () => {
+    const { count: beforeCount } = (
+      await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu'")
+    )[0];
+
+    const nonScanRequests = [
+      {
+        label: 'Admin Test query (?test=1)',
+        url: `${baseUrl}/qr/menu?test=1`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+          },
+        },
+      },
+      {
+        label: 'HTTP HEAD probe',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'HEAD',
+          redirect: 'manual',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+          },
+        },
+      },
+      {
+        label: 'Browser prefetch header',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+            'Sec-Purpose': 'prefetch',
+          },
+        },
+      },
+      {
+        label: 'Non-document programmatic fetch',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+            'Sec-Fetch-Dest': 'empty',
+          },
+        },
+      },
+      {
+        label: 'Admin referer click',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+            Referer: 'http://localhost:5173/admin/qr-codes',
+          },
+        },
+      },
+      {
+        label: 'WhatsApp link previewer',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: { 'User-Agent': 'WhatsApp/2.23.20.0 A' },
+        },
+      },
+      {
+        label: 'Search crawler (Googlebot)',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' },
+        },
+      },
+      {
+        label: 'CLI tool (curl)',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+          headers: { 'User-Agent': 'curl/8.7.1' },
+        },
+      },
+      {
+        label: 'Default Node fetch UA',
+        url: `${baseUrl}/qr/menu`,
+        options: {
+          method: 'GET',
+          redirect: 'manual',
+        },
+      },
+    ];
+
+    for (const tc of nonScanRequests) {
+      const res = await fetch(tc.url, tc.options);
+      await res.arrayBuffer();
+      assert.equal(res.status, 302, `${tc.label} should still return 302 redirect`);
+    }
+
+    await new Promise((r) => setTimeout(r, 150));
+    const { count: midCount } = (
+      await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu'")
+    )[0];
+    assert.equal(Number(midCount), Number(beforeCount), 'Non-scan requests must NOT increment scan count');
+
+    const genuineRes = await fetch(`${baseUrl}/qr/menu`, {
+      method: 'GET',
+      redirect: 'manual',
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36',
+        'Sec-Fetch-Dest': 'document',
+      },
+    });
+    await genuineRes.arrayBuffer();
+    assert.equal(genuineRes.status, 302, 'Genuine QR scan should return 302 redirect');
+    assert.equal(genuineRes.headers.get('location'), '/menu/');
+
+    await new Promise((r) => setTimeout(r, 150));
+    const { count: afterCount } = (
+      await query("SELECT COUNT(*) as count FROM scans WHERE qr_id = 'menu'")
+    )[0];
+    assert.equal(Number(afterCount), Number(beforeCount) + 1, 'Genuine mobile QR scan must increment scan count by 1');
+  });
+
   it('fails fast in production without DATABASE_URL unless ALLOW_EPHEMERAL_SQLITE is set, and runs api/index.js cleanly when opted in', async () => {
     const { execFileSync } = await import('node:child_process');
     const vercelTestDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amol-vercel-sim-'));
@@ -450,11 +622,14 @@ describe('Security, Database & API Integrity Suite', () => {
 
       const script = `
         import assert from 'node:assert/strict';
+        import http from 'node:http';
         import app, { dbReadyPromise } from './server/index.js';
-        import apiApp from './api/index.js';
+        import apiHandler, { app as apiApp } from './api/index.js';
+        assert.equal(typeof apiHandler, 'function');
         assert.equal(apiApp, app);
         await dbReadyPromise;
-        const srv = app.listen(0, '127.0.0.1');
+        const srv = http.createServer(apiHandler);
+        srv.listen(0, '127.0.0.1');
         await new Promise((r) => srv.once('listening', r));
         const port = srv.address().port;
         try {
@@ -474,6 +649,22 @@ describe('Security, Database & API Integrity Suite', () => {
           assert.equal(body.success, true);
           assert.ok(body.csrfToken);
           assert.equal(loginRes.headers.get('access-control-allow-origin'), 'https://amol-preview.vercel.app');
+
+          const setCookie = loginRes.headers.get('set-cookie') || '';
+          const sessionCookie = setCookie.split(';')[0];
+          assert.ok(sessionCookie.includes('amol_admin_session='));
+
+          const dashRes = await fetch('http://127.0.0.1:' + port + '/api/admin/dashboard?range=7D', {
+            headers: {
+              Cookie: sessionCookie,
+              Host: 'amol-preview.vercel.app',
+              'X-Forwarded-Host': 'amol-preview.vercel.app',
+              'X-Forwarded-Proto': 'https'
+            }
+          });
+          assert.equal(dashRes.status, 200);
+          const dashBody = await dashRes.json();
+          assert.ok(dashBody.kpis && dashBody.menuHealth);
         } finally {
           srv.close();
           const { closeDb } = await import('./server/db/connection.js');

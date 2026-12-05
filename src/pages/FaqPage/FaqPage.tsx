@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, HelpCircle } from 'lucide-react';
 import { FAQ_CATEGORIES, FAQ_DATA } from '../../components/FAQ/FAQ';
 import { siteConfig } from '../../siteConfig';
-import { useDocumentTitle } from '../../lib/hooks';
+import { usePublicSite } from '../../lib/publicSite';
 import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
 import { Disclosure } from '../../components/ui/Cards';
 import { PageHero } from '../../components/ui/Display';
 import { Chip } from '../../components/ui/Form';
 
 export function FaqPage() {
-  useDocumentTitle('Frequently Asked Questions');
+  const sitePayload = usePublicSite('faq', 'Frequently Asked Questions');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const liveContact = sitePayload?.content?.contact || {};
+  const livePhone = liveContact.phone || siteConfig.navbar.callAction.phone;
+  const liveMapsUrl = liveContact.maps_url || siteConfig.seo.googleMapsUrl;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -78,7 +81,7 @@ export function FaqPage() {
               <div>
                 <h3 className="condensed text-[20px] text-roast">Still Need Quick Help?</h3>
                 <p className="text-[14px] font-medium text-muted">
-                  Call us on {siteConfig.navbar.callAction.phone} or drop a table/parcel inquiry.
+                  Call us on {livePhone} or drop a table/parcel inquiry.
                 </p>
               </div>
             </div>
@@ -87,7 +90,7 @@ export function FaqPage() {
               <ButtonLink to="/contact" variant="dark" size="sm" iconRight={<ArrowRight aria-hidden />}>
                 Contact / Reserve
               </ButtonLink>
-              <ButtonAnchor href={siteConfig.seo.googleMapsUrl} target="_blank" rel="noopener noreferrer" variant="cream" size="sm">
+              <ButtonAnchor href={liveMapsUrl} target="_blank" rel="noopener noreferrer" variant="cream" size="sm">
                 Directions
               </ButtonAnchor>
             </div>

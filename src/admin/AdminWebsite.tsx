@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { AdminGallery } from './AdminGallery';
 import { adminApi, CloudinaryUploadResult } from './adminApi';
+import { AdminWebsiteSkeleton } from './AdminSkeleton';
+import { optimizeImageUrl } from '../utils/network';
+import { sanitizeLegalHtml } from '../utils/sanitize';
 
 interface PopularDish {
   id: string;
@@ -67,51 +70,73 @@ interface SeoPage {
 }
 
 export const AdminWebsite: React.FC = () => {
+  const cachedPops = adminApi.getCached<PopularDish[]>('/popular-dishes');
+  const cachedGals = adminApi.getCached<GalleryItem[]>('/gallery');
+  const cachedSite = adminApi.getCached<{ contact?: SiteContact; footer?: SiteFooter; popular_header?: PopularHeader }>('/site-content');
+  const cachedLegals = adminApi.getCached<LegalPage[]>('/legal-pages');
+  const cachedSeos = adminApi.getCached<SeoPage[]>('/seo-pages');
+  const cachedDishes = adminApi.getCached<any[]>('/dishes?summary=1') || adminApi.getCached<any[]>('/dishes');
+  const hasWarmCache = Boolean(cachedPops || cachedSite || cachedSeos);
+
   const [activeTab, setActiveTab] = useState<'popular' | 'gallery' | 'contact' | 'footer' | 'legal' | 'seo'>('popular');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasWarmCache);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Popular Dishes state
-  const [popularDishes, setPopularDishes] = useState<PopularDish[]>([]);
-  const [popularHeader, setPopularHeader] = useState<PopularHeader>({
-    prefix: 'Our',
-    highlight: 'Popular Dishes',
-    subtitle: 'SIMPLE INGREDIENTS, MEMORABLE FLAVOURS.',
+  const [popularDishes, setPopularDishes] = useState<PopularDish[]>(cachedPops || []);
+  const [popularHeader, setPopularHeader] = useState<PopularHeader>(() => {
+    const h = cachedSite?.popular_header;
+    return {
+      prefix: h?.prefix !== undefined ? h.prefix : 'Our',
+      highlight: h?.highlight !== undefined ? h.highlight : 'Popular Dishes',
+      subtitle: h?.subtitle !== undefined ? h.subtitle : 'SIMPLE INGREDIENTS, MEMORABLE FLAVOURS.',
+    };
   });
   const [savingPopularHeader, setSavingPopularHeader] = useState(false);
+  const [savingPopDish, setSavingPopDish] = useState(false);
+  const [savingContact, setSavingContact] = useState(false);
+  const [savingFooter, setSavingFooter] = useState(false);
+  const [savingLegal, setSavingLegal] = useState(false);
+  const [savingSeoId, setSavingSeoId] = useState<string | null>(null);
   const [isEditingPop, setIsEditingPop] = useState<PopularDish | null>(null);
-  const [menuDishes, setMenuDishes] = useState<any[]>([]);
+  const [menuDishes, setMenuDishes] = useState<any[]>(cachedDishes || []);
   const [showDishPicker, setShowDishPicker] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   // Gallery state
-  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(cachedGals || []);
 
   // Contact & Footer state
-  const [contactData, setContactData] = useState<SiteContact>({
-    phone: '',
-    alternate_phone: '',
-    email: '',
-    address: '',
-    maps_url: '',
-    instagram: '',
-    facebook: '',
-    whatsapp: '',
-  });
+  const [contactData, setContactData] = useState<SiteContact>(
+    cachedSite?.contact || {
+      phone: '',
+      alternate_phone: '',
+      email: '',
+      address: '',
+      maps_url: '',
+      instagram: '',
+      facebook: '',
+      whatsapp: '',
+    }
+  );
 
-  const [footerData, setFooterData] = useState<SiteFooter>({
-    fssai_license: '',
-    opening_hours: '',
-    copyright_text: '',
-    note: '',
-  });
+  const [footerData, setFooterData] = useState<SiteFooter>(
+    cachedSite?.footer || {
+      fssai_license: '',
+      opening_hours: '',
+      copyright_text: '',
+      note: '',
+    }
+  );
 
   // Legal Pages state
-  const [legalPages, setLegalPages] = useState<LegalPage[]>([]);
-  const [selectedLegalPage, setSelectedLegalPage] = useState<LegalPage | null>(null);
+  const [legalPages, setLegalPages] = useState<LegalPage[]>(cachedLegals || []);
+  const [selectedLegalPage, setSelectedLegalPage] = useState<LegalPage | null>(
+    cachedLegals && cachedLegals.length > 0 ? cachedLegals[0] : null
+  );
 
   // SEO state
-  const [seoPages, setSeoPages] = useState<SeoPage[]>([]);
+  const [seoPages, setSeoPages] = useState<SeoPage[]>(cachedSeos || []);
 
   // Confirm delete modal
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -127,7 +152,7 @@ export const AdminWebsite: React.FC = () => {
   };
 
   const loadAllData = async () => {
-    setLoading(true);
+    if (!hasWarmCache) setLoading(true);
     try {
       const [pops, gals, site, legals, seos, dishes] = await Promise.all([
         adminApi.get<PopularDish[]>('/popular-dishes'),
@@ -135,7 +160,7 @@ export const AdminWebsite: React.FC = () => {
         adminApi.get<{ contact?: SiteContact; footer?: SiteFooter; popular_header?: PopularHeader }>('/site-content'),
         adminApi.get<LegalPage[]>('/legal-pages'),
         adminApi.get<SeoPage[]>('/seo-pages'),
-        adminApi.get<any[]>('/dishes'),
+        adminApi.get<any[]>('/dishes?summary=1'),
       ]);
 
       setPopularDishes(pops || []);
@@ -169,12 +194,13 @@ export const AdminWebsite: React.FC = () => {
   // ==========================================================================
   const handleSavePopularDish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isEditingPop) return;
+    if (!isEditingPop || savingPopDish) return;
     if (!isEditingPop.title.trim()) {
       showToast('Title is required', 'error');
       return;
     }
 
+    setSavingPopDish(true);
     try {
       if (isEditingPop.id.startsWith('new_')) {
         if (popularDishes.length >= 12) {
@@ -195,6 +221,8 @@ export const AdminWebsite: React.FC = () => {
       setPopularDishes(updated || []);
     } catch (err: any) {
       showToast(err.message || 'Error saving popular dish', 'error');
+    } finally {
+      setSavingPopDish(false);
     }
   };
 
@@ -271,7 +299,7 @@ export const AdminWebsite: React.FC = () => {
       const file = files[0];
       const res: CloudinaryUploadResult = await adminApi.uploadToCloudinary(
         file,
-        'restaurant/popular',
+        'amol-veg-resto/popular',
         (p: number) => setUploadProgress(p)
       );
       setUploadProgress(null);
@@ -305,21 +333,29 @@ export const AdminWebsite: React.FC = () => {
   // ==========================================================================
   const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingContact) return;
+    setSavingContact(true);
     try {
       await adminApi.put('/site-content/contact', contactData);
       showToast('Contact & Social info saved successfully');
     } catch (err: any) {
       showToast(err.message || 'Failed to save contact info', 'error');
+    } finally {
+      setSavingContact(false);
     }
   };
 
   const handleSaveFooter = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingFooter) return;
+    setSavingFooter(true);
     try {
       await adminApi.put('/site-content/footer', footerData);
       showToast('Footer & FSSAI information saved');
     } catch (err: any) {
       showToast(err.message || 'Failed to save footer info', 'error');
+    } finally {
+      setSavingFooter(false);
     }
   };
 
@@ -328,8 +364,9 @@ export const AdminWebsite: React.FC = () => {
   // ==========================================================================
   const handleSaveLegalPage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedLegalPage) return;
+    if (!selectedLegalPage || savingLegal) return;
 
+    setSavingLegal(true);
     try {
       await adminApi.put(`/legal-pages/${selectedLegalPage.id}`, {
         title: selectedLegalPage.title,
@@ -338,8 +375,12 @@ export const AdminWebsite: React.FC = () => {
       showToast(`${selectedLegalPage.title} saved and sanitized`);
       const legals = await adminApi.get<LegalPage[]>('/legal-pages');
       setLegalPages(legals || []);
+      const refreshed = (legals || []).find((p) => p.id === selectedLegalPage.id);
+      if (refreshed) setSelectedLegalPage(refreshed);
     } catch (err: any) {
       showToast(err.message || 'Failed to save legal page', 'error');
+    } finally {
+      setSavingLegal(false);
     }
   };
 
@@ -347,21 +388,22 @@ export const AdminWebsite: React.FC = () => {
   // SEO PAGES HANDLERS
   // ==========================================================================
   const handleSaveSeoPage = async (page: SeoPage) => {
+    if (savingSeoId) return;
+    setSavingSeoId(page.id);
     try {
       await adminApi.put(`/seo-pages/${page.id}`, page);
       showToast(`SEO settings for "${page.page_name}" saved`);
     } catch (err: any) {
       showToast(err.message || 'Failed to save SEO settings', 'error');
+    } finally {
+      setSavingSeoId(null);
     }
   };
 
-  if (loading) {
+  if (loading && !hasWarmCache) {
     return (
       <div className="admin-page-container">
-        <div className="admin-loading-state">
-          <div className="admin-spinner" />
-          <p>Loading website management...</p>
-        </div>
+        <AdminWebsiteSkeleton />
       </div>
     );
   }
@@ -460,7 +502,7 @@ export const AdminWebsite: React.FC = () => {
                     className="admin-input"
                     value={popularHeader.prefix}
                     onChange={(e) => setPopularHeader({ ...popularHeader, prefix: e.target.value })}
-                    placeholder="e.g. Our"
+                    placeholder="Enter title prefix"
                   />
                 </div>
 
@@ -473,7 +515,7 @@ export const AdminWebsite: React.FC = () => {
                     className="admin-input"
                     value={popularHeader.highlight}
                     onChange={(e) => setPopularHeader({ ...popularHeader, highlight: e.target.value })}
-                    placeholder="e.g. Popular Dishes"
+                    placeholder="Enter title highlight"
                   />
                 </div>
               </div>
@@ -487,7 +529,7 @@ export const AdminWebsite: React.FC = () => {
                   className="admin-input"
                   value={popularHeader.subtitle}
                   onChange={(e) => setPopularHeader({ ...popularHeader, subtitle: e.target.value })}
-                  placeholder="e.g. SIMPLE INGREDIENTS, MEMORABLE FLAVOURS."
+                  placeholder="Enter section subtitle"
                 />
               </div>
 
@@ -553,7 +595,7 @@ export const AdminWebsite: React.FC = () => {
             </form>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
             <p style={{ margin: 0, color: '#666', fontSize: '14px' }}>
               Feature up to 12 popular dishes directly on the homepage carousel.
             </p>
@@ -631,8 +673,10 @@ export const AdminWebsite: React.FC = () => {
                       <td>
                         {dish.image_url ? (
                           <img
-                            src={dish.image_url}
+                            src={optimizeImageUrl(dish.image_url, 200)}
                             alt={dish.title}
+                            loading="lazy"
+                            decoding="async"
                             style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '6px' }}
                           />
                         ) : (
@@ -700,8 +744,10 @@ export const AdminWebsite: React.FC = () => {
                       >
                         {dish.images?.[0]?.url ? (
                           <img
-                            src={dish.images[0].url}
+                            src={optimizeImageUrl(dish.images[0].url, 160)}
                             alt={dish.name}
+                            loading="lazy"
+                            decoding="async"
                             style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '4px' }}
                           />
                         ) : (
@@ -760,7 +806,7 @@ export const AdminWebsite: React.FC = () => {
                     />
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="admin-grid-2">
                     <div>
                       <label className="admin-form-label">Display Price *</label>
                       <input
@@ -786,12 +832,21 @@ export const AdminWebsite: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="admin-form-label">Dish Photo</label>
+                    <label className="admin-form-label">Dish Photo URL or Upload</label>
+                    <input
+                      type="text"
+                      className="admin-form-input"
+                      style={{ marginBottom: '8px' }}
+                      placeholder="Enter image URL"
+                      value={isEditingPop.image_url}
+                      onChange={(e) => setIsEditingPop({ ...isEditingPop, image_url: e.target.value })}
+                    />
                     {isEditingPop.image_url ? (
                       <div style={{ position: 'relative', width: '100%', height: '140px', marginBottom: '8px' }}>
                         <img
-                          src={isEditingPop.image_url}
+                          src={optimizeImageUrl(isEditingPop.image_url, 640)}
                           alt="Preview"
+                          decoding="async"
                           style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '6px' }}
                         />
                         <button
@@ -821,11 +876,11 @@ export const AdminWebsite: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' }}>
-                    <button type="button" className="admin-btn admin-btn-outline" onClick={() => setIsEditingPop(null)}>
+                    <button type="button" className="admin-btn admin-btn-outline" disabled={savingPopDish} onClick={() => setIsEditingPop(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="admin-btn admin-btn-primary">
-                      Save Popular Dish
+                    <button type="submit" className="admin-btn admin-btn-primary" disabled={savingPopDish}>
+                      {savingPopDish ? 'Saving...' : 'Save Popular Dish'}
                     </button>
                   </div>
                 </form>
@@ -850,7 +905,7 @@ export const AdminWebsite: React.FC = () => {
           <form onSubmit={handleSaveContact} className="admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <h3 style={{ margin: '0 0 8px', fontSize: '18px', color: 'var(--admin-text-heading)' }}>Contact Information</h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="admin-grid-2">
               <div>
                 <label className="admin-form-label">Primary Phone *</label>
                 <input
@@ -876,7 +931,7 @@ export const AdminWebsite: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="admin-grid-2">
               <div>
                 <label className="admin-form-label">Email Address *</label>
                 <input
@@ -926,7 +981,7 @@ export const AdminWebsite: React.FC = () => {
 
             <h3 style={{ margin: '16px 0 0', fontSize: '18px', color: 'var(--admin-text-heading)' }}>Social Media Profiles</h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="admin-grid-2">
               <div>
                 <label className="admin-form-label">Instagram Profile URL</label>
                 <input
@@ -950,8 +1005,8 @@ export const AdminWebsite: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
-              <button type="submit" className="admin-btn admin-btn-primary">
-                Save Contact & Social Details
+              <button type="submit" className="admin-btn admin-btn-primary" disabled={savingContact}>
+                {savingContact ? 'Saving...' : 'Save Contact & Social Details'}
               </button>
             </div>
           </form>
@@ -1014,8 +1069,8 @@ export const AdminWebsite: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
-              <button type="submit" className="admin-btn admin-btn-primary">
-                Save Footer & Compliance
+              <button type="submit" className="admin-btn admin-btn-primary" disabled={savingFooter}>
+                {savingFooter ? 'Saving...' : 'Save Footer & Compliance'}
               </button>
             </div>
           </form>
@@ -1079,16 +1134,16 @@ export const AdminWebsite: React.FC = () => {
               </div>
 
               <div style={{ padding: '12px', background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-sm)' }}>
-                <strong style={{ fontSize: '12px', color: 'var(--admin-text-main)' }}>Live Preview:</strong>
+                <strong style={{ fontSize: '12px', color: 'var(--admin-text-main)' }}>Live Preview (Sanitized):</strong>
                 <div
                   style={{ marginTop: '8px', fontSize: '13px', lineHeight: 1.6 }}
-                  dangerouslySetInnerHTML={{ __html: selectedLegalPage.content_html }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeLegalHtml(selectedLegalPage.content_html) }}
                 />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-                <button type="submit" className="admin-btn admin-btn-primary">
-                  Save {selectedLegalPage.title}
+                <button type="submit" className="admin-btn admin-btn-primary" disabled={savingLegal}>
+                  {savingLegal ? 'Saving...' : `Save ${selectedLegalPage.title}`}
                 </button>
               </div>
             </form>
@@ -1146,9 +1201,9 @@ export const AdminWebsite: React.FC = () => {
                 <div>
                   <label className="admin-form-label">Social Share (OG) Image URL</label>
                   <input
-                    type="url"
+                    type="text"
                     className="admin-form-input"
-                    placeholder="Enter your website URL"
+                    placeholder="Enter image URL"
                     value={page.og_image_url || ''}
                     onChange={(e) => {
                       const updated = seoPages.map((p) => (p.id === page.id ? { ...p, og_image_url: e.target.value } : p));
@@ -1177,9 +1232,10 @@ export const AdminWebsite: React.FC = () => {
                     type="button"
                     className="admin-btn admin-btn-primary"
                     style={{ padding: '6px 14px', fontSize: '13px' }}
+                    disabled={savingSeoId === page.id}
                     onClick={() => handleSaveSeoPage(page)}
                   >
-                    Save {page.page_name} SEO
+                    {savingSeoId === page.id ? 'Saving...' : `Save ${page.page_name} SEO`}
                   </button>
                 </div>
               </div>

@@ -4,8 +4,18 @@
  */
 
 import { apiUrl } from '../utils/api';
+import { getNetworkProfile } from '../utils/network';
+import {
+  clearAdminCache,
+  invalidateAdminOnMutation,
+  invalidateAdminPrefix,
+  normalizeAdminCacheKey,
+  readAdminCache,
+  writeAdminCache,
+} from './adminCache';
 
 let cachedCsrfToken = '';
+const inflightGets = new Map<string, Promise<unknown>>();
 
 export function setCsrfToken(token: string) {
   cachedCsrfToken = token;
@@ -83,7 +93,8 @@ export async function adminFetch(endpoint: string, options: RequestInit = {}): P
   const headers = new Headers(options.headers || {});
   headers.set('Accept', 'application/json');
 
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(options.method?.toUpperCase() || 'GET')) {
+  const method = (options.method || 'GET').toUpperCase();
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     if (cachedCsrfToken) {
       headers.set('x-csrf-token', cachedCsrfToken);
     }
@@ -92,48 +103,86 @@ export async function adminFetch(endpoint: string, options: RequestInit = {}): P
     }
   }
 
-  const normalizedEndpoint = endpoint.startsWith('/api/admin')
-    ? endpoint
-    : endpoint.startsWith('/')
-    ? `/api/admin${endpoint}`
-    : `/api/admin/${endpoint}`;
-
+  const normalizedEndpoint = normalizeAdminCacheKey(endpoint);
   const targetUrl = apiUrl(normalizedEndpoint);
 
-  let res: Response;
-  try {
-    res = await fetch(targetUrl, {
-      ...options,
-      headers,
-      credentials: 'include', // sends httpOnly session cookie
-    });
-  } catch (networkErr: unknown) {
-    const msg = networkErr instanceof Error ? networkErr.message : '';
-    throw new Error(
-      msg && !/failed to fetch/i.test(msg)
-        ? msg
-        : 'Unable to reach the server. Please check your connection and try again.'
-    );
-  }
+  const executeRequest = async (): Promise<any> => {
+    const controller = new AbortController();
+    const timeoutMs = getNetworkProfile().isSlow ? 16000 : 12000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  if (res.status === 401) {
-    if (!endpoint.includes('/login')) {
-      window.dispatchEvent(new CustomEvent('admin_unauthorized'));
+    let cleanupSignal: (() => void) | undefined;
+    if (options.signal) {
+      if (options.signal.aborted) {
+        clearTimeout(timer);
+        controller.abort();
+      } else {
+        const onAbort = () => controller.abort();
+        options.signal.addEventListener('abort', onAbort, { once: true });
+        cleanupSignal = () => options.signal?.removeEventListener('abort', onAbort);
+      }
     }
-    const errMsg = await parseErrorResponse(res, 'Unauthorized. Please log in.');
-    throw new Error(errMsg);
+
+    let res: Response;
+    try {
+      res = await fetch(targetUrl, {
+        ...options,
+        headers,
+        signal: controller.signal,
+        credentials: 'include', // sends httpOnly session cookie
+      });
+    } catch (networkErr: unknown) {
+      const msg = networkErr instanceof Error ? networkErr.message : '';
+      const isAbort = networkErr instanceof DOMException && networkErr.name === 'AbortError';
+      throw new Error(
+        isAbort
+          ? 'Request timed out on slow network. Please retry.'
+          : msg && !/failed to fetch/i.test(msg)
+          ? msg
+          : 'Unable to reach the server. Please check your connection and try again.'
+      );
+    } finally {
+      clearTimeout(timer);
+      cleanupSignal?.();
+    }
+
+    if (res.status === 401) {
+      clearAdminCache();
+      if (!endpoint.includes('/login')) {
+        window.dispatchEvent(new CustomEvent('admin_unauthorized'));
+      }
+      const errMsg = await parseErrorResponse(res, 'Unauthorized. Please log in.');
+      throw new Error(errMsg);
+    }
+
+    if (!res.ok) {
+      const errMsg = await parseErrorResponse(res, `Request failed with status ${res.status}`);
+      throw new Error(errMsg);
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json() : await res.text();
+
+    if (method === 'GET') {
+      writeAdminCache(normalizedEndpoint, data);
+    } else {
+      invalidateAdminOnMutation(normalizedEndpoint);
+    }
+
+    return data;
+  };
+
+  if (method === 'GET' && !options.signal) {
+    const existing = inflightGets.get(normalizedEndpoint);
+    if (existing) return existing;
+    const promise = executeRequest().finally(() => {
+      inflightGets.delete(normalizedEndpoint);
+    });
+    inflightGets.set(normalizedEndpoint, promise);
+    return promise;
   }
 
-  if (!res.ok) {
-    const errMsg = await parseErrorResponse(res, `Request failed with status ${res.status}`);
-    throw new Error(errMsg);
-  }
-
-  const contentType = res.headers.get('content-type');
-  if (contentType && contentType.includes('application/json')) {
-    return res.json();
-  }
-  return res.text();
+  return executeRequest();
 }
 
 /**
@@ -148,7 +197,7 @@ export async function uploadToCloudinary(
         resourceType?: 'image' | 'video';
         onProgress?: (percent: number) => void;
       },
-  folderArg = 'restaurant/dishes',
+  folderArg = 'amol-veg-resto/dishes',
   onProgressArg?: (percent: number) => void,
   resourceTypeArg: 'image' | 'video' = 'image'
 ): Promise<CloudinaryUploadResult> {
@@ -159,18 +208,34 @@ export async function uploadToCloudinary(
 
   if ('file' in fileOrOptions) {
     file = fileOrOptions.file;
-    folder = fileOrOptions.folder || 'restaurant/dishes';
+    folder = fileOrOptions.folder || 'amol-veg-resto/dishes';
     onProgress = fileOrOptions.onProgress;
     resourceType = fileOrOptions.resourceType || 'image';
   } else {
     file = fileOrOptions;
   }
-  // Validate limits
-  if (resourceType === 'image' && file.size > 8 * 1024 * 1024) {
-    throw new Error('Image size exceeds 8 MB limit.');
+  // Validate media file format & size before requesting signed upload
+  const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
+  const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+  if (resourceType === 'image') {
+    const validImageMime = file.type ? ALLOWED_IMAGE_MIMES.has(file.type.toLowerCase()) : ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'].includes(ext);
+    if (!validImageMime) {
+      throw new Error('Invalid image format. Allowed formats: JPG, PNG, WebP, GIF, AVIF.');
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      throw new Error('Image size exceeds 8 MB limit.');
+    }
   }
-  if (resourceType === 'video' && file.size > 100 * 1024 * 1024) {
-    throw new Error('Video size exceeds 100 MB limit.');
+  if (resourceType === 'video') {
+    const validVideoMime = file.type ? ALLOWED_VIDEO_MIMES.has(file.type.toLowerCase()) : ['mp4', 'webm', 'mov'].includes(ext);
+    if (!validVideoMime) {
+      throw new Error('Invalid video format. Allowed formats: MP4, WebM, MOV.');
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      throw new Error('Video size exceeds 100 MB limit.');
+    }
   }
 
   // 1. Get signed signature from backend
@@ -180,16 +245,9 @@ export async function uploadToCloudinary(
   });
 
   if (sigData.isMock) {
-    onProgress?.(50);
-    const simulatedUrl = URL.createObjectURL(file);
-    onProgress?.(100);
-    return {
-      url: simulatedUrl,
-      secure_url: simulatedUrl,
-      public_id: `local_mock_${Date.now()}`,
-      width: 1000,
-      height: 800,
-    };
+    throw new Error(
+      'Cloudinary upload credentials are not configured in server environment (.env). Configure CLOUDINARY_* keys or paste a persistent https:// / /images/... URL.'
+    );
   }
 
   // 2. Direct upload to Cloudinary API using signed params
@@ -272,4 +330,7 @@ export const adminApi = {
   setToken: setCsrfToken,
   getToken: getCsrfToken,
   clearToken: () => setCsrfToken(''),
+  getCached: readAdminCache,
+  invalidate: invalidateAdminPrefix,
+  clearCache: clearAdminCache,
 };

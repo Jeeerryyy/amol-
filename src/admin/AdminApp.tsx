@@ -10,6 +10,7 @@ import { AdminWebsite } from './AdminWebsite';
 import { AdminReviews } from './AdminReviews';
 import { AdminInquiries } from './AdminInquiries';
 import { AdminSettings } from './AdminSettings';
+import { AdminShellSkeleton } from './AdminSkeleton';
 import './Admin.css';
 
 export const AdminApp: React.FC = () => {
@@ -123,18 +124,12 @@ export const AdminApp: React.FC = () => {
       // Ignore
     }
     adminApi.clearToken();
+    adminApi.clearCache();
     setIsAuthenticated(false);
   };
 
   if (isAuthenticated === null) {
-    return (
-      <div className="admin-root" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div className="admin-spinner" style={{ margin: '0 auto 16px' }} />
-          <p style={{ color: '#6B5545', fontWeight: 500 }}>Verifying admin session...</p>
-        </div>
-      </div>
-    );
+    return <AdminShellSkeleton />;
   }
 
   if (!isAuthenticated) {

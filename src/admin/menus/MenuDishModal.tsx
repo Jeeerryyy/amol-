@@ -1,5 +1,5 @@
-import React from 'react';
-import { Trash2, Upload, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Trash2, Upload, X, Link as LinkIcon } from 'lucide-react';
 
 interface MenuDishModalProps {
   isOpen: boolean;
@@ -11,7 +11,11 @@ interface MenuDishModalProps {
   previewSpecialPrice: number;
   uploadingImage: boolean;
   uploadProgress: number;
+  uploadingVideo?: boolean;
+  isSaving?: boolean;
   onImageFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onDishVideoFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onAddImageUrl?: (url: string) => void;
   onRemoveImage: (idx: number) => void;
   onClose: () => void;
   onSave: () => void;
@@ -27,12 +31,36 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
   previewSpecialPrice,
   uploadingImage,
   uploadProgress,
+  uploadingVideo = false,
+  isSaving = false,
   onImageFileChange,
+  onDishVideoFileChange,
+  onAddImageUrl,
   onRemoveImage,
   onClose,
   onSave,
 }) => {
+  const [imageUrlInput, setImageUrlInput] = useState('');
   if (!isOpen) return null;
+
+  const calcVariantAutoSpecial = (baseVal: number) =>
+    Math.round((baseVal * (1 + pricingSettings.markup / 100)) / pricingSettings.rounding) * pricingSettings.rounding;
+
+  const formatVariantRangeLabel = (useSpecial: boolean) => {
+    const vals = (dishForm.variants || [])
+      .map((v: any) => {
+        if (!useSpecial || dishForm.scope === 'special_only') return Number(v.base_price) || 0;
+        if (v.special_price_override !== null && v.special_price_override !== '' && v.special_price_override !== undefined) {
+          return Number(v.special_price_override);
+        }
+        return calcVariantAutoSpecial(Number(v.base_price) || 0);
+      })
+      .filter((n: number) => Number.isFinite(n) && n > 0);
+    if (vals.length === 0) return 'Add variant prices';
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    return min === max ? `₹ ${min}` : `₹ ${min} – ₹ ${max}`;
+  };
 
   return (
     <div className="admin-modal-backdrop" onClick={onClose}>
@@ -63,7 +91,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="admin-grid-2">
             <div className="admin-form-group">
               <label className="admin-label">Category *</label>
               <select
@@ -105,7 +133,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="admin-grid-2">
             <div className="admin-form-group">
               <label className="admin-label">Serving Note</label>
               <input
@@ -166,7 +194,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                 marginBottom: '18px',
               }}
             >
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="admin-grid-2">
                 <div>
                   <label className="admin-label">
                     {dishForm.scope === 'special_only' ? 'Special Price (₹)' : 'Base Price (₹)'}
@@ -267,53 +295,84 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                 </button>
               </div>
 
-              {dishForm.variants?.map((v: any, vIdx: number) => (
-                <div
-                  key={vIdx}
-                  style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px' }}
-                >
-                  <input
-                    type="text"
-                    className="admin-input"
-                    placeholder="Enter variant label"
-                    value={v.label}
-                    onChange={(e) => {
-                      const updated = [...dishForm.variants];
-                      updated[vIdx].label = e.target.value;
-                      setDishForm({ ...dishForm, variants: updated });
-                    }}
-                    style={{ flex: 1 }}
-                  />
-                  <input
-                    type="number"
-                    className="admin-input"
-                    placeholder="Enter the amount"
-                    value={v.base_price ?? ''}
-                    onChange={(e) => {
-                      const updated = [...dishForm.variants];
-                      updated[vIdx].base_price =
-                        e.target.value === '' ? '' : Number(e.target.value);
-                      setDishForm({ ...dishForm, variants: updated });
-                    }}
-                    style={{ width: '100px' }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const updated = dishForm.variants.filter((_: any, i: number) => i !== vIdx);
-                      setDishForm({ ...dishForm, variants: updated });
-                    }}
+              {dishForm.variants?.map((v: any, vIdx: number) => {
+                return (
+                  <div
+                    key={vIdx}
                     style={{
-                      background: 'none',
-                      border: 'none',
-                      color: 'var(--admin-danger)',
-                      cursor: 'pointer',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      alignItems: 'center',
+                      marginBottom: '10px',
+                      paddingBottom: '10px',
+                      borderBottom: '1px solid var(--admin-border)',
                     }}
                   >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Enter variant label"
+                      value={v.label}
+                      onChange={(e) => {
+                        const updated = [...dishForm.variants];
+                        updated[vIdx] = { ...updated[vIdx], label: e.target.value };
+                        setDishForm({ ...dishForm, variants: updated });
+                      }}
+                      style={{ flex: '1 1 120px' }}
+                    />
+                    <input
+                      type="number"
+                      className="admin-input"
+                      placeholder="Enter the amount"
+                      value={v.base_price ?? ''}
+                      onChange={(e) => {
+                        const updated = [...dishForm.variants];
+                        updated[vIdx] = {
+                          ...updated[vIdx],
+                          base_price: e.target.value === '' ? '' : Number(e.target.value),
+                        };
+                        setDishForm({ ...dishForm, variants: updated });
+                      }}
+                      style={{ flex: '0 1 96px', minWidth: '88px' }}
+                    />
+                    {dishForm.scope !== 'special_only' && (
+                      <input
+                        type="number"
+                        className="admin-input"
+                        title="Optional override (leave blank for automatic markup price)"
+                        placeholder="Enter special price"
+                        value={v.special_price_override ?? ''}
+                        onChange={(e) => {
+                          const updated = [...dishForm.variants];
+                          updated[vIdx] = {
+                            ...updated[vIdx],
+                            special_price_override: e.target.value === '' ? null : Number(e.target.value),
+                          };
+                          setDishForm({ ...dishForm, variants: updated });
+                        }}
+                        style={{ flex: '0 1 110px', minWidth: '96px' }}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = dishForm.variants.filter((_: any, i: number) => i !== vIdx);
+                        setDishForm({ ...dishForm, variants: updated });
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--admin-danger)',
+                        cursor: 'pointer',
+                      }}
+                      title="Remove variant"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -403,16 +462,51 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                   <span>{uploadingImage ? `${uploadProgress}%` : 'Upload'}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     style={{ display: 'none' }}
                     onChange={onImageFileChange}
                   />
                 </label>
               )}
             </div>
+            {dishForm.images.length < 5 && onAddImageUrl && (
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '6px' }}>
+                <div style={{ position: 'relative', flex: 1 }}>
+                  <LinkIcon
+                    size={14}
+                    style={{
+                      position: 'absolute',
+                      left: '10px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: 'var(--admin-text-dim)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    className="admin-input"
+                    style={{ paddingLeft: '32px', minHeight: '36px', fontSize: '13px' }}
+                    placeholder="Enter image URL"
+                    value={imageUrlInput}
+                    onChange={(e) => setImageUrlInput(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn-secondary admin-btn-sm"
+                  onClick={() => {
+                    if (!imageUrlInput.trim()) return;
+                    onAddImageUrl(imageUrlInput);
+                    setImageUrlInput('');
+                  }}
+                >
+                  Add URL
+                </button>
+              </div>
+            )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="admin-grid-2">
             <div className="admin-form-group">
               <label className="admin-label">Dietary Tags</label>
               <label
@@ -468,6 +562,48 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
             </div>
           </div>
 
+          <div className="admin-grid-2" style={{ marginTop: '12px' }}>
+            <div className="admin-form-group">
+              <label className="admin-label">Order Link Override (Optional)</label>
+              <input
+                type="url"
+                className="admin-input"
+                placeholder="Enter destination URL"
+                value={dishForm.order_url || ''}
+                onChange={(e) => setDishForm({ ...dishForm, order_url: e.target.value })}
+              />
+              <small style={{ color: 'var(--admin-text-muted)', fontSize: '11.5px', display: 'block', marginTop: '4px' }}>
+                Direct ordering link shown inside this dish modal when provided.
+              </small>
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-label">Dish Video URL (Optional)</label>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  className="admin-input"
+                  placeholder="Enter video URL"
+                  value={dishForm.video_url || ''}
+                  onChange={(e) => setDishForm({ ...dishForm, video_url: e.target.value })}
+                />
+                {onDishVideoFileChange && (
+                  <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    <Upload size={13} />
+                    <span>{uploadingVideo ? 'Uploading...' : 'Video'}</span>
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm"
+                      style={{ display: 'none' }}
+                      disabled={uploadingVideo}
+                      onChange={onDishVideoFileChange}
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div style={{ marginTop: '20px', borderTop: '1px solid var(--admin-border)', paddingTop: '16px' }}>
             <span
               style={{
@@ -479,7 +615,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
             >
               Live Card Preview (Main vs Special)
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '10px' }}>
+            <div className="admin-grid-2" style={{ marginTop: '10px' }}>
               <div
                 style={{
                   background: 'var(--admin-surface-subtle)',
@@ -493,7 +629,13 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                 </div>
                 <div style={{ fontWeight: 500, fontSize: '13.5px' }}>{dishForm.name || 'Dish Name'}</div>
                 <div style={{ fontSize: '12.5px', color: 'var(--admin-text-main)', marginTop: '2px' }}>
-                  {dishForm.scope === 'special_only' ? 'Not in Main' : `₹ ${dishForm.base_price}`}
+                  {dishForm.scope === 'special_only'
+                    ? 'Not in Main'
+                    : dishForm.price_type === 'variants'
+                    ? formatVariantRangeLabel(false)
+                    : dishForm.base_price
+                    ? `₹ ${dishForm.base_price}`
+                    : '—'}
                 </div>
               </div>
 
@@ -510,7 +652,11 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                 </div>
                 <div style={{ fontWeight: 500, fontSize: '13.5px' }}>{dishForm.name || 'Dish Name'}</div>
                 <div style={{ fontSize: '12.5px', color: 'var(--admin-accent)', fontWeight: 500, marginTop: '2px' }}>
-                  ₹ {previewSpecialPrice}
+                  {dishForm.price_type === 'variants'
+                    ? formatVariantRangeLabel(true)
+                    : previewSpecialPrice > 0
+                    ? `₹ ${previewSpecialPrice}`
+                    : '—'}
                 </div>
               </div>
             </div>
@@ -518,11 +664,11 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
         </div>
 
         <div className="admin-drawer-footer">
-          <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>
+          <button type="button" className="admin-btn admin-btn-secondary" disabled={isSaving} onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="admin-btn admin-btn-primary" onClick={onSave}>
-            {editingDish ? 'Save Changes' : 'Create Dish'}
+          <button type="button" className="admin-btn admin-btn-primary" disabled={isSaving || uploadingImage} onClick={onSave}>
+            {isSaving ? 'Saving...' : editingDish ? 'Save Changes' : 'Create Dish'}
           </button>
         </div>
       </div>

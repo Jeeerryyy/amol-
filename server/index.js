@@ -13,9 +13,9 @@ import path from 'path';
 import { env } from './config/env.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
-import { runMigrations } from './db/migrations.js';
+import { runMigrations, SCHEMA_VERSION } from './db/migrations.js';
 import { seedDatabase } from './db/seed.js';
-import { checkDbHealth, closeDb, db } from './db/connection.js';
+import { checkDbHealth, closeDb, db, query } from './db/connection.js';
 import appRouter from './routes/index.js';
 
 const app = express();
@@ -117,8 +117,15 @@ app.use(cookieParser());
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
-// 4. Enhanced Health Check Endpoint
+// 4. Enhanced Health Check & Database Keep-Alive Endpoints (Uncached for Cron/Monitoring)
+function setNoStoreHeaders(res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+}
+
 app.get('/api/health', ensureDbReady, async (req, res) => {
+  setNoStoreHeaders(res);
   const isDbHealthy = await checkDbHealth();
   const status = isDbHealthy ? 'ok' : 'degraded';
   const statusCode = isDbHealthy ? 200 : 503;
@@ -132,6 +139,33 @@ app.get('/api/health', ensureDbReady, async (req, res) => {
     storage: isDbHealthy ? (db.isPostgres() ? 'postgres' : 'sqlite') : 'unavailable',
     environment: env.isProd ? 'production' : 'development',
   });
+});
+
+app.get('/api/keepalive', ensureDbReady, async (req, res) => {
+  setNoStoreHeaders(res);
+  const startedAt = Date.now();
+  try {
+    const ping = await db.query('SELECT COUNT(*) AS count FROM settings');
+    return res.status(200).json({
+      status: 'ok',
+      keptAlive: true,
+      database: 'connected',
+      storage: db.isPostgres() ? 'postgres' : 'sqlite',
+      settingsCount: Number(ping?.[0]?.count ?? 0),
+      latencyMs: Date.now() - startedAt,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error('[Keepalive Failed]', err.message);
+    return res.status(503).json({
+      status: 'error',
+      keptAlive: false,
+      database: 'disconnected',
+      storage: 'unavailable',
+      latencyMs: Date.now() - startedAt,
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // 5. High-Performance Static Asset Serving (Skipped on Vercel where Edge CDN serves dist/ & public/)
@@ -214,10 +248,38 @@ if (!env.isVercel && fs.existsSync(distPath)) {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
+async function isDatabaseSchemaCurrent() {
+  try {
+    const rows = await query(
+      "SELECT (SELECT value FROM settings WHERE key = 'schema_version' LIMIT 1) AS schema_version, (SELECT COUNT(*) FROM owner) AS owner_count"
+    );
+    const row = rows?.[0];
+    return Boolean(row && row.schema_version === SCHEMA_VERSION && Number(row.owner_count || 0) > 0);
+  } catch {
+    return false;
+  }
+}
+
 // 9. Auto-run database migrations and seed on startup (awaited via dbReadyPromise)
 async function initDatabase() {
+  if (await isDatabaseSchemaCurrent()) {
+    return;
+  }
+
   await runMigrations();
-  await seedDatabase();
+  await seedDatabase({ skipMigrations: true });
+
+  try {
+    const now = new Date().toISOString();
+    await query(
+      `INSERT INTO settings (key, value, updated_at)
+       VALUES ('schema_version', $1, $2)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at`,
+      [SCHEMA_VERSION, now]
+    );
+  } catch (err) {
+    console.warn('[Initialization Note] Failed to persist schema_version stamp:', err.message);
+  }
 }
 
 // 8. Server Lifecycle & Graceful Shutdown (Render / Container friendly)

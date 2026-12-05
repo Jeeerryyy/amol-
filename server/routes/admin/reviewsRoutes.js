@@ -6,11 +6,11 @@ const router = express.Router();
 
 router.get('/reviews/config', async (req, res, next) => {
   try {
-    const [googleLinkRow] = await query(
-      "SELECT value FROM review_settings WHERE key = 'google_review_url'"
-    );
-    const options = await query('SELECT * FROM review_options ORDER BY sort_order ASC');
-    const url = googleLinkRow?.value || '';
+    const [googleLinkRows, options] = await Promise.all([
+      query("SELECT value FROM review_settings WHERE key = 'google_review_url'"),
+      query('SELECT * FROM review_options ORDER BY sort_order ASC'),
+    ]);
+    const url = googleLinkRows?.[0]?.value || '';
     return res.json({
       googleReviewUrl: url,
       google_review_url: url,
@@ -214,16 +214,29 @@ router.put('/reviews/options/reorder/batch', async (req, res, next) => {
 
 router.get('/reviews/stats', async (req, res) => {
   try {
-    const [startedRow] = await query(
-      "SELECT COUNT(*) as count FROM review_events WHERE event_type = 'started'"
-    );
-    const [submittedRow] = await query(
-      "SELECT COUNT(*) as count FROM review_events WHERE event_type = 'submitted'"
-    );
+    const [countRows, starRows, submittedEvents, dailySubmissions] = await Promise.all([
+      query(
+        `SELECT
+          SUM(CASE WHEN event_type = 'started' THEN 1 ELSE 0 END) AS started,
+          SUM(CASE WHEN event_type = 'submitted' THEN 1 ELSE 0 END) AS submitted
+         FROM review_events`
+      ),
+      query(
+        "SELECT stars, COUNT(*) as count FROM review_events WHERE event_type = 'submitted' AND stars IS NOT NULL GROUP BY stars"
+      ),
+      query(
+        "SELECT option_ids FROM review_events WHERE event_type = 'submitted' AND option_ids IS NOT NULL"
+      ),
+      query(
+        `SELECT SUBSTR(created_at, 1, 10) as day, COUNT(*) as count
+         FROM review_events
+         WHERE event_type = 'submitted'
+         GROUP BY SUBSTR(created_at, 1, 10)
+         ORDER BY day DESC LIMIT 14`
+      ),
+    ]);
 
-    const starRows = await query(
-      "SELECT stars, COUNT(*) as count FROM review_events WHERE event_type = 'submitted' AND stars IS NOT NULL GROUP BY stars"
-    );
+    const counts = countRows?.[0] || {};
     const starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     let sumStars = 0;
     let totalRated = 0;
@@ -239,9 +252,6 @@ router.get('/reviews/stats', async (req, res) => {
 
     const averageStars = totalRated > 0 ? (sumStars / totalRated).toFixed(1) : '0.0';
 
-    const submittedEvents = await query(
-      "SELECT option_ids FROM review_events WHERE event_type = 'submitted' AND option_ids IS NOT NULL"
-    );
     const optionCounts = {};
     for (const ev of submittedEvents) {
       try {
@@ -254,16 +264,8 @@ router.get('/reviews/stats', async (req, res) => {
       }
     }
 
-    const dailySubmissions = await query(
-      `SELECT SUBSTR(created_at, 1, 10) as day, COUNT(*) as count
-       FROM review_events
-       WHERE event_type = 'submitted'
-       GROUP BY SUBSTR(created_at, 1, 10)
-       ORDER BY day DESC LIMIT 14`
-    );
-
-    const startedCount = Number(startedRow?.count ?? 0);
-    const submittedCount = Number(submittedRow?.count ?? 0);
+    const startedCount = Number(counts?.started ?? 0);
+    const submittedCount = Number(counts?.submitted ?? 0);
     return res.json({
       started: startedCount,
       submitted: submittedCount,

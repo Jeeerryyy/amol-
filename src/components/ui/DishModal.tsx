@@ -3,6 +3,7 @@ import type { SignatureDish } from '../../data/amolData';
 import { ButtonAnchor, ButtonLink } from './Button';
 import { PureVegBadge } from './Display';
 import { Modal } from './Overlay';
+import { SmartImage } from './SmartImage';
 
 export function DishModal({
   dish,
@@ -36,10 +37,13 @@ export function DishModal({
       {dish && (
         <div className="grid gap-6 sm:grid-cols-[1fr_1.15fr] sm:items-center">
           <div className="overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-sand">
-            <img
+            <SmartImage
               src={dish.imageSrc || '/images/hero-dish-card.jpg'}
               alt={dish.title}
-              className="aspect-square w-full object-cover"
+              loading="eager"
+              optimizeWidth={720}
+              containerClassName="aspect-square w-full"
+              className="size-full object-cover"
             />
           </div>
 
