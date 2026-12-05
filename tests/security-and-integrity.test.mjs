@@ -665,6 +665,27 @@ describe('Security, Database & API Integrity Suite', () => {
           assert.equal(dashRes.status, 200);
           const dashBody = await dashRes.json();
           assert.ok(dashBody.kpis && dashBody.menuHealth);
+
+          // Verify Remember Me sets persistent 30-day Max-Age while unchecked omits Max-Age
+          const rememberLogin = await fetch('http://127.0.0.1:' + port + '/api/admin/auth/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Host: 'amol-preview.vercel.app',
+              Origin: 'https://amol-preview.vercel.app',
+              'X-Forwarded-Host': 'amol-preview.vercel.app',
+              'X-Forwarded-Proto': 'https'
+            },
+            body: JSON.stringify({
+              email: process.env.ADMIN_EMAIL,
+              password: process.env.ADMIN_INITIAL_PASSWORD,
+              rememberMe: true,
+            })
+          });
+          assert.equal(rememberLogin.status, 200);
+          const rememberCookie = rememberLogin.headers.get('set-cookie') || '';
+          assert.ok(/Max-Age=2592000/i.test(rememberCookie), 'Expected 30-day Max-Age cookie when rememberMe is true');
+          assert.equal(/Max-Age=/i.test(setCookie), false, 'Expected session cookie without Max-Age when rememberMe is omitted/false');
         } finally {
           srv.close();
           const { closeDb } = await import('./server/db/connection.js');

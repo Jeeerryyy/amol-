@@ -96,7 +96,7 @@ export const siteConfig = {
         title: "Crispy Chilli Paneer",
         description: "Fresh cottage cheese cubes tossed with bell peppers & spicy garlic sauce.",
         price: "₹150",
-        imageSrc: "/images/dishes/popular/crispy-chilli-paneer.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp",
         placeholderText: "Crispy Chilli Paneer",
       },
       {
@@ -104,7 +104,7 @@ export const siteConfig = {
         title: "Paneer Butter Masala",
         description: "Rich tomato, butter and cashew nut gravy finished with fresh cream.",
         price: "₹180",
-        imageSrc: "/images/dishes/popular/paneer-butter-masala.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp",
         placeholderText: "Paneer Butter Masala",
       },
       {
@@ -112,7 +112,7 @@ export const siteConfig = {
         title: "Solapuri Shev Bhaji",
         description: "Authentic Solapur spicy red gravy topped with crisp gram flour sev.",
         price: "₹130",
-        imageSrc: "/images/dishes/popular/solapuri-shev-bhaji.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp",
         placeholderText: "Solapuri Shev Bhaji",
       },
       {
@@ -120,7 +120,7 @@ export const siteConfig = {
         title: "Special Veg Thali",
         description: "Complete traditional feast with fresh rotis, seasonal curries, dal and rice.",
         price: "₹220",
-        imageSrc: "/images/dishes/popular/special-veg-thali.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp",
         placeholderText: "Special Veg Thali",
       },
     ] as DishItem[],
@@ -296,7 +296,7 @@ export const siteConfig = {
         category: "food",
         caption: "Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.",
         aspect: "wide",
-        imageSrc: "/images/dishes/popular/crispy-chilli-paneer.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp",
       },
       {
         id: "gal-2",
@@ -312,7 +312,7 @@ export const siteConfig = {
         category: "food",
         caption: "Rich tomato, butter and cashew gravy finished with fresh cream.",
         aspect: "wide",
-        imageSrc: "/images/dishes/popular/paneer-butter-masala.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp",
       },
       // Row 2: 4 Standard Cards (as in reference layout)
       {
@@ -321,7 +321,7 @@ export const siteConfig = {
         category: "food",
         caption: "Authentic Solapur spicy red gravy topped with crisp gram flour sev.",
         aspect: "standard",
-        imageSrc: "/images/dishes/popular/solapuri-shev-bhaji.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp",
       },
       {
         id: "gal-5",
@@ -329,7 +329,7 @@ export const siteConfig = {
         category: "food",
         caption: "A complete vegetarian feast with rotis, seasonal curries, dal and rice.",
         aspect: "standard",
-        imageSrc: "/images/dishes/popular/special-veg-thali.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp",
       },
       {
         id: "gal-6",
@@ -345,7 +345,7 @@ export const siteConfig = {
         category: "food",
         caption: "Crisp, spiced cottage cheese prepared fresh to order.",
         aspect: "standard",
-        imageSrc: "/images/dishes/paneer-starters/paneer-65.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/paneer-65.webp",
       },
       // Additional items for rich category filtering
       {
@@ -354,7 +354,7 @@ export const siteConfig = {
         category: "food",
         caption: "Golden thread-coated paneer served with a fresh dipping sauce.",
         aspect: "standard",
-        imageSrc: "/images/dishes/paneer-starters/crispy-thread-paneer.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/crispy-thread-paneer.webp",
       },
       {
         id: "gal-9",
@@ -362,7 +362,7 @@ export const siteConfig = {
         category: "kitchen",
         caption: "Fresh roti baked to order in our tandoor and finished with butter.",
         aspect: "standard",
-        imageSrc: "/images/dishes/tandoori-roti-naan/butter-tandoori-roti.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/butter-tandoori-roti.webp",
       },
       {
         id: "gal-10",
@@ -370,7 +370,7 @@ export const siteConfig = {
         category: "food",
         caption: "A signature Amol special with paneer in a rich Malvani-style gravy.",
         aspect: "standard",
-        imageSrc: "/images/dishes/amol-special-dishes/amol-special-paneer-malvani.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408397/amol-veg-resto/dishes/amol-special-dishes/amol-special-paneer-malvani.webp",
       },
       {
         id: "gal-11",
@@ -378,7 +378,7 @@ export const siteConfig = {
         category: "food",
         caption: "A signature rice preparation made fresh in our kitchen.",
         aspect: "standard",
-        imageSrc: "/images/dishes/chinese-rice/amol-special-rice.webp",
+        imageSrc: "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/amol-special-rice.webp",
       },
     ] as GalleryPageItem[],
   },

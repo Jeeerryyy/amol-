@@ -18,6 +18,7 @@ const safeMediaUrlSchema = z
 export const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
+  rememberMe: z.boolean().optional(),
 });
 
 export const changePasswordSchema = z.object({

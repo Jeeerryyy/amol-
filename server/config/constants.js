@@ -1,5 +1,7 @@
 export const SESSION_COOKIE_NAME = 'amol_admin_session';
 export const SESSION_TTL_DAYS = 7;
+export const SESSION_DEFAULT_TTL_DAYS = 1;
+export const SESSION_REMEMBER_TTL_DAYS = 30;
 export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 

@@ -338,7 +338,9 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
             ? d.images.filter(Boolean)
             : (d.image ? [d.image] : []);
           imgs.forEach((imgUrl, idx) => {
-            imageRows.push([`${dishId}_img_${idx}`, dishId, null, imgUrl, idx, idx === 0 ? 1 : 0, now]);
+            const matchPub = String(imgUrl).match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
+            const pubId = d.image_public_id && idx === 0 ? d.image_public_id : (matchPub ? matchPub[1] : null);
+            imageRows.push([`${dishId}_img_${idx}`, dishId, pubId, imgUrl, idx, idx === 0 ? 1 : 0, now]);
           });
 
           if (d.variants && Array.isArray(d.variants)) {
@@ -397,7 +399,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
     const defaultGalleryPhotos = [
       {
         id: 'gal-1',
-        url: '/images/dishes/popular/crispy-chilli-paneer.webp',
+        url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp',
+        public_id: 'amol-veg-resto/dishes/popular/crispy-chilli-paneer',
         alt_text: 'Crispy Chilli Paneer',
         caption: 'Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.',
         category: 'food',
@@ -407,6 +410,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       {
         id: 'gal-2',
         url: '/images/hero-storefront.jpg',
+        public_id: null,
         alt_text: 'Amol Veg Resto Storefront',
         caption: 'Our pure vegetarian restaurant in Sakhar Peth, Solapur.',
         category: 'ambience',
@@ -415,7 +419,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       },
       {
         id: 'gal-3',
-        url: '/images/dishes/popular/paneer-butter-masala.webp',
+        url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp',
+        public_id: 'amol-veg-resto/dishes/popular/paneer-butter-masala',
         alt_text: 'Paneer Butter Masala',
         caption: 'Rich tomato, butter and cashew gravy finished with fresh cream.',
         category: 'food',
@@ -424,7 +429,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       },
       {
         id: 'gal-4',
-        url: '/images/dishes/popular/solapuri-shev-bhaji.webp',
+        url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp',
+        public_id: 'amol-veg-resto/dishes/popular/solapuri-shev-bhaji',
         alt_text: 'Solapuri Shev Bhaji',
         caption: 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.',
         category: 'food',
@@ -433,7 +439,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       },
       {
         id: 'gal-5',
-        url: '/images/dishes/popular/special-veg-thali.webp',
+        url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp',
+        public_id: 'amol-veg-resto/dishes/popular/special-veg-thali',
         alt_text: 'Special Veg Thali',
         caption: 'A complete vegetarian feast with rotis, seasonal curries, dal and rice.',
         category: 'food',
@@ -443,6 +450,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       {
         id: 'gal-6',
         url: '/images/hero-dish-card.jpg',
+        public_id: null,
         alt_text: 'Fresh Vegetarian Spread',
         caption: 'A table spread of freshly prepared pure vegetarian dishes.',
         category: 'dining',
@@ -451,7 +459,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       },
       {
         id: 'gal-7',
-        url: '/images/dishes/tandoori-roti-naan/butter-tandoori-roti.webp',
+        url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/butter-tandoori-roti.webp',
+        public_id: 'amol-veg-resto/dishes/tandoori-roti-naan/butter-tandoori-roti',
         alt_text: 'Butter Tandoori Roti',
         caption: 'Fresh roti baked to order in our tandoor and finished with butter.',
         category: 'kitchen',
@@ -463,7 +472,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
     for (const p of defaultGalleryPhotos) {
       await query(
         'INSERT INTO gallery_items (id, url, public_id, alt_text, caption, category, aspect, is_visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
-        [p.id, p.url, null, p.alt_text, p.caption, p.category, p.aspect, 1, p.sort_order, now, now]
+        [p.id, p.url, p.public_id || null, p.alt_text, p.caption, p.category, p.aspect, 1, p.sort_order, now, now]
       );
     }
     console.log('[Seed] Successfully seeded 7 gallery photographs.');
@@ -537,7 +546,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
         title: 'Crispy Chilli Paneer',
         description: 'Fresh cottage cheese cubes tossed with bell peppers & spicy garlic sauce.',
         price: '₹150',
-        image_url: '/images/dishes/popular/crispy-chilli-paneer.webp',
+        image_url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp',
+        image_public_id: 'amol-veg-resto/dishes/popular/crispy-chilli-paneer',
         sort_order: 1,
       },
       {
@@ -545,7 +555,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
         title: 'Paneer Butter Masala',
         description: 'Rich tomato, butter and cashew nut gravy finished with fresh cream.',
         price: '₹180',
-        image_url: '/images/dishes/popular/paneer-butter-masala.webp',
+        image_url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp',
+        image_public_id: 'amol-veg-resto/dishes/popular/paneer-butter-masala',
         sort_order: 2,
       },
       {
@@ -553,7 +564,8 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
         title: 'Solapuri Shev Bhaji',
         description: 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.',
         price: '₹130',
-        image_url: '/images/dishes/popular/solapuri-shev-bhaji.webp',
+        image_url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp',
+        image_public_id: 'amol-veg-resto/dishes/popular/solapuri-shev-bhaji',
         sort_order: 3,
       },
       {
@@ -561,14 +573,15 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
         title: 'Special Veg Thali',
         description: 'Complete traditional feast with fresh rotis, seasonal curries, dal and rice.',
         price: '₹220',
-        image_url: '/images/dishes/popular/special-veg-thali.webp',
+        image_url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp',
+        image_public_id: 'amol-veg-resto/dishes/popular/special-veg-thali',
         sort_order: 4,
       },
     ];
     for (const p of defaultPopular) {
       await query(
         'INSERT INTO popular_dishes (id, title, description, price, image_url, image_public_id, is_visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
-        [p.id, p.title, p.description, p.price, p.image_url, null, 1, p.sort_order, now, now]
+        [p.id, p.title, p.description, p.price, p.image_url, p.image_public_id || null, 1, p.sort_order, now, now]
       );
     }
     console.log('[Seed] Seeded default 4 popular dishes.');

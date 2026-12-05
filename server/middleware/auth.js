@@ -1,13 +1,18 @@
 import crypto from 'crypto';
 import { query } from '../db/connection.js';
 import { env } from '../config/env.js';
-import { SESSION_COOKIE_NAME, SESSION_TTL_DAYS } from '../config/constants.js';
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_TTL_DAYS,
+  SESSION_DEFAULT_TTL_DAYS,
+  SESSION_REMEMBER_TTL_DAYS,
+} from '../config/constants.js';
 
 /**
  * Compute session cookie flags that support both same-origin deployments (Vercel monolith)
  * and cross-origin HTTPS deployments (Vercel frontend + Render backend).
  */
-export function getSessionCookieOptions(req, includeMaxAge = true) {
+export function getSessionCookieOptions(req, includeMaxAge = true, ttlDays = SESSION_TTL_DAYS) {
   const reqOrigin = req?.headers?.origin;
   const reqHost = String(req?.headers?.['x-forwarded-host'] || req?.headers?.host || '')
     .split(',')[0]
@@ -34,7 +39,7 @@ export function getSessionCookieOptions(req, includeMaxAge = true) {
     path: '/',
   };
   if (includeMaxAge) {
-    options.maxAge = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
+    options.maxAge = ttlDays * 24 * 60 * 60 * 1000;
   }
   return options;
 }
@@ -73,20 +78,23 @@ function safeEqual(a, b) {
 /**
  * Create a session in DB with 7-day rolling expiry, falling back gracefully to memory
  */
-export async function createSession(ownerId, ownerEmail = 'owner@amolvegresto.in') {
+export async function createSession(ownerId, ownerEmail = 'owner@amolvegresto.in', options = {}) {
+  const rememberMe = Boolean(options?.rememberMe);
+  const ttlDays = rememberMe ? SESSION_REMEMBER_TTL_DAYS : SESSION_DEFAULT_TTL_DAYS;
   const { sessionToken, csrfToken } = generateTokens();
   const id = `sess_${crypto.randomBytes(12).toString('hex')}`;
-  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000).toISOString();
   const now = new Date().toISOString();
 
-  // Combine sessionToken:csrfToken for indexed lookup
-  const tokenPayload = `${sessionToken}:${csrfToken}`;
+  // Combine sessionToken:csrfToken:rememberFlag for indexed lookup
+  const tokenPayload = `${sessionToken}:${csrfToken}:${rememberMe ? '1' : '0'}`;
 
   memorySessions.set(sessionToken, {
     sessionId: id,
     ownerId,
     email: ownerEmail,
     csrfToken,
+    rememberMe,
     expiresAt,
   });
 
@@ -99,7 +107,7 @@ export async function createSession(ownerId, ownerEmail = 'owner@amolvegresto.in
     console.warn('[Session] Database offline, cached session in memory:', err.message);
   }
 
-  return { sessionToken, csrfToken, expiresAt };
+  return { sessionToken, csrfToken, expiresAt, rememberMe, ttlDays };
 }
 
 /**
@@ -118,10 +126,16 @@ export async function validateSession(rawSessionToken) {
 
     if (rows && rows.length > 0) {
       const row = rows[0];
-      const [tokenPart, csrfPart] = (row.token || '').split(':');
+      const [tokenPart, csrfPart, rememberPart] = (row.token || '').split(':');
       if (safeEqual(tokenPart, rawSessionToken)) {
-        // 7-day rolling expiry update
-        const newExpiry = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+        const rememberMe = rememberPart === '1';
+        const ttlDays =
+          rememberPart === '1'
+            ? SESSION_REMEMBER_TTL_DAYS
+            : rememberPart === '0'
+            ? SESSION_DEFAULT_TTL_DAYS
+            : SESSION_TTL_DAYS;
+        const newExpiry = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000).toISOString();
         await query('UPDATE sessions SET expires_at = $1 WHERE id = $2', [newExpiry, row.id]).catch(() => {});
 
         return {
@@ -129,6 +143,7 @@ export async function validateSession(rawSessionToken) {
           ownerId: row.owner_id,
           email: row.email,
           csrfToken: csrfPart,
+          rememberMe,
         };
       }
     }

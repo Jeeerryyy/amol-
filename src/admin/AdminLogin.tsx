@@ -6,9 +6,24 @@ interface AdminLoginProps {
   onLoginSuccess: (email: string) => void;
 }
 
+const REMEMBER_EMAIL_STORAGE_KEY = 'amol_admin_remember_email';
+
 export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => {
+    try {
+      return window.localStorage.getItem(REMEMBER_EMAIL_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(() => {
+    try {
+      return Boolean(window.localStorage.getItem(REMEMBER_EMAIL_STORAGE_KEY));
+    } catch {
+      return false;
+    }
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,10 +36,19 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
     try {
       const data = await adminFetch('/api/admin/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, rememberMe }),
       });
 
       if (data.success && data.csrfToken) {
+        try {
+          if (rememberMe) {
+            window.localStorage.setItem(REMEMBER_EMAIL_STORAGE_KEY, data.email || email);
+          } else {
+            window.localStorage.removeItem(REMEMBER_EMAIL_STORAGE_KEY);
+          }
+        } catch {
+          // Ignore storage restrictions
+        }
         setCsrfToken(data.csrfToken);
         onLoginSuccess(data.email);
       }
@@ -162,6 +186,44 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginTop: '-4px',
+              marginBottom: '16px',
+            }}
+          >
+            <label
+              htmlFor="admin-remember-me"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '13px',
+                color: 'var(--admin-text-secondary)',
+                cursor: 'pointer',
+                userSelect: 'none',
+                fontWeight: 500,
+              }}
+            >
+              <input
+                id="admin-remember-me"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                style={{
+                  width: '16px',
+                  height: '16px',
+                  accentColor: 'var(--admin-accent)',
+                  cursor: 'pointer',
+                }}
+              />
+              <span>Remember me for 30 days</span>
+            </label>
           </div>
 
           <button

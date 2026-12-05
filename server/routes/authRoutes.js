@@ -40,7 +40,7 @@ router.post('/login', async (req, res, next) => {
       return res.status(400).json({ error: parseResult.error.issues?.[0]?.message || 'Invalid input format' });
     }
 
-    const { email, password } = parseResult.data;
+    const { email, password, rememberMe } = parseResult.data;
 
     // Rate limiting check (DB-backed + memory fallback)
     const rateLimitCheck = await checkLoginRateLimit(clientIp, email);
@@ -70,15 +70,17 @@ router.post('/login', async (req, res, next) => {
 
     // Login successful
     await resetLoginFailure(clientIp, email);
-    const session = await createSession(owner.id, owner.email);
+    const isRemembered = Boolean(rememberMe);
+    const session = await createSession(owner.id, owner.email, { rememberMe: isRemembered });
 
-    // Set httpOnly session cookie (supports same-origin and cross-site HTTPS deployments)
-    res.cookie(SESSION_COOKIE_NAME, session.sessionToken, getSessionCookieOptions(req, true));
+    // Set httpOnly session cookie (persistent 30d when Remember Me checked; session cookie otherwise)
+    res.cookie(SESSION_COOKIE_NAME, session.sessionToken, getSessionCookieOptions(req, isRemembered, session.ttlDays));
 
     return res.json({
       success: true,
       email: owner.email,
       csrfToken: session.csrfToken,
+      rememberMe: isRemembered,
     });
   } catch (err) {
     next(err);

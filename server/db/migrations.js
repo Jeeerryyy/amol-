@@ -1,6 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { exec, query, isPostgres } from './connection.js';
 
-export const SCHEMA_VERSION = '2026-12-05-v1';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const SCHEMA_VERSION = '2026-12-05-v2';
+
+function extractCloudinaryPublicId(url) {
+  const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
+  return match ? match[1] : null;
+}
 
 export async function runMigrations() {
   console.log('[Migrations] Running database table setup & indexes...');
@@ -298,18 +309,19 @@ export async function runMigrations() {
   // Migration: replace known seeded stock gallery photos with real local assets
   try {
     const seededGalleryPhotos = [
-      ['gal-1', '/images/dishes/popular/crispy-chilli-paneer.webp', 'Crispy Chilli Paneer', 'Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.'],
+      ['gal-1', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp', 'Crispy Chilli Paneer', 'Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.'],
       ['gal-2', '/images/hero-storefront.jpg', 'Amol Veg Resto Storefront', 'Our pure vegetarian restaurant in Sakhar Peth, Solapur.'],
-      ['gal-3', '/images/dishes/popular/paneer-butter-masala.webp', 'Paneer Butter Masala', 'Rich tomato, butter and cashew gravy finished with fresh cream.'],
-      ['gal-4', '/images/dishes/popular/solapuri-shev-bhaji.webp', 'Solapuri Shev Bhaji', 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.'],
-      ['gal-5', '/images/dishes/popular/special-veg-thali.webp', 'Special Veg Thali', 'A complete vegetarian feast with rotis, seasonal curries, dal and rice.'],
+      ['gal-3', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp', 'Paneer Butter Masala', 'Rich tomato, butter and cashew gravy finished with fresh cream.'],
+      ['gal-4', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp', 'Solapuri Shev Bhaji', 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.'],
+      ['gal-5', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp', 'Special Veg Thali', 'A complete vegetarian feast with rotis, seasonal curries, dal and rice.'],
       ['gal-6', '/images/hero-dish-card.jpg', 'Fresh Vegetarian Spread', 'A table spread of freshly prepared pure vegetarian dishes.'],
-      ['gal-7', '/images/dishes/tandoori-roti-naan/butter-tandoori-roti.webp', 'Butter Tandoori Roti', 'Fresh roti baked to order in our tandoor and finished with butter.'],
+      ['gal-7', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/butter-tandoori-roti.webp', 'Butter Tandoori Roti', 'Fresh roti baked to order in our tandoor and finished with butter.'],
     ];
     for (const [id, url, alt, caption] of seededGalleryPhotos) {
+      const publicId = extractCloudinaryPublicId(url);
       await query(
-        "UPDATE gallery_items SET url = ?, alt_text = ?, caption = ?, updated_at = ? WHERE id = ? AND url LIKE 'https://images.unsplash.com/%'",
-        [url, alt, caption, new Date().toISOString(), id]
+        "UPDATE gallery_items SET url = ?, public_id = ?, alt_text = ?, caption = ?, updated_at = ? WHERE id = ? AND (url LIKE 'https://images.unsplash.com/%' OR url = '' OR url IS NULL OR url LIKE '/images/dishes/%')",
+        [url, publicId, alt, caption, new Date().toISOString(), id]
       );
     }
     await query(
@@ -336,19 +348,35 @@ export async function runMigrations() {
       [nowIso]
     );
     const popularRenames = [
-      ['/images/dishes/popular/dish-1.jpg', '/images/dishes/popular/crispy-chilli-paneer.webp'],
-      ['/images/dishes/popular/dish-1.webp', '/images/dishes/popular/crispy-chilli-paneer.webp'],
-      ['/images/dishes/popular/dish-2.jpg', '/images/dishes/popular/paneer-butter-masala.webp'],
-      ['/images/dishes/popular/dish-2.webp', '/images/dishes/popular/paneer-butter-masala.webp'],
-      ['/images/dishes/popular/dish-3.jpg', '/images/dishes/popular/solapuri-shev-bhaji.webp'],
-      ['/images/dishes/popular/dish-3.webp', '/images/dishes/popular/solapuri-shev-bhaji.webp'],
-      ['/images/dishes/popular/dish-4.jpg', '/images/dishes/popular/special-veg-thali.webp'],
-      ['/images/dishes/popular/dish-4.webp', '/images/dishes/popular/special-veg-thali.webp'],
+      ['/images/dishes/popular/dish-1.jpg', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp'],
+      ['/images/dishes/popular/dish-1.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp'],
+      ['/images/dishes/popular/crispy-chilli-paneer.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp'],
+      ['/images/dishes/popular/dish-2.jpg', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp'],
+      ['/images/dishes/popular/dish-2.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp'],
+      ['/images/dishes/popular/paneer-butter-masala.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp'],
+      ['/images/dishes/popular/dish-3.jpg', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp'],
+      ['/images/dishes/popular/dish-3.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp'],
+      ['/images/dishes/popular/solapuri-shev-bhaji.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp'],
+      ['/images/dishes/popular/dish-4.jpg', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp'],
+      ['/images/dishes/popular/dish-4.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp'],
+      ['/images/dishes/popular/special-veg-thali.webp', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp'],
     ];
     for (const [oldUrl, nextUrl] of popularRenames) {
       await query(
-        'UPDATE popular_dishes SET image_url = ?, updated_at = ? WHERE image_url = ?',
-        [nextUrl, nowIso, oldUrl]
+        'UPDATE popular_dishes SET image_url = ?, image_public_id = ?, updated_at = ? WHERE image_url = ?',
+        [nextUrl, extractCloudinaryPublicId(nextUrl), nowIso, oldUrl]
+      );
+    }
+    const popularById = [
+      ['pop-1', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp'],
+      ['pop-2', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp'],
+      ['pop-3', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp'],
+      ['pop-4', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp'],
+    ];
+    for (const [popId, cloudUrl] of popularById) {
+      await query(
+        "UPDATE popular_dishes SET image_url = ?, image_public_id = ?, updated_at = ? WHERE id = ? AND (image_url IS NULL OR TRIM(image_url) = '' OR image_url LIKE '%placeholder%')",
+        [cloudUrl, extractCloudinaryPublicId(cloudUrl), nowIso, popId]
       );
     }
 
@@ -377,6 +405,95 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on popular dish data cleanup:', err.message);
+  }
+
+  // Migration: Backfill placeholder or legacy local dish_images URLs with verified Cloudinary URLs
+  try {
+    const menuDataFile = path.resolve(__dirname, '../../public/menu/restaurant_menu_data.json');
+    if (fs.existsSync(menuDataFile)) {
+      const rawJson = JSON.parse(fs.readFileSync(menuDataFile, 'utf8'));
+      const byDishId = new Map();
+      const byDishName = new Map();
+      for (const item of rawJson.dishes || []) {
+        const cloudUrl = item.images?.[0];
+        if (!cloudUrl) continue;
+        const dishId = typeof item.id === 'number' ? `dish_${item.id}` : String(item.id || '');
+        if (dishId) byDishId.set(dishId, { url: cloudUrl, publicId: item.image_public_id || extractCloudinaryPublicId(cloudUrl) });
+        if (item.name) byDishName.set(String(item.name).trim().toLowerCase(), { url: cloudUrl, publicId: item.image_public_id || extractCloudinaryPublicId(cloudUrl) });
+      }
+
+      const [existingDishes, existingImages] = await Promise.all([
+        query('SELECT id, name FROM dishes WHERE deleted_at IS NULL'),
+        query('SELECT id, dish_id, url FROM dish_images'),
+      ]);
+
+      const dishNameById = new Map(existingDishes.map((d) => [d.id, String(d.name || '').trim().toLowerCase()]));
+      const dishHasAnyImg = new Set(existingImages.map((img) => img.dish_id));
+      const nowIso = new Date().toISOString();
+
+      const updates = [];
+      for (const img of existingImages) {
+        const currentUrl = String(img.url || '').trim();
+        const needsBackfill = !currentUrl || currentUrl.includes('placeholder') || currentUrl.startsWith('/images/dishes/');
+        if (!needsBackfill) continue;
+        const resolved = byDishId.get(img.dish_id) || byDishName.get(dishNameById.get(img.dish_id) || '');
+        if (resolved && resolved.url !== currentUrl) {
+          updates.push([img.id, resolved.url, resolved.publicId]);
+        }
+      }
+
+      if (updates.length > 0) {
+        if (isPostgres) {
+          for (let i = 0; i < updates.length; i += 60) {
+            const chunk = updates.slice(i, i + 60);
+            const params = [];
+            const tuples = chunk.map(([id, url, pubId]) => {
+              params.push(id, url, pubId);
+              const base = params.length;
+              return `($${base - 2}, $${base - 1}, $${base})`;
+            });
+            await query(
+              `UPDATE dish_images AS di SET url = v.url, public_id = v.public_id FROM (VALUES ${tuples.join(', ')}) AS v(id, url, public_id) WHERE di.id = v.id`,
+              params
+            );
+          }
+        } else {
+          for (const [id, url, pubId] of updates) {
+            await query('UPDATE dish_images SET url = ?, public_id = ? WHERE id = ?', [url, pubId, id]);
+          }
+        }
+        console.log(`[Migrations] Backfilled ${updates.length} dish_images entries with Cloudinary URLs.`);
+      }
+
+      const inserts = [];
+      for (const d of existingDishes) {
+        if (dishHasAnyImg.has(d.id)) continue;
+        const resolved = byDishId.get(d.id) || byDishName.get(String(d.name || '').trim().toLowerCase());
+        if (resolved) {
+          inserts.push([`${d.id}_img_0`, d.id, resolved.publicId, resolved.url, 0, 1, nowIso]);
+        }
+      }
+      if (inserts.length > 0) {
+        for (let i = 0; i < inserts.length; i += 60) {
+          const chunk = inserts.slice(i, i + 60);
+          const params = [];
+          const tuples = chunk.map((row) => {
+            const ph = row.map((val) => {
+              params.push(val);
+              return `$${params.length}`;
+            });
+            return `(${ph.join(', ')})`;
+          });
+          await query(
+            `INSERT INTO dish_images (id, dish_id, public_id, url, sort_order, is_cover, created_at) VALUES ${tuples.join(', ')} ON CONFLICT (id) DO NOTHING`,
+            params
+          );
+        }
+        console.log(`[Migrations] Inserted ${inserts.length} missing dish_images cover rows from Cloudinary catalog.`);
+      }
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on dish_images Cloudinary backfill:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');
