@@ -74,12 +74,12 @@ export const AdminDashboardSkeleton: React.FC = () => (
       </div>
       <SkeletonBox width={230} height={38} radius={8} />
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
+    <div className="admin-quick-actions">
       {[0, 1, 2, 3].map((i) => (
-        <SkeletonBox key={i} height={42} radius={8} />
+        <SkeletonBox key={i} height={52} radius={10} />
       ))}
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 24 }}>
+    <div className="admin-kpi-grid-4">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="admin-card" style={{ padding: 20, marginBottom: 0 }}>
           <SkeletonBox width="55%" height={13} style={{ marginBottom: 12 }} />
@@ -88,7 +88,7 @@ export const AdminDashboardSkeleton: React.FC = () => (
         </div>
       ))}
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+    <div className="admin-charts-row" style={{ marginBottom: 0 }}>
       <div className="admin-card" style={{ marginBottom: 0 }}>
         <SkeletonBox width="45%" height={18} style={{ marginBottom: 16 }} />
         <SkeletonBox height={180} />

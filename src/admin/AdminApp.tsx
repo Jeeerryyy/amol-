@@ -17,6 +17,7 @@ export const AdminApp: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [userEmail, setUserEmail] = useState<string>('owner@amolvegresto.in');
   const [activeSection, setActiveSection] = useState<AdminSection>('dashboard');
+  const [activeSubTab, setActiveSubTab] = useState<string | undefined>(undefined);
 
   // Enforce mobile-responsive viewport for admin panel
   useEffect(() => {
@@ -46,7 +47,7 @@ export const AdminApp: React.FC = () => {
     };
   }, []);
 
-  // Listen to hash and pathname changes for sub-navigation
+  // Listen to hash and pathname changes for section & sub-tab navigation
   useEffect(() => {
     const handleNav = () => {
       const pathPart = window.location.pathname.replace(/^\/admin\/?/, '');
@@ -54,6 +55,7 @@ export const AdminApp: React.FC = () => {
       const raw = hashPart || pathPart;
       const parts = raw.split('/').filter(Boolean);
       const section = parts[0] as AdminSection;
+      const subTab = parts[1];
       const validSections: AdminSection[] = [
         'dashboard',
         'qrcodes',
@@ -66,6 +68,7 @@ export const AdminApp: React.FC = () => {
       ];
       if (validSections.includes(section)) {
         setActiveSection(section);
+        setActiveSubTab(subTab || undefined);
       }
     };
 
@@ -112,9 +115,11 @@ export const AdminApp: React.FC = () => {
     return () => window.removeEventListener('admin_unauthorized', handleUnauthorized);
   }, []);
 
-  const handleSelectSection = (section: AdminSection) => {
+  const handleSelectSection = (section: AdminSection, subTab?: string) => {
     setActiveSection(section);
-    window.location.hash = `#/admin/${section}`;
+    setActiveSubTab(subTab);
+    window.location.hash = subTab ? `#/admin/${section}/${subTab}` : `#/admin/${section}`;
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleLogout = async () => {
@@ -151,14 +156,16 @@ export const AdminApp: React.FC = () => {
       onLogout={handleLogout}
       userEmail={userEmail}
     >
-      {activeSection === 'dashboard' && <AdminDashboard onNavigate={(sec) => handleSelectSection(sec as AdminSection)} />}
+      {activeSection === 'dashboard' && (
+        <AdminDashboard onNavigate={(sec, subTab) => handleSelectSection(sec as AdminSection, subTab)} />
+      )}
       {activeSection === 'qrcodes' && <AdminQRCodes />}
-      {activeSection === 'menus' && <AdminMenus />}
+      {activeSection === 'menus' && <AdminMenus requestedTab={activeSubTab} />}
       {activeSection === 'gallery' && <AdminGallery />}
-      {activeSection === 'website' && <AdminWebsite />}
-      {activeSection === 'reviews' && <AdminReviews />}
-      {activeSection === 'inquiries' && <AdminInquiries />}
-      {activeSection === 'settings' && <AdminSettings />}
+      {activeSection === 'website' && <AdminWebsite requestedTab={activeSubTab} />}
+      {activeSection === 'reviews' && <AdminReviews requestedTab={activeSubTab} />}
+      {activeSection === 'inquiries' && <AdminInquiries requestedTab={activeSubTab} />}
+      {activeSection === 'settings' && <AdminSettings requestedTab={activeSubTab} />}
     </AdminLayout>
   );
 };

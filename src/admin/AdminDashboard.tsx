@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 interface DashboardProps {
-  onNavigate: (section: string) => void;
+  onNavigate: (section: string, subTab?: string) => void;
 }
 
 export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
@@ -127,61 +127,51 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       </div>
 
       {/* QUICK ACTIONS ROW */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '12px',
-          marginBottom: '24px',
-        }}
-      >
+      <div className="admin-quick-actions">
         <button
           type="button"
-          onClick={() => onNavigate('menus')}
-          className="admin-btn admin-btn-secondary"
-          style={{ justifyContent: 'flex-start', padding: '10px 14px' }}
+          onClick={() => onNavigate('menus', 'dishes')}
+          className="admin-quick-action-tile"
         >
-          <Plus size={16} color="var(--admin-accent)" />
+          <span className="admin-quick-action-icon">
+            <Plus size={16} />
+          </span>
           <span>Add New Dish</span>
         </button>
         <button
           type="button"
           onClick={() => onNavigate('gallery')}
-          className="admin-btn admin-btn-secondary"
-          style={{ justifyContent: 'flex-start', padding: '10px 14px' }}
+          className="admin-quick-action-tile"
         >
-          <Plus size={16} color="var(--admin-accent)" />
+          <span className="admin-quick-action-icon">
+            <Plus size={16} />
+          </span>
           <span>Add Gallery Photo</span>
         </button>
         <button
           type="button"
-          onClick={() => onNavigate('menus')}
-          className="admin-btn admin-btn-secondary"
-          style={{ justifyContent: 'flex-start', padding: '10px 14px' }}
+          onClick={() => onNavigate('menus', 'dishes')}
+          className="admin-quick-action-tile"
         >
-          <EyeOff size={16} color="var(--admin-text-dim)" />
+          <span className="admin-quick-action-icon" style={{ background: 'var(--admin-surface-subtle)', color: 'var(--admin-text-main)' }}>
+            <EyeOff size={16} />
+          </span>
           <span>Dish Availability</span>
         </button>
         <button
           type="button"
           onClick={() => onNavigate('qrcodes')}
-          className="admin-btn admin-btn-secondary"
-          style={{ justifyContent: 'flex-start', padding: '10px 14px' }}
+          className="admin-quick-action-tile"
         >
-          <Download size={16} color="var(--admin-accent)" />
+          <span className="admin-quick-action-icon">
+            <Download size={16} />
+          </span>
           <span>Download QRs</span>
         </button>
       </div>
 
-      {/* 4 SCAN KPIS CARDS */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '16px',
-          marginBottom: '24px',
-        }}
-      >
+      {/* 4 SCAN KPIS CARDS (Balanced 4-Up Desktop / 2x2 Mobile & Tablet) */}
+      <div className="admin-kpi-grid-4">
         {/* Today */}
         <div className="admin-card" style={{ padding: '20px', marginBottom: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -248,7 +238,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       </div>
 
       {/* PEAK HOURS & DAYS OF WEEK CHARTS (0-23 in IST) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '20px', marginBottom: '24px' }}>
+      <div className="admin-charts-row">
         {/* Hourly Distribution */}
         <div className="admin-card" style={{ marginBottom: 0 }}>
           <div className="admin-card-header">
@@ -284,7 +274,19 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
 
           {/* Bar Chart by Hour */}
-          <div style={{ height: '180px', display: 'flex', alignItems: 'flex-end', gap: '4px', paddingBottom: '24px', position: 'relative' }}>
+          <div style={{ height: '180px', display: 'flex', alignItems: 'flex-end', gap: '3px', paddingBottom: '24px', position: 'relative' }}>
+            <div style={{ position: 'absolute', left: 0, right: 0, bottom: '24px', top: '8px', pointerEvents: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div style={{ borderTop: '1px dashed var(--admin-border-subtle)' }} />
+              <div style={{ borderTop: '1px dashed var(--admin-border-subtle)' }} />
+              <div style={{ borderTop: '1px solid var(--admin-border)' }} />
+            </div>
+            {peakHours.every((h: any) => (peakFilter === 'main' ? h.main : peakFilter === 'special' ? h.special : h.total) === 0) && (
+              <div style={{ position: 'absolute', inset: '0 0 24px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                <span style={{ fontSize: '12px', color: 'var(--admin-text-tertiary)', background: 'var(--admin-surface-subtle)', padding: '4px 12px', borderRadius: '999px' }}>
+                  No scans recorded in this window
+                </span>
+              </div>
+            )}
             {peakHours.map((h: any) => {
               const count = peakFilter === 'main' ? h.main : peakFilter === 'special' ? h.special : h.total;
               const barHeight = Math.round((count / maxHourCount) * 140);
@@ -333,7 +335,19 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div style={{ height: '180px', display: 'flex', alignItems: 'flex-end', gap: '16px', paddingBottom: '24px', position: 'relative' }}>
+          <div style={{ height: '180px', display: 'flex', alignItems: 'flex-end', gap: '10px', paddingBottom: '24px', position: 'relative' }}>
+            <div style={{ position: 'absolute', left: 0, right: 0, bottom: '24px', top: '8px', pointerEvents: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div style={{ borderTop: '1px dashed var(--admin-border-subtle)' }} />
+              <div style={{ borderTop: '1px dashed var(--admin-border-subtle)' }} />
+              <div style={{ borderTop: '1px solid var(--admin-border)' }} />
+            </div>
+            {daysOfWeek.every((d: any) => (peakFilter === 'main' ? d.main : peakFilter === 'special' ? d.special : d.total) === 0) && (
+              <div style={{ position: 'absolute', inset: '0 0 24px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                <span style={{ fontSize: '12px', color: 'var(--admin-text-tertiary)', background: 'var(--admin-surface-subtle)', padding: '4px 12px', borderRadius: '999px' }}>
+                  No weekly scan data yet
+                </span>
+              </div>
+            )}
             {daysOfWeek.map((d: any) => {
               const count = peakFilter === 'main' ? d.main : peakFilter === 'special' ? d.special : d.total;
               const barHeight = Math.round((count / maxDayCount) * 140);
@@ -371,7 +385,7 @@ export const AdminDashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       </div>
 
       {/* LOWER ROW: DEVICES BREAKDOWN + MENU HEALTH + REVIEWS CARD */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+      <div className="admin-metrics-row">
         {/* Device Breakdown */}
         <div className="admin-card" style={{ marginBottom: 0 }}>
           <div className="admin-card-header">

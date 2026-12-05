@@ -9,10 +9,16 @@ interface PricingSettings {
   rounding_step: number;
 }
 
-export const AdminSettings: React.FC = () => {
+export const AdminSettings: React.FC<{ requestedTab?: string }> = ({ requestedTab }) => {
   const cachedMe = adminApi.getCached<{ email?: string; user?: { email?: string } }>('/auth/me');
   const cachedPricing = adminApi.getCached<PricingSettings>('/settings');
   const [activeTab, setActiveTab] = useState<'account' | 'pricing' | 'export'>('account');
+
+  useEffect(() => {
+    if (requestedTab === 'account' || requestedTab === 'pricing' || requestedTab === 'export') {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
   const [loading, setLoading] = useState<boolean>(!cachedPricing);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -363,7 +369,7 @@ export const AdminSettings: React.FC = () => {
             <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#666', lineHeight: 1.5 }}>
               Export raw scan activity logs (QR type, device, operating system, browser, and IST timestamp) formatted for Excel or Google Sheets.
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div className="admin-grid-2" style={{ alignItems: 'end' }}>
               <div>
                 <label className="admin-form-label">From Date</label>
                 <input
@@ -384,7 +390,7 @@ export const AdminSettings: React.FC = () => {
                   aria-label="Select a date"
                 />
               </div>
-              <div style={{ alignSelf: 'flex-end' }}>
+              <div style={{ gridColumn: '1 / -1' }}>
                 <button
                   className="admin-btn admin-btn-outline"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
@@ -408,7 +414,7 @@ export const AdminSettings: React.FC = () => {
             <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#666', lineHeight: 1.5 }}>
               Export customer review interactions (started vs submitted, selected star ratings, and chosen highlight tags).
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div className="admin-grid-2" style={{ alignItems: 'end' }}>
               <div>
                 <label className="admin-form-label">From Date</label>
                 <input
@@ -429,7 +435,7 @@ export const AdminSettings: React.FC = () => {
                   aria-label="Select a date"
                 />
               </div>
-              <div style={{ alignSelf: 'flex-end' }}>
+              <div style={{ gridColumn: '1 / -1' }}>
                 <button
                   className="admin-btn admin-btn-outline"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}

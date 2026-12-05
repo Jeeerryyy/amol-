@@ -23,10 +23,16 @@ interface ReviewStats {
   notice: string;
 }
 
-export const AdminReviews: React.FC = () => {
+export const AdminReviews: React.FC<{ requestedTab?: string }> = ({ requestedTab }) => {
   const cachedConfig = adminApi.getCached<{ googleReviewUrl: string; options: ReviewOption[] }>('/reviews/config');
   const cachedStats = adminApi.getCached<ReviewStats>('/reviews/stats');
   const [activeTab, setActiveTab] = useState<'options' | 'link' | 'stats'>('options');
+
+  useEffect(() => {
+    if (requestedTab === 'options' || requestedTab === 'link' || requestedTab === 'stats') {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
   const [loading, setLoading] = useState(!cachedConfig);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 

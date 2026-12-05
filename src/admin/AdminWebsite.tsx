@@ -69,7 +69,7 @@ interface SeoPage {
   noindex: number;
 }
 
-export const AdminWebsite: React.FC = () => {
+export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab }) => {
   const cachedPops = adminApi.getCached<PopularDish[]>('/popular-dishes');
   const cachedGals = adminApi.getCached<GalleryItem[]>('/gallery');
   const cachedSite = adminApi.getCached<{ contact?: SiteContact; footer?: SiteFooter; popular_header?: PopularHeader }>('/site-content');
@@ -79,6 +79,19 @@ export const AdminWebsite: React.FC = () => {
   const hasWarmCache = Boolean(cachedPops || cachedSite || cachedSeos);
 
   const [activeTab, setActiveTab] = useState<'popular' | 'gallery' | 'contact' | 'footer' | 'legal' | 'seo'>('popular');
+
+  useEffect(() => {
+    if (
+      requestedTab === 'popular' ||
+      requestedTab === 'gallery' ||
+      requestedTab === 'contact' ||
+      requestedTab === 'footer' ||
+      requestedTab === 'legal' ||
+      requestedTab === 'seo'
+    ) {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
   const [loading, setLoading] = useState(!hasWarmCache);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -894,7 +907,7 @@ export const AdminWebsite: React.FC = () => {
           TAB 2: GALLERY (Synced live with public website)
           ===================================================================== */}
       {activeTab === 'gallery' && (
-        <AdminGallery />
+        <AdminGallery embedded />
       )}
 
       {/* =====================================================================

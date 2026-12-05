@@ -34,7 +34,7 @@ export interface GalleryItem {
   updated_at?: string;
 }
 
-export const AdminGallery: React.FC = () => {
+export const AdminGallery: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const cachedItems = adminApi.getCached<GalleryItem[]>('/gallery');
   const [items, setItems] = useState<GalleryItem[]>(Array.isArray(cachedItems) ? cachedItems : []);
   const [loading, setLoading] = useState<boolean>(!Array.isArray(cachedItems));
@@ -304,62 +304,65 @@ export const AdminGallery: React.FC = () => {
       )}
 
       {/* HEADER SECTION */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: '16px',
-          marginBottom: '24px',
-        }}
-      >
-        <div>
-            <h1
-              style={{
-                fontSize: '24px',
-                fontWeight: 500,
-                color: 'var(--admin-text-main)',
-              margin: '0 0 6px 0',
-              letterSpacing: '-0.02em',
-            }}
-          >
-            Gallery Management
-          </h1>
-          <p
-            style={{
-              fontSize: '13px',
-              color: 'var(--admin-text-secondary)',
-              margin: 0,
-            }}
-          >
-            Add, edit, reorder, or delete photos for the public website gallery. All edits sync live to the website.
-          </p>
-        </div>
+      {!embedded ? (
+        <div className="admin-page-header">
+          <div className="admin-page-header-text">
+            <h1 className="admin-page-title">Gallery Management</h1>
+            <p className="admin-page-subtitle">
+              Add, edit, reorder, or delete photos for the public website gallery. All edits sync live to the website.
+            </p>
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <a
-            href="/gallery"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="admin-btn admin-btn-outline"
-            style={{ fontSize: '13px', gap: '6px', height: '38px', textDecoration: 'none' }}
-          >
-            <ExternalLink size={14} />
-            <span>View Public Gallery</span>
-          </a>
+          <div className="admin-page-header-actions" style={{ flexWrap: 'wrap' }}>
+            <a
+              href="/gallery"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="admin-btn admin-btn-outline"
+              style={{ fontSize: '13px', gap: '6px', height: '38px', textDecoration: 'none' }}
+            >
+              <ExternalLink size={14} />
+              <span>View Public Gallery</span>
+            </a>
 
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="admin-btn admin-btn-primary"
-            style={{ fontSize: '13px', gap: '6px', height: '38px', padding: '0 16px' }}
-          >
-            <Plus size={16} />
-            <span>Add Gallery Photo</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleOpenAdd}
+              className="admin-btn admin-btn-primary"
+              style={{ fontSize: '13px', gap: '6px', height: '38px', padding: '0 16px' }}
+            >
+              <Plus size={16} />
+              <span>Add Gallery Photo</span>
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="admin-header-row" style={{ marginBottom: '16px' }}>
+          <div style={{ fontSize: '13.5px', color: 'var(--admin-text-secondary)' }}>
+            Synced live with the public photo gallery page.
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <a
+              href="/gallery"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="admin-btn admin-btn-outline admin-btn-sm"
+              style={{ textDecoration: 'none' }}
+            >
+              <ExternalLink size={14} />
+              <span>View Public Gallery</span>
+            </a>
+            <button
+              type="button"
+              onClick={handleOpenAdd}
+              className="admin-btn admin-btn-primary admin-btn-sm"
+            >
+              <Plus size={15} />
+              <span>Add Gallery Photo</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* TOOLBAR: SEARCH & CATEGORY FILTERS */}
       <div
@@ -371,11 +374,11 @@ export const AdminGallery: React.FC = () => {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '16px',
+          gap: '14px',
         }}
       >
         {/* Search */}
-        <div style={{ position: 'relative', width: '280px', maxWidth: '100%' }}>
+        <div style={{ position: 'relative', flex: '1 1 220px', minWidth: '200px' }}>
           <Search
             size={16}
             style={{
@@ -462,7 +465,7 @@ export const AdminGallery: React.FC = () => {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
             gap: '20px',
           }}
         >

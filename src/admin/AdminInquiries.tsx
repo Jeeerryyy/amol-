@@ -13,12 +13,18 @@ interface ContactInquiry {
   created_at: string;
 }
 
-export const AdminInquiries: React.FC = () => {
+export const AdminInquiries: React.FC<{ requestedTab?: string }> = ({ requestedTab }) => {
   const cachedInquiries = adminApi.getCached<ContactInquiry[]>('/inquiries');
   const [inquiries, setInquiries] = useState<ContactInquiry[]>(cachedInquiries || []);
   const [loading, setLoading] = useState(!cachedInquiries);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<'all' | 'new' | 'resolved'>('all');
+
+  useEffect(() => {
+    if (requestedTab === 'all' || requestedTab === 'new' || requestedTab === 'resolved') {
+      setFilter(requestedTab);
+    }
+  }, [requestedTab]);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
