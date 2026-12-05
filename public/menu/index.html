@@ -1573,6 +1573,7 @@
       0% {
         background-position: 200% 0;
       }
+
       100% {
         background-position: -200% 0;
       }
@@ -1645,11 +1646,13 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+
       .dish-card-image-box:not(.loaded),
       .menu-skeleton-box,
       .menu-skeleton-line {
         animation: none !important;
       }
+
       .dish-card-img.dish-lazy-img {
         opacity: 1 !important;
         transition: none !important;
@@ -5018,8 +5021,8 @@
     <!-- CONTINUOUS LOOP HERO VIDEO PLAYER -->
     <section class="menu-hero-video-section" aria-label="Amol Veg Resto Kitchen Showcase">
       <div class="hero-video-wrapper" id="heroVideoWrapper">
-        <video id="heroVideo" class="hero-video-player" src="/hero-video.mp4"
-          poster="/images/hero-feast-poster.webp" muted playsinline loop preload="none"></video>
+        <video id="heroVideo" class="hero-video-player" src="/hero-video.mp4" poster="/images/hero-feast-poster.webp"
+          muted playsinline loop preload="none"></video>
 
         <button type="button" class="hero-lowdata-play" id="heroLowDataPlay" onclick="triggerHeroVideoPlay()"
           aria-label="Play kitchen showcase video">
@@ -5044,7 +5047,8 @@
             aria-label="Fullscreen video">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3">
+              </path>
             </svg>
           </button>
         </div>
@@ -12479,7 +12483,8 @@
             </button>
           </div>
           <div class="modal-thumbnails-strip" id="modalThumbStrip"></div>
-          <video id="modalDishVideo" controls playsinline style="display: none; width: 100%; border-radius: 12px; margin-top: 10px; border: 1.5px solid var(--color-ink-border); background: #000;"></video>
+          <video id="modalDishVideo" controls playsinline
+            style="display: none; width: 100%; border-radius: 12px; margin-top: 10px; border: 1.5px solid var(--color-ink-border); background: #000;"></video>
         </div>
         <div class="modal-info-column">
           <h2 class="modal-dish-title" id="modalDishTitle"></h2>
@@ -12517,7 +12522,8 @@
                 <svg stroke="#2A1710" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
                   viewBox="0 0 24 24">
                   <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                    <path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 0 6h-1v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-4H6a3 3 0 0 1 0-6h1V6a4 4 0 0 1 5-4Z" />
+                    <path
+                      d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 0 6h-1v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-4H6a3 3 0 0 1 0-6h1V6a4 4 0 0 1 5-4Z" />
                   </g>
                 </svg>
               </span>
@@ -12697,7 +12703,7 @@
       if (!v) return;
       v.preload = 'metadata';
       v.muted = true;
-      v.play().catch(() => {});
+      v.play().catch(() => { });
     }
 
     function ensureHeroVideoPlaying() {
@@ -12712,7 +12718,7 @@
       if ((v.paused || v.ended) && !document.hidden) {
         v.play().catch(() => {
           v.muted = true;
-          v.play().catch(() => {});
+          v.play().catch(() => { });
         });
       }
     }
@@ -12738,7 +12744,7 @@
       if (document.fullscreenElement) {
         document.exitFullscreen?.();
       } else if (target.requestFullscreen) {
-        target.requestFullscreen().catch(() => {});
+        target.requestFullscreen().catch(() => { });
       } else {
         document.getElementById('heroVideo')?.webkitEnterFullscreen?.();
       }
@@ -13761,6 +13767,17 @@
 
     syncMenuButtons();
     window.addEventListener('focus', syncMenuButtons);
+
+    if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+      const siScript = document.createElement('script');
+      siScript.src = '/_vercel/speed-insights/script.js';
+      siScript.defer = true;
+      siScript.dataset.sdkn = '@vercel/speed-insights';
+      siScript.dataset.sdkv = '2.1.1';
+      siScript.dataset.route = isSpecial ? '/special-menu' : '/menu';
+      document.head.appendChild(siScript);
+    }
   </script>
 </body>
 

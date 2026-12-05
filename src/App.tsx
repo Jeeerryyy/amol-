@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { MotionConfig } from 'motion/react';
 import {
   BrowserRouter,
@@ -102,7 +103,11 @@ function RouteEffects() {
     }
   }, [pathname, hash]);
 
-  return null;
+  const isDeployedHost =
+    typeof window !== 'undefined' &&
+    !['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+  return isDeployedHost ? <SpeedInsights route={pathname} /> : null;
 }
 
 function getActivePage(pathname: string): 'home' | 'about' | 'contact' | 'gallery' | 'faq' | 'review' {

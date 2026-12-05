@@ -15,8 +15,13 @@ export default async function handler(req, res) {
       const done = () => {
         if (settled) return;
         settled = true;
-        res.off('finish', done);
-        res.off('close', done);
+        if (typeof res.off === 'function') {
+          res.off('finish', done);
+          res.off('close', done);
+        } else if (typeof res.removeListener === 'function') {
+          res.removeListener('finish', done);
+          res.removeListener('close', done);
+        }
         resolve();
       };
 

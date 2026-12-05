@@ -67,7 +67,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "{public/menu/restaurant_menu_data.json,server/assets/qr-templates/**}"
+      "includeFiles": "{public/menu/restaurant_menu_data.json,server/assets/qr-templates/**,node_modules/pdfkit/js/standard-fonts/**}"
     }
   },
   "crons": [

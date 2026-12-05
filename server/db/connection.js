@@ -94,6 +94,8 @@ async function initConnection() {
       });
 
       const probePromise = pgPool.query('SELECT 1 as ping');
+      // Prevent late rejection from probePromise if timeoutPromise wins the race
+      probePromise.catch(() => {});
       const timeoutPromise = new Promise((_, reject) => {
         probeTimer = setTimeout(
           () => reject(new Error(`PostgreSQL connection timeout (${connectTimeoutMs}ms)`)),
