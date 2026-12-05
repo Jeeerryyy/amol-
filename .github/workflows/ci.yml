@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -40,3 +41,47 @@ jobs:
 
       - name: Production Vite build
         run: npm run build
+
+  playwright-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Run Playwright browser smoke test
+        env:
+          PORT: '3001'
+          NODE_ENV: production
+          ALLOW_EPHEMERAL_SQLITE: '1'
+          ADMIN_EMAIL: owner@amolvegresto.in
+          ADMIN_INITIAL_PASSWORD: CiSmokePass@2026
+          IP_HASH_SALT: ci-smoke-salt
+          SMOKE_BASE_URL: http://127.0.0.1:3001
+          SMOKE_API_URL: http://127.0.0.1:3001
+        run: |
+          node server/index.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/smoke.js

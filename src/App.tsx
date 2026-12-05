@@ -12,8 +12,10 @@ import {
 import { Navbar } from './components/Navbar/Navbar';
 import { Footer } from './components/Footer/Footer';
 import { CookieBanner } from './components/ui/CookieBanner';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ToastProvider } from './components/ui/Overlay';
 import { PageSuspenseFallback } from './components/ui/Skeleton';
+import { useConsent } from './lib/consent';
 import { HomePage } from './pages/Home/HomePage';
 
 // Code-split subpages & admin portal cleanly
@@ -72,6 +74,15 @@ const FallbackLoader: React.FC = () => {
 function RouteEffects() {
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
+  const consent = useConsent();
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.removeItem('amol_chunk_reloaded');
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, [pathname]);
 
   // Redirect external static menu hash anchors seamlessly to /menu/
   useEffect(() => {
@@ -107,7 +118,14 @@ function RouteEffects() {
     typeof window !== 'undefined' &&
     !['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-  return isDeployedHost ? <SpeedInsights route={pathname} /> : null;
+  return isDeployedHost && consent === 'accepted' && !pathname.startsWith('/admin') ? (
+    <SpeedInsights route={pathname} />
+  ) : null;
+}
+
+function RouteErrorBoundary({ children }: { children: React.ReactNode }) {
+  const { key } = useLocation();
+  return <ErrorBoundary key={key}>{children}</ErrorBoundary>;
 }
 
 function getActivePage(pathname: string): 'home' | 'about' | 'contact' | 'gallery' | 'faq' | 'review' {
@@ -147,8 +165,9 @@ export const App: React.FC = () => {
       <ToastProvider>
         <BrowserRouter>
           <RouteEffects />
-          <Suspense fallback={<FallbackLoader />}>
-            <Routes>
+          <RouteErrorBoundary>
+            <Suspense fallback={<FallbackLoader />}>
+              <Routes>
               {/* Fullscreen Admin Workbench (isolated from public header/footer) */}
               <Route path="/admin/*" element={<AdminApp />} />
 
@@ -215,7 +234,8 @@ export const App: React.FC = () => {
               />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </Suspense>
+            </Suspense>
+          </RouteErrorBoundary>
         </BrowserRouter>
       </ToastProvider>
     </MotionConfig>

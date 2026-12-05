@@ -8,7 +8,6 @@ let warnings = 0;
 // 1. ASSET EXISTENCE CHECK
 console.log('1. Checking local referenced assets in public/ & dist/ ...');
 const expectedAssets = [
-  'public/hero-feast.mp4',
   'public/hero-video.mp4',
   'public/logo.png',
   'public/images/botanical-leaf.png',
@@ -46,6 +45,26 @@ const secretPatterns = [
   /CLOUDINARY_API_SECRET\s*=\s*['"][a-zA-Z0-9_-]+['"]/,
   /password\s*[:=]\s*['"](?!admin123|password|newPassword|currentPassword)[a-zA-Z0-9@#$%^&*]{8,}['"]/i,
 ];
+
+function checkDefaultPasswordRemoved() {
+  const serverDir = path.resolve('server');
+  const queue = [serverDir];
+  while (queue.length > 0) {
+    const dir = queue.pop();
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) queue.push(full);
+      else if (/\.(js|mjs|ts)$/i.test(entry.name)) {
+        const txt = fs.readFileSync(full, 'utf8');
+        if (txt.includes('Admin@nirvanaa26')) {
+          console.error(`  ✗ Forbidden default password literal found in server file: ${full}`);
+          failures++;
+        }
+      }
+    }
+  }
+}
+checkDefaultPasswordRemoved();
 
 function scanDirForSecrets(dir) {
   const files = fs.readdirSync(dir, { withFileTypes: true });

@@ -1,24 +1,16 @@
 import { query } from '../db/connection.js';
+import { SCHEMA_VERSION } from '../db/migrations.js';
+
+const EXPORT_MAX_ANALYTICS_ROWS = 50000;
 
 /**
- * Generate full JSON database backup of all restaurant content
+ * Generate full non-secret JSON database backup of all operational & content tables.
  */
-export async function exportContentBackup() {
-  const categories = await query('SELECT * FROM categories ORDER BY sort_order ASC');
-  const dishes = await query('SELECT * FROM dishes WHERE deleted_at IS NULL ORDER BY sort_order ASC');
-  const dishVariants = await query('SELECT * FROM dish_variants ORDER BY sort_order ASC');
-  const dishImages = await query('SELECT * FROM dish_images ORDER BY sort_order ASC');
-  const popularDishes = await query('SELECT * FROM popular_dishes ORDER BY sort_order ASC');
-  const galleryItems = await query('SELECT * FROM gallery_items ORDER BY sort_order ASC');
-  const siteContent = await query('SELECT * FROM site_content');
-  const legalPages = await query('SELECT * FROM legal_pages');
-  const seoPages = await query('SELECT * FROM seo_pages');
-  const reviewOptions = await query('SELECT * FROM review_options ORDER BY sort_order ASC');
-
-  return {
-    exportedAt: new Date().toISOString(),
+export async function exportContentBackup({ includeAnalytics = true } = {}) {
+  const [
     categories,
     dishes,
+    trashedDishes,
     dishVariants,
     dishImages,
     popularDishes,
@@ -27,7 +19,81 @@ export async function exportContentBackup() {
     legalPages,
     seoPages,
     reviewOptions,
+    reviewSettings,
+    settings,
+    menus,
+    menuButtons,
+    qrCodes,
+    contactInquiries,
+  ] = await Promise.all([
+    query('SELECT * FROM categories ORDER BY sort_order ASC'),
+    query('SELECT * FROM dishes WHERE deleted_at IS NULL ORDER BY sort_order ASC'),
+    query('SELECT * FROM dishes WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'),
+    query('SELECT * FROM dish_variants ORDER BY sort_order ASC'),
+    query('SELECT * FROM dish_images ORDER BY sort_order ASC'),
+    query('SELECT * FROM popular_dishes ORDER BY sort_order ASC'),
+    query('SELECT * FROM gallery_items ORDER BY sort_order ASC'),
+    query('SELECT * FROM site_content'),
+    query('SELECT * FROM legal_pages'),
+    query('SELECT * FROM seo_pages'),
+    query('SELECT * FROM review_options ORDER BY sort_order ASC'),
+    query('SELECT * FROM review_settings'),
+    query('SELECT * FROM settings'),
+    query('SELECT * FROM menus ORDER BY id ASC'),
+    query('SELECT * FROM menu_buttons ORDER BY sort_order ASC'),
+    query('SELECT * FROM qr_codes ORDER BY created_at ASC'),
+    query('SELECT * FROM contact_inquiries ORDER BY created_at DESC'),
+  ]);
+
+  let scans;
+  let reviewEvents;
+  if (includeAnalytics) {
+    [scans, reviewEvents] = await Promise.all([
+      query(
+        `SELECT id, qr_id, device_type, os, browser, created_at
+         FROM scans ORDER BY created_at DESC LIMIT ${EXPORT_MAX_ANALYTICS_ROWS}`
+      ),
+      query(
+        `SELECT id, event_type, stars, option_ids, device_type, created_at
+         FROM review_events ORDER BY created_at DESC LIMIT ${EXPORT_MAX_ANALYTICS_ROWS}`
+      ),
+    ]);
+  }
+
+  const exportedAt = new Date().toISOString();
+  const payload = {
+    meta: {
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt,
+      analyticsIncluded: Boolean(includeAnalytics),
+      secretsExcluded: true,
+    },
+    exportedAt,
+    categories,
+    dishes,
+    trashedDishes,
+    dishVariants,
+    dishImages,
+    popularDishes,
+    galleryItems,
+    siteContent,
+    legalPages,
+    seoPages,
+    reviewOptions,
+    reviewSettings,
+    settings,
+    menus,
+    menuButtons,
+    qrCodes,
+    contactInquiries,
   };
+
+  if (includeAnalytics) {
+    payload.scans = scans;
+    payload.reviewEvents = reviewEvents;
+  }
+
+  return payload;
 }
 
 /**
@@ -69,7 +135,7 @@ function formatIstTimestamp(raw) {
  * Generate CSV export of QR scans with IST timestamps
  */
 export async function exportScansCsv({ from, to } = {}) {
-  let sql = 'SELECT * FROM scans WHERE 1=1';
+  let sql = 'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE 1=1';
   const params = [];
 
   const fromIso = parseDateOrThrow(from, 'from');
@@ -83,7 +149,7 @@ export async function exportScansCsv({ from, to } = {}) {
     params.push(toIso);
     sql += ` AND created_at <= $${params.length}`;
   }
-  sql += ' ORDER BY created_at DESC';
+  sql += ` ORDER BY created_at DESC LIMIT ${EXPORT_MAX_ANALYTICS_ROWS}`;
 
   const rows = await query(sql, params);
 
@@ -106,7 +172,7 @@ export async function exportScansCsv({ from, to } = {}) {
  * Generate CSV export of review events with IST timestamps
  */
 export async function exportReviewsCsv({ from, to } = {}) {
-  let sql = 'SELECT * FROM review_events WHERE 1=1';
+  let sql = 'SELECT id, event_type, stars, option_ids, device_type, created_at FROM review_events WHERE 1=1';
   const params = [];
 
   const fromIso = parseDateOrThrow(from, 'from');
@@ -120,7 +186,7 @@ export async function exportReviewsCsv({ from, to } = {}) {
     params.push(toIso);
     sql += ` AND created_at <= $${params.length}`;
   }
-  sql += ' ORDER BY created_at DESC';
+  sql += ` ORDER BY created_at DESC LIMIT ${EXPORT_MAX_ANALYTICS_ROWS}`;
 
   const rows = await query(sql, params);
 

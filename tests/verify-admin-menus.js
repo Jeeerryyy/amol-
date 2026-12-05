@@ -1,12 +1,13 @@
 import { chromium } from 'playwright';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers/credentials.mjs';
 
 async function testAdmin() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto('http://localhost:5173/admin');
   await page.waitForTimeout(400);
-  await page.fill('input[type="email"]', 'owner@amolvegresto.in');
-  await page.fill('input[type="password"]', 'Admin@nirvanaa26');
+  await page.fill('input[type="email"]', ADMIN_EMAIL);
+  await page.fill('input[type="password"]', ADMIN_PASSWORD);
   await page.click('button[type="submit"]');
   await page.waitForTimeout(800);
 

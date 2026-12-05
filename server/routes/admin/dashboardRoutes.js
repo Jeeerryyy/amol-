@@ -1,6 +1,7 @@
 import express from 'express';
 import { query } from '../../db/connection.js';
 import { cloudinaryService } from '../../services/cloudinaryService.js';
+import { aggregateScanAnalytics } from '../../services/analyticsService.js';
 import { getIstMidnightIso } from './shared.js';
 
 const router = express.Router();
@@ -128,17 +129,9 @@ router.get('/dashboard', async (req, res) => {
       FROM review_events
     `;
 
-    const [scanAggRows, rangeScans, dishAggRows, reviewAggRows] = await Promise.all([
+    const [scanAggRows, rangeAgg, dishAggRows, reviewAggRows] = await Promise.all([
       query(scanAggSql, [todayStart, sevenDaysAgo, thirtyDaysAgo]),
-      endDate
-        ? query(
-            'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE created_at >= $1 AND created_at <= $2 ORDER BY created_at ASC',
-            [startDate, endDate]
-          )
-        : query(
-            'SELECT id, qr_id, device_type, os, browser, created_at FROM scans WHERE created_at >= $1 ORDER BY created_at ASC',
-            [startDate]
-          ),
+      aggregateScanAnalytics({ startDate, endDate }),
       query(dishAggSql),
       query(reviewAggSql),
     ]);
@@ -146,53 +139,6 @@ router.get('/dashboard', async (req, res) => {
     const scanAgg = scanAggRows?.[0] || {};
     const dishAgg = dishAggRows?.[0] || {};
     const revAgg = reviewAggRows?.[0] || {};
-
-    const hoursCount = Array.from({ length: 24 }, (_, hour) => ({
-      hour,
-      main: 0,
-      special: 0,
-      total: 0,
-    }));
-
-    const daysCount = [
-      { day: 'Sun', main: 0, special: 0, total: 0 },
-      { day: 'Mon', main: 0, special: 0, total: 0 },
-      { day: 'Tue', main: 0, special: 0, total: 0 },
-      { day: 'Wed', main: 0, special: 0, total: 0 },
-      { day: 'Thu', main: 0, special: 0, total: 0 },
-      { day: 'Fri', main: 0, special: 0, total: 0 },
-      { day: 'Sat', main: 0, special: 0, total: 0 },
-    ];
-
-    const devicesCount = { Android: 0, iOS: 0, Desktop: 0, Other: 0 };
-    const osCount = {};
-
-    for (const scan of rangeScans) {
-      const date = new Date(scan.created_at);
-      if (Number.isNaN(date.getTime())) continue;
-      const istDate = new Date(date.getTime() + IST_OFFSET_MS);
-      const hour = istDate.getUTCHours();
-      const day = istDate.getUTCDay();
-
-      if (hour >= 0 && hour < 24) {
-        hoursCount[hour].total += 1;
-        if (scan.qr_id === 'menu') hoursCount[hour].main += 1;
-        else if (scan.qr_id === 'special') hoursCount[hour].special += 1;
-      }
-
-      if (day >= 0 && day <= 6) {
-        daysCount[day].total += 1;
-        if (scan.qr_id === 'menu') daysCount[day].main += 1;
-        else if (scan.qr_id === 'special') daysCount[day].special += 1;
-      }
-
-      const dev = scan.device_type || 'Other';
-      if (devicesCount[dev] !== undefined) devicesCount[dev] += 1;
-      else devicesCount.Other += 1;
-
-      const osName = scan.os || 'Unknown';
-      osCount[osName] = (osCount[osName] || 0) + 1;
-    }
 
     const avgStarsNum = Number(revAgg?.avg_stars);
     const averageStars = Number.isFinite(avgStarsNum) && avgStarsNum > 0 ? avgStarsNum.toFixed(1) : '0.0';
@@ -222,13 +168,12 @@ router.get('/dashboard', async (req, res) => {
           special: Number(scanAgg?.all_special ?? 0),
         },
       },
-      // Bound raw event list payload size while preserving aggregates across the entire range
-      scansList: rangeScans.slice(-150),
-      totalRangeScans: rangeScans.length,
-      peakHours: hoursCount,
-      daysOfWeek: daysCount,
-      devices: devicesCount,
-      osBreakdown: osCount,
+      scansList: rangeAgg.scansList,
+      totalRangeScans: rangeAgg.totalRangeScans,
+      peakHours: rangeAgg.peakHours,
+      daysOfWeek: rangeAgg.daysOfWeek,
+      devices: rangeAgg.devices,
+      osBreakdown: rangeAgg.osBreakdown,
       menuHealth: {
         totalDishes: Number(dishAgg?.total ?? 0),
         soldOut: Number(dishAgg?.sold_out ?? 0),

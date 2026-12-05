@@ -289,28 +289,25 @@ export const ReviewPage: React.FC = () => {
       reviewText.trim() ||
       buildLocalDraft(stars, selectedIds, seed, reviewConfigData.options);
 
-    await copyToClipboard(textToSubmit);
+    // Open Google Review synchronously on direct user click before async work so popup blockers never intercept it
+    window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer');
 
-    const payload = JSON.stringify({
+    const params = new URLSearchParams({
       type: 'submitted',
-      stars,
-      optionIds: selectedIds,
+      stars: String(stars),
+      optionIds: selectedIds.join(','),
     });
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(
-        apiUrl('/api/public/review-events'),
-        new Blob([payload], { type: 'application/json' })
-      );
+      navigator.sendBeacon(apiUrl('/api/public/review-events'), params);
     } else {
       fetch(apiUrl('/api/public/review-events'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
+        body: params,
         keepalive: true,
       }).catch(() => {});
     }
 
-    window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer');
+    await copyToClipboard(textToSubmit);
     setIsSubmitted(true);
   };
 

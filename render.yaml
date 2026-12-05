@@ -29,7 +29,9 @@ services:
       - key: RATE_LIMIT_PER_MIN
         value: "12"
       - key: RATE_LIMIT_PER_DAY
-        value: "100"
+        value: "300"
+      - key: ANALYTICS_RETENTION_DAYS
+        value: "400"
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

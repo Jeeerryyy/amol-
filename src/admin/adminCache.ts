@@ -1,11 +1,12 @@
-interface AdminCacheEntry {
-  data: unknown;
-  savedAt: number;
-}
-
-const memoryCache = new Map<string, AdminCacheEntry>();
+import { ResourceCache } from '../lib/resourceCache';
 
 const DEFAULT_MAX_AGE_MS = 5 * 60 * 1000; // 5 minutes fresh-feeling SWR window in memory
+
+// Keep admin cache memory-only (no localStorage) to prevent persisting privileged responses on disk
+const adminMemoryCache = new ResourceCache({
+  defaultMaxAgeMs: DEFAULT_MAX_AGE_MS,
+  storagePrefix: null,
+});
 
 export function normalizeAdminCacheKey(endpoint: string): string {
   if (endpoint.startsWith('/api/admin')) return endpoint;
@@ -13,31 +14,21 @@ export function normalizeAdminCacheKey(endpoint: string): string {
 }
 
 export function readAdminCache<T>(endpoint: string, maxAgeMs = DEFAULT_MAX_AGE_MS): T | null {
-  const key = normalizeAdminCacheKey(endpoint);
-  const hit = memoryCache.get(key);
-  if (!hit) return null;
-  if (Date.now() - hit.savedAt > maxAgeMs) return null;
-  return hit.data as T;
+  return adminMemoryCache.read<T>(normalizeAdminCacheKey(endpoint), maxAgeMs);
 }
 
 export function writeAdminCache<T>(endpoint: string, data: T): void {
-  const key = normalizeAdminCacheKey(endpoint);
-  memoryCache.set(key, { data, savedAt: Date.now() });
+  adminMemoryCache.write(normalizeAdminCacheKey(endpoint), data);
 }
 
 export function invalidateAdminCache(endpoints: string[]): void {
   for (const ep of endpoints) {
-    memoryCache.delete(normalizeAdminCacheKey(ep));
+    adminMemoryCache.delete(normalizeAdminCacheKey(ep));
   }
 }
 
 export function invalidateAdminPrefix(prefix: string): void {
-  const norm = normalizeAdminCacheKey(prefix);
-  for (const key of Array.from(memoryCache.keys())) {
-    if (key.startsWith(norm)) {
-      memoryCache.delete(key);
-    }
-  }
+  adminMemoryCache.deleteByPrefix(normalizeAdminCacheKey(prefix));
 }
 
 export function invalidateAdminOnMutation(endpoint: string): void {
@@ -88,5 +79,5 @@ export function invalidateAdminOnMutation(endpoint: string): void {
 }
 
 export function clearAdminCache(): void {
-  memoryCache.clear();
+  adminMemoryCache.clear();
 }

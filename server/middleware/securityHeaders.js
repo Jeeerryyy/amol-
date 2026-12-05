@@ -20,20 +20,23 @@ export function securityHeadersMiddleware(req, res, next) {
   // Permissions Policy
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-  // CSP Report-Only for safety (non-breaking, reports violations while auditing)
-  res.setHeader(
-    'Content-Security-Policy-Report-Only',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https:; media-src 'self' https: blob:; frame-src 'self' https://www.google.com https://maps.google.com; require-trusted-types-for 'script';"
-  );
-
   // HSTS in production
   if (env.isProd) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
 
-  // Admin CSP for admin pages and admin API
+  // Route-scoped enforced Content-Security-Policy (strict 'self' on Public & Admin; inline allowed only on legacy static Menu template)
   if (req.path.startsWith('/admin') || req.path.startsWith('/api/admin')) {
     res.setHeader('Content-Security-Policy', SECURITY_HEADERS.CSP_ADMIN);
+  } else if (req.path.startsWith('/menu') || req.path.startsWith('/special-menu')) {
+    res.setHeader('Content-Security-Policy', SECURITY_HEADERS.CSP_MENU);
+  } else {
+    res.setHeader('Content-Security-Policy', SECURITY_HEADERS.CSP_PUBLIC);
+  }
+
+  // Trusted Types audit only on non-API HTML responses
+  if (!req.path.startsWith('/api/') && !req.path.startsWith('/q/') && !req.path.startsWith('/qr/')) {
+    res.setHeader('Content-Security-Policy-Report-Only', SECURITY_HEADERS.CSP_TRUSTED_TYPES_REPORT);
   }
 
   next();

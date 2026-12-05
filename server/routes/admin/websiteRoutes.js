@@ -2,8 +2,8 @@ import express from 'express';
 import crypto from 'crypto';
 import sanitizeHtml from 'sanitize-html';
 import { query, withTransaction } from '../../db/connection.js';
-import { cloudinaryService } from '../../services/cloudinaryService.js';
-import { clearPublicCache } from '../publicRoutes.js';
+import { deleteUnreferencedAssets } from '../../services/mediaService.js';
+import { clearPublicCache } from '../../lib/publicCache.js';
 import { isSafeActionUrl, isSafeMediaUrl, SEO_PAGE_NAMES } from './shared.js';
 
 const router = express.Router();
@@ -146,6 +146,11 @@ router.put('/popular-dishes/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid image URL protocol.' });
     }
 
+    const removedPublicId =
+      image_public_id !== undefined && prev.image_public_id && prev.image_public_id !== image_public_id
+        ? prev.image_public_id
+        : null;
+
     const now = new Date().toISOString();
     await query(
       'UPDATE popular_dishes SET title = $1, description = $2, price = $3, image_url = $4, image_public_id = $5, is_visible = $6, sort_order = $7, updated_at = $8 WHERE id = $9',
@@ -161,6 +166,7 @@ router.put('/popular-dishes/:id', async (req, res, next) => {
         id,
       ]
     );
+    if (removedPublicId) await deleteUnreferencedAssets([removedPublicId], 'image');
     clearPublicCache('popular_dishes');
 
     return res.json({ success: true });
@@ -176,10 +182,11 @@ router.delete('/popular-dishes/:id', async (req, res, next) => {
     if (existing.length === 0) {
       return res.status(404).json({ error: 'Popular dish not found.' });
     }
-    if (existing[0].image_public_id) {
-      await cloudinaryService.deleteAsset(existing[0].image_public_id, 'image');
-    }
+    const publicId = existing[0].image_public_id;
     await query('DELETE FROM popular_dishes WHERE id = $1', [id]);
+    if (publicId) {
+      await deleteUnreferencedAssets([publicId], 'image');
+    }
     clearPublicCache('popular_dishes');
     return res.json({ success: true });
   } catch (err) {
@@ -289,6 +296,9 @@ router.put('/gallery/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'Alt text cannot be empty.' });
     }
 
+    const removedGalleryPid =
+      public_id !== undefined && prev.public_id && prev.public_id !== public_id ? prev.public_id : null;
+
     const now = new Date().toISOString();
     await query(
       'UPDATE gallery_items SET url = $1, public_id = $2, alt_text = $3, caption = $4, category = $5, aspect = $6, is_visible = $7, sort_order = $8, updated_at = $9 WHERE id = $10',
@@ -305,6 +315,7 @@ router.put('/gallery/:id', async (req, res, next) => {
         id,
       ]
     );
+    if (removedGalleryPid) await deleteUnreferencedAssets([removedGalleryPid], 'image');
     clearPublicCache('gallery');
 
     return res.json({ success: true });
@@ -320,10 +331,11 @@ router.delete('/gallery/:id', async (req, res, next) => {
     if (existing.length === 0) {
       return res.status(404).json({ error: 'Gallery item not found.' });
     }
-    if (existing[0].public_id) {
-      await cloudinaryService.deleteAsset(existing[0].public_id, 'image');
-    }
+    const galleryPid = existing[0].public_id;
     await query('DELETE FROM gallery_items WHERE id = $1', [id]);
+    if (galleryPid) {
+      await deleteUnreferencedAssets([galleryPid], 'image');
+    }
     clearPublicCache('gallery');
     return res.json({ success: true });
   } catch (err) {

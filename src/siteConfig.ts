@@ -56,12 +56,12 @@ export const siteConfig = {
 
   navbar: {
     links: [
-      { label: "Home", href: "#/", isActive: true },
+      { label: "Home", href: "/", isActive: true },
       { label: "Menu", href: "/menu/", isActive: false },
-      { label: "About", href: "#/about", isActive: false },
-      { label: "Gallery", href: "#/gallery", isActive: false },
-      { label: "Contact", href: "#/contact", isActive: false },
-      { label: "FAQ", href: "#/faq", isActive: false },
+      { label: "About", href: "/about", isActive: false },
+      { label: "Gallery", href: "/gallery", isActive: false },
+      { label: "Contact", href: "/contact", isActive: false },
+      { label: "FAQ", href: "/faq", isActive: false },
     ] as NavLink[],
     callAction: {
       label: "Call Now",
@@ -137,7 +137,7 @@ export const siteConfig = {
       "Amol Veg Resto is a pure vegetarian restaurant in Sakhar Peth, Solapur. We serve fresh, tasty food in a clean, comfortable space, whether you dine in or take it home. Even on our busiest days, we keep the quality high and the service quick.",
     button: {
       text: "Read More →",
-      href: "#/about",
+      href: "/about",
     },
     image: {
       label: "Amol Veg Resto storefront in Sakhar Peth, Solapur",
@@ -252,7 +252,7 @@ export const siteConfig = {
       menuBtnText: "Explore Our Menu",
       menuBtnHref: "/menu/",
       contactBtnText: "Find Location & Contact",
-      contactBtnHref: "#/contact",
+      contactBtnHref: "/contact",
     },
   },
 
@@ -263,7 +263,7 @@ export const siteConfig = {
     description: "Moments from our kitchen, dining space and the food we love to serve.",
     button: {
       text: "See More →",
-      href: "#/gallery",
+      href: "/gallery",
     },
     items: [
       { id: "gallery-1", label: "Gallery Photo 1" },
@@ -417,10 +417,10 @@ export const siteConfig = {
     illustrationSrc: "/images/footer-illustration.jpg",
     illustrationAlt: "Solapur landmarks, temple gopuram, lake, and authentic South Indian food spread",
     quickLinks: [
-      { label: "Home", href: "#/" },
-      { label: "About", href: "#/about" },
-      { label: "Gallery", href: "#/gallery" },
-      { label: "Contact", href: "#/contact" },
+      { label: "Home", href: "/" },
+      { label: "About", href: "/about" },
+      { label: "Gallery", href: "/gallery" },
+      { label: "Contact", href: "/contact" },
     ],
     visitUs: {
       address: "Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Sakhar Peth, Solapur, Maharashtra - 413006",

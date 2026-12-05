@@ -1,6 +1,7 @@
 import express from 'express';
 import { query, withTransaction } from '../../db/connection.js';
-import { clearPublicCache } from '../publicRoutes.js';
+import { clearPublicCache } from '../../lib/publicCache.js';
+import { parseJsonArray } from '../../lib/json.js';
 
 const router = express.Router();
 
@@ -254,13 +255,8 @@ router.get('/reviews/stats', async (req, res) => {
 
     const optionCounts = {};
     for (const ev of submittedEvents) {
-      try {
-        const ids = JSON.parse(ev.option_ids || '[]');
-        for (const oId of ids) {
-          optionCounts[oId] = (optionCounts[oId] || 0) + 1;
-        }
-      } catch {
-        // Ignore malformed legacy option payloads
+      for (const oId of parseJsonArray(ev.option_ids, [])) {
+        optionCounts[oId] = (optionCounts[oId] || 0) + 1;
       }
     }
 

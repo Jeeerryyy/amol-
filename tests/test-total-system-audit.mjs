@@ -1,9 +1,8 @@
 import assert from 'assert';
 import { chromium } from 'playwright';
+import { ADMIN_EMAIL, ADMIN_PASSWORD as ADMIN_PASS } from './helpers/credentials.mjs';
 
 const BASE_URL = 'http://localhost:5173';
-const ADMIN_EMAIL = 'owner@amolvegresto.in';
-const ADMIN_PASS = 'Admin@nirvanaa26';
 
 async function main() {
   console.log('========================================================================');

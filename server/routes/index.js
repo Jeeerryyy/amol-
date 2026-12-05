@@ -1,7 +1,7 @@
 import express from 'express';
 import authRoutes from './authRoutes.js';
 import adminRoutes from './adminRoutes.js';
-import publicRoutes, { invalidatePublicCache } from './publicRoutes.js';
+import publicRoutes from './publicRoutes.js';
 import { handleGenerateReview } from '../controllers/reviewGenController.js';
 
 const router = express.Router();
@@ -21,19 +21,6 @@ Allow: /
 Allow: /menu
 Allow: /menu/
 `);
-});
-
-// Cache invalidation hook on admin mutations
-router.use('/api/admin', (req, res, next) => {
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
-    invalidatePublicCache();
-    res.on('finish', () => {
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        invalidatePublicCache();
-      }
-    });
-  }
-  next();
 });
 
 // Mount modular sub-routers

@@ -15,6 +15,8 @@ import { securityHeaders } from './middleware/securityHeaders.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { runMigrations, SCHEMA_VERSION } from './db/migrations.js';
 import { seedDatabase } from './db/seed.js';
+import { checkRelationalIntegrity } from './db/integrity.js';
+import { pruneAnalyticsIfDue } from './services/analyticsService.js';
 import { checkDbHealth, closeDb, db, query } from './db/connection.js';
 import appRouter from './routes/index.js';
 
@@ -146,6 +148,9 @@ app.get('/api/keepalive', ensureDbReady, async (req, res) => {
   const startedAt = Date.now();
   try {
     const ping = await db.query('SELECT COUNT(*) AS count FROM settings');
+    pruneAnalyticsIfDue().catch((pruneErr) =>
+      console.warn('[Maintenance] Analytics prune skipped:', pruneErr.message)
+    );
     return res.status(200).json({
       status: 'ok',
       keptAlive: true,
@@ -268,6 +273,11 @@ async function initDatabase() {
 
   await runMigrations();
   await seedDatabase({ skipMigrations: true });
+  if (process.env.LOG_INTEGRITY === '1') {
+    await checkRelationalIntegrity().catch((err) =>
+      console.warn('[Integrity Audit] Check failed:', err.message)
+    );
+  }
 
   try {
     const now = new Date().toISOString();

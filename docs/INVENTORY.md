@@ -1,8 +1,8 @@
 # Complete Project Inventory: Amol Veg Resto
 
 **Generated during Phase 1 Audit & Handover**  
-**Repository Branch:** `chore/audit-and-handover`  
-**Baseline Git Tag:** `pre-handover-baseline`
+**Repository Branch:** `main`  
+**Schema Version:** `2026-12-06-v1` (22 Tables)
 
 ---
 
@@ -10,13 +10,14 @@
 
 | Route / Path | Type | Renderer | Description / Interactive Elements |
 |---|---|---|---|
-| `/` or `#/` | Public | React (`App.tsx`) | **Public Homepage**:<br>- Sticky Navbar (Home, About, Gallery, Contact, Menu, Call Now `tel:`)<br>- Hero Section (CTA button "EXPLORE MENU")<br>- Popular Dishes (Dynamic cards with modal, "Read More", "Full Menu" CTA)<br>- About / Story Section ("Read Full Story")<br>- Gallery Preview (Interactive carousel with next/prev arrows, "View Full Gallery")<br>- Testimonials (Google Rating card, Carousel arrows, "Read more reviews on Google")<br>- Footer (Quick Links, FSSAI licence, Directions, Social links, Copyright) |
-| `#/about` | Public | React (`AboutPage.tsx`) | **About Page**: Extended restaurant narrative, farm-to-table ethos, pure veg philosophy. |
-| `#/gallery` | Public | React (`GalleryPage.tsx`) | **Full Gallery Page**: Categorized dynamic gallery items (All, Ambience, Food, Kitchen) with responsive lightbox. |
-| `#/contact` or `/contact` | Public | React (`ContactPage.tsx`) | **Contact & Location Page**: Directions link matching verified Google Business Profile (`maps_url`), phone click-to-call, operating hours, validated inquiry submission form (`POST /api/public/contact`) with WhatsApp follow-up option. |
-| `#/privacy-policy` or `/privacy-policy` | Public | React (`LegalPage.tsx`) | **Privacy Policy**: Dynamic sanitized rich text rendered from database (`legal_pages`). |
-| `#/terms-and-conditions` or `/terms-and-conditions` | Public | React (`LegalPage.tsx`) | **Terms & Conditions**: Dynamic sanitized rich text rendered from database (`legal_pages`). |
-| `#/review` or `/review` | Public | React (`ReviewPage.tsx`) | **AI Review Booster**: Accessible `role="radio"` 1-5 star selector, dynamic chip options from DB, instant live local draft, AI streaming polish, Regenerate button, editable text area, Submit with clipboard copy & Google Reviews redirect. |
+| `/` (legacy `#/`) | Public | React (`App.tsx`) | **Public Homepage** with sticky Navbar, Hero, Popular Dishes, About Preview, Gallery Carousel, Testimonials, Footer, ErrorBoundary & Consent-Gated `SpeedInsights`; dynamically updates `canonical` & `og:url`. |
+| `/about` (legacy `#/about`) | Public | React (`AboutPage.tsx`) | **About Page**: Extended restaurant narrative, farm-to-table ethos, pure veg philosophy. |
+| `/gallery` (legacy `#/gallery`) | Public | React (`GalleryPage.tsx`) | **Full Gallery Page**: Categorized dynamic gallery items with focus-trapped accessible lightbox (`GalleryLightbox`). |
+| `/contact` (legacy `#/contact`) | Public | React (`ContactPage.tsx`) | **Contact & Location Page**: Verified Google Maps link, click-to-call, operating hours, validated inquiry submission (`POST /api/public/contact`). |
+| `/faq` (legacy `#/faq`) | Public | React (`FaqPage.tsx`) | **FAQ Page**: Searchable FAQ accordion & topic filter with route-scoped `FAQPage` JSON-LD mounted exclusively on `/faq`. |
+| `/privacy-policy` | Public | React (`LegalPage.tsx`) | **Privacy Policy**: Dynamic sanitized rich text rendered from database (`legal_pages`). |
+| `/terms-and-conditions` | Public | React (`LegalPage.tsx`) | **Terms & Conditions**: Dynamic sanitized rich text rendered from database (`legal_pages`). |
+| `/review` (legacy `#/review`) | Public | React (`ReviewPage.tsx`) | **AI Review Booster**: `role="radio"` star selector, chip options, instant local draft, AI streaming polish, synchronous popup-safe Google Reviews tab + URL-encoded `sendBeacon`. |
 | `/menu/` or `/menu` | Public | Standalone HTML/JS (`public/menu/index.html`) | **Main Menu**: Fast view-only digital menu, looping hero video, category tabs, search bar with live filtering, XSS-escaped dish cards, modal with variants, dietary tags (Veg/Jain), configurable action buttons (WhatsApp, Call Waiter, Zomato, Swiggy). |
 | `/special-menu` | Public | Standalone HTML/JS (`public/menu/index.html`) | **Special Dining Menu**: Noindex meta tag, scoped dishes (`both` + `special_only`), dynamically adjusted prices (markup & rounding). |
 | `/q/:code`, `/qr/:code` | Public | Express Redirect (`publicRoutes.js`) | **Dynamic QR Redirect Engine**: Sub-150ms 302 redirect (`/qr/menu` -> `/menu/`, `/qr/special` -> `/special-menu/`), non-blocking scan telemetry, URL scheme validation, fallback 404/503 pages. |
@@ -102,16 +103,16 @@
 - `GET /api/admin/reviews/stats` - Fetch review conversion, star breakdown, and popular options.
 - `GET /api/admin/settings` - Fetch pricing and system configuration.
 - `PUT /api/admin/settings` - Update global special markup % and rounding step & trigger `both`-scope price recalculation.
-- `GET /api/admin/export/content` - Full JSON database snapshot export.
-- `GET /api/admin/export/scans` - CSV export of QR scan logs with IST timestamps & date range validation.
-- `GET /api/admin/export/reviews` - CSV export of review telemetry events with IST timestamps.
+- `GET /api/admin/export/content` - Full non-secret JSON backup (`settings`, `menus`, `menuButtons`, `qrCodes`, `reviewSettings`, `contactInquiries`, `trashedDishes`, `scans`, `reviewEvents`; supports `?includeAnalytics=false`; omits `owner`, `sessions`, `login_attempts`).
+- `GET /api/admin/export/scans` - Bounded CSV export (`LIMIT 50000`) of QR scan logs with IST timestamps & date range validation (excludes `ip_hash`).
+- `GET /api/admin/export/reviews` - Bounded CSV export (`LIMIT 50000`) of review telemetry events with IST timestamps.
 - `GET /api/admin/inquiries` - List customer contact inquiries submitted via `/contact`.
 - `PUT /api/admin/inquiries/:id` - Update inquiry status (`new` / `resolved`).
 - `POST /api/admin/cloudinary-sign` - Generates signed direct-upload signature for browser-to-Cloudinary uploads.
 
 ---
 
-## 3. Database Schema (21 Tables)
+## 3. Database Schema (22 Tables)
 
 1. `owner`: Owner credentials (`id`, `email`, `password_hash`, timestamps).
 2. `sessions`: Owner login sessions (`id`, `owner_id`, `token`, `expires_at`, `created_at`).
@@ -134,6 +135,7 @@
 19. `review_events`: Review funnel telemetry (`id`, `event_type`, `stars`, `option_ids`, `device_type`, `created_at`).
 20. `menu_buttons`: Customizable menu modal action buttons (`id`, `type`, `label`, `url`, `phone`, `bg_color`, `hover_color`, `is_enabled`, `sort_order`).
 21. `contact_inquiries`: Customer inquiry submissions from `/contact` (`id`, `name`, `phone`, `email`, `message`, `status`, `created_at`).
+22. `ai_usage`: Shared serverless AI review generation quota tracking (`key`, `minute_start`, `minute_count`, `day_start`, `day_count`).
 
 ---
 
@@ -154,7 +156,9 @@
 | `AI_API_KEY` | Server | Google Gemini API key for AI review polishing |
 | `AI_MODEL` | Server | Gemini model name (default: `gemini-2.5-flash`) |
 | `RATE_LIMIT_PER_MIN` | Server | AI Review polisher minute rate cap (default: `12`) |
-| `RATE_LIMIT_PER_DAY` | Server | AI Review polisher daily rate cap (default: `100`) |
+| `RATE_LIMIT_PER_DAY` | Server | AI Review polisher daily rate cap (default: `300`) |
+| `ANALYTICS_RETENTION_DAYS` | Server | Retention horizon before `pruneAnalytics` cleans old `scans` & `review_events` (default: `400`) |
+| `ALLOW_EPHEMERAL_SQLITE` | Server | Opt-in flag permitting SQLite fallback in production when `DATABASE_URL` is unset |
 | `SITE_URL` | Server | Canonical site URL used for QR encoding & CORS allowlist |
 | `VITE_API_URL` | Client | Optional API base URL if frontend is hosted separately |
 | `GOOGLE_SITE_VERIFICATION` | Build | Optional Google Search Console HTML verification token |

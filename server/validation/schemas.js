@@ -169,3 +169,9 @@ export const generateReviewSchema = z.object({
   seed: z.coerce.number(),
   previousReview: z.string().max(400).optional().nullable(),
 });
+
+export const reviewEventSchema = z.object({
+  type: z.enum(['started', 'submitted']),
+  stars: z.number().int().min(1).max(5).nullable().optional(),
+  optionIds: z.array(z.string().trim().min(1).max(64)).max(15).optional(),
+});

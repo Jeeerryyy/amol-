@@ -100,31 +100,48 @@ function validateSchema(schema, source) {
   }
 }
 
-// 1. Validate index.html schemas
+// 1. Validate index.html schemas (must NOT embed FAQPage globally on every SPA route)
 const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
 const indexMatches = [...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
 assert(indexMatches.length > 0, 'index.html has zero JSON-LD scripts');
 indexMatches.forEach((match, idx) => {
   try {
     const json = JSON.parse(match[1]);
+    const items = json['@graph'] ? json['@graph'] : [json];
+    const hasFaq = items.some((node) => node['@type'] === 'FAQPage');
+    assert(!hasFaq, `index.html script #${idx + 1} must not embed FAQPage globally (FAQPage belongs exclusively on /faq)`);
     validateSchema(json, `index.html script #${idx + 1}`);
   } catch (e) {
     assert(false, `index.html script #${idx + 1} has invalid JSON syntax: ${e.message}`);
   }
 });
 
+// 1b. Verify FaqPage mounts contextual FAQPage JSON-LD cleanly
+const faqPageSource = fs.readFileSync(path.resolve('src/pages/FaqPage/FaqPage.tsx'), 'utf8');
+assert(
+  faqPageSource.includes('buildFaqJsonLd') && faqPageSource.includes('useJsonLd'),
+  'src/pages/FaqPage/FaqPage.tsx must mount contextual FAQPage schema via buildFaqJsonLd + useJsonLd'
+);
+
 // 2. Validate public/menu/index.html schemas
 const menuHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
 const menuMatches = [...menuHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
 assert(menuMatches.length > 0, 'public/menu/index.html has zero JSON-LD scripts');
+let foundMenuSchema = false;
+let foundBreadcrumbSchema = false;
 menuMatches.forEach((match, idx) => {
   try {
     const json = JSON.parse(match[1]);
+    const items = json['@graph'] ? json['@graph'] : [json];
+    if (items.some((node) => node['@type'] === 'Menu')) foundMenuSchema = true;
+    if (items.some((node) => node['@type'] === 'BreadcrumbList')) foundBreadcrumbSchema = true;
     validateSchema(json, `public/menu/index.html script #${idx + 1}`);
   } catch (e) {
     assert(false, `public/menu/index.html script #${idx + 1} has invalid JSON syntax: ${e.message}`);
   }
 });
+assert(foundMenuSchema, 'public/menu/index.html must include Menu structured data');
+assert(foundBreadcrumbSchema, 'public/menu/index.html must include BreadcrumbList structured data');
 
 console.log('\n----------------------------------------');
 if (errorCount === 0) {

@@ -91,7 +91,7 @@ npm run server
 | `npm run test:unit` | Run automated unit, security & backend API integration tests (`node:test`) |
 | `npm test` | Run Playwright smoke suite against running dev/staging server |
 | `npm run test:admin` | Run Admin CRUD & live public sync Playwright verification suite |
-| `npm run migrate` | Initialize all 21 database tables and indexes |
+| `npm run migrate` | Initialize all 22 database tables and indexes |
 | `npm run seed` | Seed default owner account, QR codes, 24 categories, 280+ dishes, gallery & review config |
 | `npm run reset-password` | Reset the owner password from CLI using `RESET_PASSWORD` or `ADMIN_INITIAL_PASSWORD` |
 
@@ -101,9 +101,9 @@ npm run server
 
 See [`.env.example`](.env.example) for the complete annotated template:
 
-- **Server & Database:** `PORT`, `NODE_ENV`, `DATABASE_URL`, `DATABASE_SSL`, `ALLOWED_ORIGIN`, `SITE_URL`, `VITE_API_URL`
-- **Admin & Security:** `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`, `IP_HASH_SALT`
-- **AI Review Polish:** `AI_API_KEY`, `AI_MODEL`, `RATE_LIMIT_PER_MIN`, `RATE_LIMIT_PER_DAY`
+- **Server & Database:** `PORT`, `NODE_ENV`, `DATABASE_URL`, `DATABASE_SSL`, `ALLOW_EPHEMERAL_SQLITE`, `ALLOWED_ORIGIN`, `SITE_URL`, `VITE_API_URL`, `ANALYTICS_RETENTION_DAYS` (`400`)
+- **Admin & Security:** `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` *(required for initial seeding)*, `IP_HASH_SALT` *(required in strict production)*
+- **AI Review Polish:** `AI_API_KEY`, `AI_MODEL`, `RATE_LIMIT_PER_MIN` (`12`), `RATE_LIMIT_PER_DAY` (`300`)
 - **Cloudinary Media (optional):** `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - **Search Console Verification (optional build-time):** `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`
 

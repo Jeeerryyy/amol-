@@ -3,10 +3,9 @@
  * Tests every endpoint, button capability, and public consumer sync
  */
 import assert from 'assert';
+import { ADMIN_EMAIL, ADMIN_PASSWORD as ADMIN_PASS } from './helpers/credentials.mjs';
 
 const BASE_URL = 'http://localhost:3001';
-const ADMIN_EMAIL = 'owner@amolvegresto.in';
-const ADMIN_PASS = 'Admin@nirvanaa26';
 
 let sessionCookie = '';
 let csrfToken = '';

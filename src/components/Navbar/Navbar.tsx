@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Menu as MenuIcon, Phone, Star, UtensilsCrossed, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { siteConfig } from '../../siteConfig';
-import { cx, useReducedMotion } from '../../lib/hooks';
+import { cx, useFocusTrap, useReducedMotion } from '../../lib/hooks';
 import { IconButton } from '../ui/Button';
 import { Logo, PureVegBadge } from '../ui/Display';
 
@@ -127,34 +127,18 @@ function MenuOverlay({
   activePage: string;
 }) {
   const reduced = useReducedMotion();
-
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    const prevPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = 'hidden';
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.body.style.paddingRight = prevPaddingRight;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(overlayRef, open, onClose);
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={overlayRef}
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
+          tabIndex={-1}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
@@ -170,7 +154,7 @@ function MenuOverlay({
               <Logo size="lg" tone="dark" />
             </Link>
 
-            <IconButton tone="roast" size="md" aria-label="Close navigation menu" onClick={onClose}>
+            <IconButton tone="roast" size="md" data-autofocus aria-label="Close navigation menu" onClick={onClose}>
               <X aria-hidden />
             </IconButton>
           </div>

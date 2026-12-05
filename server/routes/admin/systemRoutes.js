@@ -6,7 +6,7 @@ import {
 } from '../../services/pricingService.js';
 import { exportContentBackup, exportScansCsv, exportReviewsCsv } from '../../services/exportService.js';
 import { settingsUpdateSchema } from '../../validation/schemas.js';
-import { clearPublicCache } from '../publicRoutes.js';
+import { clearPublicCache } from '../../lib/publicCache.js';
 import { parseSchemaBody } from './shared.js';
 
 const router = express.Router();
@@ -72,7 +72,8 @@ router.put('/settings', async (req, res, next) => {
 // ============================================================================
 router.get('/export/content', async (req, res, next) => {
   try {
-    const exportData = await exportContentBackup();
+    const includeAnalytics = req.query.includeAnalytics !== 'false';
+    const exportData = await exportContentBackup({ includeAnalytics });
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="amol-content-export-${Date.now()}.json"`);
     return res.send(JSON.stringify(exportData, null, 2));

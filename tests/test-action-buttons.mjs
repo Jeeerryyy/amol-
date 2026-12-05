@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers/credentials.mjs';
 
 async function run() {
   console.log('🚀 Starting E2E verification of Customizable Menu Action Buttons...');
@@ -10,8 +11,8 @@ async function run() {
     console.log('1️⃣ Logging into Admin panel...');
     const adminPage = await context.newPage();
     await adminPage.goto('http://localhost:5173/admin/login');
-    await adminPage.fill('input[type="email"]', 'owner@amolvegresto.in');
-    await adminPage.fill('input[type="password"]', 'Admin@nirvanaa26');
+    await adminPage.fill('input[type="email"]', ADMIN_EMAIL);
+    await adminPage.fill('input[type="password"]', ADMIN_PASSWORD);
     await adminPage.click('button[type="submit"]');
     await adminPage.waitForSelector('.admin-tabs-row, .admin-card-header, button:has-text("Menu Buttons")', { timeout: 10000 });
     console.log('   Logged in successfully.');

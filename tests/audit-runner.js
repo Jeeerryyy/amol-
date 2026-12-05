@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers/credentials.mjs';
 
 const BASE_URL = 'http://localhost:5173';
 const API_URL = 'http://localhost:3001';
@@ -486,10 +487,8 @@ async function runAudit() {
 
     // 5.3 Valid Login
     try {
-      const adminEmail = process.env.ADMIN_EMAIL || 'owner@amolvegresto.in';
-      const adminPass = process.env.ADMIN_INITIAL_PASSWORD || 'Admin@nirvanaa26';
-      await page.fill('input[type="email"]', adminEmail);
-      await page.fill('input[type="password"]', adminPass);
+      await page.fill('input[type="email"]', ADMIN_EMAIL);
+      await page.fill('input[type="password"]', ADMIN_PASSWORD);
       await page.click('button[type="submit"]');
       await page.waitForTimeout(1000);
 
@@ -555,8 +554,8 @@ async function runAudit() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: process.env.ADMIN_EMAIL || 'owner@amolvegresto.in',
-        password: process.env.ADMIN_INITIAL_PASSWORD || 'Admin@nirvanaa26',
+        email: ADMIN_EMAIL,
+        password: ADMIN_PASSWORD,
       }),
     });
     const cookie = fakeSessionRes.headers.get('set-cookie')?.split(';')[0];

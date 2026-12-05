@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers/credentials.mjs';
 
 async function main() {
   console.log('Starting E2E Verification of Popular Dishes Section Header Sync...');
@@ -14,8 +15,8 @@ async function main() {
     // 1. Log into Admin Panel
     console.log('1. Logging into Admin Panel at http://localhost:5173/admin/login...');
     await adminPage.goto('http://localhost:5173/admin/login', { waitUntil: 'networkidle' });
-    await adminPage.fill('input[type="email"]', 'owner@amolvegresto.in');
-    await adminPage.fill('input[type="password"]', 'Admin@nirvanaa26');
+    await adminPage.fill('input[type="email"]', ADMIN_EMAIL);
+    await adminPage.fill('input[type="password"]', ADMIN_PASSWORD);
     await adminPage.click('button[type="submit"]');
     await adminPage.waitForSelector('.admin-nav-item', { timeout: 10000 });
     console.log('   Logged in successfully.');

@@ -5,52 +5,26 @@ import path from 'path';
 import sanitizeHtml from 'sanitize-html';
 import { query } from '../db/connection.js';
 import { env } from '../config/env.js';
-import { checkQrRateLimit, checkContactRateLimit } from '../middleware/rateLimiter.js';
+import { parseJsonArray } from '../lib/json.js';
+import {
+  checkQrRateLimit,
+  checkContactRateLimit,
+  checkReviewEventsRateLimit,
+} from '../middleware/rateLimiter.js';
+import {
+  getCached,
+  setCached,
+  clearPublicCache,
+  invalidatePublicCache,
+  sendCachedJson,
+} from '../lib/publicCache.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
-import { contactInquirySchema } from '../validation/schemas.js';
+import { contactInquirySchema, reviewEventSchema } from '../validation/schemas.js';
 
 const router = express.Router();
 
-// In-memory cache for public endpoints (~60s TTL)
-const cache = new Map();
-function getCached(key) {
-  const item = cache.get(key);
-  if (item && item.expiresAt > Date.now()) return item.data;
-  return null;
-}
-function setCached(key, data, ttlSeconds = 60) {
-  cache.set(key, { data, expiresAt: Date.now() + ttlSeconds * 1000 });
-}
-
-export function clearPublicCache(key) {
-  if (key) {
-    for (const k of cache.keys()) {
-      if (k.includes(key)) cache.delete(k);
-    }
-  } else {
-    cache.clear();
-  }
-}
-
-function sendCachedJson(res, data, maxAgeSeconds = 30) {
-  const jsonStr = JSON.stringify(data);
-  const etag = `"${crypto.createHash('md5').update(jsonStr).digest('hex')}"`;
-  res.setHeader(
-    'Cache-Control',
-    `public, max-age=${maxAgeSeconds}, stale-while-revalidate=${Math.max(300, maxAgeSeconds * 10)}`
-  );
-  res.setHeader('ETag', etag);
-  if (res.req?.headers['if-none-match'] === etag) {
-    return res.status(304).end();
-  }
-  res.type('application/json');
-  return res.send(jsonStr);
-}
-
-export function invalidatePublicCache() {
-  cache.clear();
-}
+export { clearPublicCache, invalidatePublicCache };
 
 // Validate dynamic redirect URL scheme (blocks javascript:, data:, vbscript:, protocol-relative //)
 function isSafeRedirectDestination(raw) {
@@ -297,11 +271,6 @@ async function handleDynamicQrRedirect(req, res) {
   const clientIp = req.ip || req.connection?.remoteAddress || '127.0.0.1';
   const ua = req.get('user-agent') || '';
 
-  // 1. Rate limiting check
-  if (!checkQrRateLimit(clientIp)) {
-    return res.status(429).send('Too many requests. Please slow down.');
-  }
-
   try {
     const qrs = await query('SELECT * FROM qr_codes WHERE slug = $1 OR id = $1', [code]);
 
@@ -355,8 +324,8 @@ async function handleDynamicQrRedirect(req, res) {
       );
     }
 
-    // 2. Scan Logging: Log genuine human QR scans (skip Admin tests, bots, prefetches, HEAD probes)
-    if (shouldCountQrScan(req)) {
+    // 2. Scan Logging: Log genuine human QR scans (throttled per IP; redirects are never blocked)
+    if (shouldCountQrScan(req) && checkQrRateLimit(clientIp)) {
       try {
         const { device_type, os, browser } = parseUserAgent(ua);
         const scanId = `scan_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
@@ -554,13 +523,8 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       d.images = imageMap.get(d.id) || [];
       d.variants = d.price_type === 'variants' ? (variantMap.get(d.id) || []) : [];
 
-      try {
-        d.tags = typeof d.tags === 'string' ? JSON.parse(d.tags || '[]') : (d.tags || []);
-        d.badges = typeof d.badges === 'string' ? JSON.parse(d.badges || '[]') : (d.badges || []);
-      } catch {
-        d.tags = [];
-        d.badges = [];
-      }
+      d.tags = parseJsonArray(d.tags, []);
+      d.badges = parseJsonArray(d.badges, []);
     }
 
     const categories = allCategories.filter((cat) => categoryIdsWithDishes.has(cat.id));
@@ -678,17 +642,6 @@ router.get('/api/public/review-config', async (req, res, next) => {
 // ============================================================================
 // 7. PUBLIC REVIEW EVENTS (POST /api/public/review-events)
 // ============================================================================
-const reviewEventsLimiter = new Map();
-function checkReviewEventsRateLimit(ip) {
-  const now = Date.now();
-  let hits = reviewEventsLimiter.get(ip) || [];
-  hits = hits.filter((t) => now - t < 60000);
-  if (hits.length >= 30) return false;
-  hits.push(now);
-  reviewEventsLimiter.set(ip, hits);
-  return true;
-}
-
 router.post('/api/public/review-events', async (req, res, next) => {
   try {
     const clientIp = req.ip || req.connection?.remoteAddress || '127.0.0.1';
@@ -696,27 +649,37 @@ router.post('/api/public/review-events', async (req, res, next) => {
       return res.status(429).json({ error: 'Rate limit reached' });
     }
 
-    const { type, stars, optionIds } = req.body || {};
-    if (!type || !['started', 'submitted'].includes(type)) {
-      return res.status(400).json({ error: "Invalid event type: must be 'started' or 'submitted'" });
+    const raw = req.body || {};
+    const normalized = {
+      type: raw.type,
+      stars:
+        raw.stars === undefined || raw.stars === null || raw.stars === ''
+          ? null
+          : Number(raw.stars),
+      optionIds: Array.isArray(raw.optionIds)
+        ? raw.optionIds
+        : typeof raw.optionIds === 'string' && raw.optionIds.trim()
+          ? raw.optionIds.split(',').map((s) => s.trim()).filter(Boolean)
+          : undefined,
+    };
+
+    const parsed = reviewEventSchema.safeParse(normalized);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues?.[0]?.message || 'Invalid review event payload',
+      });
     }
 
+    const { type, stars: starNum, optionIds } = parsed.data;
     const ua = req.get('user-agent') || '';
     const { device_type } = parseUserAgent(ua);
     const eventId = `rev_ev_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
     const now = new Date().toISOString();
-
-    const starNum =
-      stars !== undefined && stars !== null && Number.isInteger(Number(stars)) && Number(stars) >= 1 && Number(stars) <= 5
-        ? Number(stars)
-        : null;
-    const safeOptionIds = Array.isArray(optionIds)
-      ? JSON.stringify(optionIds.filter((id) => typeof id === 'string').slice(0, 15))
-      : null;
+    const safeOptionIds = Array.isArray(optionIds) ? JSON.stringify(optionIds) : null;
 
     await query(
       'INSERT INTO review_events (id, event_type, stars, option_ids, device_type, created_at) VALUES ($1, $2, $3, $4, $5, $6)',
-      [eventId, type, starNum, safeOptionIds, device_type, now]
+      [eventId, type, starNum ?? null, safeOptionIds, device_type, now]
     );
     return res.json({ success: true });
   } catch (err) {

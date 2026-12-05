@@ -55,6 +55,22 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content);
 }
 
+function upsertCanonical(href: string) {
+  let el = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
+function resolveRouteUrl(): string {
+  const rawPath = window.location.pathname || '/';
+  const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '') || '/';
+  return `${window.location.origin}${normalizedPath}`;
+}
+
 function applySeoPayload(
   payload: PublicSitePayload,
   pageId: string,
@@ -82,6 +98,10 @@ function applySeoPayload(
       : pageSeo.og_image_url;
     upsertMeta('property', 'og:image', resolvedOg);
   }
+
+  const routeUrl = resolveRouteUrl();
+  upsertCanonical(routeUrl);
+  upsertMeta('property', 'og:url', routeUrl);
 
   const shouldNoindex =
     pageSeo && pageSeo.noindex !== undefined
@@ -112,6 +132,15 @@ export function usePublicSite(
   useEffect(() => {
     let active = true;
     const prevTitle = document.title;
+    const prevCanonical =
+      (document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null)?.getAttribute('href') || '';
+    const prevOgUrl =
+      (document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null)?.getAttribute('content') || '';
+
+    const routeUrl = resolveRouteUrl();
+    upsertCanonical(routeUrl);
+    upsertMeta('property', 'og:url', routeUrl);
+
     if (fallbackTitle) {
       document.title = fallbackTitle.includes('Amol Veg Resto')
         ? fallbackTitle
@@ -132,6 +161,8 @@ export function usePublicSite(
     return () => {
       active = false;
       if (fallbackTitle) document.title = prevTitle;
+      if (prevCanonical) upsertCanonical(prevCanonical);
+      if (prevOgUrl) upsertMeta('property', 'og:url', prevOgUrl);
     };
   }, [pageId, fallbackTitle, fallbackDescription, defaultNoindex]);
 

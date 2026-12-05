@@ -6,7 +6,7 @@ import { exec, query, isPostgres } from './connection.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-05-v2';
+export const SCHEMA_VERSION = '2026-12-06-v1';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -233,7 +233,16 @@ export async function runMigrations() {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS ai_usage (
+      key TEXT PRIMARY KEY,
+      minute_start BIGINT NOT NULL,
+      minute_count INTEGER NOT NULL DEFAULT 0,
+      day_start BIGINT NOT NULL,
+      day_count INTEGER NOT NULL DEFAULT 0
+    );
+
     CREATE INDEX IF NOT EXISTS idx_menu_buttons_sort ON menu_buttons(is_enabled, sort_order);
+    CREATE INDEX IF NOT EXISTS idx_ai_usage_day ON ai_usage(day_start);
     CREATE INDEX IF NOT EXISTS idx_contact_inquiries_created ON contact_inquiries(created_at);
 
     CREATE INDEX IF NOT EXISTS idx_scans_qr_created ON scans(qr_id, created_at);

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, Utensils, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { siteConfig, type GalleryPageItem } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
-import { useReducedMotion } from '../../lib/hooks';
+import { useFocusTrap, useReducedMotion } from '../../lib/hooks';
 import { usePublicSite } from '../../lib/publicSite';
 import { ButtonAnchor, IconButton } from '../../components/ui/Button';
 import { PageHero, PureVegBadge } from '../../components/ui/Display';
@@ -59,25 +59,17 @@ export function GalleryPage() {
       ? itemsList
       : itemsList.filter((item) => item.category === activeCategory);
 
-  useEffect(() => {
-    if (activeLightboxIndex === null) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveLightboxIndex(null);
-      if (e.key === 'ArrowLeft') {
-        setActiveLightboxIndex((prev) =>
-          prev !== null ? (prev > 0 ? prev - 1 : filteredItems.length - 1) : null
-        );
-      }
-      if (e.key === 'ArrowRight') {
-        setActiveLightboxIndex((prev) =>
-          prev !== null ? (prev < filteredItems.length - 1 ? prev + 1 : 0) : null
-        );
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeLightboxIndex, filteredItems.length]);
+  const handleCloseLightbox = useCallback(() => setActiveLightboxIndex(null), []);
+  const handlePrevLightbox = useCallback(() => {
+    setActiveLightboxIndex((prev) =>
+      prev !== null ? (prev > 0 ? prev - 1 : filteredItems.length - 1) : 0
+    );
+  }, [filteredItems.length]);
+  const handleNextLightbox = useCallback(() => {
+    setActiveLightboxIndex((prev) =>
+      prev !== null ? (prev < filteredItems.length - 1 ? prev + 1 : 0) : 0
+    );
+  }, [filteredItems.length]);
 
   const currentLightboxItem =
     activeLightboxIndex !== null ? filteredItems[activeLightboxIndex] : null;
@@ -178,89 +170,127 @@ export function GalleryPage() {
       </section>
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {currentLightboxItem && (
-          <div
+      <GalleryLightbox
+        item={currentLightboxItem}
+        index={activeLightboxIndex ?? 0}
+        total={filteredItems.length}
+        reduced={reduced}
+        onClose={handleCloseLightbox}
+        onPrev={handlePrevLightbox}
+        onNext={handleNextLightbox}
+      />
+    </div>
+  );
+}
+
+function GalleryLightbox({
+  item,
+  index,
+  total,
+  reduced,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  item: GalleryPageItem | null;
+  index: number;
+  total: number;
+  reduced: boolean;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, item !== null, onClose);
+
+  useEffect(() => {
+    if (!item || total <= 1) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') onPrev();
+      if (e.key === 'ArrowRight') onNext();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [item, total, onPrev, onNext]);
+
+  return (
+    <AnimatePresence>
+      {item && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-scrim/80 p-4 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label={currentLightboxItem.title}
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-scrim/80 p-4 backdrop-blur-xs"
-            onClick={() => setActiveLightboxIndex(null)}
+            aria-label={item.title}
+            tabIndex={-1}
+            initial={reduced ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[820px] overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-cream shadow-[var(--shadow-float)]"
           >
-            <motion.div
-              initial={reduced ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-[820px] overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-cream shadow-[var(--shadow-float)]"
-            >
-              <div className="flex items-center justify-between gap-4 border-b-2 border-latte px-5 py-3.5">
-                <h3 className="condensed text-[22px] text-roast">{currentLightboxItem.title}</h3>
-                <IconButton
-                  tone="sand"
-                  size="sm"
-                  aria-label="Close photo preview"
-                  onClick={() => setActiveLightboxIndex(null)}
-                >
-                  <X aria-hidden />
-                </IconButton>
-              </div>
+            <div className="flex items-center justify-between gap-4 border-b-2 border-latte px-5 py-3.5">
+              <h3 className="condensed text-[22px] text-roast">{item.title}</h3>
+              <IconButton
+                tone="sand"
+                size="sm"
+                data-autofocus
+                aria-label="Close photo preview"
+                onClick={onClose}
+              >
+                <X aria-hidden />
+              </IconButton>
+            </div>
 
-              <div className="relative bg-roast">
-                <SmartImage
-                  src={currentLightboxItem.imageSrc}
-                  fallbackSrc="/images/hero-dish-card.jpg"
-                  alt={currentLightboxItem.title}
-                  optimizeWidth={1280}
-                  loading="eager"
-                  containerClassName="min-h-[260px] bg-roast"
-                  className="max-h-[65vh] w-full object-contain"
-                />
-                {filteredItems.length > 1 && (
-                  <>
-                    <div className="absolute top-1/2 left-3 -translate-y-1/2">
-                      <IconButton
-                        tone="cream"
-                        size="sm"
-                        aria-label="Previous photo"
-                        onClick={() =>
-                          setActiveLightboxIndex((i) =>
-                            i !== null ? (i > 0 ? i - 1 : filteredItems.length - 1) : 0
-                          )
-                        }
-                      >
-                        <ChevronLeft aria-hidden />
-                      </IconButton>
-                    </div>
-                    <div className="absolute top-1/2 right-3 -translate-y-1/2">
-                      <IconButton
-                        tone="cream"
-                        size="sm"
-                        aria-label="Next photo"
-                        onClick={() =>
-                          setActiveLightboxIndex((i) =>
-                            i !== null ? (i < filteredItems.length - 1 ? i + 1 : 0) : 0
-                          )
-                        }
-                      >
-                        <ChevronRight aria-hidden />
-                      </IconButton>
-                    </div>
-                  </>
-                )}
-              </div>
+            <div className="relative bg-roast">
+              <SmartImage
+                src={item.imageSrc}
+                fallbackSrc="/images/hero-dish-card.jpg"
+                alt={item.title}
+                optimizeWidth={1280}
+                loading="eager"
+                containerClassName="min-h-[260px] bg-roast"
+                className="max-h-[65vh] w-full object-contain"
+              />
+              {total > 1 && (
+                <>
+                  <div className="absolute top-1/2 left-3 -translate-y-1/2">
+                    <IconButton
+                      tone="cream"
+                      size="sm"
+                      aria-label="Previous photo"
+                      onClick={onPrev}
+                    >
+                      <ChevronLeft aria-hidden />
+                    </IconButton>
+                  </div>
+                  <div className="absolute top-1/2 right-3 -translate-y-1/2">
+                    <IconButton
+                      tone="cream"
+                      size="sm"
+                      aria-label="Next photo"
+                      onClick={onNext}
+                    >
+                      <ChevronRight aria-hidden />
+                    </IconButton>
+                  </div>
+                </>
+              )}
+            </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-sand px-5 py-3.5 text-[14px] font-semibold text-roast">
-                <span>{currentLightboxItem.caption}</span>
-                <span className="condensed text-orange-text">
-                  {(activeLightboxIndex ?? 0) + 1} / {filteredItems.length}
-                </span>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-sand px-5 py-3.5 text-[14px] font-semibold text-roast">
+              <span>{item.caption}</span>
+              <span className="condensed text-orange-text">
+                {index + 1} / {total}
+              </span>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }
 

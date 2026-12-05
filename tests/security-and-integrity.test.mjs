@@ -46,6 +46,7 @@ describe('Security, Database & API Integrity Suite', () => {
 
     await new Promise((resolve) => {
       server = srvMod.default.listen(0, '127.0.0.1', () => {
+        server.keepAliveTimeout = 60000;
         const addr = server.address();
         baseUrl = `http://127.0.0.1:${addr.port}`;
         resolve();
@@ -714,5 +715,378 @@ describe('Security, Database & API Integrity Suite', () => {
     } finally {
       fs.rmSync(vercelTestDir, { recursive: true, force: true });
     }
+  });
+
+  it('F1–F15 Regression: media refcounting, QR burst 302s, no default password, post-auth cache wipe, SQL analytics & retention, full backup, shared AI quota, CSPs, and integrity', async () => {
+    // Helper: retry once if an idle pooled socket resets immediately after execFileSync blocks event loop
+    const safeFetch = async (url, options) => {
+      try {
+        return await fetch(url, options);
+      } catch (err) {
+        if (err?.cause?.code === 'ECONNRESET') {
+          return await fetch(url, options);
+        }
+        throw err;
+      }
+    };
+
+    // Helper: log in with current updated owner password ('NewUpdatedPassword@2026' set in earlier session test)
+    const loginRes = await safeFetch(`${baseUrl}/api/admin/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: process.env.ADMIN_EMAIL,
+        password: 'NewUpdatedPassword@2026',
+      }),
+    });
+    assert.equal(loginRes.status, 200);
+    const cookie = (loginRes.headers.get('set-cookie') || '').split(';')[0];
+    const { csrfToken } = await loginRes.json();
+    const authHeaders = { 'Content-Type': 'application/json', Cookie: cookie, 'X-CSRF-Token': csrfToken };
+
+    // F1: Reference-counted Cloudinary asset deletion (duplicate dish must not wipe original photo)
+    const { getReferencedPublicIds, deleteUnreferencedAssets } = await import('../server/services/mediaService.js');
+    const sharedPublicId = 'amol-veg-resto/dishes/shared-paneer-tikka-test';
+    const [cat] = await query('SELECT id FROM categories ORDER BY sort_order ASC LIMIT 1');
+    const createDishRes = await fetch(`${baseUrl}/api/admin/dishes`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        category_id: cat.id,
+        name: 'Regression Paneer Test Dish',
+        description: 'Testing reference counted media deletion',
+        price_type: 'single',
+        base_price: 220,
+        images: [{ url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/shared-paneer.jpg', public_id: sharedPublicId }],
+      }),
+    });
+    assert.equal(createDishRes.status, 200);
+    const createdDish = await createDishRes.json();
+
+    const dupRes = await fetch(`${baseUrl}/api/admin/dishes/${createdDish.id}/duplicate`, {
+      method: 'POST',
+      headers: authHeaders,
+    });
+    assert.equal(dupRes.status, 200);
+    const duplicatedDish = await dupRes.json();
+
+    const refsBeforeDelete = await getReferencedPublicIds([sharedPublicId]);
+    assert.ok(refsBeforeDelete.has(sharedPublicId));
+
+    const deletedSpyCalls = [];
+    const blockedDelete = await deleteUnreferencedAssets([sharedPublicId], 'image', async (id) => {
+      deletedSpyCalls.push(id);
+      return true;
+    });
+    assert.equal(blockedDelete.length, 0);
+    assert.equal(deletedSpyCalls.length, 0, 'Referenced public_id must not be deleted');
+
+    const softDelDup = await fetch(`${baseUrl}/api/admin/dishes/${duplicatedDish.newId}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(softDelDup.status, 200);
+    const permDelDup = await fetch(`${baseUrl}/api/admin/dishes/${duplicatedDish.newId}/permanent`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(permDelDup.status, 200);
+
+    const origImgs = await query('SELECT public_id FROM dish_images WHERE dish_id = $1', [createdDish.id]);
+    assert.equal(origImgs.length, 1);
+    assert.equal(origImgs[0].public_id, sharedPublicId, 'Original dish image row must stay intact after duplicate deletion');
+
+    await fetch(`${baseUrl}/api/admin/dishes/${createdDish.id}`, { method: 'DELETE', headers: authHeaders });
+    await fetch(`${baseUrl}/api/admin/dishes/${createdDish.id}/permanent`, { method: 'DELETE', headers: authHeaders });
+
+    await deleteUnreferencedAssets([sharedPublicId], 'image', async (id) => {
+      deletedSpyCalls.push(id);
+      return true;
+    });
+    assert.deepEqual(deletedSpyCalls, [sharedPublicId], 'Asset is deleted only after zero DB references remain');
+
+    // F2: QR bursts never 429 on redirect; telemetry stops logging past QR_SCANS_PER_MIN (30)
+    const { count: scansBeforeBurst } = (await query("SELECT COUNT(*) AS count FROM scans WHERE qr_id = 'menu'"))[0];
+    const burstPromises = Array.from({ length: 40 }, () =>
+      fetch(`${baseUrl}/q/menu`, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36',
+          'Sec-Fetch-Dest': 'document',
+        },
+      }).then(async (r) => {
+        await r.arrayBuffer();
+        return { status: r.status, location: r.headers.get('location') };
+      })
+    );
+    const burstResults = await Promise.all(burstPromises);
+    assert.ok(burstResults.every((r) => r.status === 302 && r.location === '/menu/'), 'All 40 burst QR requests must return 302');
+    await new Promise((r) => setTimeout(r, 200));
+    const { count: scansAfterBurst } = (await query("SELECT COUNT(*) AS count FROM scans WHERE qr_id = 'menu'"))[0];
+    const burstDelta = Number(scansAfterBurst) - Number(scansBeforeBurst);
+    assert.ok(burstDelta > 0 && burstDelta <= 30, `Scan logging capped at <=30 during burst (got ${burstDelta})`);
+
+    // F3: Ephemeral production mode does NOT fall back to hardcoded Admin@nirvanaa26 password
+    const { execFileSync } = await import('node:child_process');
+    const ephemeralNoPassDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amol-f3-test-'));
+    try {
+      const f3Script = `
+        import assert from 'node:assert/strict';
+        const { env } = await import('./server/config/env.js');
+        assert.equal(env.adminInitialPassword, '');
+        assert.ok(!JSON.stringify(env).includes('Admin@nirvanaa26'));
+        const { runMigrations } = await import('./server/db/migrations.js');
+        const { seedDatabase } = await import('./server/db/seed.js');
+        const { closeDb } = await import('./server/db/connection.js');
+        await runMigrations();
+        await assert.rejects(() => seedDatabase({ skipMigrations: true }), /ADMIN_INITIAL_PASSWORD/);
+        await closeDb();
+      `;
+      execFileSync(process.execPath, ['--input-type=module', '-e', f3Script], {
+        cwd: process.cwd(),
+        env: {
+          ...process.env,
+          NODE_ENV: 'production',
+          DATABASE_URL: '',
+          ALLOW_EPHEMERAL_SQLITE: '1',
+          SQLITE_DB_PATH: path.join(ephemeralNoPassDir, 'empty.db'),
+          ADMIN_INITIAL_PASSWORD: '',
+          ADMIN_EMAIL: 'no-fallback@amolvegresto.in',
+        },
+        stdio: 'pipe',
+      });
+    } finally {
+      fs.rmSync(ephemeralNoPassDir, { recursive: true, force: true });
+    }
+
+    // F4: Public cache cannot be invalidated by unauthenticated / failed requests
+    const { getCached } = await import('../server/lib/publicCache.js');
+    const warmSiteRes = await fetch(`${baseUrl}/api/public/site`);
+    assert.equal(warmSiteRes.status, 200);
+    assert.ok(getCached('site_content'), 'Public cache must be warm after /api/public/site');
+
+    await fetch(`${baseUrl}/api/admin/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: process.env.ADMIN_EMAIL, password: 'WrongPassword!123' }),
+    });
+    await fetch(`${baseUrl}/api/admin/categories`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'UnauthCat' }),
+    });
+    assert.ok(getCached('site_content'), 'Unauthenticated or failed requests must leave public cache warm');
+
+    const fail404Del = await fetch(`${baseUrl}/api/admin/categories/non-existent-category-id`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(fail404Del.status, 404);
+    assert.ok(getCached('site_content'), '404 mutation must not clear public cache');
+
+    const createCatRes = await fetch(`${baseUrl}/api/admin/categories`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: 'Cache Invalidation Test Cat' }),
+    });
+    assert.equal(createCatRes.status, 200);
+    const createdCat = await createCatRes.json();
+    assert.equal(getCached('site_content'), null, 'Authenticated 2xx mutation must invalidate public cache');
+    await fetch(`${baseUrl}/api/admin/categories/${createdCat.id}`, { method: 'DELETE', headers: authHeaders });
+
+    // F5: URL-encoded beacon review events, optionIds validation, and bounded rate limiter
+    const formEventRes = await fetch(`${baseUrl}/api/public/review-events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ type: 'submitted', stars: '5', optionIds: 'opt-1,opt-2' }).toString(),
+    });
+    assert.equal(formEventRes.status, 200);
+
+    const oversizeOptionRes = await fetch(`${baseUrl}/api/public/review-events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'started', stars: 5, optionIds: ['a'.repeat(65)] }),
+    });
+    assert.equal(oversizeOptionRes.status, 400);
+
+    const { checkReviewEventsRateLimit, checkAiRateLimit } = await import('../server/middleware/rateLimiter.js');
+    for (let i = 0; i < 30; i++) {
+      assert.equal(checkReviewEventsRateLimit('198.51.100.42'), true);
+    }
+    assert.equal(checkReviewEventsRateLimit('198.51.100.42'), false, '31st review event must be rate-limited');
+
+    // F6: SQL analytics aggregation + 150 cap + 400-day retention pruning
+    const { aggregateScanAnalytics, pruneAnalytics } = await import('../server/services/analyticsService.js');
+    const staleDate = new Date(Date.now() - 405 * 24 * 60 * 60 * 1000).toISOString();
+    const freshDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+    await query(
+      `INSERT INTO scans (id, qr_id, device_type, os, browser, ip_hash, created_at)
+       VALUES ('scan-stale-f6', 'menu', 'Android', 'Android', 'Chrome', 'f6stale', $1)`,
+      [staleDate]
+    );
+    await query(
+      `INSERT INTO scans (id, qr_id, device_type, os, browser, ip_hash, created_at)
+       VALUES ('scan-fresh-f6', 'special', 'iOS', 'iOS', 'Safari', 'f6fresh', $1)`,
+      [freshDate]
+    );
+
+    const dashRes = await fetch(`${baseUrl}/api/admin/dashboard?range=all`, {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(dashRes.status, 200);
+    const dashData = await dashRes.json();
+    assert.ok(dashData.scansList.length <= 150, 'Dashboard scansList must never exceed 150 rows');
+
+    const sqlAgg = await aggregateScanAnalytics({ startDate: new Date(0).toISOString() });
+    const peakSum = sqlAgg.peakHours.reduce((sum, h) => sum + h.total, 0);
+    assert.ok(
+      sqlAgg.totalRangeScans >= 2 &&
+        Array.isArray(sqlAgg.peakHours) &&
+        sqlAgg.peakHours.length === 24 &&
+        peakSum === sqlAgg.totalRangeScans
+    );
+
+    await pruneAnalytics();
+    const staleLeft = await query("SELECT id FROM scans WHERE id = 'scan-stale-f6'");
+    const freshLeft = await query("SELECT id FROM scans WHERE id = 'scan-fresh-f6'");
+    assert.equal(staleLeft.length, 0, 'Scans older than 400 days must be pruned');
+    assert.equal(freshLeft.length, 1, 'Recent scans must be preserved after retention prune');
+    await query("DELETE FROM scans WHERE id = 'scan-fresh-f6'");
+
+    // F8: Complete backup payload & includeAnalytics=false opt-out & clean CSV column projection
+    const fullBackupRes = await fetch(`${baseUrl}/api/admin/export/content`, { headers: { Cookie: cookie } });
+    assert.equal(fullBackupRes.status, 200);
+    const fullBackup = await fullBackupRes.json();
+    for (const key of ['meta', 'settings', 'menus', 'menuButtons', 'qrCodes', 'reviewSettings', 'contactInquiries', 'trashedDishes', 'scans', 'reviewEvents']) {
+      assert.ok(key in fullBackup, `Full backup must include ${key}`);
+    }
+    assert.equal(fullBackup.meta.secretsExcluded, true);
+    assert.ok(!('owner' in fullBackup) && !('sessions' in fullBackup) && !('login_attempts' in fullBackup));
+
+    const optOutBackupRes = await fetch(`${baseUrl}/api/admin/export/content?includeAnalytics=false`, {
+      headers: { Cookie: cookie },
+    });
+    const optOutBackup = await optOutBackupRes.json();
+    assert.equal(optOutBackup.meta.analyticsIncluded, false);
+    assert.ok(!('scans' in optOutBackup) && !('reviewEvents' in optOutBackup));
+
+    const { exportReviewsCsv } = await import('../server/services/exportService.js');
+    const scansCsv = await exportScansCsv({});
+    const reviewsCsv = await exportReviewsCsv({});
+    assert.ok(!scansCsv.split('\n')[0].toLowerCase().includes('ip_hash'));
+    assert.ok(!reviewsCsv.split('\n')[0].toLowerCase().includes('ip_hash'));
+
+    // F11: Contextual FAQPage builder & clean index.html
+    const rootIndex = fs.readFileSync(path.resolve('index.html'), 'utf8');
+    assert.ok(!rootIndex.includes('"FAQPage"'), 'Root index.html must not embed global FAQPage schema');
+    assert.ok(!rootIndex.includes('onload="this.media='), 'index.html must not contain inline onload script handlers');
+    const esbuild = await import('esbuild');
+    const sdBundle = await esbuild.build({
+      entryPoints: [path.resolve('src/lib/structuredData.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+    });
+    const sdUrl = `data:text/javascript;base64,${Buffer.from(sdBundle.outputFiles[0].text).toString('base64')}`;
+    const { buildFaqJsonLd } = await import(sdUrl);
+    const faqSchema = buildFaqJsonLd([{ question: 'Pure veg?', answer: 'Yes, 100%.' }]);
+    assert.equal(faqSchema['@type'], 'FAQPage');
+    assert.equal(faqSchema.mainEntity[0]['@type'], 'Question');
+
+    // F12: Shared DB-backed AI rate limit (counts persist & do not inflate on rejected retries)
+    const { env } = await import('../server/config/env.js');
+    const testAiIp = '198.51.100.88';
+    for (let i = 0; i < env.rateLimitPerMin; i++) {
+      const r = await checkAiRateLimit(testAiIp);
+      assert.equal(r.allowed, true);
+    }
+    const denied1 = await checkAiRateLimit(testAiIp);
+    const denied2 = await checkAiRateLimit(testAiIp);
+    assert.equal(denied1.allowed, false);
+    assert.equal(denied2.allowed, false);
+    const [aiUsageRow] = await query('SELECT minute_count, day_count FROM ai_usage ORDER BY minute_start DESC LIMIT 1');
+    assert.equal(Number(aiUsageRow.minute_count), env.rateLimitPerMin, 'Blocked retries must not inflate ai_usage count past limit');
+    await query('DELETE FROM ai_usage');
+
+    // F14: Route-scoped security headers (CSP_PUBLIC, CSP_ADMIN, CSP_MENU & X-Frame-Options: DENY)
+    assert.equal(warmSiteRes.headers.get('x-frame-options'), 'DENY');
+    assert.equal(warmSiteRes.headers.get('x-xss-protection'), null);
+    assert.equal(warmSiteRes.headers.get('content-security-policy-report-only'), null);
+    const pubCsp = warmSiteRes.headers.get('content-security-policy') || '';
+    const scriptDirective = pubCsp.split(';').find((d) => d.trim().startsWith('script-src')) || '';
+    assert.ok(!scriptDirective.includes('unsafe-inline'), 'Public API CSP script-src must not allow unsafe-inline');
+
+    const { securityHeadersMiddleware } = await import('../server/middleware/securityHeaders.js');
+    const captureHeaders = (reqPath) => {
+      const headers = {};
+      securityHeadersMiddleware({ path: reqPath }, { setHeader: (k, v) => (headers[k.toLowerCase()] = v) }, () => {});
+      return headers;
+    };
+    const hAdmin = captureHeaders('/admin/menus');
+    const hMenu = captureHeaders('/menu/');
+    assert.ok(!hAdmin['content-security-policy'].includes("script-src 'self' 'unsafe-inline'"));
+    assert.ok(hAdmin['content-security-policy-report-only'].includes('require-trusted-types-for'));
+    assert.ok(hMenu['content-security-policy'].includes('script-src') && hMenu['content-security-policy'].includes('unsafe-inline'));
+
+    // F15: Catalog integrity validation, trashed timestamp preservation & safe JSON fallback
+    const { parseJsonArray } = await import('../server/lib/json.js');
+    assert.deepEqual(parseJsonArray('{broken-json', ['safe']), ['safe']);
+
+    const catF15Res = await fetch(`${baseUrl}/api/admin/categories`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: 'Integrity Category Test' }),
+    });
+    assert.equal(catF15Res.status, 200);
+    const catF15 = await catF15Res.json();
+
+    const dishF15Res = await fetch(`${baseUrl}/api/admin/dishes`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        category_id: catF15.id,
+        name: 'Integrity Trashed Dish Test',
+        price_type: 'single',
+        base_price: 150,
+      }),
+    });
+    assert.equal(dishF15Res.status, 200);
+    const dishF15 = await dishF15Res.json();
+
+    const dishF15ActiveRes = await fetch(`${baseUrl}/api/admin/dishes`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        category_id: catF15.id,
+        name: 'Integrity Active Dish Test',
+        price_type: 'single',
+        base_price: 180,
+      }),
+    });
+    assert.equal(dishF15ActiveRes.status, 200);
+    const dishF15Active = await dishF15ActiveRes.json();
+
+    const badCatUpdate = await fetch(`${baseUrl}/api/admin/dishes/${dishF15.id}`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ category_id: 'category-does-not-exist' }),
+    });
+    assert.equal(badCatUpdate.status, 400, 'PUT /dishes/:id must reject unknown category_id with 400');
+
+    // Soft-delete dishF15 with fixed older timestamp, then delete its category with deleteDishes=true
+    const fixedTrashTs = '2025-01-01T00:00:00.000Z';
+    await query('UPDATE dishes SET deleted_at = $1 WHERE id = $2', [fixedTrashTs, dishF15.id]);
+    const delCatRes = await fetch(`${baseUrl}/api/admin/categories/${catF15.id}?deleteDishes=true`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delCatRes.status, 200);
+    const [trashedRow] = await query('SELECT deleted_at FROM dishes WHERE id = $1', [dishF15.id]);
+    const [nowTrashedRow] = await query('SELECT deleted_at FROM dishes WHERE id = $1', [dishF15Active.id]);
+    assert.equal(trashedRow.deleted_at, fixedTrashTs, 'Category delete must preserve existing trashed dish timestamps');
+    assert.ok(nowTrashedRow.deleted_at && nowTrashedRow.deleted_at !== fixedTrashTs, 'Active sibling dish should be soft-deleted');
+    await fetch(`${baseUrl}/api/admin/dishes/${dishF15.id}/permanent`, { method: 'DELETE', headers: authHeaders });
+    await fetch(`${baseUrl}/api/admin/dishes/${dishF15Active.id}/permanent`, { method: 'DELETE', headers: authHeaders });
   });
 });

@@ -64,7 +64,7 @@ export const REVIEW_CONFIG = {
   SERVER: {
     DEFAULT_MODEL: "gemini-2.5-flash",
     RATE_LIMIT_PER_MIN: 12,
-    RATE_LIMIT_PER_DAY: 100,
+    RATE_LIMIT_PER_DAY: 300,
   },
 };
 

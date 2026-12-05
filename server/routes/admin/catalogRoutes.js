@@ -1,12 +1,13 @@
 import express from 'express';
 import crypto from 'crypto';
 import { query, withTransaction } from '../../db/connection.js';
-import { cloudinaryService } from '../../services/cloudinaryService.js';
+import { deleteUnreferencedAssets } from '../../services/mediaService.js';
+import { parseJsonArray } from '../../lib/json.js';
 import {
   calculateSpecialPrice,
   getPricingSettings,
 } from '../../services/pricingService.js';
-import { clearPublicCache } from '../publicRoutes.js';
+import { clearPublicCache } from '../../lib/publicCache.js';
 import { isSafeActionUrl, isSafeHexColor, isSafeMediaUrl } from './shared.js';
 
 const router = express.Router();
@@ -143,13 +144,16 @@ router.delete('/categories/:id', async (req, res, next) => {
     await withTransaction(async () => {
       if (count > 0) {
         if (reassignToCategoryId) {
-          await query('UPDATE dishes SET category_id = $1 WHERE category_id = $2', [
-            String(reassignToCategoryId),
-            id,
-          ]);
+          await query(
+            'UPDATE dishes SET category_id = $1 WHERE category_id = $2 AND deleted_at IS NULL',
+            [String(reassignToCategoryId), id]
+          );
         } else if (deleteDishes === 'true') {
           const now = new Date().toISOString();
-          await query('UPDATE dishes SET deleted_at = $1 WHERE category_id = $2', [now, id]);
+          await query(
+            'UPDATE dishes SET deleted_at = $1 WHERE category_id = $2 AND deleted_at IS NULL',
+            [now, id]
+          );
         }
       }
       await query('DELETE FROM categories WHERE id = $1', [id]);
@@ -248,14 +252,8 @@ function mapDishRelations(dishes, allImages, allVariants) {
   for (const dish of dishes) {
     dish.images = imageMap.get(dish.id) || [];
     dish.variants = variantMap.get(dish.id) || [];
-    try {
-      dish.tags = typeof dish.tags === 'string' ? JSON.parse(dish.tags || '[]') : dish.tags || [];
-      dish.badges =
-        typeof dish.badges === 'string' ? JSON.parse(dish.badges || '[]') : dish.badges || [];
-    } catch {
-      dish.tags = [];
-      dish.badges = [];
-    }
+    dish.tags = parseJsonArray(dish.tags, []);
+    dish.badges = parseJsonArray(dish.badges, []);
   }
   return dishes;
 }
@@ -318,16 +316,13 @@ router.delete('/dishes/:id/permanent', async (req, res, next) => {
       return res.status(404).json({ error: 'Dish not found in trash' });
     }
     const images = await query('SELECT public_id FROM dish_images WHERE dish_id = $1', [id]);
-    for (const img of images) {
-      if (img.public_id) {
-        await cloudinaryService.deleteAsset(img.public_id, 'image');
-      }
-    }
+    const imagePublicIds = images.map((img) => img.public_id).filter(Boolean);
     await withTransaction(async () => {
       await query('DELETE FROM dish_images WHERE dish_id = $1', [id]);
       await query('DELETE FROM dish_variants WHERE dish_id = $1', [id]);
       await query('DELETE FROM dishes WHERE id = $1', [id]);
     });
+    await deleteUnreferencedAssets(imagePublicIds, 'image');
     clearPublicCache('menu');
     return res.json({ success: true });
   } catch (err) {
@@ -765,17 +760,13 @@ router.put('/dishes/:id', async (req, res) => {
     const tags =
       body.tags !== undefined
         ? body.tags
-        : typeof existing.tags === 'string'
-        ? JSON.parse(existing.tags || '[]')
-        : existing.tags || [];
+        : parseJsonArray(existing.tags, []);
     const spice_level =
       body.spice_level !== undefined ? body.spice_level : existing.spice_level || 'none';
     const badges =
       body.badges !== undefined
         ? body.badges
-        : typeof existing.badges === 'string'
-        ? JSON.parse(existing.badges || '[]')
-        : existing.badges || [];
+        : parseJsonArray(existing.badges, []);
     const is_available =
       body.is_available !== undefined ? (body.is_available ? 1 : 0) : existing.is_available;
     const is_visible =
@@ -795,6 +786,10 @@ router.put('/dishes/:id', async (req, res) => {
 
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Dish name cannot be empty' });
     if (!category_id) return res.status(400).json({ error: 'Category cannot be empty' });
+    const categoryExists = await query('SELECT id FROM categories WHERE id = $1', [category_id]);
+    if (categoryExists.length === 0) {
+      return res.status(400).json({ error: 'Selected category does not exist' });
+    }
 
     if (price_type === 'single') {
       const numPrice = Number(base_price);
@@ -945,9 +940,7 @@ router.put('/dishes/:id', async (req, res) => {
       }
     });
 
-    for (const oldPid of cloudinaryIdsToDelete) {
-      await cloudinaryService.deleteAsset(oldPid, 'image');
-    }
+    await deleteUnreferencedAssets(cloudinaryIdsToDelete, 'image');
 
     clearPublicCache('menu');
     return res.json({ success: true });
@@ -1091,12 +1084,8 @@ router.put('/menus/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid poster URL protocol.' });
     }
 
-    if (old.video_public_id && old.video_public_id !== video_public_id) {
-      await cloudinaryService.deleteAsset(old.video_public_id, 'video');
-    }
-    if (old.poster_public_id && old.poster_public_id !== poster_public_id) {
-      await cloudinaryService.deleteAsset(old.poster_public_id, 'image');
-    }
+    const removedVideoId = old.video_public_id && old.video_public_id !== video_public_id ? old.video_public_id : null;
+    const removedPosterId = old.poster_public_id && old.poster_public_id !== poster_public_id ? old.poster_public_id : null;
 
     const now = new Date().toISOString();
     await query(
@@ -1115,6 +1104,8 @@ router.put('/menus/:id', async (req, res, next) => {
         id,
       ]
     );
+    if (removedVideoId) await deleteUnreferencedAssets([removedVideoId], 'video');
+    if (removedPosterId) await deleteUnreferencedAssets([removedPosterId], 'image');
     clearPublicCache('menu');
 
     return res.json({ success: true });

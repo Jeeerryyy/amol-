@@ -12,7 +12,7 @@ export async function handleGenerateReview(req, res) {
   const clientIp = req.ip || req.connection?.remoteAddress || '127.0.0.1';
 
   // 1. Rate limiting check
-  const rateLimitResult = checkAiRateLimit(clientIp);
+  const rateLimitResult = await checkAiRateLimit(clientIp);
   if (!rateLimitResult.allowed) {
     return res.status(429).json({ error: rateLimitResult.error });
   }

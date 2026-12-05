@@ -26,14 +26,13 @@ export const LEGAL_CONFIG = {
     'All prices are in INR; applicable taxes extra as per government norms. Menu items, portions, and rates are subject to daily kitchen availability. Please inform our staff in advance regarding Jain preparation or food allergen requirements.',
 
   ANALYTICS: {
-    // Set enabled: true only when client-side analytics (e.g. GA4 / Vercel Analytics) is intentionally added.
-    enabled: false,
-    provider: null,
+    enabled: true,
+    provider: 'vercel-speed-insights',
     consentStorageKey: 'amol_cookie_consent_v1',
     banner: {
       heading: 'Cookie Notice',
       description:
-        'We use optional analytics cookies to understand visitor traffic and improve our menu experience.',
+        'We use optional performance telemetry to keep pages fast. Essential cookies only operate the admin portal.',
       acceptLabel: 'Accept',
       declineLabel: 'Essential Only',
       privacyLabel: 'Privacy Policy',
@@ -53,7 +52,7 @@ export const LEGAL_CONFIG = {
         <h3>2. Digital Menu &amp; QR Usage</h3>
         <p>Public browsing and QR menu scans do not store your name or payment details. Anonymous aggregate device categories and one-way hashed request metrics may be recorded internally to measure table QR reliability and kitchen demand.</p>
         <h3>3. Cookies &amp; External Links</h3>
-        <p>We do not run third-party advertising or tracking cookies on visitor pages. Essential session cookies apply only to the private restaurant admin portal. When you choose to submit a Google Review, you leave our site and are governed by Google's privacy policy.</p>
+        <p>We do not run third-party advertising cookies on visitor pages. Essential session cookies apply only to the private restaurant admin portal, and optional performance telemetry loads only if you click Accept in the cookie notice. When you choose to submit a Google Review, you leave our site and are governed by Google's privacy policy.</p>
         <h3>4. Contact</h3>
         <p>Questions about this policy may be sent to owner@amolvegresto.in or by calling +91 72496 64983.</p>
       `.trim(),

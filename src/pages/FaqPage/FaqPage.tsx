@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, HelpCircle } from 'lucide-react';
 import { FAQ_CATEGORIES, FAQ_DATA } from '../../components/FAQ/FAQ';
 import { siteConfig } from '../../siteConfig';
 import { usePublicSite } from '../../lib/publicSite';
+import { buildFaqJsonLd, useJsonLd } from '../../lib/structuredData';
 import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
 import { Disclosure } from '../../components/ui/Cards';
 import { PageHero } from '../../components/ui/Display';
@@ -11,6 +12,17 @@ import { Chip } from '../../components/ui/Form';
 export function FaqPage() {
   const sitePayload = usePublicSite('faq', 'Frequently Asked Questions');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const faqJsonLd = useMemo(
+    () =>
+      buildFaqJsonLd(
+        FAQ_DATA,
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/faq`
+          : 'https://amolvegresto.in/faq'
+      ),
+    []
+  );
+  useJsonLd('faq-page-jsonld', faqJsonLd);
   const liveContact = sitePayload?.content?.contact || {};
   const livePhone = liveContact.phone || siteConfig.navbar.callAction.phone;
   const liveMapsUrl = liveContact.maps_url || siteConfig.seo.googleMapsUrl;

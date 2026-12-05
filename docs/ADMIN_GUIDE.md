@@ -9,9 +9,9 @@ Welcome to your restaurant management dashboard! This guide is written specifica
 You can access your admin dashboard from any device — a laptop, desktop, iPad, or your mobile phone.
 
 1. Open your browser and go to your website address followed by `/admin` (for example: `https://your-restaurant-website.com/admin`).
-2. Enter your registered email address and password.
+2. Enter your registered email address and password. Optionally check **Remember me for 30 days** on trusted private devices.
 3. Tap **Sign In**.
-4. You will immediately arrive at your restaurant dashboard.
+4. You will immediately arrive at your restaurant dashboard (desktop uses the left sidebar + `Ctrl+K` quick jump; mobile uses the bottom dock and **All Options** sheet).
 
 > 💡 **Tip for Phones**: You can add this page to your phone's home screen ("Add to Home Screen" in Chrome or Safari) so it opens like an app with one tap!
 
@@ -157,7 +157,7 @@ If you ever lock yourself out or forget your password, contact your technical su
 You always own your data. To download records for your accountant or records:
 1. Go to **Settings** > **Data Export**.
 2. Choose what you want to download:
-   - **Download All Content**: A complete backup of your entire menu, dishes, gallery, and settings.
+   - **Download Full Backup JSON**: Complete backup including menus, dishes, settings, QR codes, inquiries, and scan/review analytics (or choose **Content-Only JSON** to exclude analytics logs).
    - **Export QR Scans**: A spreadsheet (CSV) showing customer scan dates, times, and device types.
    - **Export Review Stats**: A spreadsheet showing your review funnel numbers.
 

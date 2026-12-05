@@ -351,16 +351,26 @@ export const AdminSettings: React.FC<{ requestedTab?: string }> = ({ requestedTa
           <div className="admin-card">
             <h3 style={{ margin: '0 0 6px', fontSize: '18px', color: 'var(--admin-text-heading)' }}>Full Website & Menu Backup (JSON)</h3>
             <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#666', lineHeight: 1.5 }}>
-              Export all restaurant dishes, categories, gallery items, popular dishes, contact info, review options, and SEO metadata in a single structured JSON file.
+              Exports categories, dishes (including trash), images, gallery, popular dishes, site content, legal/SEO metadata, review configuration, QR stands, menus, pricing rules, inquiries, and scan/review analytics in one JSON archive (owner credentials & sessions excluded).
             </p>
-            <button
-              className="admin-btn admin-btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-              onClick={() => handleDownloadFile('/export/content')}
-            >
-              <Download size={16} />
-              <span>Download Full Content JSON</span>
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+              <button
+                className="admin-btn admin-btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                onClick={() => handleDownloadFile('/export/content')}
+              >
+                <Download size={16} />
+                <span>Download Full Backup JSON</span>
+              </button>
+              <button
+                className="admin-btn admin-btn-outline"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                onClick={() => handleDownloadFile('/export/content?includeAnalytics=false')}
+              >
+                <Download size={16} />
+                <span>Content-Only Export (No Analytics)</span>
+              </button>
+            </div>
           </div>
 
           {/* Card 2: QR Scan Analytics CSV */}

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { query } from '../db/connection.js';
 import { env } from '../config/env.js';
 import { MAX_LOGIN_ATTEMPTS, LOCKOUT_WINDOW_MS, RATE_LIMITS } from '../config/constants.js';
@@ -9,6 +10,7 @@ const memoryAiHits = new Map();
 const memoryQrHits = new Map();
 const memoryContactHits = new Map();
 const memoryDownloadHits = new Map();
+const memoryReviewEvents = new Map();
 
 function boundedSet(map, key, value) {
   if (!map.has(key) && map.size >= MAX_TRACKED_KEYS) {
@@ -130,35 +132,74 @@ export async function resetLoginFailure(ip, email) {
   }
 }
 
-/**
- * Rate limiter for AI review generation requests.
- */
-export function checkAiRateLimit(ip) {
-  const now = Date.now();
+function checkInMemoryAiRateLimit(ip, now = Date.now()) {
   let record = memoryAiHits.get(ip);
-
   if (!record) {
     record = { minuteHits: [], dayHits: [] };
     boundedSet(memoryAiHits, ip, record);
   }
-
   const oneMinAgo = now - 60 * 1000;
   const oneDayAgo = now - 24 * 60 * 60 * 1000;
-
   record.minuteHits = record.minuteHits.filter((t) => t > oneMinAgo);
   record.dayHits = record.dayHits.filter((t) => t > oneDayAgo);
 
   if (record.minuteHits.length >= env.rateLimitPerMin) {
     return { allowed: false, error: 'Rate limit exceeded (per minute). Please wait a moment.' };
   }
-
   if (record.dayHits.length >= env.rateLimitPerDay) {
     return { allowed: false, error: 'Daily review generation limit reached for this IP address.' };
   }
-
   record.minuteHits.push(now);
   record.dayHits.push(now);
   return { allowed: true };
+}
+
+/**
+ * Shared DB-persisted rate limiter for AI review generation requests across serverless instances.
+ * Falls back cleanly to a bounded in-memory sliding window if database queries are unavailable.
+ */
+export async function checkAiRateLimit(ip) {
+  const now = Date.now();
+  const key = crypto
+    .createHash('sha256')
+    .update(`${ip || '127.0.0.1'}:${env.ipHashSalt || 'salt'}`)
+    .digest('hex')
+    .slice(0, 32);
+
+  try {
+    const rows = await query(
+      'SELECT minute_start, minute_count, day_start, day_count FROM ai_usage WHERE key = $1',
+      [key]
+    );
+    const existing = rows?.[0];
+    const minWindowExpired = !existing || now - Number(existing.minute_start || 0) >= 60 * 1000;
+    const dayWindowExpired = !existing || now - Number(existing.day_start || 0) >= 24 * 60 * 60 * 1000;
+
+    const currentMinCount = minWindowExpired ? 0 : Number(existing.minute_count || 0);
+    const currentDayCount = dayWindowExpired ? 0 : Number(existing.day_count || 0);
+
+    if (currentMinCount >= env.rateLimitPerMin) {
+      return { allowed: false, error: 'Rate limit exceeded (per minute). Please wait a moment.' };
+    }
+    if (currentDayCount >= env.rateLimitPerDay) {
+      return { allowed: false, error: 'Daily review generation limit reached for this IP address.' };
+    }
+
+    await query(
+      `INSERT INTO ai_usage (key, minute_start, minute_count, day_start, day_count)
+       VALUES ($1, $2, 1, $2, 1)
+       ON CONFLICT (key) DO UPDATE SET
+         minute_start = CASE WHEN $2 - ai_usage.minute_start >= 60000 THEN $2 ELSE ai_usage.minute_start END,
+         minute_count = CASE WHEN $2 - ai_usage.minute_start >= 60000 THEN 1 ELSE ai_usage.minute_count + 1 END,
+         day_start = CASE WHEN $2 - ai_usage.day_start >= 86400000 THEN $2 ELSE ai_usage.day_start END,
+         day_count = CASE WHEN $2 - ai_usage.day_start >= 86400000 THEN 1 ELSE ai_usage.day_count + 1 END`,
+      [key, now]
+    );
+    return { allowed: true };
+  } catch (err) {
+    console.warn('[RateLimiter] Falling back to in-memory AI quota check:', err.message);
+    return checkInMemoryAiRateLimit(ip, now);
+  }
 }
 
 /**
@@ -210,6 +251,23 @@ export function checkDownloadRateLimit(ip) {
 
   hits.push(now);
   boundedSet(memoryDownloadHits, ip, hits);
+  return true;
+}
+
+/**
+ * Bounded per-IP rate limiter for public review analytics events (max 30 per minute)
+ */
+export function checkReviewEventsRateLimit(ip) {
+  const now = Date.now();
+  let hits = memoryReviewEvents.get(ip) || [];
+  hits = hits.filter((t) => now - t < 60000);
+
+  if (hits.length >= RATE_LIMITS.REVIEW_EVENTS_PER_MIN) {
+    return false;
+  }
+
+  hits.push(now);
+  boundedSet(memoryReviewEvents, ip, hits);
   return true;
 }
 

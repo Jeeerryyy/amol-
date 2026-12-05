@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { DatabaseSync } from 'node:sqlite';
 import path from 'path';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers/credentials.mjs';
 
 const API_BASE = 'http://localhost:3001';
 const SITE_BASE = 'http://localhost:5173';
@@ -137,8 +138,8 @@ async function runTests() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      email: process.env.ADMIN_EMAIL || 'owner@amolvegresto.in',
-      password: process.env.ADMIN_INITIAL_PASSWORD || 'Admin@nirvanaa26',
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD,
     }),
   });
   assert(loginRes.status === 200, 'Admin authentication succeeded for QR asset download tests');
@@ -177,8 +178,8 @@ async function runTests() {
   try {
     // Login to admin panel
     await page.goto(`${SITE_BASE}/admin/login`, { waitUntil: 'domcontentloaded' });
-    await page.fill('input[type="email"]', 'owner@amolvegresto.in');
-    await page.fill('input[type="password"]', 'Admin@nirvanaa26');
+    await page.fill('input[type="email"]', ADMIN_EMAIL);
+    await page.fill('input[type="password"]', ADMIN_PASSWORD);
     await page.click('button[type="submit"]');
     await page.waitForSelector('.admin-nav-item', { timeout: 10000 });
 

@@ -4,9 +4,11 @@
  */
 
 import { chromium } from 'playwright';
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers/credentials.mjs';
 
-const BASE_URL = 'http://localhost:5173';
-const API_URL = 'http://localhost:3001';
+const BASE_URL = (process.env.SMOKE_BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
+const API_URL = (process.env.SMOKE_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+const SKIP_ADMIN = process.env.SMOKE_SKIP_ADMIN === '1' || process.env.SMOKE_SKIP_ADMIN === 'true';
 
 async function runSmokeTests() {
   console.log('\n--- STARTING AMOL VEG RESTO SMOKE TESTS ---');
@@ -65,7 +67,7 @@ async function runSmokeTests() {
     await page.waitForTimeout(200);
 
     // 6. Review page loads and accepts input
-    await page.goto(`${BASE_URL}/#/review`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE_URL}/review`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(400);
     await page.locator('button.star-btn').nth(4).click({ force: true });
     await page.waitForTimeout(300);
@@ -79,15 +81,19 @@ async function runSmokeTests() {
     const location = qrRes.headers.get('location');
     assert(qrRes.status === 302 && location && location.startsWith('/menu'), `7. QR /q/menu redirects (302 to "${location}")`);
 
-    // 8. Admin login access
-    await page.goto(`${BASE_URL}/admin`, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(400);
-    await page.fill('input[type="email"]', 'owner@amolvegresto.in');
-    await page.fill('input[type="password"]', 'Admin@nirvanaa26');
-    await page.click('button[type="submit"]');
-    await page.waitForSelector('.admin-header-title', { timeout: 15000 });
-    const adminTitle = await page.locator('.admin-header-title').textContent().catch(() => '');
-    assert(adminTitle.includes('Amol'), '8. Owner login successfully grants access to Admin Dashboard');
+    // 8. Admin login access (optional in public-only CI mode)
+    if (SKIP_ADMIN) {
+      console.log('  - SKIP: Admin smoke check skipped via SMOKE_SKIP_ADMIN=1');
+    } else {
+      await page.goto(`${BASE_URL}/admin`, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(400);
+      await page.fill('input[type="email"]', ADMIN_EMAIL);
+      await page.fill('input[type="password"]', ADMIN_PASSWORD);
+      await page.click('button[type="submit"]');
+      await page.waitForSelector('.admin-header-title', { timeout: 15000 });
+      const adminTitle = await page.locator('.admin-header-title').textContent().catch(() => '');
+      assert(adminTitle.includes('Amol'), '8. Owner login successfully grants access to Admin Dashboard');
+    }
 
     await page.close();
   } catch (err) {

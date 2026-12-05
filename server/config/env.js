@@ -26,10 +26,11 @@ export function getEnvConfig() {
     aiModel: process.env.AI_MODEL || 'gemini-2.5-flash',
     allowedOrigin: process.env.ALLOWED_ORIGIN || 'http://localhost:5173',
     adminEmail: (process.env.ADMIN_EMAIL || 'owner@amolvegresto.in').trim().toLowerCase(),
-    adminInitialPassword: process.env.ADMIN_INITIAL_PASSWORD || (strictProd ? '' : 'Admin@nirvanaa26'),
+    adminInitialPassword: (process.env.ADMIN_INITIAL_PASSWORD || '').trim(),
     ipHashSalt: process.env.IP_HASH_SALT || (strictProd ? runtimeSaltFallback : 'amol_qr_salt_dev_only'),
     rateLimitPerMin: parseInt(process.env.RATE_LIMIT_PER_MIN || '12', 10),
-    rateLimitPerDay: parseInt(process.env.RATE_LIMIT_PER_DAY || '100', 10),
+    rateLimitPerDay: parseInt(process.env.RATE_LIMIT_PER_DAY || '300', 10),
+    analyticsRetentionDays: parseInt(process.env.ANALYTICS_RETENTION_DAYS || '400', 10),
     cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
     cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
     cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
@@ -44,7 +45,9 @@ export function getEnvConfig() {
       console.warn('[Config Warning] ADMIN_INITIAL_PASSWORD not set; fresh owner seeding in production requires ADMIN_INITIAL_PASSWORD.');
     }
     if (!process.env.IP_HASH_SALT) {
-      console.warn('[Config Warning] IP_HASH_SALT not set; using ephemeral per-instance salt. Configure IP_HASH_SALT for consistent analytics.');
+      console.error(
+        '[CRITICAL CONFIG] IP_HASH_SALT is not set in production! Using ephemeral per-instance salt — AI daily quotas and analytics hashes will vary across serverless instances.'
+      );
     }
   }
 

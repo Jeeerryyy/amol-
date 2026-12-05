@@ -1,49 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LEGAL_CONFIG } from '../../../legal.config.js';
-
-function detectAnalyticsPresence(): boolean {
-  if (LEGAL_CONFIG.ANALYTICS.enabled) return true;
-  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
-  const win = window as unknown as Record<string, unknown>;
-  if (typeof win.gtag === 'function' || typeof win.va === 'function' || typeof win.plausible === 'function') {
-    return true;
-  }
-  return Boolean(
-    document.querySelector(
-      'script[data-analytics], script[src*="googletagmanager.com"], script[src*="va.vercel-scripts.com"]'
-    )
-  );
-}
+import { setConsent, useConsent } from '../../lib/consent';
 
 /**
- * Renders a cookie consent banner ONLY when analytics scripts/flags are active.
- * Keeps all copy and storage keys sourced cleanly from legal.config.js.
+ * Renders the cookie consent banner when optional telemetry is enabled
+ * and visitor choice has not yet been recorded.
  */
 export const CookieBanner: React.FC = () => {
-  const [visible, setVisible] = useState(false);
+  const consent = useConsent();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!detectAnalyticsPresence()) return;
-    try {
-      const existing = window.localStorage.getItem(LEGAL_CONFIG.ANALYTICS.consentStorageKey);
-      if (!existing) {
-        setVisible(true);
-      }
-    } catch {
-      setVisible(true);
-    }
+    setMounted(true);
   }, []);
 
-  if (!visible) return null;
+  if (!mounted || !LEGAL_CONFIG.ANALYTICS.enabled || consent !== null) {
+    return null;
+  }
 
   const handleChoice = (choice: 'accepted' | 'essential_only') => {
-    try {
-      window.localStorage.setItem(LEGAL_CONFIG.ANALYTICS.consentStorageKey, choice);
-    } catch {
-      // Ignore storage access restrictions cleanly
-    }
-    setVisible(false);
+    setConsent(choice);
   };
 
   const { banner } = LEGAL_CONFIG.ANALYTICS;
