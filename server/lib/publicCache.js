@@ -27,12 +27,24 @@ export function invalidatePublicCache() {
   cache.clear();
 }
 
-export function sendCachedJson(res, data, maxAgeSeconds = 30) {
+export function sendCachedJson(res, data, optionsOrMaxAge = 30) {
+  const opts =
+    typeof optionsOrMaxAge === 'object' && optionsOrMaxAge !== null
+      ? optionsOrMaxAge
+      : { maxAgeSeconds: optionsOrMaxAge };
+  const maxAgeSeconds = Number.isFinite(opts.maxAgeSeconds) ? opts.maxAgeSeconds : 30;
+  const sMaxAgeSeconds = Number.isFinite(opts.sMaxAgeSeconds)
+    ? opts.sMaxAgeSeconds
+    : Math.max(120, maxAgeSeconds);
+  const swrSeconds = Number.isFinite(opts.swrSeconds)
+    ? opts.swrSeconds
+    : Math.max(86400, sMaxAgeSeconds * 10);
+
   const jsonStr = JSON.stringify(data);
   const etag = `"${crypto.createHash('md5').update(jsonStr).digest('hex')}"`;
   res.setHeader(
     'Cache-Control',
-    `public, max-age=${maxAgeSeconds}, stale-while-revalidate=${Math.max(300, maxAgeSeconds * 10)}`
+    `public, max-age=${maxAgeSeconds}, s-maxage=${sMaxAgeSeconds}, stale-while-revalidate=${swrSeconds}`
   );
   res.setHeader('ETag', etag);
   if (res.req?.headers['if-none-match'] === etag) {

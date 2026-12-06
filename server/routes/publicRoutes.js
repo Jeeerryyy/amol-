@@ -466,7 +466,9 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
   const cacheKey = `menu_${menuId}`;
 
   const cached = getCached(cacheKey);
-  if (cached) return sendCachedJson(res, cached);
+  if (cached) {
+    return sendCachedJson(res, cached, { maxAgeSeconds: 30, sMaxAgeSeconds: 180, swrSeconds: 86400 });
+  }
 
   try {
     let dishSql = `
@@ -548,8 +550,8 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       },
     };
 
-    setCached(cacheKey, payload, 60);
-    return sendCachedJson(res, payload);
+    setCached(cacheKey, payload, 120);
+    return sendCachedJson(res, payload, { maxAgeSeconds: 30, sMaxAgeSeconds: 180, swrSeconds: 86400 });
   } catch (err) {
     console.warn(`[Public API] Database unavailable for /api/public/menu/${menuId}, serving local menu data:`, err.message);
     try {
@@ -589,14 +591,16 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 // 5B. PUBLIC MENU ACTION BUTTONS (/api/public/menu-buttons)
 // ============================================================================
 router.get('/api/public/menu-buttons', async (req, res) => {
-  // Always set real-time cache headers so browser fetches latest customizations
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
+  const cached = getCached('menu_buttons');
+  if (cached) {
+    return sendCachedJson(res, cached, { maxAgeSeconds: 30, sMaxAgeSeconds: 180, swrSeconds: 86400 });
+  }
 
   try {
     const buttons = await query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC, created_at ASC');
-    return res.json(buttons || []);
+    const payload = buttons || [];
+    setCached('menu_buttons', payload, 120);
+    return sendCachedJson(res, payload, { maxAgeSeconds: 30, sMaxAgeSeconds: 180, swrSeconds: 86400 });
   } catch (err) {
     console.warn('[Public API] Database error for menu buttons, fallback:', err.message);
     return res.json([
@@ -611,7 +615,9 @@ router.get('/api/public/menu-buttons', async (req, res) => {
 // ============================================================================
 router.get('/api/public/review-config', async (req, res, next) => {
   const cached = getCached('review_config');
-  if (cached) return sendCachedJson(res, cached);
+  if (cached) {
+    return sendCachedJson(res, cached, { maxAgeSeconds: 30, sMaxAgeSeconds: 300, swrSeconds: 86400 });
+  }
 
   try {
     const [googleLinkRow] = await query("SELECT value FROM review_settings WHERE key = 'google_review_url'");
@@ -628,8 +634,8 @@ router.get('/api/public/review-config', async (req, res, next) => {
       })),
     };
 
-    setCached('review_config', payload, 60);
-    return sendCachedJson(res, payload);
+    setCached('review_config', payload, 180);
+    return sendCachedJson(res, payload, { maxAgeSeconds: 30, sMaxAgeSeconds: 300, swrSeconds: 86400 });
   } catch (err) {
     console.error('[Public API] Review config fallback to defaults:', err);
     return sendCachedJson(res, {

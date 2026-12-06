@@ -1088,5 +1088,25 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(nowTrashedRow.deleted_at && nowTrashedRow.deleted_at !== fixedTrashTs, 'Active sibling dish should be soft-deleted');
     await fetch(`${baseUrl}/api/admin/dishes/${dishF15.id}/permanent`, { method: 'DELETE', headers: authHeaders });
     await fetch(`${baseUrl}/api/admin/dishes/${dishF15Active.id}/permanent`, { method: 'DELETE', headers: authHeaders });
+
+    // Edge CDN caching headers & AI humanization prompt verification
+    const pubMenuRes = await fetch(`${baseUrl}/api/public/menu/main`);
+    assert.equal(pubMenuRes.status, 200);
+    const pubMenuCache = pubMenuRes.headers.get('cache-control') || '';
+    assert.ok(pubMenuCache.includes('s-maxage=180') && pubMenuCache.includes('stale-while-revalidate=86400'));
+
+    const pubButtonsRes = await fetch(`${baseUrl}/api/public/menu-buttons`);
+    assert.equal(pubButtonsRes.status, 200);
+    const pubButtonsCache = pubButtonsRes.headers.get('cache-control') || '';
+    assert.ok(pubButtonsCache.includes('s-maxage=180') && pubButtonsCache.includes('stale-while-revalidate=86400'));
+    assert.ok(getCached('menu_buttons'), 'menu_buttons should warm server cache');
+
+    const { buildSystemPrompt, buildUserPrompt, postProcessReviewText } = await import('../server/services/aiService.js');
+    const sysPrompt = buildSystemPrompt();
+    assert.ok(sysPrompt.includes('WITHOUT copying chip labels verbatim'));
+    assert.ok(sysPrompt.includes('contractions'));
+    assert.equal(postProcessReviewText('**"Tasty food** and fast service!"'), 'Tasty food and fast service!');
+    const userPrompt = buildUserPrompt({ stars: 5, optionLabels: ['Food taste'], seed: 42 });
+    assert.ok(userPrompt.includes('aspects: Food taste'));
   });
 });

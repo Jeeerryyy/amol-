@@ -245,12 +245,11 @@ export const ReviewPage: React.FC = () => {
 
     if (!userEdited) {
       setReviewText(buildLocalDraft(stars, updated, seed, reviewConfigData.options));
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = setTimeout(() => {
+        requestAIPolish(stars, updated, seed);
+      }, REVIEW_CONFIG.DEBOUNCE_MS);
     }
-
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    debounceTimerRef.current = setTimeout(() => {
-      requestAIPolish(stars, updated, seed);
-    }, REVIEW_CONFIG.DEBOUNCE_MS);
   };
 
   const handleRegenerate = () => {

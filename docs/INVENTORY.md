@@ -47,7 +47,7 @@
 - `PUT /api/admin/auth/credentials` (aliases `PUT /api/admin/auth/auth/credentials`, `POST /api/admin/auth/change-account`) - Change owner email and password with current password verification (revokes other active sessions on password change).
 
 ### B2. Additional Public Operational Endpoints
-- `GET /api/public/menu-buttons` - Active menu modal action buttons (no-store real-time sync).
+- `GET /api/public/menu-buttons` - Active menu modal action buttons (`s-maxage=180, stale-while-revalidate=86400` Edge-cached & invalidated on admin updates).
 - `POST /api/public/contact` - Rate-limited, Zod-validated and HTML-stripped customer inquiry submission (`contact_inquiries`).
 - `POST /api/generate-review` (also at `/api/public/generate-review`) - Rate-limited SSE AI review generator.
 

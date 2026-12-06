@@ -16,7 +16,7 @@ export const REVIEW_CONFIG = {
   API_ENDPOINT: "/api/generate-review",
 
   // Timing thresholds (milliseconds)
-  DEBOUNCE_MS: 700,
+  DEBOUNCE_MS: 1300,
   FIRST_TOKEN_TIMEOUT_MS: 3000,
   HARD_TIMEOUT_MS: 6000,
 
