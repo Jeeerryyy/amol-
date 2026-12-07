@@ -16,10 +16,16 @@ const router = express.Router();
 // ============================================================================
 router.get('/settings', async (req, res, next) => {
   try {
-    const { markup, rounding } = await getPricingSettings();
+    const [{ markup, rounding }, imgModeRows] = await Promise.all([
+      getPricingSettings(),
+      query("SELECT value FROM settings WHERE key = 'dish_images_mode' LIMIT 1"),
+    ]);
+    const rawMode = String(imgModeRows?.[0]?.value || 'off').trim();
+    const dishImagesMode = ['off', 'selected', 'all'].includes(rawMode) ? rawMode : 'off';
     return res.json({
       special_markup_percent: markup,
       rounding_step: rounding,
+      dish_images_mode: dishImagesMode,
     });
   } catch (err) {
     next(err);
@@ -33,34 +39,50 @@ router.put('/settings', async (req, res, next) => {
       return res.status(400).json({ error: parsed.error });
     }
 
-    const { special_markup_percent, rounding_step } = parsed.data;
+    const { special_markup_percent, rounding_step, dish_images_mode } = parsed.data;
     const now = new Date().toISOString();
 
     const result = await withTransaction(async () => {
       if (special_markup_percent !== undefined) {
         const markupVal = String(special_markup_percent);
-        await query("UPDATE settings SET value = $1, updated_at = $2 WHERE key = 'special_markup_percent'", [
-          markupVal,
-          now,
-        ]);
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('special_markup_percent', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [markupVal, now]
+        );
       }
 
       if (rounding_step !== undefined) {
         const roundVal = String(rounding_step);
-        await query("UPDATE settings SET value = $1, updated_at = $2 WHERE key = 'rounding_step'", [
-          roundVal,
-          now,
-        ]);
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('rounding_step', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [roundVal, now]
+        );
       }
 
-      return recalculateAllNonOverriddenPrices();
+      if (dish_images_mode !== undefined) {
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('dish_images_mode', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [dish_images_mode, now]
+        );
+      }
+
+      if (special_markup_percent !== undefined || rounding_step !== undefined) {
+        return recalculateAllNonOverriddenPrices();
+      }
+      return { updatedDishes: 0, updatedVariants: 0 };
     });
 
     clearPublicCache();
 
+    const message =
+      special_markup_percent !== undefined || rounding_step !== undefined
+        ? `Pricing settings saved. Updated ${result.updatedDishes} dish(es) and ${result.updatedVariants} variant(s).`
+        : 'Menu display settings saved.';
+
     return res.json({
       success: true,
-      message: `Pricing settings saved. Updated ${result.updatedDishes} dish(es) and ${result.updatedVariants} variant(s).`,
+      message,
+      dish_images_mode,
     });
   } catch (err) {
     next(err);

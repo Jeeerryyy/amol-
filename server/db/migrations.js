@@ -7,7 +7,7 @@ import { DEFAULT_MASTER_INGREDIENTS } from '../data/ingredientsCatalog.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-07-v1';
+export const SCHEMA_VERSION = '2026-12-07-v2';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -85,6 +85,7 @@ export async function runMigrations() {
       badges TEXT,
       is_available INTEGER NOT NULL DEFAULT 1,
       is_visible INTEGER NOT NULL DEFAULT 1,
+      show_image INTEGER NOT NULL DEFAULT 0,
       scope TEXT NOT NULL DEFAULT 'both',
       order_url TEXT,
       video_url TEXT,
@@ -301,12 +302,12 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on qr_codes.slug migration:', err.message);
   }
 
-  // Migration: Ensure dishes.order_url, video_url, ingredients, and ingredient_note exist on legacy DBs
+  // Migration: Ensure dishes.order_url, video_url, ingredients, ingredient_note, and show_image exist on legacy DBs
   try {
     const existingCols = isPostgres
       ? (
           await query(
-            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url', 'ingredients', 'ingredient_note')"
+            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url', 'ingredients', 'ingredient_note', 'show_image')"
           )
         ).map((c) => c.name)
       : (await query('PRAGMA table_info(dishes)')).map((c) => c.name);
@@ -323,8 +324,24 @@ export async function runMigrations() {
     if (!existingCols.includes('ingredient_note')) {
       await query("ALTER TABLE dishes ADD COLUMN ingredient_note TEXT DEFAULT ''");
     }
+    if (!existingCols.includes('show_image')) {
+      await query('ALTER TABLE dishes ADD COLUMN show_image INTEGER NOT NULL DEFAULT 0');
+    }
   } catch (err) {
     console.warn('[Migrations] Note on dishes column migration:', err.message);
+  }
+
+  // Migration: Ensure default dish_images_mode setting exists ('off' by default)
+  try {
+    const existingSetting = await query("SELECT key FROM settings WHERE key = 'dish_images_mode'");
+    if (existingSetting.length === 0) {
+      await query(
+        "INSERT INTO settings (key, value, updated_at) VALUES ('dish_images_mode', 'off', $1) ON CONFLICT DO NOTHING",
+        [new Date().toISOString()]
+      );
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on dish_images_mode seed:', err.message);
   }
 
   // Migration: Ensure categories.image_url and image_public_id exist on legacy DBs

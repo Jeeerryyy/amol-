@@ -27,7 +27,11 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
   const cachedCategories = adminApi.getCached<any[]>('/categories');
   const cachedDishes = adminApi.getCached<any[]>('/dishes');
   const cachedTrash = adminApi.getCached<any[]>('/dishes/trash');
-  const cachedSettings = adminApi.getCached<{ special_markup_percent: number; rounding_step: number }>('/settings');
+  const cachedSettings = adminApi.getCached<{
+    special_markup_percent: number;
+    rounding_step: number;
+    dish_images_mode?: 'off' | 'selected' | 'all';
+  }>('/settings');
   const cachedMenus = adminApi.getCached<any[]>('/menus');
   const cachedButtons = adminApi.getCached<any[]>('/menu-buttons');
   const hasWarmCache = Boolean(Array.isArray(cachedDishes) && Array.isArray(cachedCategories));
@@ -69,6 +73,10 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     markup: cachedSettings?.special_markup_percent ?? 10,
     rounding: cachedSettings?.rounding_step ?? 1,
   });
+  const [dishImagesMode, setDishImagesMode] = useState<'off' | 'selected' | 'all'>(
+    cachedSettings?.dish_images_mode || 'off'
+  );
+  const [savingImagesMode, setSavingImagesMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(!hasWarmCache);
   const [refreshing, setRefreshing] = useState<boolean>(hasWarmCache);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -134,6 +142,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     badges: [],
     is_available: 1,
     is_visible: 1,
+    show_image: 0,
     scope: 'both',
   });
   const [uploadingImage, setUploadingImage] = useState<boolean>(false);
@@ -194,6 +203,13 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         markup: pSettings?.special_markup_percent ?? 10,
         rounding: pSettings?.rounding_step ?? 1,
       });
+      if (
+        pSettings?.dish_images_mode === 'off' ||
+        pSettings?.dish_images_mode === 'selected' ||
+        pSettings?.dish_images_mode === 'all'
+      ) {
+        setDishImagesMode(pSettings.dish_images_mode);
+      }
       setMenuData(menus);
       setButtons(btnList || []);
     } catch (err) {
@@ -427,6 +443,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       badges: [],
       is_available: 1,
       is_visible: 1,
+      show_image: 0,
       scope: 'both',
       order_url: '',
       video_url: '',
@@ -439,6 +456,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     setEditingDish(dish);
     setDishForm({
       ...dish,
+      show_image: dish.show_image ? 1 : 0,
       ingredients: Array.isArray(dish.ingredients) ? dish.ingredients : [],
       ingredient_note: dish.ingredient_note || '',
       variants: dish.variants?.length ? dish.variants : [],
@@ -596,6 +614,51 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       showToast(err.message || 'Failed to update visibility', 'error');
     } finally {
       setBusyActionId(null);
+    }
+  };
+
+  // Toggle Per-Dish Image Visibility (optimistic UI update)
+  const handleToggleDishImage = async (dish: any) => {
+    if (busyActionId) return;
+    setBusyActionId(dish.id);
+    const updated = dish.show_image ? 0 : 1;
+    setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, show_image: updated } : d)));
+    try {
+      await adminFetch(`/api/admin/dishes/${dish.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...dish, show_image: updated }),
+      });
+      showToast(`Photo ${updated ? 'enabled' : 'disabled'} for "${dish.name}"`);
+    } catch (err: any) {
+      setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, show_image: dish.show_image } : d)));
+      showToast(err.message || 'Failed to update dish photo visibility', 'error');
+    } finally {
+      setBusyActionId(null);
+    }
+  };
+
+  // Update Global Dish Images Mode ('off' | 'selected' | 'all')
+  const handleChangeDishImagesMode = async (nextMode: 'off' | 'selected' | 'all') => {
+    if (savingImagesMode || nextMode === dishImagesMode) return;
+    const prevMode = dishImagesMode;
+    setDishImagesMode(nextMode);
+    setSavingImagesMode(true);
+    try {
+      await adminFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ dish_images_mode: nextMode }),
+      });
+      const labelMap = {
+        off: 'Off (Ingredients Only)',
+        selected: 'Selected Dishes Only',
+        all: 'All Dishes Photos ON',
+      };
+      showToast(`Menu Dish Photos mode set to: ${labelMap[nextMode]}`);
+    } catch (err: any) {
+      setDishImagesMode(prevMode);
+      showToast(err.message || 'Failed to update menu photo display mode', 'error');
+    } finally {
+      setSavingImagesMode(false);
     }
   };
 
@@ -1123,10 +1186,15 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
           setVisFilter={setVisFilter}
           selectedDishIds={selectedDishIds}
           setSelectedDishIds={setSelectedDishIds}
+          dishImagesMode={dishImagesMode}
+          onChangeDishImagesMode={handleChangeDishImagesMode}
+          savingImagesMode={savingImagesMode}
+          enabledDishImagesCount={dishes.filter((d) => Boolean(d.show_image)).length}
           formatVariantRange={formatVariantRange}
           onBulkAction={handleBulkAction}
           onToggleAvailable={handleToggleAvailable}
           onToggleVisible={handleToggleVisible}
+          onToggleDishImage={handleToggleDishImage}
           onMoveDishOrder={handleMoveDishOrder}
           onDuplicateDish={handleDuplicateDish}
           onOpenEditDish={handleOpenEditDish}
@@ -1225,6 +1293,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         categories={categories}
         masterIngredients={masterIngredients}
         onCreateCustomIngredient={handleCreateCustomIngredient}
+        dishImagesMode={dishImagesMode}
         pricingSettings={pricingSettings}
         previewSpecialPrice={previewSpecialPrice}
         uploadingImage={uploadingImage}

@@ -10,6 +10,7 @@ interface MenuDishModalProps {
   categories: any[];
   masterIngredients?: MasterIngredientItem[];
   onCreateCustomIngredient?: (name: string, groupName: string) => Promise<MasterIngredientItem | null>;
+  dishImagesMode?: 'off' | 'selected' | 'all';
   pricingSettings: { markup: number; rounding: number };
   previewSpecialPrice: number;
   uploadingImage: boolean;
@@ -32,6 +33,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
   categories,
   masterIngredients = [],
   onCreateCustomIngredient,
+  dishImagesMode = 'off',
   pricingSettings,
   previewSpecialPrice,
   uploadingImage,
@@ -395,7 +397,40 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
           />
 
           <div className="admin-form-group">
-            <label className="admin-label">Dish Images ({dishForm.images.length}/5)</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
+              <label className="admin-label" style={{ marginBottom: 0 }}>
+                Dish Images ({dishForm.images.length}/5)
+              </label>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '12.5px',
+                  fontWeight: 500,
+                  padding: '4px 10px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  background: dishForm.show_image ? 'rgba(234, 88, 12, 0.1)' : 'var(--admin-surface-subtle)',
+                  border: dishForm.show_image ? '1px solid rgba(234, 88, 12, 0.45)' : '1px solid var(--admin-border)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={Boolean(dishForm.show_image)}
+                  onChange={(e) => setDishForm({ ...dishForm, show_image: e.target.checked ? 1 : 0 })}
+                  style={{ accentColor: 'var(--admin-accent)' }}
+                />
+                <span>Show photo for this dish on menu</span>
+              </label>
+            </div>
+            <div style={{ fontSize: '11.5px', color: 'var(--admin-text-dim)', marginBottom: '8px' }}>
+              {dishImagesMode === 'off'
+                ? 'Master photo display is currently Off (turning on Selected Dishes or All Dishes makes photos appear).'
+                : dishImagesMode === 'selected'
+                  ? 'Selected Dishes mode is active — check this box to display this item’s photo on card & modal.'
+                  : 'All Dishes mode is active — all dishes currently show their saved photos.'}
+            </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
               {dishForm.images.map((img: any, i: number) => (
                 <div

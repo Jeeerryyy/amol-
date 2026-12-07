@@ -80,6 +80,7 @@ export const dishSchema = z.object({
   is_bestseller: z.union([z.boolean(), z.number()]).optional(),
   is_recommended: z.union([z.boolean(), z.number()]).optional(),
   is_available: z.union([z.boolean(), z.number()]).optional(),
+  show_image: z.union([z.boolean(), z.number()]).optional(),
   order_url: z.string().trim().max(1000).optional().nullable(),
   video_url: z.string().trim().max(1000).optional().nullable(),
   main_order: z.coerce.number().int().optional(),
@@ -128,6 +129,7 @@ export const settingsUpdateSchema = z
   .object({
     special_markup_percent: z.coerce.number().min(0).max(200).optional(),
     rounding_step: z.coerce.number().int().min(1).max(100).optional(),
+    dish_images_mode: z.enum(['off', 'selected', 'all']).optional(),
     currency_symbol: z.string().trim().max(5).optional(),
     restaurant_name: z.string().trim().max(100).optional(),
     contact_phone: z.string().trim().max(30).optional(),
@@ -135,7 +137,11 @@ export const settingsUpdateSchema = z
     address: z.string().trim().max(300).optional(),
   })
   .refine(
-    (data) => data.special_markup_percent !== undefined || data.rounding_step !== undefined || Object.keys(data).length > 0,
+    (data) =>
+      data.special_markup_percent !== undefined ||
+      data.rounding_step !== undefined ||
+      data.dish_images_mode !== undefined ||
+      Object.keys(data).length > 0,
     'At least one setting field must be provided'
   );
 

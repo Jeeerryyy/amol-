@@ -1155,6 +1155,7 @@ describe('Security, Database & API Integrity Suite', () => {
         name: 'Ingredients Test Pizza',
         price_type: 'single',
         base_price: 220,
+        show_image: 1,
         ingredients: ['Pizza base', 'Mozzarella cheese', 'Truffle Butter Oil'],
         ingredient_note: 'Stone-baked crust brushed with truffle oil.',
         tags: ['veg', 'Overloaded Cheese', 'Crunchy'],
@@ -1166,11 +1167,39 @@ describe('Security, Database & API Integrity Suite', () => {
     const pubMenuV2Res = await fetch(`${baseUrl}/api/public/menu/main`);
     assert.equal(pubMenuV2Res.status, 200);
     const pubMenuV2 = await pubMenuV2Res.json();
+    assert.equal(pubMenuV2.dish_images_mode, 'off', 'Public menu must default dish_images_mode to off');
     const foundCatV2 = pubMenuV2.categories.find((c) => c.id === createdCatV2.id);
     const foundDishV2 = pubMenuV2.dishes.find((d) => d.id === createdDishV2.id);
     assert.ok(foundCatV2?.image_url?.includes('amol-v2-pizza.png'), 'Public menu category must include Cloudinary image_url');
+    assert.equal(Number(foundDishV2?.show_image), 1);
     assert.deepEqual(foundDishV2?.ingredients, ['Pizza base', 'Mozzarella cheese', 'Truffle Butter Oil']);
     assert.equal(foundDishV2?.ingredient_note, 'Stone-baked crust brushed with truffle oil.');
+
+    // Option A Mode Toggle: 'off' -> 'selected' -> 'all' -> 'off' + bulk set_show_image
+    const modeSelRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ dish_images_mode: 'selected' }),
+    });
+    assert.equal(modeSelRes.status, 200);
+    const pubMenuSelected = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    assert.equal(pubMenuSelected.dish_images_mode, 'selected');
+
+    const bulkImgOffRes = await fetch(`${baseUrl}/api/admin/dishes/bulk`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ action: 'set_show_image', dishIds: [createdDishV2.id], value: false }),
+    });
+    assert.equal(bulkImgOffRes.status, 200);
+    const pubMenuBulkOff = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    const updatedDishV2 = pubMenuBulkOff.dishes.find((d) => d.id === createdDishV2.id);
+    assert.equal(Number(updatedDishV2?.show_image), 0);
+
+    await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ dish_images_mode: 'off' }),
+    });
 
     await fetch(`${baseUrl}/api/admin/dishes/${createdDishV2.id}`, { method: 'DELETE', headers: authHeaders });
     await fetch(`${baseUrl}/api/admin/dishes/${createdDishV2.id}/permanent`, { method: 'DELETE', headers: authHeaders });
@@ -1195,10 +1224,10 @@ describe('Security, Database & API Integrity Suite', () => {
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(prerenderedHtml.includes('id="modalIngredientsBox"'));
     assert.ok(!prerenderedHtml.includes('id="modalIngredientsCount"'), 'Ingredients count pill must not be rendered');
-    assert.ok(!prerenderedHtml.includes('id="modalMainImg"'), 'Dish modal must not render dish photos');
-    assert.ok(!prerenderedHtml.includes('id="fullscreenImgViewer"'), 'Fullscreen dish photo viewer must be removed');
-    assert.ok(prerenderedHtml.includes('dish-text-card') && !prerenderedHtml.includes('dish-card-fullscreen-btn'));
+    assert.ok(prerenderedHtml.includes("let dishImagesMode = 'off'"), 'Default dish image mode must be off');
+    assert.ok(prerenderedHtml.includes('id="modalMainImg"') && prerenderedHtml.includes('id="fullscreenImgViewer"'), 'Dynamic photo modal and lightbox markup must be available when toggled on');
+    assert.ok(prerenderedHtml.includes('dish-text-card'));
     const dishCardsSection = prerenderedHtml.split('id="cat-group-')[1] || '';
-    assert.ok(dishCardsSection.length > 0 && !dishCardsSection.includes('<img '), 'Dish cards in subcategories must not contain food images');
+    assert.ok(dishCardsSection.length > 0 && !dishCardsSection.includes('<img '), 'Dish cards in subcategories must remain imageless by default');
   });
 });

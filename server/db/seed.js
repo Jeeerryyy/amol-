@@ -68,6 +68,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
     { key: 'special_markup_percent', value: '10' },
     { key: 'rounding_step', value: '1' },
     { key: 'restaurant_name', value: 'Amol Veg Resto' },
+    { key: 'dish_images_mode', value: 'off' },
   ];
   for (const s of defaultSettings) {
     const existing = await query('SELECT key FROM settings WHERE key = $1', [s.key]);
@@ -332,6 +333,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
             JSON.stringify(d.badges || []),
             d.is_available !== undefined ? (d.is_available ? 1 : 0) : 1,
             1,
+            d.show_image ? 1 : 0,
             'both',
             dishOrder++,
             now,
@@ -371,7 +373,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
           [
             'id', 'name', 'description', 'category_id', 'serving_note', 'ingredient_note', 'ingredients', 'price_type',
             'base_price', 'special_price', 'special_price_override',
-            'tags', 'spice_level', 'badges', 'is_available', 'is_visible', 'scope', 'sort_order',
+            'tags', 'spice_level', 'badges', 'is_available', 'is_visible', 'show_image', 'scope', 'sort_order',
             'created_at', 'updated_at',
           ],
           dishRows,

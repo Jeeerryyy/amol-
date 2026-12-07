@@ -467,14 +467,14 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 
   const cached = getCached(cacheKey);
   if (cached) {
-    return sendCachedJson(res, cached, { maxAgeSeconds: 30, sMaxAgeSeconds: 180, swrSeconds: 86400 });
+    return sendCachedJson(res, cached, { maxAgeSeconds: 0, sMaxAgeSeconds: 180, swrSeconds: 86400 });
   }
 
   try {
     let dishSql = `
       SELECT id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type,
              ${menuId === 'special' ? 'special_price AS price' : 'base_price AS price'},
-             tags, spice_level, badges, is_available, order_url, video_url, sort_order
+             tags, spice_level, badges, is_available, show_image, order_url, video_url, sort_order
       FROM dishes
       WHERE is_visible = 1 AND deleted_at IS NULL
     `;
@@ -493,7 +493,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       ORDER BY sort_order ASC
     `;
 
-    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons] =
+    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, dishImgModeRows] =
       await Promise.all([
         query('SELECT * FROM menus WHERE id = $1', [menuId]),
         query(dishSql),
@@ -502,7 +502,11 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
         query('SELECT * FROM categories WHERE visible = 1 ORDER BY sort_order ASC'),
         query('SELECT * FROM seo_pages WHERE id = $1', [menuId === 'special' ? 'special-menu' : 'menu']),
         query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC'),
+        query("SELECT value FROM settings WHERE key = 'dish_images_mode' LIMIT 1"),
       ]);
+
+    const rawDishImagesMode = String(dishImgModeRows?.[0]?.value || 'off').trim();
+    const dishImagesMode = ['off', 'selected', 'all'].includes(rawDishImagesMode) ? rawDishImagesMode : 'off';
 
     const menuDetails = menuRows?.[0];
     const seo = seoRows?.[0];
@@ -544,6 +548,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       },
       categories,
       dishes,
+      dish_images_mode: dishImagesMode,
       buttons: buttons || [],
       menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
       seo: seo || {
@@ -554,7 +559,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
     };
 
     setCached(cacheKey, payload, 120);
-    return sendCachedJson(res, payload, { maxAgeSeconds: 30, sMaxAgeSeconds: 180, swrSeconds: 86400 });
+    return sendCachedJson(res, payload, { maxAgeSeconds: 0, sMaxAgeSeconds: 180, swrSeconds: 86400 });
   } catch (err) {
     console.warn(`[Public API] Database unavailable for /api/public/menu/${menuId}, serving local menu data:`, err.message);
     try {
@@ -571,6 +576,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
           },
           categories: raw.categories || [],
           dishes: raw.dishes || [],
+          dish_images_mode: ['off', 'selected', 'all'].includes(raw.dish_images_mode) ? raw.dish_images_mode : 'off',
           buttons: [
             { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#1E7B46', hover_color: '#ea580c', is_enabled: 1, sort_order: 1 },
             { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2B170B', hover_color: '#C04A0C', is_enabled: 1, sort_order: 2 }

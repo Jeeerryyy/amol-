@@ -287,7 +287,7 @@ router.get('/dishes', async (req, res, next) => {
     const isSummary = summary === '1' || summary === 'true';
 
     const columns = isSummary
-      ? 'id, name, category_id, price_type, base_price, special_price, is_available, is_visible, scope, sort_order'
+      ? 'id, name, category_id, price_type, base_price, special_price, is_available, is_visible, show_image, scope, sort_order'
       : '*';
 
     let sql = `SELECT ${columns} FROM dishes WHERE deleted_at IS NULL`;
@@ -604,6 +604,7 @@ router.post('/dishes', async (req, res) => {
       badges = [],
       is_available = 1,
       is_visible = 1,
+      show_image = 0,
       scope = 'both',
       order_url = '',
       video_url = '',
@@ -684,9 +685,9 @@ router.post('/dishes', async (req, res) => {
       await query(
         `INSERT INTO dishes (
           id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type, base_price, special_price,
-          special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
+          special_price_override, tags, spice_level, badges, is_available, is_visible, show_image, scope,
           order_url, video_url, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
         [
           id,
           String(name).trim(),
@@ -704,6 +705,7 @@ router.post('/dishes', async (req, res) => {
           JSON.stringify(badges),
           is_available ? 1 : 0,
           is_visible ? 1 : 0,
+          show_image ? 1 : 0,
           scope,
           cleanOrderUrl || null,
           cleanVideoUrl || null,
@@ -804,7 +806,7 @@ router.post('/dishes/bulk', async (req, res, next) => {
     if (!Array.isArray(dishIds) || dishIds.length === 0) {
       return res.status(400).json({ error: 'No dishes selected' });
     }
-    const allowedActions = ['set_available', 'set_visible', 'move_category', 'delete'];
+    const allowedActions = ['set_available', 'set_visible', 'set_show_image', 'move_category', 'delete'];
     if (!allowedActions.includes(action)) {
       return res.status(400).json({ error: 'Unsupported bulk action' });
     }
@@ -832,6 +834,14 @@ router.post('/dishes/bulk', async (req, res, next) => {
       } else if (action === 'set_visible') {
         for (const dId of dishIds) {
           await query('UPDATE dishes SET is_visible = $1, updated_at = $2 WHERE id = $3', [
+            value ? 1 : 0,
+            now,
+            dId,
+          ]);
+        }
+      } else if (action === 'set_show_image') {
+        for (const dId of dishIds) {
+          await query('UPDATE dishes SET show_image = $1, updated_at = $2 WHERE id = $3', [
             value ? 1 : 0,
             now,
             dId,
@@ -900,6 +910,8 @@ router.put('/dishes/:id', async (req, res) => {
       body.is_available !== undefined ? (body.is_available ? 1 : 0) : existing.is_available;
     const is_visible =
       body.is_visible !== undefined ? (body.is_visible ? 1 : 0) : existing.is_visible;
+    const show_image =
+      body.show_image !== undefined ? (body.show_image ? 1 : 0) : Number(existing.show_image || 0);
     const scope = body.scope !== undefined ? body.scope : existing.scope;
     const cleanOrderUrl =
       body.order_url !== undefined ? String(body.order_url || '').trim() : String(existing.order_url || '').trim();
@@ -971,9 +983,9 @@ router.put('/dishes/:id', async (req, res) => {
         `UPDATE dishes SET
           name = $1, description = $2, category_id = $3, serving_note = $4, ingredient_note = $5, ingredients = $6, price_type = $7,
           base_price = $8, special_price = $9, special_price_override = $10, tags = $11,
-          spice_level = $12, badges = $13, is_available = $14, is_visible = $15, scope = $16,
-          order_url = $17, video_url = $18, sort_order = $19, updated_at = $20
-        WHERE id = $21`,
+          spice_level = $12, badges = $13, is_available = $14, is_visible = $15, show_image = $16, scope = $17,
+          order_url = $18, video_url = $19, sort_order = $20, updated_at = $21
+        WHERE id = $22`,
         [
           String(name).trim(),
           description || '',
@@ -990,6 +1002,7 @@ router.put('/dishes/:id', async (req, res) => {
           JSON.stringify(badges),
           is_available,
           is_visible,
+          show_image,
           scope,
           cleanOrderUrl || null,
           cleanVideoUrl || null,
@@ -1112,9 +1125,9 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
       await query(
         `INSERT INTO dishes (
           id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type, base_price, special_price,
-          special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
+          special_price_override, tags, spice_level, badges, is_available, is_visible, show_image, scope,
           order_url, video_url, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
         [
           newId,
           `${original.name} (Copy)`,
@@ -1132,6 +1145,7 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
           original.badges,
           original.is_available,
           original.is_visible,
+          Number(original.show_image || 0),
           original.scope,
           original.order_url || null,
           original.video_url || null,

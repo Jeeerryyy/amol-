@@ -6,6 +6,8 @@ import {
   Edit,
   Eye,
   EyeOff,
+  Image as ImageIcon,
+  ImageOff,
   Search,
   Trash2,
 } from 'lucide-react';
@@ -30,10 +32,15 @@ interface MenuDishesPanelProps {
   setVisFilter: React.Dispatch<React.SetStateAction<string>>;
   selectedDishIds: string[];
   setSelectedDishIds: React.Dispatch<React.SetStateAction<string[]>>;
+  dishImagesMode?: 'off' | 'selected' | 'all';
+  onChangeDishImagesMode?: (mode: 'off' | 'selected' | 'all') => void;
+  savingImagesMode?: boolean;
+  enabledDishImagesCount?: number;
   formatVariantRange: (variants: any[], useSpecial: boolean) => string;
-  onBulkAction: (action: 'set_available' | 'set_visible' | 'delete', value?: boolean) => void;
+  onBulkAction: (action: 'set_available' | 'set_visible' | 'set_show_image' | 'delete', value?: boolean) => void;
   onToggleAvailable: (dish: any) => void;
   onToggleVisible: (dish: any) => void;
+  onToggleDishImage?: (dish: any) => void;
   onMoveDishOrder: (index: number, direction: 'up' | 'down') => void;
   onDuplicateDish: (dishId: string) => void;
   onOpenEditDish: (dish: any) => void;
@@ -59,16 +66,92 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
   setVisFilter,
   selectedDishIds,
   setSelectedDishIds,
+  dishImagesMode = 'off',
+  onChangeDishImagesMode,
+  savingImagesMode = false,
+  enabledDishImagesCount = 0,
   formatVariantRange,
   onBulkAction,
   onToggleAvailable,
   onToggleVisible,
+  onToggleDishImage,
   onMoveDishOrder,
   onDuplicateDish,
   onOpenEditDish,
   onDeleteDish,
 }) => (
   <div>
+    {/* Dish Images Display Switch (Master Option A: Off / Selected Dishes / All Dishes) */}
+    {onChangeDishImagesMode && (
+      <div
+        className="admin-card"
+        style={{
+          padding: '12px 16px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          marginBottom: '12px',
+        }}
+      >
+        <div style={{ minWidth: '220px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13.5px', fontWeight: 600 }}>
+            <ImageIcon size={16} style={{ color: 'var(--admin-accent)' }} />
+            <span>Menu Dish Photos Display</span>
+          </div>
+          <div style={{ fontSize: '12px', color: 'var(--admin-text-dim)', marginTop: '2px' }}>
+            {dishImagesMode === 'off'
+              ? 'Off (Default): Menu shows category images & dish ingredients only (no dish item photos).'
+              : dishImagesMode === 'selected'
+                ? `Selected Dishes: Showing photos only for the ${enabledDishImagesCount} dish(es) with photo toggle turned ON.`
+                : 'All Dishes: Showing saved Cloudinary photos on all menu dish cards, modal & fullscreen zoom.'}
+          </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Dish Photos Display Mode"
+          style={{
+            display: 'inline-flex',
+            background: 'var(--admin-surface-subtle)',
+            padding: '4px',
+            borderRadius: '10px',
+            border: '1px solid var(--admin-border)',
+            gap: '4px',
+            flexWrap: 'wrap',
+          }}
+        >
+          {(
+            [
+              { id: 'off', label: 'Off (Ingredients Only)' },
+              { id: 'selected', label: `Selected Dishes (${enabledDishImagesCount})` },
+              { id: 'all', label: 'All Dishes' },
+            ] as const
+          ).map((opt) => {
+            const active = dishImagesMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                disabled={savingImagesMode}
+                onClick={() => onChangeDishImagesMode(opt.id)}
+                data-testid={`dish-images-mode-${opt.id}`}
+                className={`admin-btn admin-btn-sm ${active ? 'admin-btn-primary' : 'admin-btn-ghost'}`}
+                style={{
+                  minHeight: '32px',
+                  fontSize: '12px',
+                  fontWeight: active ? 600 : 500,
+                }}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )}
+
     {/* Filters & Search Toolbar */}
     <div
       className="admin-card"
@@ -185,6 +268,20 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
           </button>
           <button
             type="button"
+            className="admin-btn admin-btn-dark-surface admin-btn-sm"
+            onClick={() => onBulkAction('set_show_image', true)}
+          >
+            Show Photo
+          </button>
+          <button
+            type="button"
+            className="admin-btn admin-btn-dark-surface admin-btn-sm"
+            onClick={() => onBulkAction('set_show_image', false)}
+          >
+            Hide Photo
+          </button>
+          <button
+            type="button"
             className="admin-btn admin-btn-danger admin-btn-sm"
             onClick={() => onBulkAction('delete')}
           >
@@ -294,6 +391,21 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
                       >
                         {dish.is_visible ? <Eye size={16} /> : <EyeOff size={16} />}
                       </button>
+                      {onToggleDishImage && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleDishImage(dish)}
+                          className="admin-action-icon-btn"
+                          aria-label={dish.show_image ? 'Turn off dish photo' : 'Turn on dish photo'}
+                          title={dish.show_image ? 'Dish Photo ON (click to turn off)' : 'Dish Photo OFF (click to turn on)'}
+                          style={{
+                            color: dish.show_image ? 'var(--admin-accent)' : 'var(--admin-text-dim)',
+                            opacity: dishImagesMode === 'off' ? 0.65 : 1,
+                          }}
+                        >
+                          {dish.show_image ? <ImageIcon size={16} /> : <ImageOff size={16} />}
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -400,13 +512,14 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
               <th>Scope</th>
               <th style={{ textAlign: 'center' }}>Status</th>
               <th style={{ textAlign: 'center' }}>Vis</th>
+              <th style={{ textAlign: 'center' }}>Img</th>
               <th className="admin-menus-actions-cell">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredDishes.length === 0 ? (
               <tr>
-                <td colSpan={10} style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-muted)' }}>
+                <td colSpan={11} style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-muted)' }}>
                   No dishes match current filters.
                 </td>
               </tr>
@@ -507,6 +620,27 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
                       >
                         {dish.is_visible ? <Eye size={16} /> : <EyeOff size={16} />}
                       </button>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      {onToggleDishImage && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleDishImage(dish)}
+                          className="admin-action-icon-btn"
+                          aria-label={`Toggle photo for ${dish.name}`}
+                          style={{
+                            color: dish.show_image ? 'var(--admin-accent)' : 'var(--admin-text-dim)',
+                            opacity: dishImagesMode === 'off' ? 0.65 : 1,
+                          }}
+                          title={
+                            dish.show_image
+                              ? 'Dish Photo: ON (shown in Selected/All mode)'
+                              : 'Dish Photo: OFF (click to enable for Selected mode)'
+                          }
+                        >
+                          {dish.show_image ? <ImageIcon size={16} /> : <ImageOff size={16} />}
+                        </button>
+                      )}
                     </td>
                     <td className="admin-menus-actions-cell">
                       <div style={{ display: 'inline-flex', gap: '2px', alignItems: 'center' }}>

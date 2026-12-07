@@ -601,12 +601,43 @@
       display: block;
     }
 
+    .dish-card-fullscreen-btn {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--color-ink-border);
+      background: var(--color-cream-bg);
+      color: var(--color-text-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      box-shadow: 1.5px 1.5px 0 var(--color-ink-border);
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .dish-card-fullscreen-btn:hover {
+      background: var(--color-accent-orange);
+      color: var(--color-text-dark);
+      border-color: var(--color-ink-border);
+      transform: scale(1.06);
+    }
+
     /* IMAGELESS TEXT DISH CARDS */
     .menu-dish-card.dish-text-card {
       padding: 12px 12px 10px;
       justify-content: space-between;
       min-height: 92px;
       background-color: var(--color-cream-card);
+      align-self: stretch;
+    }
+
+    .dishes-cards-grid:has(.menu-dish-card:not(.dish-text-card)) .menu-dish-card.dish-text-card {
+      align-self: start;
     }
 
     .menu-dish-card.dish-text-card:hover {
@@ -784,6 +815,10 @@
       overflow-y: auto;
     }
 
+    .dish-modal-container.has-media {
+      max-width: 820px;
+    }
+
     .modal-close-btn {
       position: absolute;
       top: 16px;
@@ -816,6 +851,241 @@
       padding: 28px 26px 26px;
       gap: 0;
       align-items: flex-start;
+    }
+
+    .dish-modal-container.has-media .dish-modal-content-grid {
+      grid-template-columns: 1fr 1fr;
+      padding: 32px;
+      gap: 30px;
+    }
+
+    .modal-media-column {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dish-modal-container.has-media .modal-media-column {
+      display: flex;
+    }
+
+    .modal-main-media-box {
+      position: relative;
+      width: 100%;
+      min-height: 180px;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: var(--color-sand);
+      border: 2px solid var(--color-ink-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-main-img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 380px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-thumbnails-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .modal-thumb-btn {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--color-latte);
+      background-color: var(--color-sand);
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .modal-thumb-btn.active {
+      border-color: var(--color-ink-border);
+      box-shadow: 2px 2px 0 var(--color-accent-orange);
+    }
+
+    .modal-thumb-img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 64px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-fullscreen-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--color-ink-border);
+      background: var(--color-cream-bg);
+      color: var(--color-text-dark);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: var(--shadow-hard-xs);
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+
+    .modal-fullscreen-btn:hover {
+      background: var(--color-accent-orange);
+      color: var(--color-text-dark);
+      border-color: var(--color-ink-border);
+      transform: scale(1.03);
+    }
+
+    /* FULL-SCREEN LIGHTBOX VIEWER */
+    .fs-viewer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(42, 23, 16, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .fs-viewer-backdrop.open {
+      display: flex;
+    }
+
+    .fs-viewer-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      z-index: 2505;
+      background: linear-gradient(to bottom, rgba(42, 23, 16, 0.88), transparent);
+      color: var(--color-cream-bg);
+    }
+
+    .fs-viewer-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--color-cream-bg);
+    }
+
+    .fs-viewer-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .fs-viewer-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-latte);
+    }
+
+    .fs-viewer-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 2px solid var(--color-cream-bg);
+      background: var(--color-text-dark);
+      color: var(--color-cream-bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .fs-viewer-close:hover {
+      background: var(--color-accent-orange);
+      border-color: var(--color-ink-border);
+      color: var(--color-text-dark);
+    }
+
+    .fs-viewer-stage {
+      position: relative;
+      max-width: 96vw;
+      max-height: 84vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fs-viewer-img {
+      width: auto;
+      height: auto;
+      max-width: min(94vw, 100%);
+      max-height: 82vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 16px;
+      border: 2px solid var(--color-latte);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .fs-nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 2px solid var(--color-cream-bg);
+      background: var(--color-text-dark);
+      color: var(--color-cream-bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2505;
+    }
+
+    .fs-nav-btn:hover {
+      background: var(--color-accent-orange);
+      border-color: var(--color-ink-border);
+      color: var(--color-text-dark);
+    }
+
+    .fs-nav-btn.visible {
+      display: inline-flex;
+    }
+
+    .fs-nav-prev {
+      left: 16px;
+    }
+
+    .fs-nav-next {
+      right: 16px;
     }
 
     .modal-info-column {
@@ -1465,6 +1735,18 @@
         line-height: 1.24;
       }
 
+      .dish-card-fullscreen-btn {
+        width: 21px;
+        height: 21px;
+        bottom: 4px;
+        right: 4px;
+      }
+
+      .dish-card-fullscreen-btn svg {
+        width: 11px;
+        height: 11px;
+      }
+
       .dish-modal-container {
         max-height: 92vh;
         border-radius: 20px;
@@ -1476,6 +1758,16 @@
         grid-template-columns: 1fr;
         padding: 22px 16px 18px;
         gap: 0;
+      }
+
+      .dish-modal-container.has-media .dish-modal-content-grid {
+        grid-template-columns: 1fr;
+        padding: 20px 16px;
+        gap: 16px;
+      }
+
+      .modal-main-img {
+        max-height: 260px;
       }
     }
 
@@ -1678,7 +1970,7 @@
 
   <!-- DISH DETAIL MODAL -->
   <div class="dish-modal-backdrop" id="dishModal" onclick="closeModal()">
-    <div class="dish-modal-container" onclick="event.stopPropagation()">
+    <div class="dish-modal-container" id="dishModalContainer" onclick="event.stopPropagation()">
       <button type="button" class="modal-close-btn" onclick="closeModal()" aria-label="Close modal">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1686,6 +1978,23 @@
         </svg>
       </button>
       <div class="dish-modal-content-grid">
+        <div class="modal-media-column" id="modalMediaColumn">
+          <div class="modal-main-media-box">
+            <img src="/images/dish-placeholder.svg" id="modalMainImg" alt="" class="modal-main-img"
+              style="cursor: zoom-in;" onclick="openCurrentModalFullscreen()" title="Click to view full screen">
+            <button type="button" class="modal-fullscreen-btn" id="modalFullscreenBtn"
+              onclick="openCurrentModalFullscreen()" aria-label="View image in full screen">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+              <span>Full Screen</span>
+            </button>
+          </div>
+          <div class="modal-thumbnails-strip" id="modalThumbStrip"></div>
+          <video id="modalDishVideo" controls playsinline
+            style="display: none; width: 100%; border-radius: 12px; margin-top: 10px; border: 1.5px solid var(--color-ink-border); background: #000;"></video>
+        </div>
         <div class="modal-info-column">
           <div class="modal-category-badge" id="modalDishCategory"></div>
           <h2 class="modal-dish-title" id="modalDishTitle"></h2>
@@ -1753,9 +2062,46 @@
   <!-- TOAST -->
   <div class="menu-toast-banner" id="toastBanner"></div>
 
+  <!-- FULL-SCREEN IMAGE VIEWER -->
+  <div class="fs-viewer-backdrop" id="fullscreenImgViewer" role="dialog" aria-modal="true"
+    aria-label="Full screen dish image viewer" onclick="closeFullscreenImage()">
+    <div class="fs-viewer-topbar" onclick="event.stopPropagation()">
+      <h3 class="fs-viewer-title" id="fsViewerTitle">Dish Photo</h3>
+      <div class="fs-viewer-controls">
+        <span class="fs-viewer-counter" id="fsViewerCounter" style="display: none;"></span>
+        <button type="button" class="fs-viewer-close" id="fsViewerCloseBtn" onclick="closeFullscreenImage()"
+          aria-label="Close fullscreen viewer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <button type="button" class="fs-nav-btn fs-nav-prev" id="fsPrevBtn"
+      onclick="event.stopPropagation(); stepFullscreenImage(-1)" aria-label="Previous image">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+    <div class="fs-viewer-stage">
+      <img src="/images/dish-placeholder.svg" id="fsViewerImg" class="fs-viewer-img" alt=""
+        onclick="event.stopPropagation()" onerror="this.src='/images/dish-placeholder.svg'">
+    </div>
+    <button type="button" class="fs-nav-btn fs-nav-next" id="fsNextBtn"
+      onclick="event.stopPropagation(); stepFullscreenImage(1)" aria-label="Next image">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  </div>
+
   <script>
     let allDishes = [];
     let categories = [];
+    let dishImagesMode = 'off';
     let currentMainGroup = 'all';
     let currentSelectedCategory = null;
     let currentSearch = '';
@@ -2201,9 +2547,17 @@
       `;
     }
 
+    function shouldShowDishImage(d) {
+      if (dishImagesMode === 'all') return true;
+      if (dishImagesMode === 'selected') {
+        return Number(d && d.show_image) === 1 || (d && d.show_image === true);
+      }
+      return false;
+    }
+
     function renderDishCard(d) {
       const isSoldOut = d.is_available === 0 || d.is_available === false;
-      const cardClasses = `menu-dish-card dish-text-card ${isSoldOut ? 'sold-out' : ''}`;
+      const showImg = shouldShowDishImage(d);
 
       let priceStr = `₹ ${Number(d.price) || 0}`;
       if (d.variants && d.variants.length > 0) {
@@ -2215,16 +2569,44 @@
       const safeName = escapeHtml(cleanName);
       const safeDishIdAttr = escapeHtml(escapeJsSingleQuoted(d.id));
 
+      if (!showImg) {
+        const cardClasses = `menu-dish-card dish-text-card ${isSoldOut ? 'sold-out' : ''}`;
+        return `
+          <article class="${cardClasses}" role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
+            <div class="dish-card-body">
+              <div>
+                ${isSoldOut ? '<div class="dish-text-status-row"><span class="dish-text-pill soldout">Sold Out</span></div>' : ''}
+                <h3 class="dish-card-title">
+                  <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
+                  <span class="dish-title-text">${safeName}</span>
+                </h3>
+              </div>
+              <div class="dish-card-price">${priceStr}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      const cardClasses = `menu-dish-card ${isSoldOut ? 'sold-out' : ''}`;
+      const rawImg = (d.images && d.images.length > 0 && d.images[0]) ? d.images[0] : '/images/dish-placeholder.svg';
+      const imgUrl = safeMediaUrl(rawImg, '/images/dish-placeholder.svg');
+      const topBadge = Array.isArray(d.badges) && d.badges.length > 0 ? d.badges[0] : (Array.isArray(d.tags) && d.tags.includes('jain') ? 'Jain' : '');
+
       return `
         <article class="${cardClasses}" role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
+          <div class="dish-card-image-box">
+            <img src="${escapeHtml(imgUrl)}" alt="${safeName}" class="dish-card-img dish-lazy-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');" onerror="this.src='/images/dish-placeholder.svg'; this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');">
+            ${topBadge && !isSoldOut ? `<span class="dish-card-badge">${escapeHtml(topBadge)}</span>` : ''}
+            ${isSoldOut ? '<span class="dish-soldout-badge">Sold Out</span>' : ''}
+            <button type="button" class="dish-card-fullscreen-btn" onclick="event.stopPropagation(); openDishImageFullscreen('${safeDishIdAttr}')" aria-label="View ${safeName} image in full screen" title="View full screen">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
           <div class="dish-card-body">
-            <div>
-              ${isSoldOut ? '<div class="dish-text-status-row"><span class="dish-text-pill soldout">Sold Out</span></div>' : ''}
-              <h3 class="dish-card-title">
-                <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
-                <span class="dish-title-text">${safeName}</span>
-              </h3>
-            </div>
+            <h3 class="dish-card-title">
+              <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
+              <span class="dish-title-text">${safeName}</span>
+            </h3>
             <div class="dish-card-price">${priceStr}</div>
           </div>
         </article>
@@ -2287,6 +2669,7 @@
           }
         });
         container.innerHTML = html;
+        hydrateLoadedImages(container);
         return;
       }
 
@@ -2340,6 +2723,7 @@
             </div>
           </section>
         `;
+        hydrateLoadedImages(container);
         return;
       }
 
@@ -2457,6 +2841,73 @@
       }
 
       const isSoldOut = dish.is_available === 0 || dish.is_available === false;
+      const showImg = shouldShowDishImage(dish);
+      const modalContainer = document.getElementById('dishModalContainer');
+      if (modalContainer) {
+        modalContainer.classList.toggle('has-media', showImg);
+      }
+
+      const mainImgEl = document.getElementById('modalMainImg');
+      const thumbStrip = document.getElementById('modalThumbStrip');
+      const vidEl = document.getElementById('modalDishVideo');
+
+      if (showImg) {
+        const hasRealImg = Array.isArray(dish.images) && dish.images.length > 0 && dish.images[0];
+        const cardCachedSrc = hasRealImg ? safeMediaUrl(dish.images[0], '/images/dish-placeholder.svg', 480) : '/images/dish-placeholder.svg';
+        const hiResSrc = hasRealImg ? safeMediaUrl(dish.images[0], '/images/dish-placeholder.svg', 720) : '/images/dish-placeholder.svg';
+        if (mainImgEl) {
+          mainImgEl.onerror = function () { this.src = '/images/dish-placeholder.svg'; };
+          mainImgEl.src = cardCachedSrc;
+          if (hiResSrc !== cardCachedSrc) {
+            const pre = new Image();
+            pre.onload = function () {
+              if (window.currentModalDish && String(window.currentModalDish.id) === String(dish.id)) {
+                mainImgEl.src = hiResSrc;
+              }
+            };
+            pre.src = hiResSrc;
+          }
+          mainImgEl.alt = cleanTitle;
+        }
+        if (thumbStrip) {
+          if (dish.images && dish.images.length > 1) {
+            thumbStrip.innerHTML = dish.images.map((img, idx) => {
+              const safeSrc = safeMediaUrl(img, '/images/dish-placeholder.svg', 240);
+              const safeFullSrc = safeMediaUrl(img, '/images/dish-placeholder.svg', 720);
+              return `
+                <button type="button" class="modal-thumb-btn ${idx === 0 ? 'active' : ''}" onclick="selectModalImg(this, '${escapeHtml(escapeJsSingleQuoted(safeFullSrc))}')">
+                  <img src="${escapeHtml(safeSrc)}" class="modal-thumb-img" alt="">
+                </button>
+              `;
+            }).join('');
+          } else {
+            thumbStrip.innerHTML = '';
+          }
+        }
+        if (vidEl) {
+          const safeVid = dish.video_url ? safeMediaUrl(dish.video_url, '') : '';
+          if (safeVid) {
+            vidEl.src = safeVid;
+            vidEl.style.display = 'block';
+          } else {
+            vidEl.pause();
+            vidEl.removeAttribute('src');
+            vidEl.style.display = 'none';
+          }
+        }
+      } else {
+        if (mainImgEl) {
+          mainImgEl.src = '/images/dish-placeholder.svg';
+          mainImgEl.alt = '';
+        }
+        if (thumbStrip) thumbStrip.innerHTML = '';
+        if (vidEl) {
+          vidEl.pause();
+          vidEl.removeAttribute('src');
+          vidEl.style.display = 'none';
+        }
+      }
+
       const priceEl = document.getElementById('modalDishPrice');
       let currentPrice = dish.price;
 
@@ -2624,13 +3075,124 @@
       }).join('');
     }
 
+    function selectModalImg(btn, src) {
+      const mainImgEl = document.getElementById('modalMainImg');
+      if (mainImgEl) mainImgEl.src = src;
+      document.querySelectorAll('.modal-thumb-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    let fullscreenImagesList = [];
+    let fullscreenIndex = 0;
+
+    function renderFullscreenFrame() {
+      const imgEl = document.getElementById('fsViewerImg');
+      const counterEl = document.getElementById('fsViewerCounter');
+      const prevBtn = document.getElementById('fsPrevBtn');
+      const nextBtn = document.getElementById('fsNextBtn');
+      if (!imgEl || fullscreenImagesList.length === 0) return;
+
+      const raw = fullscreenImagesList[fullscreenIndex];
+      const cachedSrc = safeMediaUrl(raw, '/images/dish-placeholder.svg', 480);
+      const hiSrc = safeMediaUrl(raw, '/images/dish-placeholder.svg', 1200);
+      imgEl.onerror = function () { this.src = '/images/dish-placeholder.svg'; };
+      imgEl.src = cachedSrc;
+      if (hiSrc !== cachedSrc) {
+        const hiImg = new Image();
+        hiImg.onload = function () {
+          if (fullscreenImagesList[fullscreenIndex] === raw) {
+            imgEl.src = hiSrc;
+          }
+        };
+        hiImg.src = hiSrc;
+      }
+
+      const multi = fullscreenImagesList.length > 1;
+      prevBtn?.classList.toggle('visible', multi);
+      nextBtn?.classList.toggle('visible', multi);
+      if (counterEl) {
+        if (multi) {
+          counterEl.style.display = 'inline';
+          counterEl.innerText = `${fullscreenIndex + 1} / ${fullscreenImagesList.length}`;
+        } else {
+          counterEl.style.display = 'none';
+        }
+      }
+    }
+
+    function openFullscreenWithImages(images, startIndex, title) {
+      fullscreenImagesList = (images && images.length > 0 ? images : ['/images/dish-placeholder.svg']).map((u) => safeMediaUrl(u, '/images/dish-placeholder.svg', 1200));
+      fullscreenIndex = Math.max(0, Math.min(startIndex || 0, fullscreenImagesList.length - 1));
+      const titleEl = document.getElementById('fsViewerTitle');
+      const imgEl = document.getElementById('fsViewerImg');
+      if (titleEl) titleEl.innerText = String(title || 'Dish Photo').replace(/\s*\[VERIFY\]\s*/gi, '').trim();
+      if (imgEl) imgEl.alt = String(title || 'Dish Photo').replace(/\s*\[VERIFY\]\s*/gi, '').trim();
+      renderFullscreenFrame();
+      document.getElementById('fullscreenImgViewer')?.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('fsViewerCloseBtn')?.focus();
+    }
+
+    function openDishImageFullscreen(dishId) {
+      const dish = allDishes.find(d => String(d.id) === String(dishId));
+      if (!dish || !shouldShowDishImage(dish)) return;
+      openFullscreenWithImages(dish.images, 0, dish.name);
+    }
+
+    function openCurrentModalFullscreen() {
+      const dish = window.currentModalDish;
+      if (!dish || !shouldShowDishImage(dish)) return;
+      const modalImgEl = document.getElementById('modalMainImg');
+      const currentAttr = modalImgEl ? modalImgEl.getAttribute('src') : '';
+      const imgs = dish?.images && dish.images.length > 0 ? dish.images : [currentAttr || '/images/dish-placeholder.svg'];
+      let idx = imgs.findIndex((u) => currentAttr && (u === currentAttr || modalImgEl.src.endsWith(u)));
+      if (idx < 0) idx = 0;
+      openFullscreenWithImages(imgs, idx, dish?.name || document.getElementById('modalDishTitle')?.innerText || 'Dish Photo');
+    }
+
+    function stepFullscreenImage(delta) {
+      if (fullscreenImagesList.length <= 1) return;
+      fullscreenIndex = (fullscreenIndex + delta + fullscreenImagesList.length) % fullscreenImagesList.length;
+      renderFullscreenFrame();
+    }
+
+    function closeFullscreenImage() {
+      const viewer = document.getElementById('fullscreenImgViewer');
+      if (!viewer || !viewer.classList.contains('open')) return;
+      viewer.classList.remove('open');
+      if (!document.getElementById('dishModal')?.classList.contains('open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
     document.addEventListener('keydown', (e) => {
+      const viewer = document.getElementById('fullscreenImgViewer');
+      if (viewer && viewer.classList.contains('open')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeFullscreenImage();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepFullscreenImage(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepFullscreenImage(1);
+        }
+        return;
+      }
       if (e.key === 'Escape' && document.getElementById('dishModal')?.classList.contains('open')) {
         closeModal();
       }
     });
 
     function closeModal() {
+      closeFullscreenImage();
+      const vidEl = document.getElementById('modalDishVideo');
+      if (vidEl) {
+        vidEl.pause();
+        vidEl.removeAttribute('src');
+        vidEl.style.display = 'none';
+      }
       window.currentModalDish = null;
       document.getElementById('dishModal').classList.remove('open');
       document.body.style.overflow = '';
@@ -2709,12 +3271,19 @@
     let lastAppliedDigest = '';
     function applyMenuPayload(data, { fromFallbackJson = false, persistCache = false } = {}) {
       if (!data) return;
+      const nextImgMode = ['off', 'selected', 'all'].includes(data.dish_images_mode)
+        ? data.dish_images_mode
+        : 'off';
+
       const digest = JSON.stringify({
+        imgMode: nextImgMode,
         cats: (data.categories || []).map(c => [c.id, c.name, c.image_url || '']),
-        dishes: (data.dishes || []).map(d => [d.id, d.price, d.is_available, d.name, d.ingredient_note || '', (d.ingredients || []).length]),
+        dishes: (data.dishes || []).map(d => [d.id, d.price, d.is_available, d.show_image ? 1 : 0, d.name, d.ingredient_note || '', (d.ingredients || []).length]),
         btns: (data.buttons || []).map(b => [b.id, b.is_enabled, b.label]),
         menu: data.menu ? [data.menu.title, data.menu.subtitle, data.menu.video_url] : null,
       });
+
+      dishImagesMode = nextImgMode;
 
       if (data.categories && Array.isArray(data.categories) && data.categories.length > 0) {
         categories = data.categories;
@@ -2842,7 +3411,9 @@
     const menuAbortController = typeof AbortController === 'function' ? new AbortController() : null;
     const menuTimer = menuAbortController ? setTimeout(() => menuAbortController.abort(), menuFetchTimeout) : null;
 
-    fetch(`/api/public/menu/${menuType}`, menuAbortController ? { signal: menuAbortController.signal } : undefined)
+    const menuFetchOpts = { cache: 'no-cache' };
+    if (menuAbortController) menuFetchOpts.signal = menuAbortController.signal;
+    fetch(`/api/public/menu/${menuType}`, menuFetchOpts)
       .then(r => {
         if (!r.ok) throw new Error('API unavailable');
         return r.json();
