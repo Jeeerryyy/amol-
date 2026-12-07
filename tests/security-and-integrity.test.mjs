@@ -1594,4 +1594,35 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(reducedMock.vibrateCalls.length, 0);
     assert.equal(reducedMock.fetchedUrls.length, 0);
   });
+
+  it('copies review synchronously before window.open and exposes clipboard failure fallback UI', () => {
+    const reviewPageTsx = fs.readFileSync(path.resolve('src/pages/ReviewPage/ReviewPage.tsx'), 'utf8');
+    const submitStart = reviewPageTsx.indexOf('const handleSubmit = async () => {');
+    const submitEnd = reviewPageTsx.indexOf('const availableOptions:', submitStart);
+    assert.ok(submitStart !== -1 && submitEnd > submitStart, 'ReviewPage must define handleSubmit');
+
+    const submitBody = reviewPageTsx.slice(submitStart, submitEnd);
+    const copyCallPos = submitBody.indexOf('startClipboardCopy(textToSubmit)');
+    const openCallPos = submitBody.indexOf('window.open(reviewConfigData.googleReviewUrl');
+    const hapticCallPos = submitBody.indexOf('window.AmolHaptics?.success()');
+
+    assert.ok(copyCallPos !== -1, 'handleSubmit must call startClipboardCopy(textToSubmit)');
+    assert.ok(openCallPos !== -1, 'handleSubmit must open Google Review URL');
+    assert.ok(copyCallPos < openCallPos, 'Auto-copy must initiate before window.open() steals document focus');
+    assert.ok(copyCallPos < hapticCallPos, 'Auto-copy must initiate before iOS haptics switch click');
+
+    assert.ok(
+      reviewPageTsx.includes("document.execCommand('copy')") &&
+        reviewPageTsx.includes('navigator.clipboard?.writeText'),
+      'Clipboard helper must combine synchronous execCommand copy with Async Clipboard API'
+    );
+    assert.ok(
+      reviewPageTsx.includes('setCopyFailed') && reviewPageTsx.includes('Copy your review'),
+      'Confirmation state must display an honest manual copy fallback when clipboard access is blocked'
+    );
+    assert.ok(
+      reviewPageTsx.includes('btn-submit-review') && reviewPageTsx.includes('review-success-card'),
+      'ReviewPage must preserve audit test selector hooks'
+    );
+  });
 });

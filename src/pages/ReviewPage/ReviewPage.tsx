@@ -20,6 +20,98 @@ import { readPublicCache, writePublicCache } from '../../lib/swrCache';
 import { fetchWithTimeout } from '../../utils/network';
 
 const REVIEW_CONFIG_CACHE_KEY = 'review_config';
+const CLIPBOARD_ASYNC_TIMEOUT_MS = 800;
+
+/**
+ * Copies text synchronously within the active user gesture before focus leaves the page.
+ * Configures an off-screen textarea tuned for iOS Safari, Android Chrome, and desktop browsers.
+ */
+function copyTextSynchronously(text: string): boolean {
+  if (typeof document === 'undefined' || !document.body) return false;
+
+  const prevActive =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.tabIndex = -1;
+  textarea.setAttribute('aria-hidden', 'true');
+  // Keep inside viewport with >=16px font so iOS Safari never zooms or skips off-screen selection
+  textarea.style.cssText =
+    'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;opacity:0.0001;pointer-events:none;font-size:16px;';
+
+  let copied = false;
+  try {
+    document.body.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    copied = document.execCommand('copy') === true;
+
+    // Fallback Range selection for stricter iOS Safari builds where readOnly blocks execCommand
+    if (!copied && typeof document.createRange === 'function') {
+      textarea.readOnly = false;
+      textarea.contentEditable = 'true';
+      const range = document.createRange();
+      range.selectNodeContents(textarea);
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+        textarea.setSelectionRange(0, text.length);
+        copied = document.execCommand('copy') === true;
+        selection.removeAllRanges();
+      }
+      textarea.readOnly = true;
+    }
+  } catch {
+    copied = false;
+  } finally {
+    if (textarea.parentNode) {
+      textarea.parentNode.removeChild(textarea);
+    }
+    if (prevActive && prevActive !== textarea && typeof prevActive.focus === 'function') {
+      try {
+        prevActive.focus({ preventScroll: true });
+      } catch {
+        // Ignore focus restoration errors
+      }
+    }
+  }
+
+  return copied;
+}
+
+/**
+ * Starts both a synchronous gesture copy and an Async Clipboard API write immediately
+ * before focus leaves the page, reporting whether at least one mechanism succeeded.
+ */
+function startClipboardCopy(text: string): {
+  syncCopied: boolean;
+  resultPromise: Promise<boolean>;
+} {
+  const syncCopied = copyTextSynchronously(text);
+
+  if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+    return { syncCopied, resultPromise: Promise.resolve(syncCopied) };
+  }
+
+  const asyncWritePromise = navigator.clipboard.writeText(text).then(
+    () => true,
+    () => false
+  );
+  const boundedAsyncPromise = Promise.race([
+    asyncWritePromise,
+    new Promise<boolean>((resolve) => {
+      setTimeout(() => resolve(false), CLIPBOARD_ASYNC_TIMEOUT_MS);
+    }),
+  ]);
+
+  return {
+    syncCopied,
+    resultPromise: boundedAsyncPromise.then((asyncCopied) => syncCopied || asyncCopied),
+  };
+}
 
 export const ReviewPage: React.FC = () => {
   usePublicSite('review', REVIEW_CONFIG.UI.pageTitle, undefined, true);
@@ -31,6 +123,7 @@ export const ReviewPage: React.FC = () => {
   const [seed, setSeed] = useState<number>(() => Math.floor(Math.random() * 100000));
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [copiedToast, setCopiedToast] = useState<boolean>(false);
+  const [copyFailed, setCopyFailed] = useState<boolean>(false);
 
   const [reviewConfigData, setReviewConfigData] = useState<{
     googleReviewUrl: string;
@@ -72,6 +165,8 @@ export const ReviewPage: React.FC = () => {
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstTokenTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hardTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copiedToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reviewPreviewRef = useRef<HTMLParagraphElement | null>(null);
   const userEditedRef = useRef<boolean>(false);
   const previousReviewRef = useRef<string>('');
 
@@ -79,12 +174,33 @@ export const ReviewPage: React.FC = () => {
     userEditedRef.current = userEdited;
   }, [userEdited]);
 
+  const cancelPendingPolish = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    if (firstTokenTimeoutRef.current) {
+      clearTimeout(firstTokenTimeoutRef.current);
+      firstTokenTimeoutRef.current = null;
+    }
+    if (hardTimeoutRef.current) {
+      clearTimeout(hardTimeoutRef.current);
+      hardTimeoutRef.current = null;
+    }
+    setIsPolishing(false);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (abortControllerRef.current) abortControllerRef.current.abort();
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       if (firstTokenTimeoutRef.current) clearTimeout(firstTokenTimeoutRef.current);
       if (hardTimeoutRef.current) clearTimeout(hardTimeoutRef.current);
+      if (copiedToastTimerRef.current) clearTimeout(copiedToastTimerRef.current);
     };
   }, []);
 
@@ -257,35 +373,40 @@ export const ReviewPage: React.FC = () => {
     requestAIPolish(stars, selectedIds, newSeed);
   };
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+  const showCopiedToast = useCallback(() => {
+    setCopiedToast(true);
+    if (copiedToastTimerRef.current) clearTimeout(copiedToastTimerRef.current);
+    copiedToastTimerRef.current = setTimeout(() => {
+      setCopiedToast(false);
+      copiedToastTimerRef.current = null;
+    }, 2500);
+  }, []);
+
+  const copyToClipboard = useCallback(
+    async (text: string): Promise<boolean> => {
+      const { syncCopied, resultPromise } = startClipboardCopy(text);
+      const copied = syncCopied ? true : await resultPromise;
+      setCopyFailed(!copied);
+      if (copied) {
+        showCopiedToast();
       }
-      setCopiedToast(true);
-      setTimeout(() => setCopiedToast(false), 2500);
-    } catch {
-      // Ignore clipboard failures cleanly
-    }
-  };
+      return copied;
+    },
+    [showCopiedToast]
+  );
 
   const handleSubmit = async () => {
     const textToSubmit =
       reviewText.trim() ||
       buildLocalDraft(stars, selectedIds, seed, reviewConfigData.options);
 
-    // Open Google Review synchronously on direct user click before async work so popup blockers never intercept it
-    window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer');
-    window.AmolHaptics?.success();
+    cancelPendingPolish();
+    if (reviewText !== textToSubmit) {
+      setReviewText(textToSubmit);
+    }
+
+    // Copy synchronously BEFORE window.open() and haptics so focus & activation stay on this page
+    const { syncCopied, resultPromise } = startClipboardCopy(textToSubmit);
 
     const params = new URLSearchParams({
       type: 'submitted',
@@ -302,7 +423,22 @@ export const ReviewPage: React.FC = () => {
       }).catch(() => {});
     }
 
-    await copyToClipboard(textToSubmit);
+    // Open Google Review synchronously inside the user gesture so popup blockers never intercept it
+    window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer');
+    window.AmolHaptics?.success();
+
+    if (syncCopied) {
+      setCopyFailed(false);
+      showCopiedToast();
+      setIsSubmitted(true);
+      return;
+    }
+
+    const copied = await resultPromise;
+    setCopyFailed(!copied);
+    if (copied) {
+      showCopiedToast();
+    }
     setIsSubmitted(true);
   };
 
@@ -360,21 +496,38 @@ export const ReviewPage: React.FC = () => {
       <main className="container-page py-10 sm:py-16">
         <div className="mx-auto max-w-[680px] rounded-[var(--radius-lg)] border border-latte bg-white p-5 shadow-[var(--shadow-card)] sm:p-10">
           {isSubmitted ? (
-            <div className="flex flex-col items-center text-center">
-              <div className="round inline-flex size-15 items-center justify-center rounded-full border border-leaf/25 bg-[#EBF4EE] text-leaf shadow-[var(--shadow-xs)]">
-                <Check className="size-7" strokeWidth={2.4} aria-hidden />
+            <div className="review-success-card flex flex-col items-center text-center">
+              <div
+                className={cx(
+                  'round inline-flex size-15 items-center justify-center rounded-full border shadow-[var(--shadow-xs)]',
+                  copyFailed
+                    ? 'border-brand-orange/35 bg-brand-orange-soft text-brand-orange-ink'
+                    : 'border-leaf/25 bg-[#EBF4EE] text-leaf'
+                )}
+              >
+                {copyFailed ? (
+                  <Copy className="size-7" strokeWidth={2.2} aria-hidden />
+                ) : (
+                  <Check className="size-7" strokeWidth={2.4} aria-hidden />
+                )}
               </div>
 
-              <h2 className="display mt-5 text-[34px] text-roast sm:text-[40px]">
-                {REVIEW_CONFIG.UI.reviewCopiedState.heading}
+              <h2 className="success-heading display mt-5 text-[34px] text-roast sm:text-[40px]">
+                {copyFailed
+                  ? 'Copy your review'
+                  : REVIEW_CONFIG.UI.reviewCopiedState.heading}
               </h2>
               <p className="mt-2.5 max-w-[480px] text-[15px] leading-relaxed font-normal text-muted">
-                {REVIEW_CONFIG.UI.reviewCopiedState.instructions}
+                {copyFailed
+                  ? 'Auto-copy was blocked by your browser. Tap Copy review below, then paste it on Google.'
+                  : REVIEW_CONFIG.UI.reviewCopiedState.instructions}
               </p>
 
               <div className="mt-6 w-full rounded-[var(--radius-md)] border border-latte bg-cream p-5 text-left">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="eyebrow text-brand-orange-ink">Your Copied Review</span>
+                  <span className="eyebrow text-brand-orange-ink">
+                    {copyFailed ? 'Your Ready Review' : 'Your Copied Review'}
+                  </span>
                   <div className="flex items-center gap-1" aria-label={`${stars} stars`}>
                     {Array.from({ length: 5 }, (_, i) => (
                       <Star
@@ -388,14 +541,17 @@ export const ReviewPage: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                <p className="mt-3 text-[15px] leading-relaxed font-normal text-roast">
+                <p
+                  ref={reviewPreviewRef}
+                  className="mt-3 select-text text-[15px] leading-relaxed font-normal text-roast"
+                >
                   {reviewText}
                 </p>
               </div>
 
               <div className="mt-6 flex w-full flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
                 <Button
-                  variant="primary"
+                  variant={copyFailed ? 'cream' : 'primary'}
                   size="md"
                   iconRight={<ExternalLink aria-hidden />}
                   onClick={() =>
@@ -405,23 +561,39 @@ export const ReviewPage: React.FC = () => {
                   {REVIEW_CONFIG.UI.reviewCopiedState.openGoogleAgainText}
                 </Button>
                 <Button
-                  variant="cream"
+                  variant={copyFailed ? 'primary' : 'cream'}
                   size="md"
                   icon={copiedToast ? <Check aria-hidden /> : <Copy aria-hidden />}
-                  onClick={() => {
-                    window.AmolHaptics?.success();
-                    copyToClipboard(reviewText);
+                  onClick={async () => {
+                    const copied = await copyToClipboard(reviewText);
+                    if (copied) {
+                      window.AmolHaptics?.success();
+                    } else if (reviewPreviewRef.current && window.getSelection) {
+                      const selection = window.getSelection();
+                      if (selection) {
+                        const range = document.createRange();
+                        range.selectNodeContents(reviewPreviewRef.current);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                      }
+                    }
                   }}
                 >
                   {copiedToast
                     ? REVIEW_CONFIG.UI.reviewCopiedState.copiedSuccessToast
-                    : REVIEW_CONFIG.UI.reviewCopiedState.copyAgainText}
+                    : copyFailed
+                      ? 'Copy review'
+                      : REVIEW_CONFIG.UI.reviewCopiedState.copyAgainText}
                 </Button>
               </div>
 
               <button
                 type="button"
-                onClick={() => setIsSubmitted(false)}
+                onClick={() => {
+                  setCopyFailed(false);
+                  setCopiedToast(false);
+                  setIsSubmitted(false);
+                }}
                 className="mt-5 text-[14px] font-medium text-maroon underline hover:text-brand-orange-ink"
               >
                 Edit review or try again
@@ -540,7 +712,7 @@ export const ReviewPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleRegenerate}
-                      className="round inline-flex shrink-0 items-center gap-1.5 rounded-full border border-latte bg-cream px-3.5 py-1.5 text-[12.5px] font-medium text-roast transition-colors hov:border-maroon hov:bg-maroon hov:text-on-ink"
+                      className="btn-regenerate round inline-flex shrink-0 items-center gap-1.5 rounded-full border border-latte bg-cream px-3.5 py-1.5 text-[12.5px] font-medium text-roast transition-colors hov:border-maroon hov:bg-maroon hov:text-on-ink"
                     >
                       <RotateCw className={cx('size-3.5', isPolishing && 'animate-spin')} aria-hidden />
                       <span>{REVIEW_CONFIG.UI.regenerateButtonText}</span>
@@ -584,7 +756,7 @@ export const ReviewPage: React.FC = () => {
                       size="lg"
                       onClick={handleSubmit}
                       iconRight={<ExternalLink aria-hidden />}
-                      className="w-full"
+                      className="btn-submit-review w-full"
                     >
                       {REVIEW_CONFIG.UI.submitButtonText}
                     </Button>
