@@ -394,11 +394,117 @@
   animation: vtPageIn 180ms var(--ease-out) both;
 }
 
+@keyframes kitchenMarqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kitchen-marquee-viewport {
+  --marquee-gap: 14px;
+  --marquee-card-w: 160px;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 6px 10px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .kitchen-marquee-viewport {
+    --marquee-gap: 18px;
+    --marquee-card-w: 220px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 56px,
+      #000 calc(100% - 56px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 56px,
+      #000 calc(100% - 56px),
+      transparent 100%
+    );
+  }
+}
+
+.kitchen-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: kitchenMarqueeScroll 50s linear infinite;
+}
+
+.kitchen-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: var(--marquee-gap);
+  padding-right: var(--marquee-gap);
+}
+
+.kitchen-marquee-card {
+  width: var(--marquee-card-w);
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kitchen-marquee-viewport:hover .kitchen-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+.kitchen-marquee-viewport:focus-within .kitchen-marquee-track,
+.kitchen-marquee-viewport:active .kitchen-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+
+  .kitchen-marquee-viewport {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .kitchen-marquee-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kitchen-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .kitchen-marquee-group[aria-hidden='true'] {
+    display: none !important;
   }
 
   .animate-pop,

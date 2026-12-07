@@ -69,6 +69,41 @@ function GalleryFeatureCard({ stacked = false, reduced }: { stacked?: boolean; r
   );
 }
 
+function KitchenCategoryCard({
+  cat,
+  isClone = false,
+}: {
+  cat: KitchenCategory;
+  isClone?: boolean;
+}) {
+  return (
+    <a
+      href={`/menu/?category=${encodeURIComponent(cat.name)}`}
+      tabIndex={isClone ? -1 : undefined}
+      className="kitchen-marquee-card group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
+    >
+      <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
+        <SmartImage
+          src={cat.imageSrc}
+          alt={cat.alt}
+          loading="eager"
+          optimizeWidth={420}
+          containerClassName="size-full"
+          className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="flex flex-1 flex-col justify-between gap-1 px-3 py-2.5 text-left sm:px-3.5 sm:py-3">
+        <h3 className="line-clamp-2 font-sans text-[13px] leading-snug font-semibold text-roast sm:text-[14px]">
+          {cat.name}
+        </h3>
+        <p className="text-[11.5px] font-normal text-muted sm:text-[12px]">
+          {cat.countLabel}
+        </p>
+      </div>
+    </a>
+  );
+}
+
 export function HomePage() {
   const reduced = useReducedMotion();
   const isMobileDeck = useMediaQuery('(max-width: 767px)');
@@ -76,9 +111,12 @@ export function HomePage() {
   const [dishes, setDishes] = useState<SignatureDish[]>(
     () => readPublicCache<SignatureDish[]>('popular_dishes') || SIGNATURE_DISHES
   );
-  const [kitchenCategories, setKitchenCategories] = useState<KitchenCategory[]>(
-    () => readPublicCache<KitchenCategory[]>('kitchen_categories') || KITCHEN_CATEGORIES
-  );
+  const [kitchenCategories, setKitchenCategories] = useState<KitchenCategory[]>(() => {
+    const cached = readPublicCache<KitchenCategory[]>('kitchen_categories');
+    return Array.isArray(cached) && cached.length >= KITCHEN_CATEGORIES.length
+      ? cached
+      : KITCHEN_CATEGORIES;
+  });
   const [popularLoaded, setPopularLoaded] = useState(false);
   const [googleReviewHref, setGoogleReviewHref] = useState<string>(
     () => readPublicCache<string>('google_review_href') || siteConfig.testimonials.googleReviewsLink.href
@@ -286,7 +324,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. MENU CATEGORIES GRID */}
+      {/* 6. MENU CATEGORIES ENDLESS CAROUSEL (All 23 Categories, Right-to-Left Loop) */}
       <section className="relative scroll-mt-16 overflow-hidden border-y border-latte bg-sand py-18 sm:py-24" id="kitchen-craft">
         <div className="container-page relative z-10">
           <SectionHeading
@@ -294,41 +332,31 @@ export function HomePage() {
             title="Fresh From Our Kitchen"
             subtitle="Explore pure vegetarian categories prepared fresh to order — from grill sandwiches and pizzas to tandoori starters, Chinese wok, rich paneer mains, and thick cold coffee."
           />
+        </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
-            {kitchenCategories.map((cat) => (
-              <a
-                key={cat.id}
-                href={`/menu/?category=${encodeURIComponent(cat.name)}`}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
-                  <SmartImage
-                    src={cat.imageSrc}
-                    alt={cat.alt}
-                    loading="lazy"
-                    optimizeWidth={420}
-                    containerClassName="size-full"
-                    className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col justify-between gap-1 px-3.5 py-3 text-left">
-                  <h3 className="font-sans text-[13.5px] leading-snug font-semibold text-roast sm:text-[14px]">
-                    {cat.name}
-                  </h3>
-                  <p className="text-[12px] font-normal text-muted">
-                    {cat.countLabel}
-                  </p>
-                </div>
-              </a>
-            ))}
+        <div
+          className="kitchen-marquee-viewport relative z-10 mt-10"
+          role="region"
+          aria-label="Fresh From Our Kitchen Categories"
+        >
+          <div className="kitchen-marquee-track">
+            <div className="kitchen-marquee-group">
+              {kitchenCategories.map((cat) => (
+                <KitchenCategoryCard key={`primary-${cat.id}`} cat={cat} />
+              ))}
+            </div>
+            <div className="kitchen-marquee-group" aria-hidden="true">
+              {kitchenCategories.map((cat) => (
+                <KitchenCategoryCard key={`clone-${cat.id}`} cat={cat} isClone />
+              ))}
+            </div>
           </div>
+        </div>
 
-          <div className="mt-10 flex justify-center">
-            <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
-              Browse All Categories
-            </ButtonAnchor>
-          </div>
+        <div className="container-page relative z-10 mt-10 flex justify-center">
+          <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
+            Browse All Categories
+          </ButtonAnchor>
         </div>
       </section>
 
