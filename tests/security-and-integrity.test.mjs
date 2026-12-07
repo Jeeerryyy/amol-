@@ -1333,9 +1333,20 @@ describe('Security, Database & API Integrity Suite', () => {
     const heroScrollTsx = fs.readFileSync(path.resolve('src/components/HeroScroll/HeroScroll.tsx'), 'utf8');
 
     assert.ok(indexHtml.includes('/haptics.js'), 'index.html must load /haptics.js');
+    assert.ok(indexHtml.includes('/hero-frames/ezgif-frame-001.webp'), 'index.html must preload frame 001 WebP');
     assert.ok(heroScrollTsx.includes('h-[150vh]'), 'HeroScroll container must use compact 150vh scroll distance');
     assert.ok(heroScrollTsx.includes('useSpring('), 'HeroScroll must use responsive spring damping');
-    assert.ok(heroScrollTsx.includes('/ 0.75'), 'HeroScroll must complete frame reveal by 75% scroll progress');
+    assert.ok(heroScrollTsx.includes('/ 0.85'), 'HeroScroll must complete 153-frame reveal by 85% scroll progress');
+    assert.ok(heroScrollTsx.includes('const TOTAL_FRAMES = 153;') && heroScrollTsx.includes('.webp'), 'HeroScroll must target 153 WebP frames');
+
+    const heroFramesDir = path.resolve('public/hero-frames');
+    const heroFiles = fs.readdirSync(heroFramesDir).sort();
+    assert.equal(heroFiles.length, 153, `Expected 153 frames in public/hero-frames, found ${heroFiles.length}`);
+    assert.equal(heroFiles.filter((f) => f.endsWith('.jpg')).length, 0, 'No legacy .jpg frames may remain in public/hero-frames');
+    for (let i = 1; i <= 153; i++) {
+      const expected = `ezgif-frame-${String(i).padStart(3, '0')}.webp`;
+      assert.ok(heroFiles.includes(expected), `Missing frame ${expected}`);
+    }
 
     for (const mp3 of ['select.mp3', 'toggle.mp3', 'star.mp3', 'success.mp3']) {
       const p = path.resolve('public/sounds', mp3);

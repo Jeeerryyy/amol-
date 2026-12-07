@@ -164,7 +164,7 @@ ${process.env.GOOGLE_SITE_VERIFICATION ? `    <meta name="google-site-verificati
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
 
     <!-- Preload Hero LCP Frame -->
-    <link rel="preload" as="image" href="/hero-frames/ezgif-frame-001.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero-frames/ezgif-frame-001.webp" fetchpriority="high" />
 
     <style>
       html, body {

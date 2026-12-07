@@ -18,7 +18,8 @@ export default defineConfig({
             const safeName = path.basename(urlPath);
             const frameFile = path.resolve('public/hero-frames', safeName);
             if (fs.existsSync(frameFile)) {
-              res.setHeader('Content-Type', 'image/jpeg');
+              const ext = path.extname(safeName).toLowerCase();
+              res.setHeader('Content-Type', ext === '.webp' ? 'image/webp' : 'image/jpeg');
               res.setHeader('Cache-Control', 'public, max-age=86400');
               fs.createReadStream(frameFile).pipe(res);
               return;

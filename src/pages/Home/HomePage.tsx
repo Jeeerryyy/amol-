@@ -167,7 +167,7 @@ export function HomePage() {
 
   return (
     <>
-      {/* 1. HERO: 125-Frame Scroll-Triggered Feast Reveal */}
+      {/* 1. HERO: 153-Frame Scroll-Triggered Feast Reveal */}
       <HeroScroll />
 
       {/* 3. PHOTO STRIP: Stacked Deck on Mobile / Uniform 4-Up Grid on Tablet & Desktop */}

@@ -22,6 +22,8 @@ const expectedAssets = [
   'public/sounds/star.mp3',
   'public/sounds/success.mp3',
   'public/sounds/CREDITS.md',
+  'public/hero-frames/ezgif-frame-001.webp',
+  'public/hero-frames/ezgif-frame-153.webp',
 ];
 
 for (const a of expectedAssets) {

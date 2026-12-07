@@ -5,11 +5,11 @@ import { Link } from 'react-router-dom';
 import { useMediaQuery, useReducedMotion } from '../../lib/hooks';
 import { getNetworkProfile } from '../../utils/network';
 
-const TOTAL_FRAMES = 125;
+const TOTAL_FRAMES = 153;
 
 function frameSrc(indexZeroBased: number): string {
   const num = Math.min(TOTAL_FRAMES, Math.max(1, indexZeroBased + 1));
-  return `/hero-frames/ezgif-frame-${String(num).padStart(3, '0')}.jpg`;
+  return `/hero-frames/ezgif-frame-${String(num).padStart(3, '0')}.webp`;
 }
 
 let portraitScratchCanvas: HTMLCanvasElement | null = null;
@@ -128,7 +128,7 @@ function drawHeroFrame(
     const dx = (cw - drawW) / 2;
     const dy = (ch - drawH) * 0.52;
 
-    ctx.fillStyle = '#E8D3B4';
+    ctx.fillStyle = '#FCE7C4';
     ctx.fillRect(0, 0, cw, ch);
     ctx.drawImage(img, dx, dy, drawW, drawH);
     return;
@@ -142,11 +142,11 @@ function drawHeroFrame(
   const dy = Math.round(Math.max(ch * 0.255, Math.min(ch * 0.32, ch * 0.57 - drawH * 0.85)));
   const seamY = dy + drawH;
 
-  // 1. Warm sunlit ivory-cream studio wall smoothly harmonized with frame backdrop (#EFE0C9 / #F6DEC2)
+  // 1. Warm sunlit ivory-cream studio wall harmonized with upscaled frame backdrop (#FCE7C4)
   const wallGrad = ctx.createRadialGradient(cw * 0.5, dy * 0.95, cw * 0.06, cw * 0.5, dy * 0.72, Math.max(cw, seamY) * 0.92);
-  wallGrad.addColorStop(0, '#F8E3CA');
-  wallGrad.addColorStop(0.52, '#F1D9BE');
-  wallGrad.addColorStop(1, '#EAD1B5');
+  wallGrad.addColorStop(0, '#FCE7C4');
+  wallGrad.addColorStop(0.52, '#FAE2BC');
+  wallGrad.addColorStop(1, '#F5D9B0');
   ctx.fillStyle = wallGrad;
   ctx.fillRect(0, 0, cw, seamY + 40);
 
@@ -378,7 +378,7 @@ export function HeroScroll() {
 
       if (isUltraSlow) {
         // Save-Data / 2G: load only 4 evenly spaced keyframes (~95% less bandwidth)
-        await Promise.all([31, 62, 93, TOTAL_FRAMES - 1].map(loadOne));
+        await Promise.all([38, 76, 114, TOTAL_FRAMES - 1].map(loadOne));
         return;
       }
 
@@ -426,8 +426,8 @@ export function HeroScroll() {
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
     if (reduced) return;
     const clamped = Math.min(1, Math.max(0, latest));
-    // Finish all 125 lid-lift frames by 75% scroll progress (~1–2 comfortable swipes)
-    const revealProgress = Math.min(1, clamped / 0.75);
+    // Finish all 153 lid-lift frames by 85% scroll progress so motion stays smooth and unhurried
+    const revealProgress = Math.min(1, clamped / 0.85);
     const idx = Math.min(TOTAL_FRAMES - 1, Math.round(revealProgress * (TOTAL_FRAMES - 1)));
     setScrollStarted(clamped > 0.06);
     setTitleHidden(clamped >= 0.22);
@@ -443,12 +443,12 @@ export function HeroScroll() {
     <section
       ref={containerRef}
       id="hero-scroll-section"
-      data-hero-frame={reduced ? 95 : displayFrame}
+      data-hero-frame={reduced ? 120 : displayFrame}
       data-title-faded={titleHidden && !isMobileViewport ? 'true' : 'false'}
       className={
         reduced
-          ? 'relative min-h-[88svh] w-full bg-[#E8D3B4] text-cream'
-          : 'relative h-[150vh] w-full bg-[#E8D3B4] text-cream'
+          ? 'relative min-h-[88svh] w-full bg-[#FCE7C4] text-cream'
+          : 'relative h-[150vh] w-full bg-[#FCE7C4] text-cream'
       }
     >
       <div
@@ -461,10 +461,10 @@ export function HeroScroll() {
         {/* Instant LCP Wall -> Glossy Walnut Table Backdrop + Uncropped Handi Fallback */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#F5D6B7_0%,#FBE3C9_34%,#723B19_56%,#411C08_82%,#2D1104_100%)] sm:bg-[linear-gradient(180deg,#E8D3B4_0%,#E8D3B4_48%,#3C2416_62%,#140A05_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#FCE7C4_0%,#FCE7C4_34%,#723B19_56%,#411C08_82%,#2D1104_100%)] sm:bg-[linear-gradient(180deg,#FCE7C4_0%,#FCE7C4_48%,#3C2416_62%,#140A05_100%)]"
         />
         <img
-          src={reduced ? frameSrc(94) : frameSrc(0)}
+          src={reduced ? frameSrc(119) : frameSrc(0)}
           alt="Amol Veg Resto signature copper handis opening over a dining table"
           decoding="sync"
           className="pointer-events-none absolute inset-0 size-full object-contain object-center [mask-image:linear-gradient(to_bottom,transparent_0%,black_16%,black_82%,transparent_100%)] sm:object-cover sm:object-[50%_52%] sm:[mask-image:none]"
