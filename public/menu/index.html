@@ -870,16 +870,6 @@
       color: var(--color-text-dark);
     }
 
-    .modal-ingredients-count {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--color-accent-sienna);
-      background: var(--color-cream-card);
-      border: 1px solid var(--color-latte);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
     .modal-ingredients-list {
       display: flex;
       flex-wrap: wrap;
@@ -11222,7 +11212,6 @@
                 </svg>
                 <span>What goes into it &bull; Ingredients</span>
               </span>
-              <span class="modal-ingredients-count" id="modalIngredientsCount"></span>
             </div>
             <div class="modal-ingredients-list" id="modalIngredientsList"></div>
             <p class="modal-ingredient-note" id="modalIngredientNote"></p>
@@ -11956,7 +11945,6 @@
 
       const ingBox = document.getElementById('modalIngredientsBox');
       const ingListEl = document.getElementById('modalIngredientsList');
-      const ingCountEl = document.getElementById('modalIngredientsCount');
       const ingNoteEl = document.getElementById('modalIngredientNote');
       const ingredients = Array.isArray(dish.ingredients)
         ? dish.ingredients.map(i => String(i || '').trim()).filter(Boolean)
@@ -11968,11 +11956,6 @@
       if (ingBox && ingListEl) {
         if (ingredients.length > 0 || ingredientNote) {
           ingBox.style.display = 'block';
-          if (ingCountEl) {
-            ingCountEl.innerText = ingredients.length > 0
-              ? `${ingredients.length} ${ingredients.length === 1 ? 'ingredient' : 'ingredients'}`
-              : 'Chef Note';
-          }
           ingListEl.innerHTML = ingredients.length > 0
             ? ingredients.map(ing => `<span class="modal-ingredient-pill">${escapeHtml(ing)}</span>`).join('')
             : '';

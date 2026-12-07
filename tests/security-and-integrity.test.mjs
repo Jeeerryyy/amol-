@@ -1194,6 +1194,7 @@ describe('Security, Database & API Integrity Suite', () => {
 
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(prerenderedHtml.includes('id="modalIngredientsBox"'));
+    assert.ok(!prerenderedHtml.includes('id="modalIngredientsCount"'), 'Ingredients count pill must not be rendered');
     assert.ok(!prerenderedHtml.includes('id="modalMainImg"'), 'Dish modal must not render dish photos');
     assert.ok(!prerenderedHtml.includes('id="fullscreenImgViewer"'), 'Fullscreen dish photo viewer must be removed');
     assert.ok(prerenderedHtml.includes('dish-text-card') && !prerenderedHtml.includes('dish-card-fullscreen-btn'));
