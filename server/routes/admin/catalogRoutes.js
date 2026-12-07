@@ -9,8 +9,92 @@ import {
 } from '../../services/pricingService.js';
 import { clearPublicCache } from '../../lib/publicCache.js';
 import { isSafeActionUrl, isSafeHexColor, isSafeMediaUrl } from './shared.js';
+import {
+  DEFAULT_MASTER_INGREDIENTS,
+  INGREDIENT_GROUP_ORDER,
+  normalizeIngredientList,
+  slugifyIngredientId,
+} from '../../data/ingredientsCatalog.js';
+import { ingredientSchema } from '../../validation/schemas.js';
 
 const router = express.Router();
+
+// ============================================================================
+// MASTER INGREDIENTS CATALOG CRUD
+// ============================================================================
+router.get('/ingredients', async (_req, res, next) => {
+  try {
+    let rows = await query(
+      'SELECT * FROM ingredients ORDER BY is_custom ASC, sort_order ASC, name ASC'
+    );
+    if (rows.length === 0 && DEFAULT_MASTER_INGREDIENTS.length > 0) {
+      const now = new Date().toISOString();
+      for (const ing of DEFAULT_MASTER_INGREDIENTS) {
+        await query(
+          'INSERT INTO ingredients (id, name, group_name, is_custom, sort_order, created_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING',
+          [ing.id, ing.name, ing.group_name, 0, ing.sort_order, now]
+        );
+      }
+      rows = await query(
+        'SELECT * FROM ingredients ORDER BY is_custom ASC, sort_order ASC, name ASC'
+      );
+    }
+    return res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/ingredients', async (req, res, next) => {
+  try {
+    const parsed = ingredientSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid ingredient data' });
+    }
+    const cleanName = parsed.data.name.replace(/\s+/g, ' ').trim();
+    const rawGroup = String(parsed.data.group_name || '').trim();
+    const groupName = INGREDIENT_GROUP_ORDER.includes(rawGroup) ? rawGroup : (rawGroup || 'Custom');
+
+    const existing = await query('SELECT * FROM ingredients WHERE LOWER(name) = $1 LIMIT 1', [
+      cleanName.toLowerCase(),
+    ]);
+    if (existing.length > 0) {
+      return res.json({ success: true, duplicate: true, ingredient: existing[0] });
+    }
+
+    const baseId = slugifyIngredientId(cleanName);
+    const id = `${baseId}_${crypto.randomBytes(3).toString('hex')}`;
+    const now = new Date().toISOString();
+    const [maxRow] = await query('SELECT COALESCE(MAX(sort_order), 150) AS max_sort FROM ingredients');
+    const sortOrder = Number(maxRow?.max_sort || 150) + 1;
+
+    await query(
+      'INSERT INTO ingredients (id, name, group_name, is_custom, sort_order, created_at) VALUES ($1, $2, $3, $4, $5, $6)',
+      [id, cleanName, groupName, 1, sortOrder, now]
+    );
+    const [created] = await query('SELECT * FROM ingredients WHERE id = $1', [id]);
+    return res.status(201).json({ success: true, ingredient: created });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/ingredients/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rows = await query('SELECT * FROM ingredients WHERE id = $1', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Ingredient not found' });
+    }
+    if (!Number(rows[0].is_custom)) {
+      return res.status(400).json({ error: 'Built-in master ingredients cannot be deleted.' });
+    }
+    await query('DELETE FROM ingredients WHERE id = $1', [id]);
+    return res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ============================================================================
 // CATEGORIES CRUD
@@ -26,20 +110,26 @@ router.get('/categories', async (req, res, next) => {
 
 router.post('/categories', async (req, res, next) => {
   try {
-    const { name, description, visible, sort_order } = req.body || {};
+    const { name, description, visible, sort_order, image_url, image_public_id } = req.body || {};
     if (!name || !String(name).trim()) {
       return res.status(400).json({ error: 'Category name is required' });
+    }
+    const cleanImgUrl = image_url !== undefined && image_url !== null ? String(image_url).trim() : '';
+    if (cleanImgUrl && !isSafeMediaUrl(cleanImgUrl)) {
+      return res.status(400).json({ error: 'Invalid category image URL protocol.' });
     }
 
     const id = `cat_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
     const now = new Date().toISOString();
 
     await query(
-      'INSERT INTO categories (id, name, description, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+      'INSERT INTO categories (id, name, description, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
       [
         id,
         String(name).trim(),
         description || '',
+        cleanImgUrl || null,
+        cleanImgUrl ? (image_public_id || null) : null,
         visible !== undefined ? (visible ? 1 : 0) : 1,
         Number(sort_order) || 0,
         now,
@@ -77,7 +167,7 @@ router.put('/categories/reorder/batch', async (req, res, next) => {
 
 router.put('/categories/:id', async (req, res, next) => {
   try {
-    const { name, description, visible, sort_order } = req.body || {};
+    const { name, description, visible, sort_order, image_url, image_public_id } = req.body || {};
     const { id } = req.params;
     if (name !== undefined && !String(name).trim()) {
       return res.status(400).json({ error: 'Category name cannot be empty' });
@@ -85,19 +175,37 @@ router.put('/categories/:id', async (req, res, next) => {
     const existing = await query('SELECT * FROM categories WHERE id = $1', [id]);
     if (existing.length === 0) return res.status(404).json({ error: 'Category not found' });
 
-    const now = new Date().toISOString();
     const prev = existing[0];
+    let nextImgUrl = prev.image_url || null;
+    let nextImgPubId = prev.image_public_id || null;
+    if (image_url !== undefined) {
+      const cleanImg = image_url ? String(image_url).trim() : '';
+      if (cleanImg && !isSafeMediaUrl(cleanImg)) {
+        return res.status(400).json({ error: 'Invalid category image URL protocol.' });
+      }
+      nextImgUrl = cleanImg || null;
+      nextImgPubId = cleanImg ? (image_public_id !== undefined ? image_public_id || null : prev.image_public_id || null) : null;
+    }
+
+    const now = new Date().toISOString();
     await query(
-      'UPDATE categories SET name = $1, description = $2, visible = $3, sort_order = $4, updated_at = $5 WHERE id = $6',
+      'UPDATE categories SET name = $1, description = $2, image_url = $3, image_public_id = $4, visible = $5, sort_order = $6, updated_at = $7 WHERE id = $8',
       [
         name !== undefined ? String(name).trim() : prev.name,
         description !== undefined ? description : prev.description,
+        nextImgUrl,
+        nextImgPubId,
         visible !== undefined ? (visible ? 1 : 0) : prev.visible,
         sort_order !== undefined ? Number(sort_order) : prev.sort_order,
         now,
         id,
       ]
     );
+
+    if (prev.image_public_id && prev.image_public_id !== nextImgPubId) {
+      await deleteUnreferencedAssets([prev.image_public_id], 'image');
+    }
+
     clearPublicCache('menu');
 
     return res.json({ success: true });
@@ -111,10 +219,11 @@ router.delete('/categories/:id', async (req, res, next) => {
     const { id } = req.params;
     const { reassignToCategoryId, deleteDishes } = req.query;
 
-    const existingCat = await query('SELECT id FROM categories WHERE id = $1', [id]);
+    const existingCat = await query('SELECT id, image_public_id FROM categories WHERE id = $1', [id]);
     if (existingCat.length === 0) {
       return res.status(404).json({ error: 'Category not found' });
     }
+    const prevPubId = existingCat[0].image_public_id;
 
     const [dishCountRow] = await query(
       'SELECT COUNT(*) as count FROM dishes WHERE category_id = $1 AND deleted_at IS NULL',
@@ -159,6 +268,9 @@ router.delete('/categories/:id', async (req, res, next) => {
       await query('DELETE FROM categories WHERE id = $1', [id]);
     });
 
+    if (prevPubId) {
+      await deleteUnreferencedAssets([prevPubId], 'image');
+    }
     clearPublicCache('menu');
     return res.json({ success: true });
   } catch (err) {
@@ -254,6 +366,8 @@ function mapDishRelations(dishes, allImages, allVariants) {
     dish.variants = variantMap.get(dish.id) || [];
     dish.tags = parseJsonArray(dish.tags, []);
     dish.badges = parseJsonArray(dish.badges, []);
+    dish.ingredients = parseJsonArray(dish.ingredients, []);
+    dish.ingredient_note = dish.ingredient_note || '';
   }
   return dishes;
 }
@@ -478,6 +592,8 @@ router.post('/dishes', async (req, res) => {
       description,
       category_id,
       serving_note,
+      ingredient_note = '',
+      ingredients = [],
       price_type = 'single',
       base_price,
       special_price_override,
@@ -561,19 +677,24 @@ router.post('/dishes', async (req, res) => {
       specialPrice = calculateSpecialPrice(base_price, markup, rounding);
     }
 
+    const cleanedIngredients = normalizeIngredientList(ingredients);
+    const cleanedIngredientNote = String(ingredient_note || '').trim().slice(0, 500);
+
     await withTransaction(async () => {
       await query(
         `INSERT INTO dishes (
-          id, name, description, category_id, serving_note, price_type, base_price, special_price,
+          id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type, base_price, special_price,
           special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
           order_url, video_url, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
         [
           id,
           String(name).trim(),
           description || '',
           category_id,
           serving_note || '',
+          cleanedIngredientNote,
+          JSON.stringify(cleanedIngredients),
           price_type,
           Number(base_price) || 0,
           specialPrice,
@@ -751,6 +872,14 @@ router.put('/dishes/:id', async (req, res) => {
     const category_id = body.category_id !== undefined ? body.category_id : existing.category_id;
     const serving_note =
       body.serving_note !== undefined ? body.serving_note : existing.serving_note || '';
+    const ingredient_note =
+      body.ingredient_note !== undefined
+        ? String(body.ingredient_note || '').trim().slice(0, 500)
+        : existing.ingredient_note || '';
+    const ingredients =
+      body.ingredients !== undefined
+        ? normalizeIngredientList(body.ingredients)
+        : parseJsonArray(existing.ingredients, []);
     const price_type = body.price_type !== undefined ? body.price_type : existing.price_type;
     const base_price = body.base_price !== undefined ? body.base_price : existing.base_price;
     const special_price_override =
@@ -840,16 +969,18 @@ router.put('/dishes/:id', async (req, res) => {
     await withTransaction(async () => {
       await query(
         `UPDATE dishes SET
-          name = $1, description = $2, category_id = $3, serving_note = $4, price_type = $5,
-          base_price = $6, special_price = $7, special_price_override = $8, tags = $9,
-          spice_level = $10, badges = $11, is_available = $12, is_visible = $13, scope = $14,
-          order_url = $15, video_url = $16, sort_order = $17, updated_at = $18
-        WHERE id = $19`,
+          name = $1, description = $2, category_id = $3, serving_note = $4, ingredient_note = $5, ingredients = $6, price_type = $7,
+          base_price = $8, special_price = $9, special_price_override = $10, tags = $11,
+          spice_level = $12, badges = $13, is_available = $14, is_visible = $15, scope = $16,
+          order_url = $17, video_url = $18, sort_order = $19, updated_at = $20
+        WHERE id = $21`,
         [
           String(name).trim(),
           description || '',
           category_id,
           serving_note || '',
+          ingredient_note,
+          JSON.stringify(ingredients),
           price_type,
           Number(base_price) || 0,
           specialPrice,
@@ -980,16 +1111,18 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
     await withTransaction(async () => {
       await query(
         `INSERT INTO dishes (
-          id, name, description, category_id, serving_note, price_type, base_price, special_price,
+          id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type, base_price, special_price,
           special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
           order_url, video_url, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
         [
           newId,
           `${original.name} (Copy)`,
           original.description,
           original.category_id,
           original.serving_note,
+          original.ingredient_note || '',
+          original.ingredients || '[]',
           original.price_type,
           original.base_price,
           original.special_price,

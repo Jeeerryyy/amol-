@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Trash2, Upload, X, Link as LinkIcon } from 'lucide-react';
+import { MasterIngredientItem, MenuIngredientsPicker } from './MenuIngredientsPicker';
 
 interface MenuDishModalProps {
   isOpen: boolean;
@@ -7,6 +8,8 @@ interface MenuDishModalProps {
   dishForm: any;
   setDishForm: React.Dispatch<React.SetStateAction<any>>;
   categories: any[];
+  masterIngredients?: MasterIngredientItem[];
+  onCreateCustomIngredient?: (name: string, groupName: string) => Promise<MasterIngredientItem | null>;
   pricingSettings: { markup: number; rounding: number };
   previewSpecialPrice: number;
   uploadingImage: boolean;
@@ -27,6 +30,8 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
   dishForm,
   setDishForm,
   categories,
+  masterIngredients = [],
+  onCreateCustomIngredient,
   pricingSettings,
   previewSpecialPrice,
   uploadingImage,
@@ -375,6 +380,19 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
               })}
             </div>
           )}
+
+          <MenuIngredientsPicker
+            selectedIngredients={Array.isArray(dishForm.ingredients) ? dishForm.ingredients : []}
+            onChangeIngredients={(ingredients) => setDishForm({ ...dishForm, ingredients })}
+            ingredientNote={dishForm.ingredient_note || ''}
+            onChangeIngredientNote={(ingredient_note) => setDishForm({ ...dishForm, ingredient_note })}
+            tags={Array.isArray(dishForm.tags) ? dishForm.tags : ['veg']}
+            onChangeTags={(tags) => setDishForm({ ...dishForm, tags })}
+            masterIngredients={masterIngredients}
+            onCreateCustomIngredient={
+              onCreateCustomIngredient || (async () => null)
+            }
+          />
 
           <div className="admin-form-group">
             <label className="admin-label">Dish Images ({dishForm.images.length}/5)</label>

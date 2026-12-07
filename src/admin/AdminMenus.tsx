@@ -18,6 +18,7 @@ import { MenuTrashPanel } from './menus/MenuTrashPanel';
 import { MenuVideoPanel } from './menus/MenuVideoPanel';
 import { MenuButtonsPanel } from './menus/MenuButtonsPanel';
 import { MenuDishModal } from './menus/MenuDishModal';
+import { MasterIngredientItem } from './menus/MenuIngredientsPicker';
 import { MenuCategoryModals } from './menus/MenuCategoryModals';
 import { MenuButtonModal } from './menus/MenuButtonModal';
 import { MenuCsvImportModal } from './menus/MenuCsvImportModal';
@@ -61,6 +62,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
   const [categories, setCategories] = useState<any[]>(Array.isArray(cachedCategories) ? cachedCategories : []);
   const [dishes, setDishes] = useState<any[]>(Array.isArray(cachedDishes) ? cachedDishes : []);
   const [trashedDishes, setTrashedDishes] = useState<any[]>(Array.isArray(cachedTrash) ? cachedTrash : []);
+  const [masterIngredients, setMasterIngredients] = useState<MasterIngredientItem[]>([]);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState<boolean>(false);
   const [uploadingDishVideo, setUploadingDishVideo] = useState<boolean>(false);
   const [pricingSettings, setPricingSettings] = useState<{ markup: number; rounding: number }>({
@@ -120,6 +122,8 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     description: '',
     category_id: '',
     serving_note: '',
+    ingredient_note: '',
+    ingredients: [],
     price_type: 'single',
     base_price: '' as any,
     special_price_override: null,
@@ -137,10 +141,20 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
 
   // Category Editor Modal
   const [isCatModalOpen, setIsCatModalOpen] = useState<boolean>(false);
-  const [catForm, setCatForm] = useState<{ id?: string; name: string; description: string; visible: boolean }>({
+  const [uploadingCatImage, setUploadingCatImage] = useState<boolean>(false);
+  const [catForm, setCatForm] = useState<{
+    id?: string;
+    name: string;
+    description: string;
+    visible: boolean;
+    image_url?: string;
+    image_public_id?: string | null;
+  }>({
     name: '',
     description: '',
     visible: true,
+    image_url: '',
+    image_public_id: null,
   });
 
   // Category Delete with Choice Modal
@@ -163,17 +177,19 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       setRefreshing(true);
     }
     try {
-      const [cats, dishList, trashList, pSettings, menus, btnList] = await Promise.all([
+      const [cats, dishList, trashList, pSettings, menus, btnList, ingList] = await Promise.all([
         adminFetch('/api/admin/categories'),
         adminFetch('/api/admin/dishes'),
         adminFetch('/api/admin/dishes/trash').catch(() => []),
         adminFetch('/api/admin/settings'),
         adminFetch('/api/admin/menus'),
         adminFetch('/api/admin/menu-buttons'),
+        adminFetch('/api/admin/ingredients').catch(() => []),
       ]);
       setCategories(cats);
       setDishes(dishList);
       setTrashedDishes(Array.isArray(trashList) ? trashList : []);
+      if (Array.isArray(ingList)) setMasterIngredients(ingList);
       setPricingSettings({
         markup: pSettings?.special_markup_percent ?? 10,
         rounding: pSettings?.rounding_step ?? 1,
@@ -399,6 +415,8 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       description: '',
       category_id: '',
       serving_note: '',
+      ingredient_note: '',
+      ingredients: [],
       price_type: 'single',
       base_price: '' as any,
       special_price_override: null,
@@ -421,10 +439,36 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     setEditingDish(dish);
     setDishForm({
       ...dish,
+      ingredients: Array.isArray(dish.ingredients) ? dish.ingredients : [],
+      ingredient_note: dish.ingredient_note || '',
       variants: dish.variants?.length ? dish.variants : [],
       images: dish.images || [],
     });
     setIsDishDrawerOpen(true);
+  };
+
+  // Create custom master ingredient from Dish Drawer
+  const handleCreateCustomIngredient = async (name: string, groupName: string) => {
+    try {
+      const res = await adminFetch('/api/admin/ingredients', {
+        method: 'POST',
+        body: JSON.stringify({ name, group_name: groupName }),
+      });
+      if (res?.ingredient) {
+        setMasterIngredients((prev) => {
+          const exists = prev.some(
+            (i) => i.name.trim().toLowerCase() === res.ingredient.name.trim().toLowerCase()
+          );
+          return exists ? prev : [...prev, res.ingredient];
+        });
+        showToast(res.duplicate ? `Selected existing "${res.ingredient.name}"` : `Added custom ingredient "${res.ingredient.name}"`);
+        return res.ingredient;
+      }
+      return null;
+    } catch (err: any) {
+      showToast(err.message || 'Failed to add custom ingredient', 'error');
+      return null;
+    }
   };
 
   // Save Dish
@@ -710,6 +754,30 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     } catch (err: any) {
       setDishes(prevDishes);
       showToast(err.message || 'Failed to reorder dishes', 'error');
+    }
+  };
+
+  // Category Image Upload via Cloudinary
+  const handleCatImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCatImage(true);
+    try {
+      const uploaded = await uploadToCloudinary({
+        file,
+        folder: 'amol-veg-resto/categories',
+        resourceType: 'image',
+      });
+      setCatForm((prev) => ({
+        ...prev,
+        image_url: uploaded.url,
+        image_public_id: uploaded.public_id,
+      }));
+      showToast('Category image uploaded.');
+    } catch (err: any) {
+      showToast(err.message || 'Category image upload failed', 'error');
+    } finally {
+      setUploadingCatImage(false);
     }
   };
 
@@ -1072,11 +1140,18 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
           categories={categories}
           dishes={dishes}
           onOpenAdd={() => {
-            setCatForm({ name: '', description: '', visible: true });
+            setCatForm({ name: '', description: '', visible: true, image_url: '', image_public_id: null });
             setIsCatModalOpen(true);
           }}
           onOpenEdit={(cat) => {
-            setCatForm({ id: cat.id, name: cat.name, description: cat.description || '', visible: Boolean(cat.visible) });
+            setCatForm({
+              id: cat.id,
+              name: cat.name,
+              description: cat.description || '',
+              visible: Boolean(cat.visible),
+              image_url: cat.image_url || '',
+              image_public_id: cat.image_public_id || null,
+            });
             setIsCatModalOpen(true);
           }}
           onMoveOrder={handleMoveCategoryOrder}
@@ -1148,6 +1223,8 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         dishForm={dishForm}
         setDishForm={setDishForm}
         categories={categories}
+        masterIngredients={masterIngredients}
+        onCreateCustomIngredient={handleCreateCustomIngredient}
         pricingSettings={pricingSettings}
         previewSpecialPrice={previewSpecialPrice}
         uploadingImage={uploadingImage}
@@ -1168,6 +1245,8 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         catForm={catForm}
         setCatForm={setCatForm}
         isSaving={isSavingCategory}
+        uploadingCatImage={uploadingCatImage}
+        onCatImageFileChange={handleCatImageFileChange}
         onCloseCatModal={() => !isSavingCategory && setIsCatModalOpen(false)}
         onSaveCategory={handleSaveCategory}
         deleteCatChoice={deleteCatChoice}

@@ -601,30 +601,59 @@
       display: block;
     }
 
-    .dish-card-fullscreen-btn {
-      position: absolute;
-      bottom: 6px;
-      right: 6px;
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      border: 1.5px solid var(--color-ink-border);
-      background: var(--color-cream-bg);
-      color: var(--color-text-dark);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 4;
-      box-shadow: 1.5px 1.5px 0 var(--color-ink-border);
-      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    /* IMAGELESS TEXT DISH CARDS */
+    .menu-dish-card.dish-text-card {
+      padding: 12px 12px 10px;
+      justify-content: space-between;
+      min-height: 92px;
+      background-color: var(--color-cream-card);
     }
 
-    .dish-card-fullscreen-btn:hover {
-      background: var(--color-accent-orange);
+    .menu-dish-card.dish-text-card:hover {
+      background-color: #FFFDF8;
+    }
+
+    .menu-dish-card.dish-text-card .dish-card-body {
+      padding: 0;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .menu-dish-card.dish-text-card .dish-card-title {
+      font-size: 14px;
+      line-height: 1.28;
+      min-height: 0;
+      align-items: flex-start;
+    }
+
+    .dish-text-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .dish-text-status-row:empty {
+      display: none;
+    }
+
+    .dish-text-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--color-ink-border);
+      background: var(--color-amber-pill);
       color: var(--color-text-dark);
-      border-color: var(--color-ink-border);
-      transform: scale(1.06);
+    }
+
+    .dish-text-pill.soldout {
+      background: var(--color-text-dark);
+      color: var(--color-cream-bg);
     }
 
     .dish-card-body {
@@ -746,7 +775,7 @@
     .dish-modal-container {
       position: relative;
       width: 100%;
-      max-width: 820px;
+      max-width: 560px;
       max-height: calc(100vh - 40px);
       background-color: var(--color-cream-bg);
       border-radius: 24px;
@@ -783,235 +812,132 @@
 
     .dish-modal-content-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 32px;
-      gap: 30px;
+      grid-template-columns: 1fr;
+      padding: 28px 26px 26px;
+      gap: 0;
       align-items: flex-start;
     }
 
-    .modal-media-column {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .modal-info-column {
+      min-width: 0;
     }
 
-    .modal-main-media-box {
-      position: relative;
-      width: 100%;
-      min-height: 180px;
-      border-radius: 18px;
-      overflow: hidden;
-      background-color: var(--color-sand);
-      border: 2px solid var(--color-ink-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-main-img {
-      width: auto;
-      max-width: 100%;
-      height: auto;
-      max-height: 380px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .modal-thumbnails-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    .modal-thumb-btn {
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid var(--color-latte);
-      background-color: var(--color-sand);
-      padding: 2px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.16s ease;
-    }
-
-    .modal-thumb-btn.active {
-      border-color: var(--color-ink-border);
-      box-shadow: 2px 2px 0 var(--color-accent-orange);
-    }
-
-    .modal-thumb-img {
-      width: auto;
-      max-width: 100%;
-      height: auto;
-      max-height: 64px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .modal-fullscreen-btn {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      top: auto;
+    .modal-category-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 9999px;
+      padding: 4px 11px;
+      margin: 0 44px 10px 0;
+      border-radius: 999px;
       border: 1.5px solid var(--color-ink-border);
-      background: var(--color-cream-bg);
+      background-color: var(--color-amber-pill);
       color: var(--color-text-dark);
       font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      z-index: 5;
-      box-shadow: var(--shadow-hard-xs);
-      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .modal-fullscreen-btn:hover {
-      background: var(--color-accent-orange);
-      color: var(--color-text-dark);
-      border-color: var(--color-ink-border);
-      transform: scale(1.03);
-    }
-
-    /* FULL-SCREEN LIGHTBOX VIEWER */
-    .fs-viewer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 2500;
-      background: rgba(42, 23, 16, 0.94);
-      backdrop-filter: blur(8px);
+    .modal-category-badge:empty {
       display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      box-sizing: border-box;
     }
 
-    .fs-viewer-backdrop.open {
-      display: flex;
+    .modal-ingredients-box {
+      background-color: var(--color-sand);
+      border: 1.5px solid rgba(42, 23, 16, 0.22);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 16px;
     }
 
-    .fs-viewer-topbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+    .modal-ingredients-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      z-index: 2505;
-      background: linear-gradient(to bottom, rgba(42, 23, 16, 0.88), transparent);
-      color: var(--color-cream-bg);
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .fs-viewer-title {
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--color-cream-bg);
-    }
-
-    .fs-viewer-controls {
-      display: flex;
+    .modal-ingredients-title {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-dark);
     }
 
-    .fs-viewer-counter {
+    .modal-ingredients-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-accent-sienna);
+      background: var(--color-cream-card);
+      border: 1px solid var(--color-latte);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .modal-ingredients-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .modal-ingredient-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--color-ink-border);
+      background-color: var(--color-cream-card);
+      color: var(--color-text-dark);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      box-shadow: 1.5px 1.5px 0 rgba(42, 23, 16, 0.16);
+    }
+
+    .modal-ingredient-note {
+      margin: 10px 0 0 0;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(42, 23, 16, 0.22);
       font-size: 13px;
       font-weight: 600;
-      color: var(--color-latte);
+      line-height: 1.45;
+      color: var(--color-accent-sienna);
     }
 
-    .fs-viewer-close {
-      width: 44px;
-      height: 44px;
-      border-radius: 9999px;
-      border: 2px solid var(--color-cream-bg);
-      background: var(--color-text-dark);
-      color: var(--color-cream-bg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-    }
-
-    .fs-viewer-close:hover {
-      background: var(--color-accent-orange);
-      border-color: var(--color-ink-border);
-      color: var(--color-text-dark);
-    }
-
-    .fs-viewer-stage {
-      position: relative;
-      max-width: 96vw;
-      max-height: 84vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .fs-viewer-img {
-      width: auto;
-      height: auto;
-      max-width: min(94vw, 100%);
-      max-height: 82vh;
-      object-fit: contain;
-      display: block;
-      border-radius: 16px;
-      border: 2px solid var(--color-latte);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .fs-nav-btn {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      border-radius: 9999px;
-      border: 2px solid var(--color-cream-bg);
-      background: var(--color-text-dark);
-      color: var(--color-cream-bg);
+    .modal-ingredient-note:empty {
       display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 2505;
     }
 
-    .fs-nav-btn:hover {
-      background: var(--color-accent-orange);
-      border-color: var(--color-ink-border);
-      color: var(--color-text-dark);
+    .dish-meta-pill.spicy {
+      background: #FEE2E2;
+      color: #991B1B;
+      border-color: #B91C1C;
     }
 
-    .fs-nav-btn.visible {
-      display: inline-flex;
+    .dish-meta-pill.cheesy {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #D97706;
     }
 
-    .fs-nav-prev {
-      left: 16px;
+    .dish-meta-pill.crunchy {
+      background: #FFEDD5;
+      color: #9A3412;
+      border-color: #EA580C;
     }
 
-    .fs-nav-next {
-      right: 16px;
+    .dish-meta-pill.green-gravy {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #15803D;
     }
 
     .modal-dish-title {
@@ -1511,18 +1437,6 @@
         margin-bottom: 5px;
       }
 
-      .dish-card-fullscreen-btn {
-        width: 21px;
-        height: 21px;
-        bottom: 4px;
-        right: 4px;
-      }
-
-      .dish-card-fullscreen-btn svg {
-        width: 11px;
-        height: 11px;
-      }
-
       .dish-card-body {
         gap: 5px;
       }
@@ -1551,6 +1465,16 @@
         border-radius: 6px;
       }
 
+      .menu-dish-card.dish-text-card {
+        padding: 9px 8px 8px;
+        min-height: 78px;
+      }
+
+      .menu-dish-card.dish-text-card .dish-card-title {
+        font-size: 11.5px;
+        line-height: 1.24;
+      }
+
       .dish-modal-container {
         max-height: 92vh;
         border-radius: 20px;
@@ -1560,12 +1484,8 @@
 
       .dish-modal-content-grid {
         grid-template-columns: 1fr;
-        padding: 20px 16px;
-        gap: 16px;
-      }
-
-      .modal-main-img {
-        max-height: 260px;
+        padding: 22px 16px 18px;
+        gap: 0;
       }
     }
 
@@ -1755,7 +1675,7 @@
           </button>
         </div>
         <span class="search-results-divider" aria-hidden="true"></span>
-        <div class="menu-results-count" id="resultsCount">Showing <strong>24</strong> categories</div>
+        <div class="menu-results-count" id="resultsCount">Showing <strong>22</strong> categories</div>
       </div>
     </div>
 
@@ -1776,27 +1696,24 @@
         </svg>
       </button>
       <div class="dish-modal-content-grid">
-        <div class="modal-media-column">
-          <div class="modal-main-media-box">
-            <img src="/images/dish-placeholder.svg" id="modalMainImg" alt="" class="modal-main-img"
-              style="cursor: zoom-in;" onclick="openCurrentModalFullscreen()" title="Click to view full screen">
-            <button type="button" class="modal-fullscreen-btn" id="modalFullscreenBtn"
-              onclick="openCurrentModalFullscreen()" aria-label="View image in full screen">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-              </svg>
-              <span>Full Screen</span>
-            </button>
-          </div>
-          <div class="modal-thumbnails-strip" id="modalThumbStrip"></div>
-          <video id="modalDishVideo" controls playsinline
-            style="display: none; width: 100%; border-radius: 12px; margin-top: 10px; border: 1.5px solid var(--color-ink-border); background: #000;"></video>
-        </div>
         <div class="modal-info-column">
+          <div class="modal-category-badge" id="modalDishCategory"></div>
           <h2 class="modal-dish-title" id="modalDishTitle"></h2>
           <div class="modal-dish-price" id="modalDishPrice"></div>
           <div class="modal-dish-meta" id="modalDishMeta"></div>
+          <section class="modal-ingredients-box" id="modalIngredientsBox" aria-label="Dish ingredients">
+            <div class="modal-ingredients-header">
+              <span class="modal-ingredients-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93" />
+                </svg>
+                <span>What goes into it &bull; Ingredients</span>
+              </span>
+              <span class="modal-ingredients-count" id="modalIngredientsCount"></span>
+            </div>
+            <div class="modal-ingredients-list" id="modalIngredientsList"></div>
+            <p class="modal-ingredient-note" id="modalIngredientNote"></p>
+          </section>
           <p class="modal-dish-description" id="modalDishDesc"></p>
           <div class="modal-divider"></div>
           <div class="modal-attributes-row">
@@ -1847,42 +1764,6 @@
   <!-- TOAST -->
   <div class="menu-toast-banner" id="toastBanner"></div>
 
-  <!-- FULL-SCREEN IMAGE VIEWER -->
-  <div class="fs-viewer-backdrop" id="fullscreenImgViewer" role="dialog" aria-modal="true"
-    aria-label="Full screen dish image viewer" onclick="closeFullscreenImage()">
-    <div class="fs-viewer-topbar" onclick="event.stopPropagation()">
-      <h3 class="fs-viewer-title" id="fsViewerTitle">Dish Photo</h3>
-      <div class="fs-viewer-controls">
-        <span class="fs-viewer-counter" id="fsViewerCounter" style="display: none;"></span>
-        <button type="button" class="fs-viewer-close" id="fsViewerCloseBtn" onclick="closeFullscreenImage()"
-          aria-label="Close fullscreen viewer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-    </div>
-    <button type="button" class="fs-nav-btn fs-nav-prev" id="fsPrevBtn"
-      onclick="event.stopPropagation(); stepFullscreenImage(-1)" aria-label="Previous image">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m15 18-6-6 6-6" />
-      </svg>
-    </button>
-    <div class="fs-viewer-stage">
-      <img src="/images/dish-placeholder.svg" id="fsViewerImg" class="fs-viewer-img" alt=""
-        onclick="event.stopPropagation()" onerror="this.src='/images/dish-placeholder.svg'">
-    </div>
-    <button type="button" class="fs-nav-btn fs-nav-next" id="fsNextBtn"
-      onclick="event.stopPropagation(); stepFullscreenImage(1)" aria-label="Next image">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m9 18 6-6-6-6" />
-      </svg>
-    </button>
-  </div>
-
   <script>
     let allDishes = [];
     let categories = [];
@@ -1908,21 +1789,21 @@
         id: 'fast_food',
         label: 'Fast Food',
         displayHtml: 'FAST<br>FOOD',
-        subCategories: ['Grill Sandwich', 'Pizza', 'French Fries', 'Burger', 'Cold Coffee', 'Milk Shake', 'Brownie', 'Ice Cream & Cold Drinks'],
+        subCategories: ['Pizza', 'Grill Sandwiches', 'French Fries', 'Burgers', 'Cold Coffee', 'Milkshake', 'Brownie', 'Ice Cream', 'Drinks'],
         icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`
       },
       {
         id: 'starters',
         label: 'Starter',
         displayHtml: 'STARTER',
-        subCategories: ['Starters', 'Paneer Starters', 'Tandoori Starters', 'Soup', 'Chinese'],
+        subCategories: ['Masala Papad', 'Paneer Starters', 'Chinese Starters', 'Soups'],
         icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`
       },
       {
         id: 'main_course',
         label: 'Main Course',
         displayHtml: 'MAIN<br>COURSE',
-        subCategories: ['Main Course', 'Punjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Chinese Rice', 'Noodles', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti & Naan'],
+        subCategories: ['Rice', 'Noodles', 'Main Course', 'Paneer Main Course', 'Kaju Special', 'Amol Veg Special', 'Biryani', 'Roti & Naan', 'Boondi Raita'],
         icon: `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`
       }
     ];
@@ -1939,7 +1820,7 @@
         }
       }
       if (/sandwich|pizza|fries|burger|fast|coffee|shake|brownie|ice cream|drink|dessert/.test(lower)) return 'fast_food';
-      if (/starter|soup|tikka|kabab|chinese(?!\s*rice)/.test(lower)) return 'starters';
+      if (/masala papad|starter|soup|tikka|kabab|chinese(?!\s*rice)/.test(lower)) return 'starters';
       return 'main_course';
     }
 
@@ -2333,9 +2214,7 @@
 
     function renderDishCard(d) {
       const isSoldOut = d.is_available === 0 || d.is_available === false;
-      const cardClasses = `menu-dish-card ${isSoldOut ? 'sold-out' : ''}`;
-      const rawImg = (d.images && d.images.length > 0 && d.images[0]) ? d.images[0] : '/images/dish-placeholder.svg';
-      const imgUrl = safeMediaUrl(rawImg, '/images/dish-placeholder.svg');
+      const cardClasses = `menu-dish-card dish-text-card ${isSoldOut ? 'sold-out' : ''}`;
 
       let priceStr = `₹ ${Number(d.price) || 0}`;
       if (d.variants && d.variants.length > 0) {
@@ -2343,25 +2222,20 @@
         priceStr = `₹ ${lowest}+`;
       }
 
-      const safeName = escapeHtml(d.name);
+      const cleanName = String(d.name || '').replace(/\s*\[VERIFY\]\s*/gi, '').trim();
+      const safeName = escapeHtml(cleanName);
       const safeDishIdAttr = escapeHtml(escapeJsSingleQuoted(d.id));
-      const topBadge = Array.isArray(d.badges) && d.badges.length > 0 ? d.badges[0] : (Array.isArray(d.tags) && d.tags.includes('jain') ? 'Jain' : '');
 
       return `
-        <article class="${cardClasses}" onclick="openDish('${safeDishIdAttr}')">
-          <div class="dish-card-image-box">
-            <img src="${escapeHtml(imgUrl)}" alt="${safeName}" class="dish-card-img dish-lazy-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');" onerror="this.src='/images/dish-placeholder.svg'; this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');">
-            ${topBadge && !isSoldOut ? `<span class="dish-card-badge">${escapeHtml(topBadge)}</span>` : ''}
-            ${isSoldOut ? '<span class="dish-soldout-badge">Sold Out</span>' : ''}
-            <button type="button" class="dish-card-fullscreen-btn" onclick="event.stopPropagation(); openDishImageFullscreen('${safeDishIdAttr}')" aria-label="View ${safeName} image in full screen" title="View full screen">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            </button>
-          </div>
+        <article class="${cardClasses}" role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
           <div class="dish-card-body">
-            <h3 class="dish-card-title">
-              <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
-              <span class="dish-title-text">${safeName}</span>
-            </h3>
+            <div>
+              ${isSoldOut ? '<div class="dish-text-status-row"><span class="dish-text-pill soldout">Sold Out</span></div>' : ''}
+              <h3 class="dish-card-title">
+                <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
+                <span class="dish-title-text">${safeName}</span>
+              </h3>
+            </div>
             <div class="dish-card-price">${priceStr}</div>
           </div>
         </article>
@@ -2373,13 +2247,15 @@
       const countEl = document.getElementById('resultsCount');
       const q = (currentSearch || '').toLowerCase().trim();
 
-      // Mode A: Live search across all dishes
+      // Mode A: Live search across all dishes (including ingredients!)
       if (q) {
         const filtered = (allDishes || []).filter(d => {
           const dishCatName = getDishCategoryName(d);
           return (
             (d.name && d.name.toLowerCase().includes(q)) ||
             (d.description && d.description.toLowerCase().includes(q)) ||
+            (d.ingredient_note && String(d.ingredient_note).toLowerCase().includes(q)) ||
+            (Array.isArray(d.ingredients) && d.ingredients.some(ing => String(ing).toLowerCase().includes(q))) ||
             (dishCatName && String(dishCatName).toLowerCase().includes(q))
           );
         });
@@ -2515,7 +2391,14 @@
       if (!dish) return;
 
       activeDishSelectedVariant = null;
-      document.getElementById('modalDishTitle').innerText = dish.name;
+      const cleanTitle = String(dish.name || '').replace(/\s*\[VERIFY\]\s*/gi, '').trim();
+      document.getElementById('modalDishTitle').innerText = cleanTitle;
+
+      const catBadgeEl = document.getElementById('modalDishCategory');
+      if (catBadgeEl) {
+        catBadgeEl.innerText = getDishCategoryName(dish) || '';
+      }
+
       const descEl = document.getElementById('modalDishDesc');
       if (dish.description && dish.description.trim()) {
         descEl.innerText = dish.description.trim();
@@ -2531,25 +2414,66 @@
         if (Array.isArray(dish.badges)) {
           dish.badges.forEach(b => pills.push(`<span class="dish-meta-pill accent">${escapeHtml(b)}</span>`));
         }
-        if (Array.isArray(dish.tags) && dish.tags.includes('jain')) {
-          pills.push('<span class="dish-meta-pill jain">Jain Available</span>');
-        }
-        const spiceMap = { mild: 'Mild Spice', medium: 'Medium Spice', spicy: 'Spicy', extra_spicy: 'Extra Spicy' };
-        if (dish.spice_level && spiceMap[dish.spice_level]) {
-          pills.push(`<span class="dish-meta-pill">${escapeHtml(spiceMap[dish.spice_level])}</span>`);
-        }
+        const tagList = Array.isArray(dish.tags) ? dish.tags : [];
+        const tagSeen = new Set();
+        tagList.forEach(rawTag => {
+          const tag = String(rawTag || '').trim();
+          const lower = tag.toLowerCase();
+          if (!tag || lower === 'veg' || tagSeen.has(lower)) return;
+          tagSeen.add(lower);
+          if (lower === 'jain') {
+            pills.push('<span class="dish-meta-pill jain">Jain Available</span>');
+          } else if (lower === 'spicy') {
+            pills.push(`<span class="dish-meta-pill spicy">${escapeHtml(tag)}</span>`);
+          } else if (lower === 'overloaded cheese') {
+            pills.push(`<span class="dish-meta-pill cheesy">${escapeHtml(tag)}</span>`);
+          } else if (lower === 'crunchy') {
+            pills.push(`<span class="dish-meta-pill crunchy">${escapeHtml(tag)}</span>`);
+          } else if (lower === 'green gravy' || lower === 'red & green gravy') {
+            pills.push(`<span class="dish-meta-pill green-gravy">${escapeHtml(tag)}</span>`);
+          } else {
+            pills.push(`<span class="dish-meta-pill">${escapeHtml(tag)}</span>`);
+          }
+        });
         if (dish.serving_note && String(dish.serving_note).trim()) {
           pills.push(`<span class="dish-meta-pill">${escapeHtml(String(dish.serving_note).trim())}</span>`);
         }
         metaEl.innerHTML = pills.join('');
       }
 
-      const isSoldOut = dish.is_available === 0 || dish.is_available === false;
-      const img0 = (dish.images && dish.images.length > 0 && dish.images[0]) ? dish.images[0] : '/images/dish-placeholder.svg';
-      const mainImgEl = document.getElementById('modalMainImg');
-      mainImgEl.src = img0;
-      mainImgEl.onerror = function () { this.src = '/images/dish-placeholder.svg'; };
+      const ingBox = document.getElementById('modalIngredientsBox');
+      const ingListEl = document.getElementById('modalIngredientsList');
+      const ingCountEl = document.getElementById('modalIngredientsCount');
+      const ingNoteEl = document.getElementById('modalIngredientNote');
+      const ingredients = Array.isArray(dish.ingredients)
+        ? dish.ingredients.map(i => String(i || '').trim()).filter(Boolean)
+        : [];
+      const ingredientNote = dish.ingredient_note && String(dish.ingredient_note).trim()
+        ? String(dish.ingredient_note).trim()
+        : '';
 
+      if (ingBox && ingListEl) {
+        if (ingredients.length > 0 || ingredientNote) {
+          ingBox.style.display = 'block';
+          if (ingCountEl) {
+            ingCountEl.innerText = ingredients.length > 0
+              ? `${ingredients.length} ${ingredients.length === 1 ? 'ingredient' : 'ingredients'}`
+              : 'Chef Note';
+          }
+          ingListEl.innerHTML = ingredients.length > 0
+            ? ingredients.map(ing => `<span class="modal-ingredient-pill">${escapeHtml(ing)}</span>`).join('')
+            : '';
+          if (ingNoteEl) {
+            ingNoteEl.innerText = ingredientNote ? `Note: ${ingredientNote}` : '';
+          }
+        } else {
+          ingBox.style.display = 'none';
+          ingListEl.innerHTML = '';
+          if (ingNoteEl) ingNoteEl.innerText = '';
+        }
+      }
+
+      const isSoldOut = dish.is_available === 0 || dish.is_available === false;
       const priceEl = document.getElementById('modalDishPrice');
       let currentPrice = dish.price;
 
@@ -2585,33 +2509,6 @@
 
       renderModalActionButtons(dish, currentPrice, isSoldOut);
       syncMenuButtons();
-
-      const thumbStrip = document.getElementById('modalThumbStrip');
-      if (dish.images && dish.images.length > 1) {
-        thumbStrip.innerHTML = dish.images.map((img, idx) => {
-          const safeSrc = safeMediaUrl(img);
-          return `
-            <button type="button" class="modal-thumb-btn ${idx === 0 ? 'active' : ''}" onclick="selectModalImg(this, '${escapeHtml(escapeJsSingleQuoted(safeSrc))}')">
-              <img src="${escapeHtml(safeSrc)}" class="modal-thumb-img" alt="">
-            </button>
-          `;
-        }).join('');
-      } else {
-        thumbStrip.innerHTML = '';
-      }
-
-      const vidEl = document.getElementById('modalDishVideo');
-      if (vidEl) {
-        const safeVid = dish.video_url ? safeMediaUrl(dish.video_url, '') : '';
-        if (safeVid) {
-          vidEl.src = safeVid;
-          vidEl.style.display = 'block';
-        } else {
-          vidEl.pause();
-          vidEl.removeAttribute('src');
-          vidEl.style.display = 'none';
-        }
-      }
 
       document.getElementById('dishModal').classList.add('open');
     }
@@ -2744,110 +2641,13 @@
       }).join('');
     }
 
-    function selectModalImg(btn, src) {
-      document.getElementById('modalMainImg').src = src;
-      document.querySelectorAll('.modal-thumb-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    let fullscreenImagesList = [];
-    let fullscreenIndex = 0;
-
-    function renderFullscreenFrame() {
-      const imgEl = document.getElementById('fsViewerImg');
-      const counterEl = document.getElementById('fsViewerCounter');
-      const prevBtn = document.getElementById('fsPrevBtn');
-      const nextBtn = document.getElementById('fsNextBtn');
-      if (!imgEl || fullscreenImagesList.length === 0) return;
-
-      const src = safeMediaUrl(fullscreenImagesList[fullscreenIndex], '/images/dish-placeholder.svg');
-      imgEl.src = src;
-
-      const multi = fullscreenImagesList.length > 1;
-      prevBtn?.classList.toggle('visible', multi);
-      nextBtn?.classList.toggle('visible', multi);
-      if (counterEl) {
-        if (multi) {
-          counterEl.style.display = 'inline';
-          counterEl.innerText = `${fullscreenIndex + 1} / ${fullscreenImagesList.length}`;
-        } else {
-          counterEl.style.display = 'none';
-        }
-      }
-    }
-
-    function openFullscreenWithImages(images, startIndex, title) {
-      fullscreenImagesList = (images && images.length > 0 ? images : ['/images/dish-placeholder.svg']).map((u) => safeMediaUrl(u));
-      fullscreenIndex = Math.max(0, Math.min(startIndex || 0, fullscreenImagesList.length - 1));
-      const titleEl = document.getElementById('fsViewerTitle');
-      const imgEl = document.getElementById('fsViewerImg');
-      if (titleEl) titleEl.innerText = title || 'Dish Photo';
-      if (imgEl) imgEl.alt = title || 'Dish Photo';
-      renderFullscreenFrame();
-      document.getElementById('fullscreenImgViewer')?.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      document.getElementById('fsViewerCloseBtn')?.focus();
-    }
-
-    function openDishImageFullscreen(dishId) {
-      const dish = allDishes.find(d => String(d.id) === String(dishId));
-      if (!dish) return;
-      openFullscreenWithImages(dish.images, 0, dish.name);
-    }
-
-    function openCurrentModalFullscreen() {
-      const dish = window.currentModalDish;
-      const modalImgEl = document.getElementById('modalMainImg');
-      const currentAttr = modalImgEl ? modalImgEl.getAttribute('src') : '';
-      const imgs = dish?.images && dish.images.length > 0 ? dish.images : [currentAttr || '/images/dish-placeholder.svg'];
-      let idx = imgs.findIndex((u) => currentAttr && (u === currentAttr || modalImgEl.src.endsWith(u)));
-      if (idx < 0) idx = 0;
-      openFullscreenWithImages(imgs, idx, dish?.name || document.getElementById('modalDishTitle')?.innerText || 'Dish Photo');
-    }
-
-    function stepFullscreenImage(delta) {
-      if (fullscreenImagesList.length <= 1) return;
-      fullscreenIndex = (fullscreenIndex + delta + fullscreenImagesList.length) % fullscreenImagesList.length;
-      renderFullscreenFrame();
-    }
-
-    function closeFullscreenImage() {
-      const viewer = document.getElementById('fullscreenImgViewer');
-      if (!viewer || !viewer.classList.contains('open')) return;
-      viewer.classList.remove('open');
-      if (!document.getElementById('dishModal')?.classList.contains('open')) {
-        document.body.style.overflow = '';
-      }
-    }
-
     document.addEventListener('keydown', (e) => {
-      const viewer = document.getElementById('fullscreenImgViewer');
-      if (viewer && viewer.classList.contains('open')) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          closeFullscreenImage();
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          stepFullscreenImage(-1);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          stepFullscreenImage(1);
-        }
-        return;
-      }
       if (e.key === 'Escape' && document.getElementById('dishModal')?.classList.contains('open')) {
         closeModal();
       }
     });
 
     function closeModal() {
-      closeFullscreenImage();
-      const vidEl = document.getElementById('modalDishVideo');
-      if (vidEl) {
-        vidEl.pause();
-        vidEl.removeAttribute('src');
-        vidEl.style.display = 'none';
-      }
       window.currentModalDish = null;
       document.getElementById('dishModal').classList.remove('open');
       document.body.style.overflow = '';
@@ -2927,8 +2727,8 @@
     function applyMenuPayload(data, { fromFallbackJson = false, persistCache = false } = {}) {
       if (!data) return;
       const digest = JSON.stringify({
-        cats: (data.categories || []).length,
-        dishes: (data.dishes || []).map(d => [d.id, d.price, d.is_available, d.name]),
+        cats: (data.categories || []).map(c => [c.id, c.name, c.image_url || '']),
+        dishes: (data.dishes || []).map(d => [d.id, d.price, d.is_available, d.name, d.ingredient_note || '', (d.ingredients || []).length]),
         btns: (data.buttons || []).map(b => [b.id, b.is_enabled, b.label]),
         menu: data.menu ? [data.menu.title, data.menu.subtitle, data.menu.video_url] : null,
       });

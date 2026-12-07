@@ -1,12 +1,15 @@
 import React from 'react';
+import { Upload } from 'lucide-react';
 
 interface MenuCategoryModalsProps {
   isCatModalOpen: boolean;
-  catForm: { id?: string; name: string; description: string; visible: boolean };
+  catForm: { id?: string; name: string; description: string; visible: boolean; image_url?: string; image_public_id?: string | null };
   setCatForm: React.Dispatch<
-    React.SetStateAction<{ id?: string; name: string; description: string; visible: boolean }>
+    React.SetStateAction<{ id?: string; name: string; description: string; visible: boolean; image_url?: string; image_public_id?: string | null }>
   >;
   isSaving?: boolean;
+  uploadingCatImage?: boolean;
+  onCatImageFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onCloseCatModal: () => void;
   onSaveCategory: () => void;
   deleteCatChoice: { catId: string; dishCount: number } | null;
@@ -22,6 +25,8 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
   catForm,
   setCatForm,
   isSaving = false,
+  uploadingCatImage = false,
+  onCatImageFileChange,
   onCloseCatModal,
   onSaveCategory,
   deleteCatChoice,
@@ -59,6 +64,47 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
               onChange={(e) => setCatForm({ ...catForm, description: e.target.value })}
               placeholder="Enter description"
             />
+          </div>
+
+          <div className="admin-form-group">
+            <label className="admin-label">Category Image (Cloudinary / URL)</label>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
+              {catForm.image_url && (
+                <img
+                  src={catForm.image_url}
+                  alt={catForm.name || 'Category preview'}
+                  style={{
+                    width: '56px',
+                    height: '56px',
+                    borderRadius: '10px',
+                    objectFit: 'cover',
+                    border: '1px solid var(--admin-border)',
+                    flexShrink: 0,
+                  }}
+                />
+              )}
+              <input
+                type="text"
+                className="admin-input"
+                value={catForm.image_url || ''}
+                onChange={(e) => setCatForm({ ...catForm, image_url: e.target.value, image_public_id: null })}
+                placeholder="https://res.cloudinary.com/..."
+                style={{ flex: 1 }}
+              />
+              {onCatImageFileChange && (
+                <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                  <Upload size={13} />
+                  <span>{uploadingCatImage ? 'Uploading...' : 'Upload'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                    style={{ display: 'none' }}
+                    disabled={uploadingCatImage}
+                    onChange={onCatImageFileChange}
+                  />
+                </label>
+              )}
+            </div>
           </div>
 
           <div className="admin-form-group">

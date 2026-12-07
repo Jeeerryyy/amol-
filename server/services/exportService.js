@@ -9,6 +9,7 @@ const EXPORT_MAX_ANALYTICS_ROWS = 50000;
 export async function exportContentBackup({ includeAnalytics = true } = {}) {
   const [
     categories,
+    ingredients,
     dishes,
     trashedDishes,
     dishVariants,
@@ -27,6 +28,7 @@ export async function exportContentBackup({ includeAnalytics = true } = {}) {
     contactInquiries,
   ] = await Promise.all([
     query('SELECT * FROM categories ORDER BY sort_order ASC'),
+    query('SELECT * FROM ingredients ORDER BY group_name ASC, sort_order ASC, name ASC'),
     query('SELECT * FROM dishes WHERE deleted_at IS NULL ORDER BY sort_order ASC'),
     query('SELECT * FROM dishes WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'),
     query('SELECT * FROM dish_variants ORDER BY sort_order ASC'),
@@ -70,6 +72,7 @@ export async function exportContentBackup({ includeAnalytics = true } = {}) {
     },
     exportedAt,
     categories,
+    ingredients,
     dishes,
     trashedDishes,
     dishVariants,

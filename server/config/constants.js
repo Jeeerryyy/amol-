@@ -7,6 +7,7 @@ export const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
 export const CLOUDINARY_ALLOWED_FOLDERS = [
   'amol-veg-resto/menu',
+  'amol-veg-resto/categories',
   'amol-veg-resto/dishes',
   'amol-veg-resto/gallery',
   'amol-veg-resto/popular',

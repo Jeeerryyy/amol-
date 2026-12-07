@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, query, isPostgres } from './connection.js';
+import { DEFAULT_MASTER_INGREDIENTS } from '../data/ingredientsCatalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-06-v1';
+export const SCHEMA_VERSION = '2026-12-07-v1';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -50,10 +51,21 @@ export async function runMigrations() {
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       description TEXT,
+      image_url TEXT,
+      image_public_id TEXT,
       visible INTEGER NOT NULL DEFAULT 1,
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS ingredients (
+      id TEXT PRIMARY KEY,
+      name TEXT UNIQUE NOT NULL,
+      group_name TEXT NOT NULL DEFAULT 'Other',
+      is_custom INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS dishes (
@@ -62,6 +74,8 @@ export async function runMigrations() {
       description TEXT,
       category_id TEXT NOT NULL,
       serving_note TEXT,
+      ingredient_note TEXT DEFAULT '',
+      ingredients TEXT NOT NULL DEFAULT '[]',
       price_type TEXT NOT NULL DEFAULT 'single',
       base_price REAL,
       special_price REAL,
@@ -242,6 +256,7 @@ export async function runMigrations() {
     );
 
     CREATE INDEX IF NOT EXISTS idx_menu_buttons_sort ON menu_buttons(is_enabled, sort_order);
+    CREATE INDEX IF NOT EXISTS idx_ingredients_group_sort ON ingredients(group_name, sort_order, name);
     CREATE INDEX IF NOT EXISTS idx_ai_usage_day ON ai_usage(day_start);
     CREATE INDEX IF NOT EXISTS idx_contact_inquiries_created ON contact_inquiries(created_at);
 
@@ -286,12 +301,12 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on qr_codes.slug migration:', err.message);
   }
 
-  // Migration: Ensure dishes.order_url and dishes.video_url exist on legacy DBs
+  // Migration: Ensure dishes.order_url, video_url, ingredients, and ingredient_note exist on legacy DBs
   try {
     const existingCols = isPostgres
       ? (
           await query(
-            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url')"
+            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url', 'ingredients', 'ingredient_note')"
           )
         ).map((c) => c.name)
       : (await query('PRAGMA table_info(dishes)')).map((c) => c.name);
@@ -302,8 +317,58 @@ export async function runMigrations() {
     if (!existingCols.includes('video_url')) {
       await query('ALTER TABLE dishes ADD COLUMN video_url TEXT');
     }
+    if (!existingCols.includes('ingredients')) {
+      await query("ALTER TABLE dishes ADD COLUMN ingredients TEXT NOT NULL DEFAULT '[]'");
+    }
+    if (!existingCols.includes('ingredient_note')) {
+      await query("ALTER TABLE dishes ADD COLUMN ingredient_note TEXT DEFAULT ''");
+    }
   } catch (err) {
-    console.warn('[Migrations] Note on dishes order_url/video_url migration:', err.message);
+    console.warn('[Migrations] Note on dishes column migration:', err.message);
+  }
+
+  // Migration: Ensure categories.image_url and image_public_id exist on legacy DBs
+  try {
+    const catCols = isPostgres
+      ? (
+          await query(
+            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'categories' AND column_name IN ('image_url', 'image_public_id')"
+          )
+        ).map((c) => c.name)
+      : (await query('PRAGMA table_info(categories)')).map((c) => c.name);
+
+    if (!catCols.includes('image_url')) {
+      await query('ALTER TABLE categories ADD COLUMN image_url TEXT');
+    }
+    if (!catCols.includes('image_public_id')) {
+      await query('ALTER TABLE categories ADD COLUMN image_public_id TEXT');
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on categories image column migration:', err.message);
+  }
+
+  // Migration: Seed master ingredients catalog idempotently
+  try {
+    const ingCountRows = await query('SELECT COUNT(*) AS count FROM ingredients');
+    if (Number(ingCountRows?.[0]?.count || 0) === 0 && DEFAULT_MASTER_INGREDIENTS.length > 0) {
+      const nowIso = new Date().toISOString();
+      for (let i = 0; i < DEFAULT_MASTER_INGREDIENTS.length; i += 50) {
+        const chunk = DEFAULT_MASTER_INGREDIENTS.slice(i, i + 50);
+        const params = [];
+        const tuples = chunk.map((ing) => {
+          params.push(ing.id, ing.name, ing.group_name, 0, ing.sort_order, nowIso);
+          const b = params.length;
+          return `($${b - 5}, $${b - 4}, $${b - 3}, $${b - 2}, $${b - 1}, $${b})`;
+        });
+        await query(
+          `INSERT INTO ingredients (id, name, group_name, is_custom, sort_order, created_at) VALUES ${tuples.join(', ')} ON CONFLICT DO NOTHING`,
+          params
+        );
+      }
+      console.log(`[Migrations] Seeded ${DEFAULT_MASTER_INGREDIENTS.length} master ingredients.`);
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on master ingredients seed:', err.message);
   }
 
   // Migration: Clean legacy TODO draft banner from seeded legal_pages (PG + SQLite compatible)

@@ -294,11 +294,13 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
           const catId = (typeof cat === 'object' && cat?.id)
             ? cat.id
             : (matchedDish?.category_id || String(catName).toLowerCase().replace(/[^a-z0-9]/g, '-') || `cat_${catOrder}`);
-          catRows.push([catId, catName, '', 1, catOrder++, now, now]);
+          const catImgUrl = typeof cat === 'object' && cat !== null ? (cat.image_url || cat.image || null) : null;
+          const catImgPubId = typeof cat === 'object' && cat !== null ? (cat.image_public_id || null) : null;
+          catRows.push([catId, catName, '', catImgUrl, catImgPubId, 1, catOrder++, now, now]);
         }
         await batchInsert(
           'categories',
-          ['id', 'name', 'description', 'visible', 'sort_order', 'created_at', 'updated_at'],
+          ['id', 'name', 'description', 'image_url', 'image_public_id', 'visible', 'sort_order', 'created_at', 'updated_at'],
           catRows,
           50
         );
@@ -317,8 +319,10 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
             dishId,
             d.name,
             d.description || '',
-            d.category_id || (cats[0]?.id || 'grill-sandwich'),
+            d.category_id || (cats[0]?.id || 'pizza'),
             d.serving_note || '',
+            d.ingredient_note || '',
+            JSON.stringify(Array.isArray(d.ingredients) ? d.ingredients : []),
             d.variants && d.variants.length > 0 ? 'variants' : 'single',
             price,
             specialPrice,
@@ -365,7 +369,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
         await batchInsert(
           'dishes',
           [
-            'id', 'name', 'description', 'category_id', 'serving_note', 'price_type',
+            'id', 'name', 'description', 'category_id', 'serving_note', 'ingredient_note', 'ingredients', 'price_type',
             'base_price', 'special_price', 'special_price_override',
             'tags', 'spice_level', 'badges', 'is_available', 'is_visible', 'scope', 'sort_order',
             'created_at', 'updated_at',

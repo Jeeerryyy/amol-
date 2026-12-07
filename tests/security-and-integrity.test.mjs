@@ -958,7 +958,7 @@ describe('Security, Database & API Integrity Suite', () => {
     const fullBackupRes = await fetch(`${baseUrl}/api/admin/export/content`, { headers: { Cookie: cookie } });
     assert.equal(fullBackupRes.status, 200);
     const fullBackup = await fullBackupRes.json();
-    for (const key of ['meta', 'settings', 'menus', 'menuButtons', 'qrCodes', 'reviewSettings', 'contactInquiries', 'trashedDishes', 'scans', 'reviewEvents']) {
+    for (const key of ['meta', 'settings', 'menus', 'menuButtons', 'qrCodes', 'reviewSettings', 'contactInquiries', 'trashedDishes', 'ingredients', 'scans', 'reviewEvents']) {
       assert.ok(key in fullBackup, `Full backup must include ${key}`);
     }
     assert.equal(fullBackup.meta.secretsExcluded, true);
@@ -1108,5 +1108,96 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(postProcessReviewText('**"Tasty food** and fast service!"'), 'Tasty food and fast service!');
     const userPrompt = buildUserPrompt({ stars: 5, optionLabels: ['Food taste'], seed: 42 });
     assert.ok(userPrompt.includes('aspects: Food taste'));
+
+    // Dec 7 Client Update: Master ingredients, custom ingredient creation, dish ingredients, 22 categories, and imageless menu cards/modal
+    const ingListRes = await fetch(`${baseUrl}/api/admin/ingredients`, { headers: { Cookie: cookie } });
+    assert.equal(ingListRes.status, 200);
+    const ingList = await ingListRes.json();
+    assert.equal(ingList.length, 150, '150 master ingredients must be seeded');
+
+    const createIngRes = await fetch(`${baseUrl}/api/admin/ingredients`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: 'Truffle Butter Oil', group_name: 'Dairy & Cheese' }),
+    });
+    assert.equal(createIngRes.status, 201);
+    const createdIngJson = await createIngRes.json();
+    assert.equal(createdIngJson.ingredient.name, 'Truffle Butter Oil');
+    assert.equal(Number(createdIngJson.ingredient.is_custom), 1);
+
+    const dupIngRes = await fetch(`${baseUrl}/api/admin/ingredients`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: '  truffle butter oil  ', group_name: 'Dairy & Cheese' }),
+    });
+    assert.equal(dupIngRes.status, 200);
+    const dupIngJson = await dupIngRes.json();
+    assert.equal(dupIngJson.duplicate, true);
+
+    const createCatV2Res = await fetch(`${baseUrl}/api/admin/categories`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        name: 'Test 22 Category',
+        image_url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1/amol-veg-resto/categories/amol-v2-pizza.png',
+        image_public_id: 'amol-veg-resto/categories/test-temp-cat',
+        visible: true,
+      }),
+    });
+    assert.equal(createCatV2Res.status, 200);
+    const createdCatV2 = await createCatV2Res.json();
+
+    const createDishV2Res = await fetch(`${baseUrl}/api/admin/dishes`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        category_id: createdCatV2.id,
+        name: 'Ingredients Test Pizza',
+        price_type: 'single',
+        base_price: 220,
+        ingredients: ['Pizza base', 'Mozzarella cheese', 'Truffle Butter Oil'],
+        ingredient_note: 'Stone-baked crust brushed with truffle oil.',
+        tags: ['veg', 'Overloaded Cheese', 'Crunchy'],
+      }),
+    });
+    assert.equal(createDishV2Res.status, 200);
+    const createdDishV2 = await createDishV2Res.json();
+
+    const pubMenuV2Res = await fetch(`${baseUrl}/api/public/menu/main`);
+    assert.equal(pubMenuV2Res.status, 200);
+    const pubMenuV2 = await pubMenuV2Res.json();
+    const foundCatV2 = pubMenuV2.categories.find((c) => c.id === createdCatV2.id);
+    const foundDishV2 = pubMenuV2.dishes.find((d) => d.id === createdDishV2.id);
+    assert.ok(foundCatV2?.image_url?.includes('amol-v2-pizza.png'), 'Public menu category must include Cloudinary image_url');
+    assert.deepEqual(foundDishV2?.ingredients, ['Pizza base', 'Mozzarella cheese', 'Truffle Butter Oil']);
+    assert.equal(foundDishV2?.ingredient_note, 'Stone-baked crust brushed with truffle oil.');
+
+    await fetch(`${baseUrl}/api/admin/dishes/${createdDishV2.id}`, { method: 'DELETE', headers: authHeaders });
+    await fetch(`${baseUrl}/api/admin/dishes/${createdDishV2.id}/permanent`, { method: 'DELETE', headers: authHeaders });
+    await fetch(`${baseUrl}/api/admin/categories/${createdCatV2.id}`, { method: 'DELETE', headers: authHeaders });
+    const delCustomIngRes = await fetch(`${baseUrl}/api/admin/ingredients/${createdIngJson.ingredient.id}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delCustomIngRes.status, 200);
+    const delMasterIngRes = await fetch(`${baseUrl}/api/admin/ingredients/${ingList[0].id}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delMasterIngRes.status, 400);
+
+    const menuDataRaw = JSON.parse(fs.readFileSync(path.resolve('public/menu/restaurant_menu_data.json'), 'utf8'));
+    assert.equal(menuDataRaw.categories.length, 22, 'Menu JSON must have 22 categories');
+    assert.equal(menuDataRaw.dishes.length, 280, 'Menu JSON must have 280 dishes');
+    assert.ok(menuDataRaw.categories.every((c) => String(c.image_url || '').includes('cloudinary.com')));
+    assert.ok(menuDataRaw.dishes.every((d) => Array.isArray(d.ingredients) && d.ingredients.length > 0));
+
+    const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
+    assert.ok(prerenderedHtml.includes('id="modalIngredientsBox"'));
+    assert.ok(!prerenderedHtml.includes('id="modalMainImg"'), 'Dish modal must not render dish photos');
+    assert.ok(!prerenderedHtml.includes('id="fullscreenImgViewer"'), 'Fullscreen dish photo viewer must be removed');
+    assert.ok(prerenderedHtml.includes('dish-text-card') && !prerenderedHtml.includes('dish-card-fullscreen-btn'));
+    const dishCardsSection = prerenderedHtml.split('id="cat-group-')[1] || '';
+    assert.ok(dishCardsSection.length > 0 && !dishCardsSection.includes('<img '), 'Dish cards in subcategories must not contain food images');
   });
 });

@@ -45,14 +45,25 @@ export const contactInquirySchema = z.object({
 export const categorySchema = z.object({
   name: z.string().trim().min(1, 'Category name is required').max(100),
   description: z.string().trim().max(500).optional().nullable(),
+  image_url: safeMediaUrlSchema.optional().nullable(),
+  image_public_id: z.string().trim().max(255).optional().nullable(),
   is_active: z.union([z.boolean(), z.number()]).optional(),
+  visible: z.union([z.boolean(), z.number()]).optional(),
   sort_order: z.coerce.number().int().optional(),
+});
+
+export const ingredientSchema = z.object({
+  name: z.string().trim().min(1, 'Ingredient name is required').max(80),
+  group_name: z.string().trim().min(1).max(60).optional(),
 });
 
 export const dishSchema = z.object({
   id: z.string().trim().max(120).optional(),
   name: z.string().trim().min(1, 'Dish name is required').max(150),
   description: z.string().trim().max(1000).optional().nullable(),
+  serving_note: z.string().trim().max(300).optional().nullable(),
+  ingredient_note: z.string().trim().max(500).optional().nullable(),
+  ingredients: z.array(z.string().trim().min(1).max(80)).max(80).optional(),
   category_id: z.string().trim().min(1, 'Category ID is required'),
   scope: z.enum(['main', 'special', 'special_only', 'both']).default('both'),
   price_type: z
@@ -64,9 +75,13 @@ export const dishSchema = z.object({
   special_price_override: z.coerce.number().min(0).max(100000).optional().nullable(),
   spice_level: z.string().trim().max(40).optional().nullable(),
   dietary_tag: z.string().trim().max(60).optional().nullable(),
+  tags: z.array(z.string().trim().max(60)).max(20).optional(),
+  badges: z.array(z.string().trim().max(60)).max(20).optional(),
   is_bestseller: z.union([z.boolean(), z.number()]).optional(),
   is_recommended: z.union([z.boolean(), z.number()]).optional(),
   is_available: z.union([z.boolean(), z.number()]).optional(),
+  order_url: z.string().trim().max(1000).optional().nullable(),
+  video_url: z.string().trim().max(1000).optional().nullable(),
   main_order: z.coerce.number().int().optional(),
   special_order: z.coerce.number().int().optional(),
   variants: z

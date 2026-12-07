@@ -12,6 +12,7 @@ export async function getReferencedPublicIds(publicIds) {
   for (const id of unique) {
     const rows = await query(
       `SELECT (
+        (SELECT COUNT(*) FROM categories WHERE image_public_id = $1) +
         (SELECT COUNT(*) FROM dish_images WHERE public_id = $1) +
         (SELECT COUNT(*) FROM popular_dishes WHERE image_public_id = $1) +
         (SELECT COUNT(*) FROM gallery_items WHERE public_id = $1) +

@@ -472,7 +472,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 
   try {
     let dishSql = `
-      SELECT id, name, description, category_id, serving_note, price_type,
+      SELECT id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type,
              ${menuId === 'special' ? 'special_price AS price' : 'base_price AS price'},
              tags, spice_level, badges, is_available, order_url, video_url, sort_order
       FROM dishes
@@ -522,11 +522,14 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
     const categoryIdsWithDishes = new Set();
     for (const d of dishes) {
       categoryIdsWithDishes.add(d.category_id);
+      d.name = String(d.name || '').replace(/\s*\[VERIFY\]\s*/gi, '').trim();
       d.images = imageMap.get(d.id) || [];
       d.variants = d.price_type === 'variants' ? (variantMap.get(d.id) || []) : [];
 
       d.tags = parseJsonArray(d.tags, []);
       d.badges = parseJsonArray(d.badges, []);
+      d.ingredients = parseJsonArray(d.ingredients, []);
+      d.ingredient_note = d.ingredient_note || '';
     }
 
     const categories = allCategories.filter((cat) => categoryIdsWithDishes.has(cat.id));

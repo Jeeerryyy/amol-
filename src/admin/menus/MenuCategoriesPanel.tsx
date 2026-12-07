@@ -39,8 +39,26 @@ export const MenuCategoriesPanel: React.FC<{
               return (
                 <tr key={cat.id}>
                   <td>
-                    <div style={{ fontWeight: 500 }}>{cat.name}</div>
-                    {cat.description && <div style={{ fontSize: '12px', color: 'var(--admin-text-dim)' }}>{cat.description}</div>}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      {cat.image_url && (
+                        <img
+                          src={cat.image_url}
+                          alt={cat.name}
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '8px',
+                            objectFit: 'cover',
+                            border: '1px solid var(--admin-border)',
+                            flexShrink: 0,
+                          }}
+                        />
+                      )}
+                      <div>
+                        <div style={{ fontWeight: 500 }}>{cat.name}</div>
+                        {cat.description && <div style={{ fontSize: '12px', color: 'var(--admin-text-dim)' }}>{cat.description}</div>}
+                      </div>
+                    </div>
                   </td>
                   <td>{count} dishes</td>
                   <td>
