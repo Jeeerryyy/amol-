@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { LEGAL_CONFIG } from '../legal.config.js';
+import { DEFAULT_MASTER_TAGS } from '../server/data/tagsCatalog.js';
 
 const menuDataPath = path.resolve('public/menu/restaurant_menu_data.json');
 const menuTemplatePath = path.resolve('public/menu/index.template.html');
@@ -130,6 +131,19 @@ function renderDishCardHtml(d) {
     : `${cleanName} prepared fresh at Amol Veg Resto.`;
   const safeDesc = escapeHtml(d.description || d.ingredient_note || ingText);
   const safeIdAttr = escapeHtml(escapeJsSingle(d.id));
+  const tagPills = (Array.isArray(d.tags) ? d.tags : [])
+    .map((t) => String(t || '').trim())
+    .filter((t) => t && t.toLowerCase() !== 'veg')
+    .slice(0, 4)
+    .map((t) => {
+      const lower = t.toLowerCase();
+      let cls = 'dish-card-tag-pill';
+      if (lower === 'spicy') cls += ' tag-spicy';
+      else if (lower === 'sweet' || lower.includes('cheese')) cls += ' tag-cheese';
+      else if (!['crunchy', 'green gravy', 'red & green gravy', 'jain'].includes(lower)) cls += ' tag-custom';
+      return `<span class="${cls}">${escapeHtml(t)}</span>`;
+    })
+    .join('');
 
   return `
     <article class="${cardClasses}" role="button" tabindex="0" onclick="openDish('${safeDishIdAttrHelper(safeIdAttr)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttrHelper(safeIdAttr)}');}" itemscope itemtype="https://schema.org/MenuItem">
@@ -140,6 +154,7 @@ function renderDishCardHtml(d) {
             <span class="dish-veg-symbol" title="Pure Veg"><span class="dish-veg-symbol-dot"></span></span>
             <span class="dish-title-text">${safeName}</span>
           </h3>
+          ${tagPills ? `<div class="dish-card-tags-row">${tagPills}</div>` : ''}
         </div>
         <p class="sr-only" itemprop="description">${safeDesc}</p>
         <link itemprop="suitableForDiet" href="https://schema.org/VegetarianDiet" />
@@ -332,7 +347,7 @@ const headReplacements = `
   <meta name="description" content="Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.">
   <link rel="canonical" href="https://amolvegresto.in/menu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#F7F5F0">
+  <meta name="theme-color" content="#3A2118">
   <meta name="format-detection" content="telephone=yes">
   
   <!-- Open Graph -->
@@ -392,8 +407,11 @@ html = html.replace(
 
 html = html.replace('let allDishes = [];', () => 'let allDishes = ' + JSON.stringify(dishes) + ';');
 html = html.replace('let categories = [];', () => 'let categories = ' + JSON.stringify(normalizedCats) + ';');
+html = html.replace('let masterTags = [];', () => 'let masterTags = ' + JSON.stringify(DEFAULT_MASTER_TAGS) + ';');
 if (menuData.buttons && Array.isArray(menuData.buttons)) {
   html = html.replace(/let menuActionButtons = \[\s*\{[\s\S]*?\}\s*\];/, () => 'let menuActionButtons = ' + JSON.stringify(menuData.buttons) + ';');
+} else {
+  // Also fallback keep existing buttons if modified in template
 }
 
 html = html.replace(

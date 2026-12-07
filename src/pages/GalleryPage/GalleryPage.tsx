@@ -162,7 +162,7 @@ export function GalleryPage() {
         )}
 
         <div className="mt-14 flex flex-col items-center gap-4 text-center">
-          <p className="eyebrow text-gold-ink">Craving What You See?</p>
+          <p className="eyebrow text-brand-orange-ink">Craving What You See?</p>
           <ButtonAnchor href="/menu/" variant="primary" size="lg" icon={<Utensils aria-hidden />}>
             Explore All 280+ Pure Veg Dishes
           </ButtonAnchor>
@@ -245,14 +245,14 @@ function GalleryLightbox({
               </IconButton>
             </div>
 
-            <div className="relative bg-forest">
+            <div className="relative bg-maroon">
               <SmartImage
                 src={item.imageSrc}
                 fallbackSrc="/images/hero-dish-card.jpg"
                 alt={item.title}
                 optimizeWidth={1280}
                 loading="eager"
-                containerClassName="min-h-[260px] bg-forest"
+                containerClassName="min-h-[260px] bg-maroon"
                 className="max-h-[65vh] w-full object-contain"
               />
               {total > 1 && (
@@ -283,7 +283,7 @@ function GalleryLightbox({
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-latte bg-white px-5 py-3.5 text-[14px] font-normal text-roast">
               <span>{item.caption}</span>
-              <span className="eyebrow text-gold-ink">
+              <span className="eyebrow text-brand-orange-ink">
                 {index + 1} / {total}
               </span>
             </div>

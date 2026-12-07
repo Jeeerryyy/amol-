@@ -310,8 +310,11 @@ export const ReviewPage: React.FC = () => {
 
   return (
     <div id="review-page" className="min-h-screen bg-cream text-roast">
-      {/* Standalone Top Brand Bar + Quiet Botanical Forest Header (no global Navbar/Footer) */}
-      <header className="on-ink relative overflow-hidden border-b border-latte bg-forest pt-6 pb-14 text-on-ink sm:pt-7 sm:pb-16">
+      {/* Standalone Top Brand Bar + Logo Maroon-Brown Header with Scallop & Food Pattern */}
+      <header
+        className="on-ink scallop pattern-food-dark relative overflow-hidden bg-maroon pt-6 pb-16 text-on-ink sm:pt-7 sm:pb-20"
+        style={{ ['--scallop' as string]: 'var(--ds-bg-canvas)' }}
+      >
         <div className="container-page relative z-10">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <a href="/" className="inline-flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label="Amol Veg Resto Home">
@@ -340,7 +343,7 @@ export const ReviewPage: React.FC = () => {
           </div>
 
           <div className="mt-8 text-center sm:mt-10">
-            <p className="eyebrow mb-2.5 text-[#D8BE8E]">Guest Feedback &middot; Solapur</p>
+            <p className="eyebrow mb-2.5 text-brand-orange-on-dark">Guest Feedback &middot; Solapur</p>
             <h1 className="display mx-auto max-w-[820px] text-[clamp(36px,5.2vw,58px)] text-cream">
               Share Your Review
             </h1>
@@ -355,7 +358,7 @@ export const ReviewPage: React.FC = () => {
         <div className="mx-auto max-w-[680px] rounded-[var(--radius-lg)] border border-latte bg-white p-5 shadow-[var(--shadow-card)] sm:p-10">
           {isSubmitted ? (
             <div className="flex flex-col items-center text-center">
-              <div className="round inline-flex size-15 items-center justify-center rounded-full border border-forest/20 bg-[#EBF4EE] text-leaf shadow-[var(--shadow-xs)]">
+              <div className="round inline-flex size-15 items-center justify-center rounded-full border border-leaf/25 bg-[#EBF4EE] text-leaf shadow-[var(--shadow-xs)]">
                 <Check className="size-7" strokeWidth={2.4} aria-hidden />
               </div>
 
@@ -368,14 +371,14 @@ export const ReviewPage: React.FC = () => {
 
               <div className="mt-6 w-full rounded-[var(--radius-md)] border border-latte bg-cream p-5 text-left">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="eyebrow text-gold-ink">Your Copied Review</span>
+                  <span className="eyebrow text-brand-orange-ink">Your Copied Review</span>
                   <div className="flex items-center gap-1" aria-label={`${stars} stars`}>
                     {Array.from({ length: 5 }, (_, i) => (
                       <Star
                         key={i}
                         className={cx(
                           'size-4',
-                          i < stars ? 'fill-[#B69156] text-[#B69156]' : 'fill-transparent text-muted/35'
+                          i < stars ? 'fill-brand-orange text-brand-orange' : 'fill-transparent text-muted/35'
                         )}
                         aria-hidden
                       />
@@ -413,7 +416,7 @@ export const ReviewPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSubmitted(false)}
-                className="mt-5 text-[14px] font-medium text-forest underline hover:text-gold-ink"
+                className="mt-5 text-[14px] font-medium text-maroon underline hover:text-brand-orange-ink"
               >
                 Edit review or try again
               </button>
@@ -448,14 +451,14 @@ export const ReviewPage: React.FC = () => {
                         className={cx(
                           'star-btn round inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-all duration-200 hov:scale-105 prs:scale-95 sm:size-13',
                           isSelected
-                            ? 'border-gold bg-[#F3EDE2] text-[#B69156] shadow-[var(--shadow-card)]'
+                            ? 'border-brand-orange/45 bg-brand-orange-soft text-brand-orange shadow-[var(--shadow-card)]'
                             : 'border-latte bg-cream text-muted hov:border-stone'
                         )}
                       >
                         <Star
                           className={cx(
                             'size-5 transition-colors sm:size-6',
-                            isSelected ? 'fill-[#B69156] text-[#B69156]' : 'fill-transparent'
+                            isSelected ? 'fill-brand-orange text-brand-orange' : 'fill-transparent'
                           )}
                           strokeWidth={1.9}
                           aria-hidden
@@ -465,7 +468,7 @@ export const ReviewPage: React.FC = () => {
                   })}
                 </div>
 
-                <p aria-live="polite" className="eyebrow mt-3.5 min-h-[20px] text-gold-ink">
+                <p aria-live="polite" className="eyebrow mt-3.5 min-h-[20px] text-brand-orange-ink">
                   {stars > 0
                     ? REVIEW_CONFIG.STAR_LABELS[stars - 1]
                     : 'Tap a star rating above to start'}
@@ -493,7 +496,7 @@ export const ReviewPage: React.FC = () => {
                           className={cx(
                             'option-chip flex min-h-[46px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border px-3.5 py-2 text-left text-[13px] font-medium transition-colors duration-150 sm:text-[13.5px]',
                             pressed
-                              ? 'on-ink border-forest bg-forest text-on-ink shadow-[var(--shadow-xs)]'
+                              ? 'on-ink border-maroon bg-maroon text-on-ink shadow-[var(--shadow-xs)]'
                               : 'border-latte bg-cream text-roast hov:border-stone hov:bg-sand'
                           )}
                         >
@@ -502,7 +505,7 @@ export const ReviewPage: React.FC = () => {
                             className={cx(
                               'inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors',
                               pressed
-                                ? 'border-[#D8BE8E] bg-[#B69156] text-white'
+                                ? 'border-brand-orange bg-brand-orange text-white'
                                 : 'border-latte bg-white text-transparent'
                             )}
                             aria-hidden
@@ -524,14 +527,14 @@ export const ReviewPage: React.FC = () => {
                       htmlFor="review-textarea"
                       className="font-sans inline-flex min-w-0 items-center gap-2 text-[14.5px] font-semibold leading-tight text-roast sm:text-[15.5px]"
                     >
-                      <MessageSquare className="size-4 shrink-0 text-gold-ink" aria-hidden />
+                      <MessageSquare className="size-4 shrink-0 text-brand-orange-ink" aria-hidden />
                       <span className="leading-tight">{REVIEW_CONFIG.UI.reviewBoxLabel}</span>
                     </label>
 
                     <button
                       type="button"
                       onClick={handleRegenerate}
-                      className="round inline-flex shrink-0 items-center gap-1.5 rounded-full border border-latte bg-cream px-3.5 py-1.5 text-[12.5px] font-medium text-roast transition-colors hov:border-forest hov:bg-forest hov:text-on-ink"
+                      className="round inline-flex shrink-0 items-center gap-1.5 rounded-full border border-latte bg-cream px-3.5 py-1.5 text-[12.5px] font-medium text-roast transition-colors hov:border-maroon hov:bg-maroon hov:text-on-ink"
                     >
                       <RotateCw className={cx('size-3.5', isPolishing && 'animate-spin')} aria-hidden />
                       <span>{REVIEW_CONFIG.UI.regenerateButtonText}</span>
@@ -541,8 +544,8 @@ export const ReviewPage: React.FC = () => {
                   {/* Reserved status line prevents AI polishing indicator from shifting layout */}
                   <div className="mt-2 flex min-h-[20px] items-center text-[12px] font-medium">
                     {isPolishing ? (
-                      <span aria-live="polite" className="inline-flex items-center gap-1.5 font-semibold text-forest">
-                        <Sparkles className="size-3.5 animate-spin text-gold-ink" aria-hidden />
+                      <span aria-live="polite" className="inline-flex items-center gap-1.5 font-semibold text-maroon">
+                        <Sparkles className="size-3.5 animate-spin text-brand-orange-ink" aria-hidden />
                         <span>{REVIEW_CONFIG.UI.polishingIndicator}</span>
                       </span>
                     ) : userEdited ? (
@@ -566,7 +569,7 @@ export const ReviewPage: React.FC = () => {
                       userEditedRef.current = true;
                     }}
                     placeholder={REVIEW_CONFIG.UI.reviewPlaceholder}
-                    className="review-textarea mt-2 w-full rounded-[var(--radius-md)] border border-latte bg-cream px-4 py-3 text-[15px] leading-relaxed font-normal text-roast transition-[border-color,box-shadow] focus:border-forest focus:bg-white focus:shadow-[var(--focus-ring)] focus:outline-none sm:text-[15.5px]"
+                    className="review-textarea mt-2 w-full rounded-[var(--radius-md)] border border-latte bg-cream px-4 py-3 text-[15px] leading-relaxed font-normal text-roast transition-[border-color,box-shadow] focus:border-maroon focus:bg-white focus:shadow-[var(--focus-ring)] focus:outline-none sm:text-[15.5px]"
                   />
 
                   <div className="mt-6 flex flex-col items-stretch gap-2.5">

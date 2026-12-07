@@ -55,7 +55,7 @@ export function DishModal({
             </h3>
 
             {dish.price && (
-              <p className="text-[22px] font-semibold text-forest">{dish.price}</p>
+              <p className="text-[22px] font-semibold text-maroon">{dish.price}</p>
             )}
           </div>
         </div>

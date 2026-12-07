@@ -57,6 +57,11 @@ export const ingredientSchema = z.object({
   group_name: z.string().trim().min(1).max(60).optional(),
 });
 
+export const tagSchema = z.object({
+  name: z.string().trim().min(1, 'Tag name is required').max(60),
+  hint: z.string().trim().max(120).optional(),
+});
+
 export const dishSchema = z.object({
   id: z.string().trim().max(120).optional(),
   name: z.string().trim().min(1, 'Dish name is required').max(150),
@@ -64,6 +69,8 @@ export const dishSchema = z.object({
   serving_note: z.string().trim().max(300).optional().nullable(),
   ingredient_note: z.string().trim().max(500).optional().nullable(),
   ingredients: z.array(z.string().trim().min(1).max(80)).max(80).optional(),
+  gravy_type: z.enum(['none', 'gravy', 'dry']).optional().default('none'),
+  main_ingredient: z.string().trim().max(80).optional().nullable(),
   category_id: z.string().trim().min(1, 'Category ID is required'),
   scope: z.enum(['main', 'special', 'special_only', 'both']).default('both'),
   price_type: z

@@ -357,14 +357,14 @@
 }
 
 .whatsapp-cta-btn {
-  background-color: #1e7b46;
-  border-color: #1e7b46;
+  background-color: var(--ds-primary, #3A2118);
+  border-color: var(--ds-primary, #3A2118);
   color: #ffffff;
 }
 
 .whatsapp-cta-btn:hover {
-  background-color: #166236;
-  border-color: #166236;
+  background-color: var(--ds-primary-hover, #2A1710);
+  border-color: var(--ds-primary-hover, #2A1710);
 }
 
 @media (max-width: 860px) {

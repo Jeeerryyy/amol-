@@ -20,6 +20,7 @@ import {
 } from '../lib/publicCache.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
+import { DEFAULT_MASTER_TAGS } from '../data/tagsCatalog.js';
 import { contactInquirySchema, reviewEventSchema } from '../validation/schemas.js';
 
 const router = express.Router();
@@ -472,7 +473,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 
   try {
     let dishSql = `
-      SELECT id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type,
+      SELECT id, name, description, category_id, serving_note, ingredient_note, ingredients, gravy_type, main_ingredient, price_type,
              ${menuId === 'special' ? 'special_price AS price' : 'base_price AS price'},
              tags, spice_level, badges, is_available, show_image, order_url, video_url, sort_order
       FROM dishes
@@ -493,7 +494,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       ORDER BY sort_order ASC
     `;
 
-    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, dishImgModeRows] =
+    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, dishImgModeRows, masterTags] =
       await Promise.all([
         query('SELECT * FROM menus WHERE id = $1', [menuId]),
         query(dishSql),
@@ -503,6 +504,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
         query('SELECT * FROM seo_pages WHERE id = $1', [menuId === 'special' ? 'special-menu' : 'menu']),
         query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC'),
         query("SELECT value FROM settings WHERE key = 'dish_images_mode' LIMIT 1"),
+        query('SELECT id, name, hint, is_custom, sort_order FROM master_tags ORDER BY is_custom ASC, sort_order ASC, name ASC'),
       ]);
 
     const rawDishImagesMode = String(dishImgModeRows?.[0]?.value || 'off').trim();
@@ -534,6 +536,9 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       d.badges = parseJsonArray(d.badges, []);
       d.ingredients = parseJsonArray(d.ingredients, []);
       d.ingredient_note = d.ingredient_note || '';
+      d.gravy_type = d.gravy_type || 'none';
+      d.main_ingredient = d.main_ingredient || '';
+      d.spice_level = d.spice_level || 'none';
     }
 
     const categories = allCategories.filter((cat) => categoryIdsWithDishes.has(cat.id));
@@ -548,6 +553,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       },
       categories,
       dishes,
+      master_tags: Array.isArray(masterTags) && masterTags.length > 0 ? masterTags : DEFAULT_MASTER_TAGS,
       dish_images_mode: dishImagesMode,
       buttons: buttons || [],
       menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
@@ -576,10 +582,11 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
           },
           categories: raw.categories || [],
           dishes: raw.dishes || [],
+          master_tags: DEFAULT_MASTER_TAGS,
           dish_images_mode: ['off', 'selected', 'all'].includes(raw.dish_images_mode) ? raw.dish_images_mode : 'off',
           buttons: [
-            { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#1E7B46', hover_color: '#ea580c', is_enabled: 1, sort_order: 1 },
-            { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2B170B', hover_color: '#C04A0C', is_enabled: 1, sort_order: 2 }
+            { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#3A2118', hover_color: '#F58220', is_enabled: 1, sort_order: 1 },
+            { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2A1710', hover_color: '#F58220', is_enabled: 1, sort_order: 2 }
           ],
           menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
           seo: {
@@ -613,8 +620,8 @@ router.get('/api/public/menu-buttons', async (req, res) => {
   } catch (err) {
     console.warn('[Public API] Database error for menu buttons, fallback:', err.message);
     return res.json([
-      { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#1E7B46', hover_color: '#ea580c', is_enabled: 1, sort_order: 1 },
-      { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2B170B', hover_color: '#C04A0C', is_enabled: 1, sort_order: 2 }
+      { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#3A2118', hover_color: '#F58220', is_enabled: 1, sort_order: 1 },
+      { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2A1710', hover_color: '#F58220', is_enabled: 1, sort_order: 2 }
     ]);
   }
 });

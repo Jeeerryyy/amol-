@@ -9,7 +9,7 @@ import {
 import { cx } from '../../lib/hooks';
 
 const control =
-  'w-full rounded-[var(--radius-sm)] border border-latte bg-white px-4 text-[15px] text-roast transition-[border-color,box-shadow] duration-[var(--duration-fast)] placeholder:text-muted/70 hov:border-stone focus:border-forest focus:shadow-[var(--focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted aria-invalid:border-[#9B2C2C]';
+  'w-full rounded-[var(--radius-sm)] border border-latte bg-white px-4 text-[15px] text-roast transition-[border-color,box-shadow] duration-[var(--duration-fast)] placeholder:text-muted/70 hov:border-stone focus:border-maroon focus:shadow-[var(--focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted aria-invalid:border-[#9B2C2C]';
 
 interface FieldProps {
   label: string;
@@ -160,7 +160,7 @@ export function Chip({
       className={cx(
         'round inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] prs:scale-98 disabled:cursor-not-allowed disabled:opacity-40',
         selected
-          ? 'on-ink border-forest bg-forest text-on-ink shadow-[var(--shadow-card)]'
+          ? 'on-ink border-maroon bg-maroon text-on-ink shadow-[var(--shadow-card)]'
           : 'border-latte bg-white text-roast hov:border-stone hov:bg-sand',
         className
       )}

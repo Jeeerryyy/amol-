@@ -12,29 +12,31 @@
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-condensed: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Quiet Editorial Palette */
-  --color-cream: #F7F5F0;
-  --color-sand: #EFECE4;
-  --color-latte: #E4DFD4;
-  --color-stone: #D8D1C4;
+  /* Logo Brand Palette: Warm Cream, Maroon-Brown Primary & Logo Orange Accent */
+  --color-cream: #FAF5EE;
+  --color-sand: #F3EBDF;
+  --color-latte: #E5D8C7;
+  --color-stone: #CBB89E;
   --color-white: #FFFFFF;
 
-  --color-forest: #1B3B2B;
-  --color-forest-hover: #142D21;
-  --color-roast: #1A201D;
-  --color-espresso: #26302B;
-  --color-mocha: #5D645E;
-  --color-muted: #5D645E;
+  --color-maroon: #3A2118;
+  --color-maroon-hover: #2A1710;
+  --color-roast: #24150F;
+  --color-espresso: #3A2118;
+  --color-mocha: #6A5247;
+  --color-muted: #6A5247;
 
-  --color-gold: #B69156;
-  --color-gold-ink: #8C6B35;
-  --color-gold-soft: #F3EDE2;
-  --color-leaf: #2A6B41;
+  --color-brand-orange: #F58220;
+  --color-brand-orange-hover: #D96B0D;
+  --color-brand-orange-ink: #A84F06;
+  --color-brand-orange-on-dark: #FFA654;
+  --color-brand-orange-soft: #FDF0E3;
+  --color-leaf: #2E7D32;
 
-  --color-ink: #1A201D;
-  --color-scrim: #131B16;
-  --color-on-ink: #F7F5F0;
-  --color-on-ink-muted: #D5DBD4;
+  --color-ink: #24150F;
+  --color-scrim: #21120D;
+  --color-on-ink: #FFF8F0;
+  --color-on-ink-muted: #E3D3C3;
 
   --radius-xs: 8px;
   --radius-sm: 12px;
@@ -44,10 +46,10 @@
   --radius-xl: 24px;
   --radius-pill: 9999px;
 
-  --shadow-card: 0 2px 10px rgba(24, 34, 28, 0.04);
-  --shadow-hover: 0 12px 28px rgba(24, 34, 28, 0.08);
-  --shadow-float: 0 24px 60px rgba(20, 30, 24, 0.14);
-  --shadow-drawer: 0 16px 40px rgba(20, 30, 24, 0.12);
+  --shadow-card: 0 2px 10px rgba(36, 21, 15, 0.05);
+  --shadow-hover: 0 12px 28px rgba(36, 21, 15, 0.10);
+  --shadow-float: 0 24px 60px rgba(36, 21, 15, 0.16);
+  --shadow-drawer: 0 16px 40px rgba(36, 21, 15, 0.14);
 
   --duration-fast: 180ms;
   --duration-base: 260ms;
@@ -89,7 +91,7 @@
 
   /* Compatibility variables for shared hooks & light components */
   --color-cream: var(--ds-bg-canvas);
-  --color-ink-espresso: #26302B;
+  --color-ink-espresso: var(--ds-primary);
   --color-ink-roast: var(--ds-text-primary);
   --color-cream-bg: var(--ds-bg-canvas);
   --color-cream-card: var(--ds-bg-surface);
@@ -224,12 +226,88 @@
     box-shadow: var(--shadow-hover);
   }
 
+  /* Restored Decorative Details: Sawtooth Zigzag, Scallop Waves & Subtle Food Line Patterns */
+  .scallop {
+    position: relative;
+  }
+  .scallop::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 22px;
+    background: var(--scallop, var(--ds-bg-canvas));
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'><path d='M0 24 L0 12 Q15 -6 30 12 Q45 -6 60 12 L60 24 Z' fill='%23000'/></svg>")
+      0 0 / 60px 22px repeat-x;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'><path d='M0 24 L0 12 Q15 -6 30 12 Q45 -6 60 12 L60 24 Z' fill='%23000'/></svg>")
+      0 0 / 60px 22px repeat-x;
+    pointer-events: none;
+  }
+
+  .scallop-top {
+    height: 22px;
+    background: var(--scallop-top, var(--ds-primary));
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'><path d='M0 24 L0 12 Q15 -6 30 12 Q45 -6 60 12 L60 24 Z' fill='%23000'/></svg>")
+      0 0 / 60px 22px repeat-x;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24' preserveAspectRatio='none'><path d='M0 24 L0 12 Q15 -6 30 12 Q45 -6 60 12 L60 24 Z' fill='%23000'/></svg>")
+      0 0 / 60px 22px repeat-x;
+    pointer-events: none;
+  }
+
+  .zigzag {
+    position: relative;
+  }
+  .zigzag::before,
+  .zigzag::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: var(--zigzag, var(--ds-bg-canvas));
+    pointer-events: none;
+    z-index: 2;
+  }
+  .zigzag::before {
+    top: -1px;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'><path d='M0 0 L28 0 L14 14 Z' fill='%23000'/></svg>")
+      0 0 / 28px 14px repeat-x;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'><path d='M0 0 L28 0 L14 14 Z' fill='%23000'/></svg>")
+      0 0 / 28px 14px repeat-x;
+  }
+  .zigzag::after {
+    bottom: -1px;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'><path d='M0 14 L14 0 L28 14 Z' fill='%23000'/></svg>")
+      0 0 / 28px 14px repeat-x;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'><path d='M0 14 L14 0 L28 14 Z' fill='%23000'/></svg>")
+      0 0 / 28px 14px repeat-x;
+  }
+
+  /* Tiled low-contrast food line-art patterns matching brand theme */
+  .pattern-food-orange {
+    background-color: var(--ds-accent);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 220 220' fill='none' stroke='%233A2118' stroke-opacity='0.11' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(20 24) rotate(-14)'><path d='M6 22c0-10 10-16 20-16s20 6 20 16H6z'/><path d='M4 27h44M6 32c6 4 14 2 20 2s14 2 20-2v5H6z'/></g><g transform='translate(130 24) rotate(16)'><path d='M8 8l12 36h18L50 8H8z'/><path d='M16 22l4 12M30 20v16M40 22l-4 12'/></g><g transform='translate(32 128) rotate(12)'><path d='M12 10h24l-2 22c0 8-5 12-10 12s-10-4-10-12l-2-22z'/><path d='M24 2v8M16 6c4-3 12-3 16 0'/></g><g transform='translate(128 128) rotate(-18)'><circle cx='22' cy='22' r='16'/><path d='M12 22c5-6 15-6 20 0'/><path d='M22 6v-4'/></g></svg>");
+    background-size: 240px 240px;
+  }
+
+  .pattern-food-dark {
+    background-color: var(--ds-primary);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 220 220' fill='none' stroke='%23E3C3A3' stroke-opacity='0.075' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(20 24) rotate(-14)'><path d='M6 22c0-10 10-16 20-16s20 6 20 16H6z'/><path d='M4 27h44M6 32c6 4 14 2 20 2s14 2 20-2v5H6z'/></g><g transform='translate(130 24) rotate(16)'><path d='M8 8l12 36h18L50 8H8z'/><path d='M16 22l4 12M30 20v16M40 22l-4 12'/></g><g transform='translate(32 128) rotate(12)'><path d='M12 10h24l-2 22c0 8-5 12-10 12s-10-4-10-12l-2-22z'/><path d='M24 2v8M16 6c4-3 12-3 16 0'/></g><g transform='translate(128 128) rotate(-18)'><circle cx='22' cy='22' r='16'/><path d='M12 22c5-6 15-6 20 0'/><path d='M22 6v-4'/></g></svg>");
+    background-size: 240px 240px;
+  }
+
+  .paper-texture {
+    background-image: radial-gradient(rgba(58, 33, 24, 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
   .skeleton-shimmer {
     background: linear-gradient(
       90deg,
-      #EFECE4 20%,
-      #F7F5F0 50%,
-      #EFECE4 80%
+      #EFE3D2 20%,
+      #FAF5EE 50%,
+      #EFE3D2 80%
     );
     background-size: 200% 100%;
     animation: shimmer 1.4s ease-in-out infinite;

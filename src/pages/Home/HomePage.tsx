@@ -6,6 +6,7 @@ import {
   KITCHEN_CATEGORIES,
   PHOTO_STRIP_ITEMS,
   SIGNATURE_DISHES,
+  type KitchenCategory,
   type ShowcasePhoto,
   type SignatureDish,
 } from '../../data/amolData';
@@ -46,8 +47,8 @@ function GalleryFeatureCard({ stacked = false, reduced }: { stacked?: boolean; r
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className={
         stacked
-          ? 'on-ink flex h-[385px] flex-col justify-between rounded-[var(--radius-card)] border border-forest bg-forest p-7 text-on-ink shadow-[var(--shadow-card)]'
-          : 'on-ink flex h-full min-h-[290px] flex-col justify-between rounded-[var(--radius-card)] border border-forest bg-forest p-7 text-on-ink shadow-[var(--shadow-card)] transition-shadow duration-200 hov:shadow-[var(--shadow-hover)]'
+          ? 'on-ink pattern-food-dark flex h-[385px] flex-col justify-between rounded-[var(--radius-card)] border border-maroon bg-maroon p-7 text-on-ink shadow-[var(--shadow-card)]'
+          : 'on-ink pattern-food-dark flex h-full min-h-[290px] flex-col justify-between rounded-[var(--radius-card)] border border-maroon bg-maroon p-7 text-on-ink shadow-[var(--shadow-card)] transition-shadow duration-200 hov:shadow-[var(--shadow-hover)]'
       }
     >
       <div>
@@ -75,6 +76,9 @@ export function HomePage() {
   const [dishes, setDishes] = useState<SignatureDish[]>(
     () => readPublicCache<SignatureDish[]>('popular_dishes') || SIGNATURE_DISHES
   );
+  const [kitchenCategories, setKitchenCategories] = useState<KitchenCategory[]>(
+    () => readPublicCache<KitchenCategory[]>('kitchen_categories') || KITCHEN_CATEGORIES
+  );
   const [popularLoaded, setPopularLoaded] = useState(false);
   const [googleReviewHref, setGoogleReviewHref] = useState<string>(
     () => readPublicCache<string>('google_review_href') || siteConfig.testimonials.googleReviewsLink.href
@@ -96,10 +100,36 @@ export function HomePage() {
 
     const loadLive = async () => {
       try {
-        const [resDishes, resRev] = await Promise.all([
+        const [resDishes, resRev, resMenu] = await Promise.all([
           fetchWithTimeout(apiUrl('/api/public/popular-dishes'), { signal: controller.signal }),
           fetchWithTimeout(apiUrl('/api/public/review-config'), { signal: controller.signal }),
+          fetchWithTimeout(apiUrl('/api/public/menu/main'), { signal: controller.signal }),
         ]);
+
+        if (resMenu.ok) {
+          const menuJson = await resMenu.json();
+          if (Array.isArray(menuJson?.categories) && menuJson.categories.length > 0) {
+            const countByCat = new Map<string, number>();
+            for (const d of Array.isArray(menuJson.dishes) ? menuJson.dishes : []) {
+              countByCat.set(d.category_id, (countByCat.get(d.category_id) || 0) + 1);
+            }
+            const mappedCats: KitchenCategory[] = menuJson.categories.map((c: any) => {
+              const cnt = countByCat.get(c.id) || 0;
+              const fallback = KITCHEN_CATEGORIES.find(
+                (k) => k.id === c.id || k.name.toLowerCase() === String(c.name || '').toLowerCase()
+              );
+              return {
+                id: String(c.id),
+                name: String(c.name),
+                countLabel: `${cnt} ${cnt === 1 ? 'Dish' : 'Dishes'}`,
+                imageSrc: c.image_url || fallback?.imageSrc || KITCHEN_CATEGORIES[0].imageSrc,
+                alt: fallback?.alt || `${c.name} pure vegetarian dishes at Amol Veg Resto`,
+              };
+            });
+            setKitchenCategories(mappedCats);
+            writePublicCache('kitchen_categories', mappedCats);
+          }
+        }
 
         if (resDishes.ok) {
           const data = await resDishes.json();
@@ -174,10 +204,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. DIGITAL MENU BANNER: Calm Deep Botanical Forest Band */}
+      {/* 4. DIGITAL MENU BANNER: Logo Maroon-Brown Band with Restored Sawtooth Zigzag & Food Pattern */}
       <section
         id="digital-menu-banner"
-        className="on-ink relative overflow-hidden border-y border-latte bg-forest py-18 text-on-ink sm:py-24"
+        className="on-ink zigzag pattern-food-dark relative overflow-hidden bg-maroon py-20 text-on-ink sm:py-28"
+        style={{ ['--zigzag' as string]: 'var(--ds-bg-canvas)' }}
       >
         <div className="container-page relative z-10 flex flex-col items-center text-center">
           <SectionHeading
@@ -217,7 +248,7 @@ export function HomePage() {
               title={
                 <>
                   {popularHeader.prefix}{' '}
-                  <span className="text-gold-ink">{popularHeader.highlight}</span>
+                  <span className="text-brand-orange-ink">{popularHeader.highlight}</span>
                 </>
               }
               subtitle={popularHeader.subtitle}
@@ -264,12 +295,12 @@ export function HomePage() {
             subtitle="Explore pure vegetarian categories prepared fresh to order — from grill sandwiches and pizzas to tandoori starters, Chinese wok, rich paneer mains, and thick cold coffee."
           />
 
-          <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-            {KITCHEN_CATEGORIES.map((cat) => (
+          <div className="mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
+            {kitchenCategories.map((cat) => (
               <a
                 key={cat.id}
                 href={`/menu/?category=${encodeURIComponent(cat.name)}`}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-200 hov:-translate-y-0.5 hov:border-stone hov:shadow-[var(--shadow-hover)]"
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-200 hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)]"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
                   <SmartImage
@@ -281,11 +312,11 @@ export function HomePage() {
                     className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col justify-between gap-1.5 px-4 py-3.5 text-left">
-                  <h3 className="font-sans text-[14.5px] leading-snug font-semibold text-roast sm:text-[15px]">
+                <div className="flex flex-1 flex-col justify-between gap-1 px-3.5 py-3 text-left">
+                  <h3 className="font-sans text-[13.5px] leading-snug font-semibold text-roast sm:text-[14px]">
                     {cat.name}
                   </h3>
-                  <p className="text-[12.5px] font-normal text-muted">
+                  <p className="text-[12px] font-normal text-muted">
                     {cat.countLabel}
                   </p>
                 </div>
@@ -306,16 +337,16 @@ export function HomePage() {
         <div className="container-page grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
           <div className="flex flex-col items-start text-left">
             <div className="flex items-center gap-3.5">
-              <span className="eyebrow text-gold-ink">
+              <span className="eyebrow text-brand-orange-ink">
                 Amol Veg Resto
               </span>
-              <span className="h-[1px] w-10 bg-gold" aria-hidden="true" />
+              <span className="h-[1px] w-10 bg-brand-orange" aria-hidden="true" />
             </div>
 
             <h2 className="display mt-5 text-[clamp(36px,4.8vw,58px)] leading-[1.06] text-roast">
               Pure Veg Dining
               <br />
-              in <span className="text-gold-ink">Solapur</span>
+              in <span className="text-brand-orange-ink">Solapur</span>
             </h2>
 
             <p className="mt-5 max-w-[400px] text-[16px] leading-relaxed font-normal text-muted">
@@ -324,7 +355,7 @@ export function HomePage() {
 
             <a
               href="/menu/"
-              className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-forest bg-forest px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-200 hov:-translate-y-0.5 hov:bg-forest-hover hov:shadow-[var(--shadow-hover)]"
+              className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-maroon bg-maroon px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-200 hov:-translate-y-0.5 hov:bg-maroon-hover hov:shadow-[var(--shadow-hover)]"
             >
               <span>View Menu</span>
               <ArrowRight className="size-4" aria-hidden />
@@ -354,7 +385,7 @@ export function HomePage() {
             </h2>
 
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-latte bg-white px-4 py-1.5 shadow-[var(--shadow-xs)]">
-              <Star className="size-4 fill-[#B69156] text-[#B69156]" aria-hidden />
+              <Star className="size-4 fill-brand-orange text-brand-orange" aria-hidden />
               <span className="text-[13.5px] font-medium text-roast">
                 {siteConfig.testimonials.rating.scoreText} · {siteConfig.testimonials.rating.reviewCount}
               </span>

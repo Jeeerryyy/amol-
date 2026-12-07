@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Trash2, Upload, X, Link as LinkIcon } from 'lucide-react';
-import { MasterIngredientItem, MenuIngredientsPicker } from './MenuIngredientsPicker';
+import { MasterIngredientItem, MasterTagItem, MenuIngredientsPicker } from './MenuIngredientsPicker';
 
 interface MenuDishModalProps {
   isOpen: boolean;
@@ -10,6 +10,9 @@ interface MenuDishModalProps {
   categories: any[];
   masterIngredients?: MasterIngredientItem[];
   onCreateCustomIngredient?: (name: string, groupName: string) => Promise<MasterIngredientItem | null>;
+  masterTags?: MasterTagItem[];
+  onCreateCustomTag?: (name: string) => Promise<MasterTagItem | null>;
+  mainIngredientSuggestions?: string[];
   dishImagesMode?: 'off' | 'selected' | 'all';
   pricingSettings: { markup: number; rounding: number };
   previewSpecialPrice: number;
@@ -33,6 +36,9 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
   categories,
   masterIngredients = [],
   onCreateCustomIngredient,
+  masterTags = [],
+  onCreateCustomTag,
+  mainIngredientSuggestions = [],
   dishImagesMode = 'off',
   pricingSettings,
   previewSpecialPrice,
@@ -156,15 +162,62 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
               <label className="admin-label">Spice Level</label>
               <select
                 className="admin-select"
-                value={dishForm.spice_level}
-                onChange={(e) => setDishForm({ ...dishForm, spice_level: e.target.value })}
+                value={dishForm.spice_level || 'none'}
+                onChange={(e) => {
+                  const nextSpice = e.target.value;
+                  const existingTags = Array.isArray(dishForm.tags)
+                    ? dishForm.tags.filter((t: string) => String(t).trim().toLowerCase() !== 'veg')
+                    : [];
+                  const hasSpicy = existingTags.some((t: string) => String(t).trim().toLowerCase() === 'spicy');
+                  let nextTags = existingTags;
+                  if ((nextSpice === 'spicy' || nextSpice === 'extra_spicy') && !hasSpicy) {
+                    nextTags = [...existingTags, 'Spicy'];
+                  } else if (nextSpice !== 'spicy' && nextSpice !== 'extra_spicy' && hasSpicy) {
+                    nextTags = existingTags.filter((t: string) => String(t).trim().toLowerCase() !== 'spicy');
+                  }
+                  setDishForm({ ...dishForm, spice_level: nextSpice, tags: nextTags });
+                }}
               >
-                <option value="none">None</option>
+                <option value="none">None / Neutral</option>
                 <option value="mild">Mild</option>
                 <option value="medium">Medium</option>
                 <option value="spicy">Spicy</option>
                 <option value="extra_spicy">Extra Spicy</option>
               </select>
+            </div>
+          </div>
+
+          <div className="admin-grid-2">
+            <div className="admin-form-group">
+              <label className="admin-label">Gravy / Style</label>
+              <select
+                className="admin-select"
+                aria-label="Gravy / Style"
+                value={dishForm.gravy_type || 'none'}
+                onChange={(e) => setDishForm({ ...dishForm, gravy_type: e.target.value })}
+              >
+                <option value="none">Not Applicable (Bread / Drink / Sweet)</option>
+                <option value="gravy">Gravy</option>
+                <option value="dry">Dry</option>
+              </select>
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-label">Main Ingredient</label>
+              <input
+                type="text"
+                list="admin-main-ingredient-options"
+                className="admin-input"
+                aria-label="Main Ingredient"
+                value={dishForm.main_ingredient || ''}
+                onChange={(e) => setDishForm({ ...dishForm, main_ingredient: e.target.value })}
+                placeholder="e.g. Paneer, Potato, Cashew (Kaju), Mixed Veg"
+              />
+              <datalist id="admin-main-ingredient-options">
+                {mainIngredientSuggestions.map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
             </div>
           </div>
 
@@ -388,12 +441,23 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
             onChangeIngredients={(ingredients) => setDishForm({ ...dishForm, ingredients })}
             ingredientNote={dishForm.ingredient_note || ''}
             onChangeIngredientNote={(ingredient_note) => setDishForm({ ...dishForm, ingredient_note })}
-            tags={Array.isArray(dishForm.tags) ? dishForm.tags : ['veg']}
-            onChangeTags={(tags) => setDishForm({ ...dishForm, tags })}
+            tags={Array.isArray(dishForm.tags) ? dishForm.tags : []}
+            onChangeTags={(tags) => {
+              const hasSpicy = tags.some((t) => String(t).trim().toLowerCase() === 'spicy');
+              let nextSpice = dishForm.spice_level || 'none';
+              if (hasSpicy && (nextSpice === 'none' || nextSpice === 'mild')) {
+                nextSpice = 'spicy';
+              } else if (!hasSpicy && (nextSpice === 'spicy' || nextSpice === 'extra_spicy')) {
+                nextSpice = 'medium';
+              }
+              setDishForm({ ...dishForm, tags, spice_level: nextSpice });
+            }}
             masterIngredients={masterIngredients}
             onCreateCustomIngredient={
               onCreateCustomIngredient || (async () => null)
             }
+            masterTags={masterTags}
+            onCreateCustomTag={onCreateCustomTag}
           />
 
           <div className="admin-form-group">
@@ -411,8 +475,8 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                   padding: '4px 10px',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  background: dishForm.show_image ? 'rgba(234, 88, 12, 0.1)' : 'var(--admin-surface-subtle)',
-                  border: dishForm.show_image ? '1px solid rgba(234, 88, 12, 0.45)' : '1px solid var(--admin-border)',
+                  background: dishForm.show_image ? 'var(--ds-accent-soft, #FDF0E3)' : 'var(--admin-surface-subtle)',
+                  border: dishForm.show_image ? '1px solid rgba(245, 130, 32, 0.45)' : '1px solid var(--admin-border)',
                 }}
               >
                 <input

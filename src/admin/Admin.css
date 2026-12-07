@@ -6,48 +6,48 @@
 /* Unified typography: Montserrat sans-serif */
 
 :root {
-  /* 1. Brex Primary Neutrals */
-  --admin-brand-black: #15191E;
-  --admin-pure-black: #000000;
-  --admin-bg: #FCFCFD;
+  /* 1. Brand Primary Neutrals (Warm Cream + Maroon-Brown Surface) */
+  --admin-brand-black: var(--ds-primary, #3A2118);
+  --admin-pure-black: #24150F;
+  --admin-bg: #FCF9F5;
   --admin-surface: #FFFFFF;
-  --admin-surface-subtle: #F3F3F7;
+  --admin-surface-subtle: #F6EFE6;
   --admin-surface-card: #FFFFFF;
   
-  /* 2. Brex Borders & Dividers */
-  --admin-border: #E2E4E9;
-  --admin-border-light: #B9BBC6;
-  --admin-border-subtle: #F0F1F5;
-  --admin-border-focus: #006EF5;
+  /* 2. Borders & Dividers */
+  --admin-border: #E5D8C7;
+  --admin-border-light: #CBB89E;
+  --admin-border-subtle: #F3EBDF;
+  --admin-border-focus: var(--ds-primary, #3A2118);
 
-  /* 3. Brex Typography Colors */
-  --admin-text-main: #15191E;
-  --admin-text-dark: #15191E;
-  --admin-text-heading: #000000;
-  --admin-text-secondary: #60646C;
-  --admin-text-muted: #60646C;
-  --admin-text-tertiary: #8B8D98;
-  --admin-text-dim: #8B8D98;
+  /* 3. Typography Colors */
+  --admin-text-main: #24150F;
+  --admin-text-dark: #24150F;
+  --admin-text-heading: #24150F;
+  --admin-text-secondary: #6A5247;
+  --admin-text-muted: #6A5247;
+  --admin-text-tertiary: #8B7165;
+  --admin-text-dim: #8B7165;
 
-  /* 4. Brex Action Colors (Urgency & Forward Momentum) */
-  --admin-accent: #FF5900;           /* Primary Action Orange */
-  --admin-primary-action: #FF5900;
-  --admin-accent-hover: #E64E00;     /* Darker Orange Hover */
-  --admin-accent-active: #CC4400;    /* Active State */
-  --admin-accent-soft: rgba(255, 89, 0, 0.08);
-  --admin-card-bg-subtle: #F3F3F7;
+  /* 4. Logo Action Colors (Primary Maroon-Brown + Warm Logo Orange) */
+  --admin-accent: var(--ds-accent, #F58220);           /* Logo Warm Orange */
+  --admin-primary-action: var(--ds-primary, #3A2118);   /* Primary Maroon-Brown */
+  --admin-accent-hover: #D96B0D;
+  --admin-accent-active: #B85506;
+  --admin-accent-soft: rgba(245, 130, 32, 0.11);
+  --admin-card-bg-subtle: #F6EFE6;
 
-  /* 5. Brex Interactive & Semantics */
-  --admin-primary-blue: #006EF5;
-  --admin-blue-soft: #D5E8FB;
-  --admin-royal-purple: #3C16D5;
-  --admin-purple-soft: #E6E2FF;
-  --admin-success: #0D9926;
-  --admin-success-soft: #D1F4D2;
-  --admin-danger: #FF3D00;          /* Bright Orange / Red Error */
-  --admin-danger-soft: rgba(255, 61, 0, 0.12);
-  --admin-warning: #FFA500;
-  --admin-warning-soft: #FFF3D6;
+  /* 5. Interactive & Semantics */
+  --admin-primary-blue: var(--ds-primary, #3A2118);
+  --admin-blue-soft: rgba(58, 33, 24, 0.08);
+  --admin-royal-purple: #6D3B2A;
+  --admin-purple-soft: #F5E9DF;
+  --admin-success: #2E7D32;
+  --admin-success-soft: #EBF4EE;
+  --admin-danger: #B3261E;
+  --admin-danger-soft: rgba(179, 38, 30, 0.10);
+  --admin-warning: #F58220;
+  --admin-warning-soft: #FDF0E3;
 
   /* 6. Brex Radii Scale (md: 10px, buttons: 8px, compact: 6px) */
   --admin-radius-sm: 6px;
@@ -61,7 +61,7 @@
   --admin-shadow-md: 0px 4px 16px rgba(0, 0, 0, 0.12);  /* Level 2 */
   --admin-shadow-lg: 0px 8px 24px rgba(0, 0, 0, 0.15);  /* Level 3 */
   --admin-shadow-xl: 0px 12px 32px rgba(0, 0, 0, 0.20); /* Level 4 */
-  --admin-focus-ring: 0px 0px 0px 3px rgba(0, 110, 245, 0.12);
+  --admin-focus-ring: 0px 0px 0px 3px rgba(245, 130, 32, 0.20);
 
   /* 8. Brex Typography Scale */
   --admin-font: var(--font-sans, 'Montserrat', sans-serif);
@@ -493,20 +493,20 @@
   box-shadow: var(--admin-focus-ring);
 }
 
-/* Primary Action Orange (#FF5900) */
+/* Primary Action Button (Logo Maroon-Brown with Warm Orange hover accent) */
 .admin-btn-primary {
-  background-color: var(--admin-accent);
-  color: #FFFFFF;
-  border: 1px solid rgba(66, 87, 138, 0.15);
+  background-color: var(--ds-primary, #3A2118);
+  color: var(--ds-primary-fg, #FFF8F0);
+  border: 1px solid var(--ds-primary, #3A2118);
 }
 
 .admin-btn-primary:hover:not(:disabled) {
-  background-color: var(--admin-accent-hover);
-  box-shadow: 0 2px 8px rgba(255, 89, 0, 0.25);
+  background-color: var(--ds-primary-hover, #2A1710);
+  box-shadow: 0 2px 10px rgba(58, 33, 24, 0.22);
 }
 
 .admin-btn-primary:active:not(:disabled) {
-  background-color: var(--admin-accent-active);
+  background-color: #24150F;
 }
 
 .admin-btn-primary:disabled {
@@ -704,10 +704,10 @@
 
 .admin-tab-btn.active,
 .admin-tab.active {
-  color: var(--admin-accent);
-  border-bottom-color: var(--admin-accent);
+  color: var(--ds-primary, #3A2118);
+  border-bottom-color: var(--ds-accent, #F58220);
   font-weight: 600;
-  background-color: rgba(255, 89, 0, 0.04);
+  background-color: rgba(245, 130, 32, 0.07);
 }
 
 /* ==========================================================================
@@ -1000,8 +1000,8 @@
 }
 
 .admin-mobile-nav-btn.active {
-  color: var(--admin-accent);
-  background-color: rgba(255, 89, 0, 0.07);
+  color: var(--ds-primary, #3A2118);
+  background-color: rgba(245, 130, 32, 0.10);
   font-weight: 600;
 }
 
@@ -1180,7 +1180,7 @@
 
 .admin-quick-action-tile:hover {
   border-color: var(--admin-accent);
-  box-shadow: 0 4px 12px rgba(255, 89, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(245, 130, 32, 0.12);
   transform: translateY(-1px);
 }
 

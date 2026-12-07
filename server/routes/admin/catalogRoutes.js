@@ -15,9 +15,115 @@ import {
   normalizeIngredientList,
   slugifyIngredientId,
 } from '../../data/ingredientsCatalog.js';
-import { ingredientSchema } from '../../validation/schemas.js';
+import {
+  DEFAULT_MASTER_TAGS,
+  normalizeDishTagsAndSpice,
+  normalizeGravyType,
+  normalizeMainIngredient,
+  slugifyTagId,
+} from '../../data/tagsCatalog.js';
+import { ingredientSchema, tagSchema } from '../../validation/schemas.js';
 
 const router = express.Router();
+
+async function syncCustomMasterTags(tagNames) {
+  if (!Array.isArray(tagNames) || tagNames.length === 0) return;
+  const now = new Date().toISOString();
+  const existingRows = await query('SELECT name FROM master_tags');
+  const existingSet = new Set(existingRows.map((r) => String(r.name || '').trim().toLowerCase()));
+  let sortIdx = existingRows.length + 10;
+  for (const name of tagNames) {
+    const clean = String(name || '').replace(/\s+/g, ' ').trim();
+    if (!clean || clean.toLowerCase() === 'veg') continue;
+    if (existingSet.has(clean.toLowerCase())) continue;
+    existingSet.add(clean.toLowerCase());
+    const id = `${slugifyTagId(clean)}_${crypto.randomBytes(3).toString('hex')}`;
+    await query(
+      'INSERT INTO master_tags (id, name, hint, is_custom, sort_order, created_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING',
+      [id, clean, '', 1, sortIdx++, now]
+    );
+  }
+}
+
+// ============================================================================
+// MASTER TAGS CATALOG CRUD
+// ============================================================================
+router.get('/tags', async (_req, res, next) => {
+  try {
+    let rows = await query(
+      'SELECT * FROM master_tags ORDER BY is_custom ASC, sort_order ASC, name ASC'
+    );
+    if (rows.length === 0 && DEFAULT_MASTER_TAGS.length > 0) {
+      const now = new Date().toISOString();
+      for (const tag of DEFAULT_MASTER_TAGS) {
+        await query(
+          'INSERT INTO master_tags (id, name, hint, is_custom, sort_order, created_at) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING',
+          [tag.id, tag.name, tag.hint || '', 0, tag.sort_order, now]
+        );
+      }
+      rows = await query(
+        'SELECT * FROM master_tags ORDER BY is_custom ASC, sort_order ASC, name ASC'
+      );
+    }
+    return res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/tags', async (req, res, next) => {
+  try {
+    const parsed = tagSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid tag data' });
+    }
+    const cleanName = parsed.data.name.replace(/\s+/g, ' ').trim();
+    if (cleanName.toLowerCase() === 'veg') {
+      return res.status(400).json({ error: 'All dishes are already pure vegetarian.' });
+    }
+    const cleanHint = String(parsed.data.hint || '').trim().slice(0, 120);
+
+    const existing = await query('SELECT * FROM master_tags WHERE LOWER(name) = $1 LIMIT 1', [
+      cleanName.toLowerCase(),
+    ]);
+    if (existing.length > 0) {
+      return res.json({ success: true, duplicate: true, tag: existing[0] });
+    }
+
+    const id = `${slugifyTagId(cleanName)}_${crypto.randomBytes(3).toString('hex')}`;
+    const now = new Date().toISOString();
+    const [maxRow] = await query('SELECT COALESCE(MAX(sort_order), 50) AS max_sort FROM master_tags');
+    const sortOrder = Number(maxRow?.max_sort || 50) + 1;
+
+    await query(
+      'INSERT INTO master_tags (id, name, hint, is_custom, sort_order, created_at) VALUES ($1, $2, $3, $4, $5, $6)',
+      [id, cleanName, cleanHint, 1, sortOrder, now]
+    );
+    clearPublicCache('menu');
+    const [created] = await query('SELECT * FROM master_tags WHERE id = $1', [id]);
+    return res.status(201).json({ success: true, tag: created });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/tags/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const rows = await query('SELECT * FROM master_tags WHERE id = $1', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Tag not found' });
+    }
+    if (!Number(rows[0].is_custom)) {
+      return res.status(400).json({ error: 'Built-in master tags cannot be deleted.' });
+    }
+    await query('DELETE FROM master_tags WHERE id = $1', [id]);
+    clearPublicCache('menu');
+    return res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ============================================================================
 // MASTER INGREDIENTS CATALOG CRUD
@@ -287,7 +393,7 @@ router.get('/dishes', async (req, res, next) => {
     const isSummary = summary === '1' || summary === 'true';
 
     const columns = isSummary
-      ? 'id, name, category_id, price_type, base_price, special_price, is_available, is_visible, show_image, scope, sort_order'
+      ? 'id, name, category_id, price_type, base_price, special_price, is_available, is_visible, show_image, gravy_type, spice_level, main_ingredient, tags, scope, sort_order'
       : '*';
 
     let sql = `SELECT ${columns} FROM dishes WHERE deleted_at IS NULL`;
@@ -330,6 +436,10 @@ router.get('/dishes', async (req, res, next) => {
       for (const dish of rows) {
         const cover = firstImageByDish.get(dish.id);
         dish.images = cover ? [{ url: cover }] : [];
+        dish.tags = parseJsonArray(dish.tags, []);
+        dish.gravy_type = dish.gravy_type || 'none';
+        dish.spice_level = dish.spice_level || 'none';
+        dish.main_ingredient = dish.main_ingredient || '';
       }
       return res.json(rows);
     }
@@ -368,6 +478,9 @@ function mapDishRelations(dishes, allImages, allVariants) {
     dish.badges = parseJsonArray(dish.badges, []);
     dish.ingredients = parseJsonArray(dish.ingredients, []);
     dish.ingredient_note = dish.ingredient_note || '';
+    dish.gravy_type = dish.gravy_type || 'none';
+    dish.spice_level = dish.spice_level || 'none';
+    dish.main_ingredient = dish.main_ingredient || '';
   }
   return dishes;
 }
@@ -523,12 +636,9 @@ router.post('/dishes/import', async (req, res) => {
           ? String(raw.video_url).trim()
           : null;
 
-        const tags = Array.isArray(raw.tags)
-          ? raw.tags
-          : String(raw.tags || 'veg')
-              .split(/[;|,]/)
-              .map((t) => t.trim().toLowerCase())
-              .filter(Boolean);
+        const csvTagSync = normalizeDishTagsAndSpice(raw.tags, raw.spice_level, { syncSpicyFromSpice: true });
+        const csvGravy = normalizeGravyType(raw.gravy_type);
+        const csvMainIng = normalizeMainIngredient(raw.main_ingredient);
         const badges = Array.isArray(raw.badges)
           ? raw.badges
           : String(raw.badges || '')
@@ -539,24 +649,24 @@ router.post('/dishes/import', async (req, res) => {
         const dishId = `dish_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
         await query(
           `INSERT INTO dishes (
-            id, name, description, category_id, serving_note, price_type, base_price, special_price,
+            id, name, description, category_id, serving_note, gravy_type, main_ingredient, price_type, base_price, special_price,
             special_price_override, tags, spice_level, badges, is_available, is_visible, scope,
             order_url, video_url, sort_order, created_at, updated_at
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
           [
             dishId,
             name,
             String(raw.description || '').trim(),
             categoryId,
             String(raw.serving_note || '').trim(),
+            csvGravy,
+            csvMainIng,
             'single',
             basePrice,
             specialPrice,
             hasOverride ? Number(raw.special_price_override) : null,
-            JSON.stringify(tags.length ? tags : ['veg']),
-            ['none', 'mild', 'medium', 'spicy', 'extra_spicy'].includes(String(raw.spice_level || '').trim())
-              ? String(raw.spice_level).trim()
-              : 'none',
+            JSON.stringify(csvTagSync.tags),
+            csvTagSync.spice_level,
             JSON.stringify(badges),
             raw.is_available === 0 || raw.is_available === '0' || raw.is_available === false ? 0 : 1,
             raw.is_visible === 0 || raw.is_visible === '0' || raw.is_visible === false ? 0 : 1,
@@ -594,12 +704,14 @@ router.post('/dishes', async (req, res) => {
       serving_note,
       ingredient_note = '',
       ingredients = [],
+      gravy_type = 'none',
+      main_ingredient = '',
       price_type = 'single',
       base_price,
       special_price_override,
       variants = [],
       images = [],
-      tags = ['veg'],
+      tags = [],
       spice_level = 'none',
       badges = [],
       is_available = 1,
@@ -680,14 +792,21 @@ router.post('/dishes', async (req, res) => {
 
     const cleanedIngredients = normalizeIngredientList(ingredients);
     const cleanedIngredientNote = String(ingredient_note || '').trim().slice(0, 500);
+    const cleanedGravyType = normalizeGravyType(gravy_type);
+    const cleanedMainIngredient = normalizeMainIngredient(main_ingredient);
+    const { tags: cleanedTags, spice_level: cleanedSpiceLevel } = normalizeDishTagsAndSpice(
+      tags,
+      spice_level,
+      { syncSpicyFromSpice: true }
+    );
 
     await withTransaction(async () => {
       await query(
         `INSERT INTO dishes (
-          id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type, base_price, special_price,
+          id, name, description, category_id, serving_note, ingredient_note, ingredients, gravy_type, main_ingredient, price_type, base_price, special_price,
           special_price_override, tags, spice_level, badges, is_available, is_visible, show_image, scope,
           order_url, video_url, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)`,
         [
           id,
           String(name).trim(),
@@ -696,12 +815,14 @@ router.post('/dishes', async (req, res) => {
           serving_note || '',
           cleanedIngredientNote,
           JSON.stringify(cleanedIngredients),
+          cleanedGravyType,
+          cleanedMainIngredient,
           price_type,
           Number(base_price) || 0,
           specialPrice,
           hasDishOverride ? Number(special_price_override) : null,
-          JSON.stringify(tags),
-          spice_level,
+          JSON.stringify(cleanedTags),
+          cleanedSpiceLevel,
           JSON.stringify(badges),
           is_available ? 1 : 0,
           is_visible ? 1 : 0,
@@ -772,6 +893,7 @@ router.post('/dishes', async (req, res) => {
     });
 
     clearPublicCache('menu');
+    syncCustomMasterTags(cleanedTags).catch((e) => console.warn('[Admin] Tag sync note:', e.message));
     return res.json({ success: true, id });
   } catch (err) {
     console.error('[Admin] Error creating dish:', err);
@@ -890,18 +1012,32 @@ router.put('/dishes/:id', async (req, res) => {
       body.ingredients !== undefined
         ? normalizeIngredientList(body.ingredients)
         : parseJsonArray(existing.ingredients, []);
+    const gravy_type =
+      body.gravy_type !== undefined
+        ? normalizeGravyType(body.gravy_type)
+        : normalizeGravyType(existing.gravy_type);
+    const main_ingredient =
+      body.main_ingredient !== undefined
+        ? normalizeMainIngredient(body.main_ingredient)
+        : normalizeMainIngredient(existing.main_ingredient);
     const price_type = body.price_type !== undefined ? body.price_type : existing.price_type;
     const base_price = body.base_price !== undefined ? body.base_price : existing.base_price;
     const special_price_override =
       body.special_price_override !== undefined
         ? body.special_price_override
         : existing.special_price_override;
-    const tags =
+    const rawTagsInput =
       body.tags !== undefined
         ? body.tags
         : parseJsonArray(existing.tags, []);
-    const spice_level =
+    const rawSpiceInput =
       body.spice_level !== undefined ? body.spice_level : existing.spice_level || 'none';
+    const shouldSyncTagsAndSpice = body.tags !== undefined || body.spice_level !== undefined;
+    const { tags, spice_level } = shouldSyncTagsAndSpice
+      ? normalizeDishTagsAndSpice(rawTagsInput, rawSpiceInput, {
+          syncSpicyFromSpice: body.tags === undefined,
+        })
+      : { tags: rawTagsInput, spice_level: rawSpiceInput };
     const badges =
       body.badges !== undefined
         ? body.badges
@@ -981,11 +1117,11 @@ router.put('/dishes/:id', async (req, res) => {
     await withTransaction(async () => {
       await query(
         `UPDATE dishes SET
-          name = $1, description = $2, category_id = $3, serving_note = $4, ingredient_note = $5, ingredients = $6, price_type = $7,
-          base_price = $8, special_price = $9, special_price_override = $10, tags = $11,
-          spice_level = $12, badges = $13, is_available = $14, is_visible = $15, show_image = $16, scope = $17,
-          order_url = $18, video_url = $19, sort_order = $20, updated_at = $21
-        WHERE id = $22`,
+          name = $1, description = $2, category_id = $3, serving_note = $4, ingredient_note = $5, ingredients = $6, gravy_type = $7, main_ingredient = $8, price_type = $9,
+          base_price = $10, special_price = $11, special_price_override = $12, tags = $13,
+          spice_level = $14, badges = $15, is_available = $16, is_visible = $17, show_image = $18, scope = $19,
+          order_url = $20, video_url = $21, sort_order = $22, updated_at = $23
+        WHERE id = $24`,
         [
           String(name).trim(),
           description || '',
@@ -993,6 +1129,8 @@ router.put('/dishes/:id', async (req, res) => {
           serving_note || '',
           ingredient_note,
           JSON.stringify(ingredients),
+          gravy_type,
+          main_ingredient,
           price_type,
           Number(base_price) || 0,
           specialPrice,
@@ -1011,6 +1149,9 @@ router.put('/dishes/:id', async (req, res) => {
           id,
         ]
       );
+      if (body.tags !== undefined) {
+        await syncCustomMasterTags(tags);
+      }
 
       if (body.variants !== undefined) {
         await query('DELETE FROM dish_variants WHERE dish_id = $1', [id]);
@@ -1124,10 +1265,10 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
     await withTransaction(async () => {
       await query(
         `INSERT INTO dishes (
-          id, name, description, category_id, serving_note, ingredient_note, ingredients, price_type, base_price, special_price,
+          id, name, description, category_id, serving_note, ingredient_note, ingredients, gravy_type, main_ingredient, price_type, base_price, special_price,
           special_price_override, tags, spice_level, badges, is_available, is_visible, show_image, scope,
           order_url, video_url, sort_order, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)`,
         [
           newId,
           `${original.name} (Copy)`,
@@ -1136,6 +1277,8 @@ router.post('/dishes/:id/duplicate', async (req, res, next) => {
           original.serving_note,
           original.ingredient_note || '',
           original.ingredients || '[]',
+          original.gravy_type || 'none',
+          original.main_ingredient || '',
           original.price_type,
           original.base_price,
           original.special_price,
@@ -1280,8 +1423,8 @@ router.post('/menu-buttons', async (req, res, next) => {
       label,
       url = '',
       phone = '',
-      bg_color = '#1E7B46',
-      hover_color = '#ea580c',
+      bg_color = '#3A2118',
+      hover_color = '#F58220',
       is_enabled = 1,
     } = req.body || {};
 
@@ -1291,8 +1434,8 @@ router.post('/menu-buttons', async (req, res, next) => {
     if (!isSafeActionUrl(url)) {
       return res.status(400).json({ error: 'Invalid button URL scheme.' });
     }
-    const safeBgColor = isSafeHexColor(bg_color) ? bg_color.trim() : '#1E7B46';
-    const safeHoverColor = isSafeHexColor(hover_color) ? hover_color.trim() : '#ea580c';
+    const safeBgColor = isSafeHexColor(bg_color) ? bg_color.trim() : '#3A2118';
+    const safeHoverColor = isSafeHexColor(hover_color) ? hover_color.trim() : '#F58220';
 
     const id = `btn_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
     const now = new Date().toISOString();

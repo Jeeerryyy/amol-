@@ -52,14 +52,14 @@ export function DishCard({
           <div className="flex items-start justify-between gap-2.5">
             <h3 className="text-[20px] leading-snug font-semibold text-roast">{dish.title}</h3>
             {dish.price && (
-              <span className="shrink-0 text-[15px] font-semibold text-forest">
+              <span className="shrink-0 text-[15px] font-semibold text-maroon">
                 {dish.price}
               </span>
             )}
           </div>
 
           <div className="mt-1 flex items-center justify-end border-t border-latte pt-3">
-            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-gold-ink transition-transform duration-200 group-hover:translate-x-1">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-brand-orange-ink transition-transform duration-200 group-hover:translate-x-1">
               Details <ArrowRight className="size-3.5" aria-hidden />
             </span>
           </div>
@@ -236,7 +236,7 @@ export function StackedCardCarousel<T>({
                   aria-current={active ? 'true' : undefined}
                   className={cx(
                     'round h-1.5 rounded-full transition-all duration-200',
-                    active ? 'w-5 bg-forest' : 'w-1.5 bg-stone'
+                    active ? 'w-5 bg-maroon' : 'w-1.5 bg-stone'
                   )}
                 />
               );
@@ -250,7 +250,7 @@ export function StackedCardCarousel<T>({
             type="button"
             onClick={() => step(1)}
             aria-label={`Next in ${ariaLabel}`}
-            className="round on-ink inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-forest bg-forest text-on-ink shadow-[var(--shadow-xs)] transition-colors hover:bg-forest-hover"
+            className="round on-ink inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-maroon bg-maroon text-on-ink shadow-[var(--shadow-xs)] transition-colors hover:bg-maroon-hover"
           >
             <ChevronRight className="size-4.5" aria-hidden />
           </button>
@@ -291,7 +291,7 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
             {Array.from({ length: 5 }, (_, i) => (
               <Star
                 key={i}
-                className="size-4 fill-[#B69156] text-[#B69156]"
+                className="size-4 fill-brand-orange text-brand-orange"
                 strokeWidth={1.75}
                 aria-hidden
               />
@@ -334,12 +334,12 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
               <span
                 key={`attr-sizer-${rev.id}`}
                 aria-hidden="true"
-                className="eyebrow invisible pointer-events-none col-start-1 row-start-1 text-gold-ink not-italic select-none"
+                className="eyebrow invisible pointer-events-none col-start-1 row-start-1 text-brand-orange-ink not-italic select-none"
               >
                 — {rev.attribution}
               </span>
             ))}
-            <cite className="eyebrow col-start-1 row-start-1 text-gold-ink not-italic">
+            <cite className="eyebrow col-start-1 row-start-1 text-brand-orange-ink not-italic">
               — {active.attribution}
             </cite>
           </div>
@@ -371,13 +371,13 @@ export function Disclosure({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hov:text-forest"
+        className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hov:text-maroon"
       >
         <span className="font-serif text-[21px] leading-snug font-semibold text-roast sm:text-[23px]">{q}</span>
         <span
           className={cx(
             'round inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors',
-            open ? 'on-ink border-forest bg-forest text-on-ink' : 'border-latte bg-cream text-roast'
+            open ? 'on-ink border-maroon bg-maroon text-on-ink' : 'border-latte bg-cream text-roast'
           )}
         >
           <ChevronDown
@@ -407,7 +407,7 @@ export function Disclosure({
 export function StatPlaque({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col items-center rounded-[var(--radius-card)] border border-latte bg-white p-6 text-center shadow-[var(--shadow-card)]">
-      <span className="display text-[clamp(34px,4.5vw,48px)] text-forest">{value}</span>
+      <span className="display text-[clamp(34px,4.5vw,48px)] text-maroon">{value}</span>
       <span className="mt-1.5 text-[13.5px] font-medium text-muted">{label}</span>
     </div>
   );
@@ -422,7 +422,7 @@ export function HighlightPill({
 }) {
   return (
     <span className="round inline-flex items-center gap-1.5 rounded-full border border-latte bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-roast shadow-[var(--shadow-xs)]">
-      {icon ?? <Sparkles className="size-3.5 text-gold-ink" aria-hidden />}
+      {icon ?? <Sparkles className="size-3.5 text-brand-orange-ink" aria-hidden />}
       {text}
     </span>
   );
@@ -432,7 +432,7 @@ export function PrepTime({ mins }: { mins?: string }) {
   if (!mins) return null;
   return (
     <span className="inline-flex items-center gap-1 text-[13px] font-medium text-muted">
-      <Clock className="size-3.5 text-gold-ink" aria-hidden />
+      <Clock className="size-3.5 text-brand-orange-ink" aria-hidden />
       {mins}
     </span>
   );

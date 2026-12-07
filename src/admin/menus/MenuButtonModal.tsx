@@ -204,7 +204,8 @@ export const MenuButtonModal: React.FC<MenuButtonModalProps> = ({
           </label>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
             {[
-              { name: 'WhatsApp Green', bg: '#1E7B46', hover: '#176538' },
+              { name: 'Logo Maroon', bg: '#3A2118', hover: '#F58220' },
+              { name: 'Logo Orange', bg: '#F58220', hover: '#D96B0D' },
               { name: 'Warm Cream Pill', bg: '#FAF4EC', hover: '#EADECF' },
               { name: 'Zomato Red', bg: '#E23744', hover: '#B81D29' },
               { name: 'Swiggy Orange', bg: '#FC8019', hover: '#D8660C' },

@@ -1201,6 +1201,63 @@ describe('Security, Database & API Integrity Suite', () => {
       body: JSON.stringify({ dish_images_mode: 'off' }),
     });
 
+    // 10b. Verify Master Tags CRUD, gravy_type, main_ingredient, spice_level sync & public /menu filters
+    const tagsRes = await fetch(`${baseUrl}/api/admin/tags`, { headers: authHeaders });
+    assert.equal(tagsRes.status, 200);
+    const tagList = await tagsRes.json();
+    assert.ok(Array.isArray(tagList) && tagList.some((t) => t.name === 'Sweet') && tagList.some((t) => t.name === 'Crunchy'));
+
+    const customTagRes = await fetch(`${baseUrl}/api/admin/tags`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: 'Chef Filter Special' }),
+    });
+    assert.equal(customTagRes.status, 201);
+    const createdTagJson = await customTagRes.json();
+    assert.equal(createdTagJson.tag.name, 'Chef Filter Special');
+
+    const attrDishRes = await fetch(`${baseUrl}/api/admin/dishes`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        category_id: createdCatV2.id,
+        name: 'Smoked Paneer Masala Filter Test',
+        price_type: 'single',
+        base_price: 260,
+        gravy_type: 'gravy',
+        spice_level: 'spicy',
+        main_ingredient: 'Paneer',
+        ingredients: ['Paneer', 'Tomato', 'Onion'],
+        tags: ['Chef Filter Special'],
+      }),
+    });
+    assert.equal(attrDishRes.status, 200);
+    const createdAttrDish = await attrDishRes.json();
+
+    const pubAttrRes = await fetch(`${baseUrl}/api/public/menu/main`);
+    assert.equal(pubAttrRes.status, 200);
+    const pubAttrMenu = await pubAttrRes.json();
+    const foundAttrDish = pubAttrMenu.dishes.find((d) => d.id === createdAttrDish.id);
+    assert.equal(foundAttrDish?.gravy_type, 'gravy');
+    assert.equal(foundAttrDish?.spice_level, 'spicy');
+    assert.equal(foundAttrDish?.main_ingredient, 'Paneer');
+    assert.ok(foundAttrDish?.tags?.includes('Spicy'), 'Spicy spice_level must sync Spicy tag automatically');
+    assert.ok(foundAttrDish?.tags?.includes('Chef Filter Special'), 'Custom tag must persist on dish');
+    assert.ok(pubAttrMenu.master_tags?.some((t) => t.name === 'Chef Filter Special'), 'Custom tag must appear in public master_tags');
+
+    await fetch(`${baseUrl}/api/admin/dishes/${createdAttrDish.id}`, { method: 'DELETE', headers: authHeaders });
+    await fetch(`${baseUrl}/api/admin/dishes/${createdAttrDish.id}/permanent`, { method: 'DELETE', headers: authHeaders });
+    const delCustomTagRes = await fetch(`${baseUrl}/api/admin/tags/${createdTagJson.tag.id}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delCustomTagRes.status, 200);
+    const delBuiltInTagRes = await fetch(`${baseUrl}/api/admin/tags/${tagList[0].id}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delBuiltInTagRes.status, 400);
+
     await fetch(`${baseUrl}/api/admin/dishes/${createdDishV2.id}`, { method: 'DELETE', headers: authHeaders });
     await fetch(`${baseUrl}/api/admin/dishes/${createdDishV2.id}/permanent`, { method: 'DELETE', headers: authHeaders });
     await fetch(`${baseUrl}/api/admin/categories/${createdCatV2.id}`, { method: 'DELETE', headers: authHeaders });
@@ -1220,8 +1277,12 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(menuDataRaw.dishes.length, 280, 'Menu JSON must have 280 dishes');
     assert.ok(menuDataRaw.categories.every((c) => String(c.image_url || '').includes('cloudinary.com')));
     assert.ok(menuDataRaw.dishes.every((d) => Array.isArray(d.ingredients) && d.ingredients.length > 0));
+    assert.ok(menuDataRaw.dishes.every((d) => typeof d.gravy_type === 'string' && typeof d.main_ingredient === 'string' && d.main_ingredient.length > 0));
 
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
+    assert.ok(prerenderedHtml.includes('--ds-primary: #3A2118;'), 'Menu page must use Maroon-Brown primary token');
+    assert.ok(prerenderedHtml.includes('--ds-accent: #F58220;'), 'Menu page must use Logo Orange accent token');
+    assert.ok(prerenderedHtml.includes('id="filterToggleBtn"') && prerenderedHtml.includes('id="menuFilterPanel"'), 'Menu page must include filter trigger and multi-group filter panel');
     assert.ok(prerenderedHtml.includes('id="modalIngredientsBox"'));
     assert.ok(!prerenderedHtml.includes('id="modalIngredientsCount"'), 'Ingredients count pill must not be rendered');
     assert.ok(prerenderedHtml.includes("let dishImagesMode = 'off'"), 'Default dish image mode must be off');

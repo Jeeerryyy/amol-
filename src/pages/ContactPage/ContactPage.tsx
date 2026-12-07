@@ -120,7 +120,7 @@ export function ContactPage() {
             <div className="overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between gap-2">
                 <PureVegBadge label={`Open Today · ${displayHours}`} />
-                <span className="eyebrow text-gold-ink">Sakhar Peth</span>
+                <span className="eyebrow text-brand-orange-ink">Sakhar Peth</span>
               </div>
 
               {/* Custom Solapur City Map Visual Linking Directly to Google Maps */}
@@ -144,7 +144,7 @@ export function ContactPage() {
 
               <div className="mt-5 flex flex-col gap-4">
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-1 size-5 shrink-0 text-gold-ink" aria-hidden />
+                  <MapPin className="mt-1 size-5 shrink-0 text-brand-orange-ink" aria-hidden />
                   <div>
                     <h2 className="font-sans text-[15px] font-semibold text-roast">{contactPage.info.location.title}</h2>
                     <p className="mt-0.5 text-[14px] leading-relaxed font-normal text-muted">
@@ -154,17 +154,17 @@ export function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
+                  <Phone className="mt-0.5 size-5 shrink-0 text-brand-orange-ink" aria-hidden />
                   <div>
                     <h2 className="font-sans text-[15px] font-semibold text-roast">{contactPage.info.call.title}</h2>
-                    <a href={displayTel} className="mt-0.5 inline-block text-[15px] font-semibold text-forest hover:text-gold-ink">
+                    <a href={displayTel} className="mt-0.5 inline-block text-[15px] font-semibold text-maroon hover:text-brand-orange-ink">
                       {displayPhone}
                     </a>
                     {displayAltPhone && displayAltPhone !== displayPhone && (
                       <div className="mt-0.5 text-[14px] font-medium text-muted">{displayAltPhone}</div>
                     )}
                     {displayEmail && (
-                      <a href={`mailto:${displayEmail}`} className="mt-0.5 block text-[13px] font-medium text-muted hover:text-forest">
+                      <a href={`mailto:${displayEmail}`} className="mt-0.5 block text-[13px] font-medium text-muted hover:text-maroon">
                         {displayEmail}
                       </a>
                     )}
@@ -172,7 +172,7 @@ export function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
+                  <Clock className="mt-0.5 size-5 shrink-0 text-brand-orange-ink" aria-hidden />
                   <div>
                     <h2 className="font-sans text-[15px] font-semibold text-roast">{contactPage.info.hours.title}</h2>
                     <p className="mt-0.5 text-[14px] font-normal text-muted">{displayHours}</p>
@@ -235,7 +235,7 @@ export function ContactPage() {
           >
             <h2 className="display text-[34px] text-roast">
               {contactPage.form.heading.prefix}{' '}
-              <span className="text-gold-ink">{contactPage.form.heading.highlight}</span>
+              <span className="text-brand-orange-ink">{contactPage.form.heading.highlight}</span>
             </h2>
             <p className="mt-1 text-[15px] font-normal text-muted">
               Book a family table, inquire about takeaway parcels, or send your event date.
@@ -350,7 +350,7 @@ export function ContactPage() {
                         <Star
                           className={cx(
                             'size-5',
-                            s <= rating ? 'fill-[#B69156] text-[#B69156]' : 'fill-transparent text-muted/45'
+                            s <= rating ? 'fill-brand-orange text-brand-orange' : 'fill-transparent text-muted/45'
                           )}
                           aria-hidden
                         />

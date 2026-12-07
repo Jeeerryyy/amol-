@@ -18,7 +18,7 @@ import { MenuTrashPanel } from './menus/MenuTrashPanel';
 import { MenuVideoPanel } from './menus/MenuVideoPanel';
 import { MenuButtonsPanel } from './menus/MenuButtonsPanel';
 import { MenuDishModal } from './menus/MenuDishModal';
-import { MasterIngredientItem } from './menus/MenuIngredientsPicker';
+import { MasterIngredientItem, MasterTagItem } from './menus/MenuIngredientsPicker';
 import { MenuCategoryModals } from './menus/MenuCategoryModals';
 import { MenuButtonModal } from './menus/MenuButtonModal';
 import { MenuCsvImportModal } from './menus/MenuCsvImportModal';
@@ -67,6 +67,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
   const [dishes, setDishes] = useState<any[]>(Array.isArray(cachedDishes) ? cachedDishes : []);
   const [trashedDishes, setTrashedDishes] = useState<any[]>(Array.isArray(cachedTrash) ? cachedTrash : []);
   const [masterIngredients, setMasterIngredients] = useState<MasterIngredientItem[]>([]);
+  const [masterTags, setMasterTags] = useState<MasterTagItem[]>([]);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState<boolean>(false);
   const [uploadingDishVideo, setUploadingDishVideo] = useState<boolean>(false);
   const [pricingSettings, setPricingSettings] = useState<{ markup: number; rounding: number }>({
@@ -105,8 +106,8 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     label: '',
     url: '',
     phone: '',
-    bg_color: '#1E7B46',
-    hover_color: '#EA580C',
+    bg_color: '#3A2118',
+    hover_color: '#F58220',
     is_enabled: 1,
     sort_order: 1,
   });
@@ -132,12 +133,14 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     serving_note: '',
     ingredient_note: '',
     ingredients: [],
+    gravy_type: 'none',
+    main_ingredient: '',
     price_type: 'single',
     base_price: '' as any,
     special_price_override: null,
     variants: [],
     images: [],
-    tags: ['veg'],
+    tags: [],
     spice_level: 'none',
     badges: [],
     is_available: 1,
@@ -186,7 +189,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       setRefreshing(true);
     }
     try {
-      const [cats, dishList, trashList, pSettings, menus, btnList, ingList] = await Promise.all([
+      const [cats, dishList, trashList, pSettings, menus, btnList, ingList, tagList] = await Promise.all([
         adminFetch('/api/admin/categories'),
         adminFetch('/api/admin/dishes'),
         adminFetch('/api/admin/dishes/trash').catch(() => []),
@@ -194,11 +197,13 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         adminFetch('/api/admin/menus'),
         adminFetch('/api/admin/menu-buttons'),
         adminFetch('/api/admin/ingredients').catch(() => []),
+        adminFetch('/api/admin/tags').catch(() => []),
       ]);
       setCategories(cats);
       setDishes(dishList);
       setTrashedDishes(Array.isArray(trashList) ? trashList : []);
       if (Array.isArray(ingList)) setMasterIngredients(ingList);
+      if (Array.isArray(tagList)) setMasterTags(tagList);
       setPricingSettings({
         markup: pSettings?.special_markup_percent ?? 10,
         rounding: pSettings?.rounding_step ?? 1,
@@ -248,7 +253,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
 
   const handleButtonTypeChange = (newType: string) => {
     const colorPresets: Record<string, { bg_color: string; hover_color: string }> = {
-      whatsapp: { bg_color: '#1E7B46', hover_color: '#EA580C' },
+      whatsapp: { bg_color: '#3A2118', hover_color: '#F58220' },
       call_waiter: { bg_color: '#FAF4EC', hover_color: '#EADECF' },
       zomato: { bg_color: '#E23744', hover_color: '#B81D29' },
       swiggy: { bg_color: '#FC8019', hover_color: '#D8660C' },
@@ -418,6 +423,32 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     });
   }, [dishes, deferredSearchQuery, categoryFilter, menuScopeFilter, availFilter, visFilter]);
 
+  const mainIngredientSuggestions = useMemo(() => {
+    const base = new Set<string>([
+      'Paneer',
+      'Mixed Veg',
+      'Potato',
+      'Cashew (Kaju)',
+      'Mushroom',
+      'Cheese',
+      'Rice',
+      'Noodles',
+      'Babycorn',
+      'Cauliflower (Gobi)',
+      'Lentils (Dal)',
+      'Spinach (Palak)',
+      'Sweet Corn',
+      'Coffee',
+      'Chocolate',
+      'Milk & Cream',
+    ]);
+    for (const d of dishes) {
+      const m = String(d.main_ingredient || '').trim();
+      if (m) base.add(m);
+    }
+    return Array.from(base).sort();
+  }, [dishes]);
+
   const visibleDishes = useMemo(
     () => filteredDishes.slice(0, visibleLimit),
     [filteredDishes, visibleLimit]
@@ -433,12 +464,14 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       serving_note: '',
       ingredient_note: '',
       ingredients: [],
+      gravy_type: 'none',
+      main_ingredient: '',
       price_type: 'single',
       base_price: '' as any,
       special_price_override: null,
       variants: [],
       images: [],
-      tags: ['veg'],
+      tags: [],
       spice_level: 'none',
       badges: [],
       is_available: 1,
@@ -457,6 +490,10 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     setDishForm({
       ...dish,
       show_image: dish.show_image ? 1 : 0,
+      gravy_type: dish.gravy_type || 'none',
+      main_ingredient: dish.main_ingredient || '',
+      spice_level: dish.spice_level || 'none',
+      tags: Array.isArray(dish.tags) ? dish.tags.filter((t: string) => String(t).trim().toLowerCase() !== 'veg') : [],
       ingredients: Array.isArray(dish.ingredients) ? dish.ingredients : [],
       ingredient_note: dish.ingredient_note || '',
       variants: dish.variants?.length ? dish.variants : [],
@@ -485,6 +522,30 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       return null;
     } catch (err: any) {
       showToast(err.message || 'Failed to add custom ingredient', 'error');
+      return null;
+    }
+  };
+
+  // Create custom reusable dish tag from Dish Drawer
+  const handleCreateCustomTag = async (name: string) => {
+    try {
+      const res = await adminFetch('/api/admin/tags', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      });
+      if (res?.tag) {
+        setMasterTags((prev) => {
+          const exists = prev.some(
+            (t) => t.name.trim().toLowerCase() === res.tag.name.trim().toLowerCase()
+          );
+          return exists ? prev : [...prev, res.tag];
+        });
+        showToast(res.duplicate ? `Selected existing tag "${res.tag.name}"` : `Created reusable tag "${res.tag.name}"`);
+        return res.tag;
+      }
+      return null;
+    } catch (err: any) {
+      showToast(err.message || 'Failed to add custom tag', 'error');
       return null;
     }
   };
@@ -1293,6 +1354,9 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         categories={categories}
         masterIngredients={masterIngredients}
         onCreateCustomIngredient={handleCreateCustomIngredient}
+        masterTags={masterTags}
+        onCreateCustomTag={handleCreateCustomTag}
+        mainIngredientSuggestions={mainIngredientSuggestions}
         dishImagesMode={dishImagesMode}
         pricingSettings={pricingSettings}
         previewSpecialPrice={previewSpecialPrice}

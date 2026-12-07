@@ -87,7 +87,7 @@ export function FaqPage() {
 
           <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-card)] border border-latte bg-white p-6 text-center shadow-[var(--shadow-card)] sm:flex-row sm:text-left">
             <div className="flex items-start gap-3.5">
-              <span className="round inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-forest/20 bg-[#EBF4EE] text-forest">
+              <span className="round inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-brand-orange/30 bg-brand-orange-soft text-maroon">
                 <HelpCircle className="size-5" aria-hidden />
               </span>
               <div>

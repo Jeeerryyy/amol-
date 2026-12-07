@@ -19,7 +19,7 @@ export function Logo({
     tone === 'dark'
       ? 'text-roast'
       : tone === 'orange'
-        ? 'text-gold-ink'
+        ? 'text-brand-orange-ink'
         : 'text-cream';
 
   return (
@@ -49,10 +49,10 @@ export function Kicker({
 }) {
   const c =
     on === 'dark'
-      ? 'text-[#D8BE8E]'
+      ? 'text-brand-orange-on-dark'
       : on === 'orange'
         ? 'text-roast'
-        : 'text-gold-ink';
+        : 'text-brand-orange-ink';
   return (
     <p className={cx('eyebrow', c, className)}>
       {children}
@@ -101,6 +101,7 @@ export function PageHero({
   body,
   action,
   eyebrow = 'Amol Veg Resto · Since 1990',
+  scallopTo = 'var(--ds-bg-canvas)',
 }: {
   title: string;
   body: string;
@@ -109,10 +110,13 @@ export function PageHero({
   scallopTo?: string;
 }) {
   return (
-    <section className="on-ink relative overflow-x-clip border-b border-latte bg-forest pt-24 pb-16 text-on-ink sm:pt-30 sm:pb-20">
+    <section
+      className="on-ink scallop pattern-food-dark relative overflow-x-clip bg-maroon pt-24 pb-20 text-on-ink sm:pt-30 sm:pb-24"
+      style={{ ['--scallop' as string]: scallopTo }}
+    >
       <div className="container-page relative z-10 flex flex-col items-center text-center">
         {eyebrow && (
-          <p className="eyebrow mb-3 text-[#D8BE8E]">
+          <p className="eyebrow mb-3 text-brand-orange-on-dark">
             {eyebrow}
           </p>
         )}
@@ -190,7 +194,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-latte bg-white px-6 py-12 text-center shadow-[var(--shadow-card)]">
-      <div className="inline-flex size-12 items-center justify-center rounded-full border border-latte bg-cream text-forest">
+      <div className="inline-flex size-12 items-center justify-center rounded-full border border-latte bg-cream text-maroon">
         {icon ?? <UtensilsCrossed className="size-5" aria-hidden />}
       </div>
       <h3 className="display text-[26px] text-roast">{title}</h3>

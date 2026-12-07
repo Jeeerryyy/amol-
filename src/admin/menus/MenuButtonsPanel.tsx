@@ -124,21 +124,21 @@ export const MenuButtonsPanel: React.FC<MenuButtonsPanelProps> = ({
                           borderRadius: '4px',
                           backgroundColor:
                             btn.type === 'whatsapp'
-                              ? 'rgba(30, 123, 70, 0.15)'
+                              ? 'rgba(58, 33, 24, 0.10)'
                               : btn.type === 'zomato'
                               ? 'rgba(226, 55, 68, 0.15)'
                               : btn.type === 'swiggy'
-                              ? 'rgba(252, 128, 25, 0.15)'
+                              ? 'rgba(245, 130, 32, 0.15)'
                               : btn.type === 'call_waiter'
                               ? 'rgba(43, 23, 11, 0.12)'
                               : 'rgba(79, 70, 229, 0.15)',
                           color:
                             btn.type === 'whatsapp'
-                              ? '#1E7B46'
+                              ? 'var(--ds-primary, #3A2118)'
                               : btn.type === 'zomato'
                               ? '#E23744'
                               : btn.type === 'swiggy'
-                              ? '#FC8019'
+                              ? '#D96B0D'
                               : btn.type === 'call_waiter'
                               ? '#2B170B'
                               : '#4F46E5',

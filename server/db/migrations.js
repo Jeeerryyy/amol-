@@ -3,11 +3,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, query, isPostgres } from './connection.js';
 import { DEFAULT_MASTER_INGREDIENTS } from '../data/ingredientsCatalog.js';
+import {
+  DEFAULT_MASTER_TAGS,
+  inferDishAttributes,
+} from '../data/tagsCatalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-07-v2';
+export const SCHEMA_VERSION = '2026-12-07-v3';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -68,6 +72,15 @@ export async function runMigrations() {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS master_tags (
+      id TEXT PRIMARY KEY,
+      name TEXT UNIQUE NOT NULL,
+      hint TEXT DEFAULT '',
+      is_custom INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS dishes (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
@@ -76,6 +89,8 @@ export async function runMigrations() {
       serving_note TEXT,
       ingredient_note TEXT DEFAULT '',
       ingredients TEXT NOT NULL DEFAULT '[]',
+      gravy_type TEXT NOT NULL DEFAULT 'none',
+      main_ingredient TEXT NOT NULL DEFAULT '',
       price_type TEXT NOT NULL DEFAULT 'single',
       base_price REAL,
       special_price REAL,
@@ -230,8 +245,8 @@ export async function runMigrations() {
       label TEXT NOT NULL,
       url TEXT,
       phone TEXT,
-      bg_color TEXT NOT NULL DEFAULT '#1E7B46',
-      hover_color TEXT NOT NULL DEFAULT '#ea580c',
+      bg_color TEXT NOT NULL DEFAULT '#3A2118',
+      hover_color TEXT NOT NULL DEFAULT '#F58220',
       is_enabled INTEGER NOT NULL DEFAULT 1,
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
@@ -258,6 +273,7 @@ export async function runMigrations() {
 
     CREATE INDEX IF NOT EXISTS idx_menu_buttons_sort ON menu_buttons(is_enabled, sort_order);
     CREATE INDEX IF NOT EXISTS idx_ingredients_group_sort ON ingredients(group_name, sort_order, name);
+    CREATE INDEX IF NOT EXISTS idx_master_tags_sort ON master_tags(is_custom, sort_order, name);
     CREATE INDEX IF NOT EXISTS idx_ai_usage_day ON ai_usage(day_start);
     CREATE INDEX IF NOT EXISTS idx_contact_inquiries_created ON contact_inquiries(created_at);
 
@@ -302,12 +318,12 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on qr_codes.slug migration:', err.message);
   }
 
-  // Migration: Ensure dishes.order_url, video_url, ingredients, ingredient_note, and show_image exist on legacy DBs
+  // Migration: Ensure dishes.order_url, video_url, ingredients, ingredient_note, show_image, gravy_type, and main_ingredient exist on legacy DBs
   try {
     const existingCols = isPostgres
       ? (
           await query(
-            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url', 'ingredients', 'ingredient_note', 'show_image')"
+            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'dishes' AND column_name IN ('order_url', 'video_url', 'ingredients', 'ingredient_note', 'show_image', 'gravy_type', 'main_ingredient')"
           )
         ).map((c) => c.name)
       : (await query('PRAGMA table_info(dishes)')).map((c) => c.name);
@@ -326,6 +342,12 @@ export async function runMigrations() {
     }
     if (!existingCols.includes('show_image')) {
       await query('ALTER TABLE dishes ADD COLUMN show_image INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!existingCols.includes('gravy_type')) {
+      await query("ALTER TABLE dishes ADD COLUMN gravy_type TEXT NOT NULL DEFAULT 'none'");
+    }
+    if (!existingCols.includes('main_ingredient')) {
+      await query("ALTER TABLE dishes ADD COLUMN main_ingredient TEXT NOT NULL DEFAULT ''");
     }
   } catch (err) {
     console.warn('[Migrations] Note on dishes column migration:', err.message);
@@ -585,6 +607,123 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on dish_images Cloudinary backfill:', err.message);
+  }
+
+  // Migration: Seed master tags catalog idempotently
+  try {
+    const tagCountRows = await query('SELECT COUNT(*) AS count FROM master_tags');
+    if (Number(tagCountRows?.[0]?.count || 0) === 0 && DEFAULT_MASTER_TAGS.length > 0) {
+      const nowIso = new Date().toISOString();
+      const params = [];
+      const tuples = DEFAULT_MASTER_TAGS.map((tag) => {
+        params.push(tag.id, tag.name, tag.hint || '', 0, tag.sort_order, nowIso);
+        const b = params.length;
+        return `($${b - 5}, $${b - 4}, $${b - 3}, $${b - 2}, $${b - 1}, $${b})`;
+      });
+      await query(
+        `INSERT INTO master_tags (id, name, hint, is_custom, sort_order, created_at) VALUES ${tuples.join(', ')} ON CONFLICT DO NOTHING`,
+        params
+      );
+      console.log(`[Migrations] Seeded ${DEFAULT_MASTER_TAGS.length} master tags.`);
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on master tags seed:', err.message);
+  }
+
+  // Migration: Backfill gravy_type, spice_level, main_ingredient, and normalized tags on existing dishes
+  try {
+    const existingDishes = await query(
+      "SELECT id, name, category_id, ingredients, tags, spice_level, gravy_type, main_ingredient FROM dishes WHERE deleted_at IS NULL AND (main_ingredient = '' OR main_ingredient IS NULL)"
+    );
+    if (existingDishes.length > 0) {
+      let jsonById = new Map();
+      let jsonByName = new Map();
+      const menuDataFile = path.resolve(__dirname, '../../public/menu/restaurant_menu_data.json');
+      if (fs.existsSync(menuDataFile)) {
+        const rawJson = JSON.parse(fs.readFileSync(menuDataFile, 'utf8'));
+        for (const item of rawJson.dishes || []) {
+          const dId = typeof item.id === 'number' ? `dish_${item.id}` : String(item.id || '');
+          if (dId) jsonById.set(dId, item);
+          if (item.name) jsonByName.set(String(item.name).trim().toLowerCase(), item);
+        }
+      }
+
+      const nowIso = new Date().toISOString();
+      const updates = [];
+      for (const row of existingDishes) {
+        const matched = jsonById.get(row.id) || jsonByName.get(String(row.name || '').trim().toLowerCase());
+        let parsedIngredients = [];
+        try {
+          parsedIngredients = Array.isArray(row.ingredients) ? row.ingredients : JSON.parse(row.ingredients || '[]');
+        } catch {
+          parsedIngredients = [];
+        }
+        let parsedTags = [];
+        try {
+          parsedTags = Array.isArray(row.tags) ? row.tags : JSON.parse(row.tags || '[]');
+        } catch {
+          parsedTags = [];
+        }
+        const computed = matched
+          ? {
+              gravy_type: matched.gravy_type || 'none',
+              spice_level: matched.spice_level || 'none',
+              main_ingredient: matched.main_ingredient || '',
+              tags: Array.isArray(matched.tags) ? matched.tags : [],
+            }
+          : inferDishAttributes({
+              name: row.name,
+              category_id: row.category_id,
+              ingredients: parsedIngredients,
+              tags: parsedTags,
+              spice_level: row.spice_level,
+            });
+        updates.push([
+          row.id,
+          computed.gravy_type,
+          computed.spice_level,
+          computed.main_ingredient,
+          JSON.stringify(computed.tags),
+          nowIso,
+        ]);
+      }
+
+      if (isPostgres) {
+        for (let i = 0; i < updates.length; i += 60) {
+          const chunk = updates.slice(i, i + 60);
+          const params = [];
+          const tuples = chunk.map(([id, gravy, spice, mainIng, tagsJson, ts]) => {
+            params.push(id, gravy, spice, mainIng, tagsJson, ts);
+            const b = params.length;
+            return `($${b - 5}, $${b - 4}, $${b - 3}, $${b - 2}, $${b - 1}, $${b})`;
+          });
+          await query(
+            `UPDATE dishes AS d SET gravy_type = v.gravy_type, spice_level = v.spice_level, main_ingredient = v.main_ingredient, tags = v.tags, updated_at = v.updated_at FROM (VALUES ${tuples.join(', ')}) AS v(id, gravy_type, spice_level, main_ingredient, tags, updated_at) WHERE d.id = v.id`,
+            params
+          );
+        }
+      } else {
+        for (const [id, gravy, spice, mainIng, tagsJson, ts] of updates) {
+          await query(
+            'UPDATE dishes SET gravy_type = ?, spice_level = ?, main_ingredient = ?, tags = ?, updated_at = ? WHERE id = ?',
+            [gravy, spice, mainIng, tagsJson, ts, id]
+          );
+        }
+      }
+      console.log(`[Migrations] Backfilled filter attributes & tags on ${updates.length} dishes.`);
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on dish attribute backfill:', err.message);
+  }
+
+  // Migration: Replace legacy green WhatsApp button color with logo Maroon-Brown theme
+  try {
+    await query(
+      "UPDATE menu_buttons SET bg_color = '#3A2118', hover_color = '#F58220', updated_at = $1 WHERE bg_color IN ('#1E7B46', '#1e7b46', '#1B3B2B', '#142D21')",
+      [new Date().toISOString()]
+    );
+  } catch (err) {
+    console.warn('[Migrations] Note on menu_buttons color migration:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');

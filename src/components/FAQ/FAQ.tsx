@@ -51,7 +51,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'general',
     question: 'Can I view the full digital menu with current prices online?',
     answer:
-      'Yes! You can browse our entire digital menu of 280+ dishes across 24 categories with transparent, live prices at /menu/. Table QR codes also open this digital menu instantly.',
+      'Yes! You can browse our entire digital menu of 280+ dishes across 22 categories with transparent, live prices at /menu/. Table QR codes also open this digital menu instantly.',
   },
 
   // Timings

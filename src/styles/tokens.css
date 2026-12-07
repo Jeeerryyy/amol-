@@ -5,33 +5,35 @@
 
 /* === SHARED_DESIGN_TOKENS_START === */
 :root {
-  /* Palette: Muted Alabaster Off-White, Deep Botanical Forest & Soft Gold */
-  --ds-bg-canvas: #F7F5F0;
+  /* Palette: Warm Cream Canvas, Deep Logo Maroon-Brown & Warm Logo Orange */
+  --ds-bg-canvas: #FAF5EE;
   --ds-bg-surface: #FFFFFF;
-  --ds-bg-surface-muted: #EFECE4;
-  --ds-bg-surface-hover: #E8E3D8;
-  --ds-border: #E4DFD4;
-  --ds-border-strong: #CCC4B4;
+  --ds-bg-surface-muted: #F3EBDF;
+  --ds-bg-surface-hover: #EAE0D1;
+  --ds-border: #E5D8C7;
+  --ds-border-strong: #CBB89E;
 
-  --ds-primary: #1B3B2B;
-  --ds-primary-hover: #142D21;
-  --ds-primary-fg: #F7F5F0;
+  --ds-primary: #3A2118;
+  --ds-primary-hover: #2A1710;
+  --ds-primary-fg: #FFF8F0;
 
-  --ds-accent: #B69156;
-  --ds-accent-ink: #8C6B35;
-  --ds-accent-soft: #F3EDE2;
+  --ds-accent: #F58220;
+  --ds-accent-hover: #D96B0D;
+  --ds-accent-ink: #A84F06;
+  --ds-accent-on-dark: #FFA654;
+  --ds-accent-soft: #FDF0E3;
 
-  --ds-text-primary: #1A201D;
-  --ds-text-secondary: #5D645E;
-  --ds-text-tertiary: #7B827B;
-  --ds-text-on-dark: #F7F5F0;
-  --ds-text-on-dark-muted: #D5DBD4;
+  --ds-text-primary: #24150F;
+  --ds-text-secondary: #6A5247;
+  --ds-text-tertiary: #8B7165;
+  --ds-text-on-dark: #FFF8F0;
+  --ds-text-on-dark-muted: #E3D3C3;
 
-  --ds-leaf: #2A6B41;
+  --ds-leaf: #2E7D32;
   --ds-leaf-soft: #EBF4EE;
-  --ds-danger: #9B2C2C;
+  --ds-danger: #B3261E;
   --ds-danger-soft: #FDF2F2;
-  --ds-glass-bg: rgba(247, 245, 240, 0.90);
+  --ds-glass-bg: rgba(250, 245, 238, 0.90);
 
   /* Typography */
   --font-serif: 'Cormorant Garamond', Georgia, serif;
@@ -55,17 +57,17 @@
   --section-y-sm: clamp(48px, 5vw, 76px);
 
   /* Soft Diffused Shadows */
-  --shadow-xs: 0 1px 3px rgba(24, 34, 28, 0.04);
-  --shadow-card: 0 2px 10px rgba(24, 34, 28, 0.04);
-  --shadow-hover: 0 12px 28px rgba(24, 34, 28, 0.08);
-  --shadow-float: 0 24px 60px rgba(20, 30, 24, 0.14);
-  --shadow-drawer: 0 16px 40px rgba(20, 30, 24, 0.12);
+  --shadow-xs: 0 1px 3px rgba(36, 21, 15, 0.05);
+  --shadow-card: 0 2px 10px rgba(36, 21, 15, 0.05);
+  --shadow-hover: 0 12px 28px rgba(36, 21, 15, 0.10);
+  --shadow-float: 0 24px 60px rgba(36, 21, 15, 0.16);
+  --shadow-drawer: 0 16px 40px rgba(36, 21, 15, 0.14);
 
   /* Calm Motion & Accessible Focus */
   --duration-fast: 180ms;
   --duration-base: 260ms;
   --duration-slow: 400ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --focus-ring: 0 0 0 3px rgba(27, 59, 43, 0.16);
+  --focus-ring: 0 0 0 3px rgba(245, 130, 32, 0.24);
 }
 /* === SHARED_DESIGN_TOKENS_END === */

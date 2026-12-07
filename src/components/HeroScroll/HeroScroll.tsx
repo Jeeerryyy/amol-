@@ -490,7 +490,7 @@ export function HeroScroll() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             style={{ fontFamily: 'var(--font-serif-hero)' }}
-            className="text-[clamp(40px,10.5vw,50px)] leading-[1.04] font-semibold tracking-[0.04em] text-[#1A201D] uppercase sm:text-[clamp(48px,5.6vw,74px)] sm:leading-none sm:tracking-[0.03em]"
+            className="text-[clamp(40px,10.5vw,50px)] leading-[1.04] font-semibold tracking-[0.04em] text-roast uppercase sm:text-[clamp(48px,5.6vw,74px)] sm:leading-none sm:tracking-[0.03em]"
           >
             AMOL
             <br className="sm:hidden" />{' '}
@@ -503,13 +503,13 @@ export function HeroScroll() {
             transition={{ delay: 0.1, duration: 0.4 }}
             className="mt-2.5 flex w-full max-w-[330px] items-center justify-center gap-4 sm:mt-3 sm:max-w-[540px] sm:gap-5"
           >
-            <span className="h-[1px] flex-1 bg-[#1A201D]/35" aria-hidden="true" />
-            <p className="font-sans shrink-0 text-[10.5px] leading-[1.6] font-semibold tracking-[0.22em] text-[#1A201D] uppercase sm:text-[11.5px] sm:leading-snug sm:tracking-[0.22em]">
+            <span className="h-[1px] flex-1 bg-roast/35" aria-hidden="true" />
+            <p className="font-sans shrink-0 text-[10.5px] leading-[1.6] font-semibold tracking-[0.22em] text-roast uppercase sm:text-[11.5px] sm:leading-snug sm:tracking-[0.22em]">
               PURE VEG CUISINE
               <br className="sm:hidden" />{' '}
               FOR EVERY OCCASION
             </p>
-            <span className="h-[1px] flex-1 bg-[#1A201D]/35" aria-hidden="true" />
+            <span className="h-[1px] flex-1 bg-roast/35" aria-hidden="true" />
           </motion.div>
         </motion.div>
 
@@ -518,7 +518,7 @@ export function HeroScroll() {
           <div className="flex w-full max-w-[294px] flex-col gap-3.5 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
             <a
               href="/menu/"
-              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center gap-2.5 rounded-full border border-[#1B3B2B] bg-[#1B3B2B] px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-[#F7F5F0] uppercase shadow-[0_12px_28px_rgba(16,28,20,0.32)] transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-[#142D21]"
+              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center gap-2.5 rounded-full border border-maroon bg-maroon px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-cream uppercase shadow-[0_12px_28px_rgba(36,21,15,0.34)] transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-maroon-hover"
             >
               <span>Explore Menu</span>
               <ArrowRight className="size-4" aria-hidden />
@@ -526,7 +526,7 @@ export function HeroScroll() {
 
             <Link
               to="/contact"
-              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center rounded-full border border-[#E4DFD4]/80 bg-[#F7F5F0]/92 px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-[#1A201D] uppercase shadow-[0_8px_20px_rgba(16,28,20,0.22)] backdrop-blur-sm transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-white"
+              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center rounded-full border border-latte/80 bg-cream/92 px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-roast uppercase shadow-[0_8px_20px_rgba(36,21,15,0.22)] backdrop-blur-sm transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-white"
             >
               Reserve a Table
             </Link>

@@ -31,10 +31,10 @@ export const CookieBanner: React.FC = () => {
       aria-label={banner.heading}
       className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-[520px] rounded-[var(--radius-card)] border border-latte bg-white p-5 text-roast shadow-[var(--shadow-float)] sm:left-auto"
     >
-      <p className="eyebrow text-gold-ink">{banner.heading}</p>
+      <p className="eyebrow text-brand-orange-ink">{banner.heading}</p>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
         {banner.description}{' '}
-        <Link to={LEGAL_CONFIG.ROUTES.privacy} className="font-semibold text-forest underline hover:text-gold-ink">
+        <Link to={LEGAL_CONFIG.ROUTES.privacy} className="font-semibold text-maroon underline hover:text-brand-orange-ink">
           {banner.privacyLabel}
         </Link>
         .
@@ -50,7 +50,7 @@ export const CookieBanner: React.FC = () => {
         <button
           type="button"
           onClick={() => handleChoice('accepted')}
-          className="round on-ink rounded-full border border-forest bg-forest px-4 py-1.5 text-[13px] font-medium text-on-ink transition-colors hov:bg-forest-hover"
+          className="round on-ink rounded-full border border-maroon bg-maroon px-4 py-1.5 text-[13px] font-medium text-on-ink transition-colors hov:bg-maroon-hover"
         >
           {banner.acceptLabel}
         </button>

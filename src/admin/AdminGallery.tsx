@@ -298,7 +298,7 @@ export const AdminGallery: React.FC<{ embedded?: boolean }> = ({ embedded = fals
             animation: 'fadeIn 0.2s ease',
           }}
         >
-          {toast.type === 'error' ? <AlertCircle size={18} /> : <Check size={18} color="#FF5900" />}
+          {toast.type === 'error' ? <AlertCircle size={18} /> : <Check size={18} color="var(--admin-accent)" />}
           <span>{toast.message}</span>
         </div>
       )}
@@ -770,7 +770,7 @@ export const AdminGallery: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                     }}
                   >
                     <div style={{ width: '80%', height: '8px', background: 'rgba(255,255,255,0.2)', borderRadius: '4px', overflow: 'hidden' }}>
-                      <div style={{ width: `${uploadProgress}%`, height: '100%', background: '#FF5900', transition: 'width 0.2s' }} />
+                      <div style={{ width: `${uploadProgress}%`, height: '100%', background: 'var(--admin-accent)', transition: 'width 0.2s' }} />
                     </div>
                     <span style={{ fontSize: '12px' }}>Uploading to Cloudinary ({uploadProgress}%)...</span>
                   </div>

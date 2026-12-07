@@ -559,16 +559,38 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
                         {dish.name}
                       </div>
                       <div style={{ display: 'flex', gap: '4px', marginTop: '3px', flexWrap: 'wrap' }}>
+                        {dish.gravy_type && dish.gravy_type !== 'none' && (
+                          <span className="admin-badge admin-badge-neutral" style={{ fontSize: '10px', textTransform: 'capitalize' }}>
+                            {dish.gravy_type}
+                          </span>
+                        )}
+                        {dish.main_ingredient && (
+                          <span className="admin-badge admin-badge-neutral" style={{ fontSize: '10px' }}>
+                            {dish.main_ingredient}
+                          </span>
+                        )}
+                        {Array.isArray(dish.tags) &&
+                          dish.tags
+                            .filter((t: string) => String(t).trim().toLowerCase() !== 'veg')
+                            .slice(0, 3)
+                            .map((t: string) => (
+                              <span
+                                key={t}
+                                className="admin-badge"
+                                style={{
+                                  fontSize: '10px',
+                                  backgroundColor: 'var(--ds-accent-soft, #FDF0E3)',
+                                  color: 'var(--ds-accent-ink, #A84F06)',
+                                }}
+                              >
+                                {t}
+                              </span>
+                            ))}
                         {dish.badges?.map((b: string) => (
-                          <span key={b} className="admin-badge admin-badge-success" style={{ fontSize: '10px' }}>
+                          <span key={b} className="admin-badge admin-badge-info" style={{ fontSize: '10px' }}>
                             {b}
                           </span>
                         ))}
-                        {dish.tags?.includes('jain') && (
-                          <span className="admin-badge admin-badge-neutral" style={{ fontSize: '10px', color: '#2E7D32' }}>
-                            Jain
-                          </span>
-                        )}
                       </div>
                     </td>
                     <td style={{ color: 'var(--admin-text-muted)', fontSize: '12.5px' }}>{catName}</td>
@@ -593,7 +615,7 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
                     </td>
                     <td>
                       <span
-                        className={`admin-badge ${dish.scope === 'special_only' ? 'admin-badge-neutral' : 'admin-badge-success'}`}
+                        className={`admin-badge ${dish.scope === 'special_only' ? 'admin-badge-neutral' : 'admin-badge-info'}`}
                         style={{ fontSize: '11px', whiteSpace: 'nowrap' }}
                       >
                         {dish.scope === 'both' ? 'Both' : 'Special'}

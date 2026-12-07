@@ -104,7 +104,7 @@ export function AboutPage() {
             <Kicker>From Our Kitchen Table</Kicker>
             <h2 className="display text-[clamp(36px,4.8vw,54px)] text-roast">
               {aboutPage.owner.heading.prefix}{' '}
-              <span className="text-gold-ink">{aboutPage.owner.heading.highlight}</span>
+              <span className="text-brand-orange-ink">{aboutPage.owner.heading.highlight}</span>
             </h2>
             <p className="text-[16px] leading-relaxed font-normal text-muted">
               {aboutPage.owner.narrative}
@@ -114,7 +114,7 @@ export function AboutPage() {
               <p className="font-serif text-[20px] leading-relaxed font-medium text-roast sm:text-[22px]">
                 “{aboutPage.owner.quote}”
               </p>
-              <footer className="eyebrow mt-3 text-gold-ink">
+              <footer className="eyebrow mt-3 text-brand-orange-ink">
                 — {aboutPage.owner.author}, Founder · Amol Veg Resto
               </footer>
             </blockquote>
@@ -136,7 +136,7 @@ export function AboutPage() {
                 key={val.num}
                 className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]"
               >
-                <span className="display text-[40px] text-gold-ink">{val.num}</span>
+                <span className="display text-[40px] text-brand-orange-ink">{val.num}</span>
                 <h3 className="font-serif text-[23px] font-semibold text-roast">{val.title}</h3>
                 <p className="text-[14.5px] leading-relaxed font-normal text-muted">{val.body}</p>
               </div>
@@ -152,7 +152,7 @@ export function AboutPage() {
             <Kicker>Our Dining Space</Kicker>
             <h2 className="display mt-2 text-[clamp(34px,4.5vw,52px)] text-roast">
               {aboutPage.space.heading.prefix}{' '}
-              <span className="text-gold-ink">{aboutPage.space.heading.highlight}</span>
+              <span className="text-brand-orange-ink">{aboutPage.space.heading.highlight}</span>
             </h2>
           </div>
         </div>
@@ -165,7 +165,7 @@ export function AboutPage() {
                 key={item.id}
                 className="rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]"
               >
-                <span className="inline-flex size-10 items-center justify-center rounded-[var(--radius-sm)] border border-latte bg-cream text-forest">
+                <span className="inline-flex size-10 items-center justify-center rounded-[var(--radius-sm)] border border-latte bg-cream text-maroon">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <h3 className="mt-4 font-serif text-[21px] font-semibold text-roast">{item.title}</h3>
@@ -176,7 +176,7 @@ export function AboutPage() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="on-ink mt-14 flex flex-col items-center justify-between gap-6 rounded-[var(--radius-lg)] border border-forest bg-forest p-8 text-center text-on-ink shadow-[var(--shadow-card)] md:flex-row md:p-10 md:text-left">
+        <div className="on-ink pattern-food-dark mt-14 flex flex-col items-center justify-between gap-6 rounded-[var(--radius-lg)] border border-maroon bg-maroon p-8 text-center text-on-ink shadow-[var(--shadow-card)] md:flex-row md:p-10 md:text-left">
           <div>
             <h2 className="display text-[clamp(30px,3.8vw,44px)] text-cream">
               {aboutPage.visitCta.heading}

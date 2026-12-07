@@ -220,13 +220,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/pizza/margherita-pizza.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 1
+      "sort_order": 1,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 10,
@@ -248,13 +248,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408428/amol-veg-resto/dishes/pizza/sweetcorn-pizza.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 2
+      "sort_order": 2,
+      "gravy_type": "dry",
+      "main_ingredient": "Sweet Corn"
     },
     {
       "id": 11,
@@ -279,13 +279,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/pizza/veg-crunch-pizza.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 3
+      "sort_order": 3,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 12,
@@ -311,13 +312,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408428/amol-veg-resto/dishes/pizza/spicy-veg-pizza.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 4
+      "sort_order": 4,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 13,
@@ -342,13 +344,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/pizza/farm-house-pizza.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 5
+      "sort_order": 5,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 14,
@@ -374,13 +376,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408428/amol-veg-resto/dishes/pizza/peri-peri-pizza.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 6
+      "sort_order": 6,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 15,
@@ -403,13 +406,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408427/amol-veg-resto/dishes/pizza/cheese-loaded-pizza.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 7
+      "sort_order": 7,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 16,
@@ -436,13 +440,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408428/amol-veg-resto/dishes/pizza/crowded-house-pizza.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 8
+      "sort_order": 8,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 1,
@@ -463,13 +467,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408409/amol-veg-resto/dishes/grill-sandwich/veg-grill-sandwich.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 9
+      "sort_order": 9,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 2,
@@ -491,13 +495,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408409/amol-veg-resto/dishes/grill-sandwich/veg-cheese-sandwich.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 10
+      "sort_order": 10,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 3,
@@ -520,13 +525,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408408/amol-veg-resto/dishes/grill-sandwich/corn-cheese-sandwich.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 11
+      "sort_order": 11,
+      "gravy_type": "dry",
+      "main_ingredient": "Sweet Corn"
     },
     {
       "id": 4,
@@ -546,13 +552,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408409/amol-veg-resto/dishes/grill-sandwich/veg-mayonnaise-sandwich.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 12
+      "sort_order": 12,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 5,
@@ -577,13 +583,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408408/amol-veg-resto/dishes/grill-sandwich/peri-peri-sandwich.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 13
+      "sort_order": 13,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 6,
@@ -606,13 +613,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408408/amol-veg-resto/dishes/grill-sandwich/club-cheese-sandwich.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 14
+      "sort_order": 14,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 7,
@@ -636,13 +644,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408408/amol-veg-resto/dishes/grill-sandwich/paneer-tikka-sandwich.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 15
+      "sort_order": 15,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 8,
@@ -665,13 +674,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408408/amol-veg-resto/dishes/grill-sandwich/bombay-sandwich.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 16
+      "sort_order": 16,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 17,
@@ -692,13 +701,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408408/amol-veg-resto/dishes/french-fries/salted-french-fries.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 17
+      "sort_order": 17,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 18,
@@ -720,14 +730,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408407/amol-veg-resto/dishes/french-fries/masala-french-fries.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 18
+      "sort_order": 18,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 19,
@@ -748,14 +759,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408407/amol-veg-resto/dishes/french-fries/peri-peri-french-fries.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 19
+      "sort_order": 19,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 20,
@@ -779,13 +791,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408401/amol-veg-resto/dishes/burger/veg-burger.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 20
+      "sort_order": 20,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 21,
@@ -809,13 +821,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/burger/double-cheese-burger.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 21
+      "sort_order": 21,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 22,
@@ -840,13 +853,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/burger/garlic-cheese-burger.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 22
+      "sort_order": 22,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 23,
@@ -870,14 +884,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408401/amol-veg-resto/dishes/burger/schezwan-cheese-burger.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 23
+      "sort_order": 23,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 24,
@@ -901,14 +916,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/burger/peri-peri-cheese-burger.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 24
+      "sort_order": 24,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 25,
@@ -932,13 +948,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408401/amol-veg-resto/dishes/burger/tandoor-paneer-burger.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 25
+      "sort_order": 25,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 26,
@@ -962,13 +979,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/burger/crispy-paneer-burger.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 26
+      "sort_order": 26,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 27,
@@ -990,12 +1008,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408407/amol-veg-resto/dishes/cold-coffee/cold-coffee.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 27
+      "sort_order": 27,
+      "gravy_type": "none",
+      "main_ingredient": "Coffee"
     },
     {
       "id": 28,
@@ -1018,12 +1038,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408407/amol-veg-resto/dishes/cold-coffee/cold-coffee-with-ice-cream.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 28
+      "sort_order": 28,
+      "gravy_type": "none",
+      "main_ingredient": "Coffee"
     },
     {
       "id": 29,
@@ -1047,12 +1069,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408407/amol-veg-resto/dishes/cold-coffee/chocolate-cold-coffee.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 29
+      "sort_order": 29,
+      "gravy_type": "none",
+      "main_ingredient": "Coffee"
     },
     {
       "id": 30,
@@ -1076,13 +1100,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408407/amol-veg-resto/dishes/cold-coffee/choco-crunch-cold-coffee.webp"
       ],
       "tags": [
-        "veg",
-        "Crunchy"
+        "Crunchy",
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 30
+      "sort_order": 30,
+      "gravy_type": "none",
+      "main_ingredient": "Coffee"
     },
     {
       "id": 31,
@@ -1105,12 +1131,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408419/amol-veg-resto/dishes/milk-shake/oreo-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 31
+      "sort_order": 31,
+      "gravy_type": "none",
+      "main_ingredient": "Chocolate"
     },
     {
       "id": 32,
@@ -1133,12 +1161,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408419/amol-veg-resto/dishes/milk-shake/strawberry-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 32
+      "sort_order": 32,
+      "gravy_type": "none",
+      "main_ingredient": "Milk & Cream"
     },
     {
       "id": 33,
@@ -1161,12 +1191,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/milk-shake/butter-scotch-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 33
+      "sort_order": 33,
+      "gravy_type": "none",
+      "main_ingredient": "Milk & Cream"
     },
     {
       "id": 34,
@@ -1189,12 +1221,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408419/amol-veg-resto/dishes/milk-shake/vanilla-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 34
+      "sort_order": 34,
+      "gravy_type": "none",
+      "main_ingredient": "Milk & Cream"
     },
     {
       "id": 35,
@@ -1217,12 +1251,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/milk-shake/chocolate-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 35
+      "sort_order": 35,
+      "gravy_type": "none",
+      "main_ingredient": "Chocolate"
     },
     {
       "id": 36,
@@ -1245,12 +1281,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408419/amol-veg-resto/dishes/milk-shake/kit-kat-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 36
+      "sort_order": 36,
+      "gravy_type": "none",
+      "main_ingredient": "Chocolate"
     },
     {
       "id": 37,
@@ -1273,12 +1311,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408419/amol-veg-resto/dishes/milk-shake/rose-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 37
+      "sort_order": 37,
+      "gravy_type": "none",
+      "main_ingredient": "Milk & Cream"
     },
     {
       "id": 38,
@@ -1301,12 +1341,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/milk-shake/brownie-milk-shake.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 38
+      "sort_order": 38,
+      "gravy_type": "none",
+      "main_ingredient": "Chocolate"
     },
     {
       "id": 39,
@@ -1328,12 +1370,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/brownie/brownie-with-ice-cream.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 39
+      "sort_order": 39,
+      "gravy_type": "none",
+      "main_ingredient": "Chocolate"
     },
     {
       "id": 277,
@@ -1355,12 +1399,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408410/amol-veg-resto/dishes/ice-cream-cold-drinks/vanilla-ice-cream.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 40
+      "sort_order": 40,
+      "gravy_type": "none",
+      "main_ingredient": "Milk & Cream"
     },
     {
       "id": 278,
@@ -1383,12 +1429,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408409/amol-veg-resto/dishes/ice-cream-cold-drinks/butterscotch-ice-cream.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 41
+      "sort_order": 41,
+      "gravy_type": "none",
+      "main_ingredient": "Milk & Cream"
     },
     {
       "id": 279,
@@ -1411,12 +1459,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408409/amol-veg-resto/dishes/ice-cream-cold-drinks/chocolate-ice-cream.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 42
+      "sort_order": 42,
+      "gravy_type": "none",
+      "main_ingredient": "Chocolate"
     },
     {
       "id": 40,
@@ -1436,13 +1486,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/roasted-papad.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 43
+      "sort_order": 43,
+      "gravy_type": "dry",
+      "main_ingredient": "Papad"
     },
     {
       "id": 41,
@@ -1463,13 +1514,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/fry-papad.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 44
+      "sort_order": 44,
+      "gravy_type": "dry",
+      "main_ingredient": "Papad"
     },
     {
       "id": 42,
@@ -1494,13 +1546,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/masala-papad.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 45
+      "sort_order": 45,
+      "gravy_type": "dry",
+      "main_ingredient": "Papad"
     },
     {
       "id": 43,
@@ -1526,13 +1579,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/starters/butter-masala-papad.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 46
+      "sort_order": 46,
+      "gravy_type": "dry",
+      "main_ingredient": "Papad"
     },
     {
       "id": 44,
@@ -1555,13 +1609,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/masala-bhakri.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 47
+      "sort_order": 47,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 45,
@@ -1586,14 +1640,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/cheese-masala-papad.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 48
+      "sort_order": 48,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 46,
@@ -1616,13 +1671,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/green-salad.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 49
+      "sort_order": 49,
+      "gravy_type": "none",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 47,
@@ -1645,13 +1700,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/tomato-salad.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 50
+      "sort_order": 50,
+      "gravy_type": "none",
+      "main_ingredient": "Tomato"
     },
     {
       "id": 48,
@@ -1673,13 +1728,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/kakdi-salad.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 51
+      "sort_order": 51,
+      "gravy_type": "none",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 49,
@@ -1702,13 +1757,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/starters/aloo-paratha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 52
+      "sort_order": 52,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 50,
@@ -1730,13 +1785,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/methi-paratha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 53
+      "sort_order": 53,
+      "gravy_type": "dry",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 54,
@@ -1761,13 +1816,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/harabhara-kabab.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 54
+      "sort_order": 54,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 55,
@@ -1791,13 +1847,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/starters/aloo-tikki.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 55
+      "sort_order": 55,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 56,
@@ -1821,13 +1878,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/methi-aloo-tikki.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 56
+      "sort_order": 56,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 57,
@@ -1850,13 +1908,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408440/amol-veg-resto/dishes/starters/masala-kulcha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 57
+      "sort_order": 57,
+      "gravy_type": "dry",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 58,
@@ -1881,13 +1939,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408426/amol-veg-resto/dishes/paneer-starters/paneer-manchurian.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 58
+      "sort_order": 58,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 59,
@@ -1912,13 +1971,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/paneer-chilly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 59
+      "sort_order": 59,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 60,
@@ -1942,13 +2002,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408426/amol-veg-resto/dishes/paneer-starters/paneer-finger.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 60
+      "sort_order": 60,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 61,
@@ -1971,13 +2032,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/crispy-thread-paneer.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 61
+      "sort_order": 61,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 62,
@@ -2001,13 +2063,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408427/amol-veg-resto/dishes/paneer-starters/paneer-shanghai.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 62
+      "sort_order": 62,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 63,
@@ -2030,13 +2093,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408426/amol-veg-resto/dishes/paneer-starters/paneer-peanut-satay.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 63
+      "sort_order": 63,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 64,
@@ -2060,13 +2123,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408426/amol-veg-resto/dishes/paneer-starters/paneer-hot-garlic-sauce.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 64
+      "sort_order": 64,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 65,
@@ -2090,14 +2154,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/paneer-crispy.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 65
+      "sort_order": 65,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 66,
@@ -2121,13 +2186,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/paneer-65.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 66
+      "sort_order": 66,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 67,
@@ -2151,13 +2217,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408426/amol-veg-resto/dishes/paneer-starters/paneer-hot-pan.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 67
+      "sort_order": 67,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 68,
@@ -2179,13 +2246,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/paneer-barbeque.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 68
+      "sort_order": 68,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 69,
@@ -2208,13 +2275,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408427/amol-veg-resto/dishes/paneer-starters/paneer-steak-schezwan-sauce.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 69
+      "sort_order": 69,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 70,
@@ -2237,13 +2305,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408427/amol-veg-resto/dishes/paneer-starters/thai-panner.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 70
+      "sort_order": 70,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 71,
@@ -2266,13 +2335,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408427/amol-veg-resto/dishes/paneer-starters/paneer-pepper-fry.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 71
+      "sort_order": 71,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 72,
@@ -2295,13 +2365,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408425/amol-veg-resto/dishes/paneer-starters/cottage-cheese-satay.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 72
+      "sort_order": 72,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 73,
@@ -2323,13 +2393,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408427/amol-veg-resto/dishes/paneer-starters/paneer-sesame-satay.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 73
+      "sort_order": 73,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 97,
@@ -2354,13 +2424,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408444/amol-veg-resto/dishes/tandoori-starters/paneer-tikka-snacks.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 74
+      "sort_order": 74,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 98,
@@ -2383,13 +2454,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408445/amol-veg-resto/dishes/tandoori-starters/tandoori-aloo-tikha.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 75
+      "sort_order": 75,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 99,
@@ -2412,13 +2484,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408444/amol-veg-resto/dishes/tandoori-starters/hariyali-shikh-kabab.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 76
+      "sort_order": 76,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 100,
@@ -2442,13 +2514,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408444/amol-veg-resto/dishes/tandoori-starters/panner-pahadi-tikka.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 77
+      "sort_order": 77,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 101,
@@ -2471,13 +2544,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408445/amol-veg-resto/dishes/tandoori-starters/tandoori-baby-corn.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 78
+      "sort_order": 78,
+      "gravy_type": "dry",
+      "main_ingredient": "Babycorn"
     },
     {
       "id": 102,
@@ -2500,13 +2574,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408445/amol-veg-resto/dishes/tandoori-starters/tandoori-mushroom.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 79
+      "sort_order": 79,
+      "gravy_type": "dry",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 103,
@@ -2531,13 +2606,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408445/amol-veg-resto/dishes/tandoori-starters/tandoori-platter.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 80
+      "sort_order": 80,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 104,
@@ -2561,13 +2637,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408444/amol-veg-resto/dishes/tandoori-starters/paneer-garlic-tikka.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 81
+      "sort_order": 81,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 51,
@@ -2589,13 +2666,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/paneer-stuff-paratha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 82
+      "sort_order": 82,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 52,
@@ -2618,13 +2695,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/starters/paneer-pakoda.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 83
+      "sort_order": 83,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 53,
@@ -2647,14 +2725,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/starters/cheese-pakoda.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 84
+      "sort_order": 84,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 74,
@@ -2678,13 +2757,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408404/amol-veg-resto/dishes/chinese/veg-manchurian.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 85
+      "sort_order": 85,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 75,
@@ -2708,13 +2788,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408404/amol-veg-resto/dishes/chinese/veg-manchurian-gravy.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 86
+      "sort_order": 86,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 76,
@@ -2737,13 +2818,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408404/amol-veg-resto/dishes/chinese/veg-manchurian-chilly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 87
+      "sort_order": 87,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 77,
@@ -2765,14 +2847,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408404/amol-veg-resto/dishes/chinese/veg-schezwan-finger.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 88
+      "sort_order": 88,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 78,
@@ -2795,13 +2878,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408404/amol-veg-resto/dishes/chinese/veg-crispy.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 89
+      "sort_order": 89,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 79,
@@ -2824,13 +2908,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/veg-65.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 90
+      "sort_order": 90,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 80,
@@ -2854,13 +2939,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/gobi-manchurian.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 91
+      "sort_order": 91,
+      "gravy_type": "dry",
+      "main_ingredient": "Cauliflower (Gobi)"
     },
     {
       "id": 81,
@@ -2883,13 +2969,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408402/amol-veg-resto/dishes/chinese/gobi-65.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 92
+      "sort_order": 92,
+      "gravy_type": "dry",
+      "main_ingredient": "Cauliflower (Gobi)"
     },
     {
       "id": 82,
@@ -2911,14 +2998,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/gobi-lolly-pop.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 93
+      "sort_order": 93,
+      "gravy_type": "dry",
+      "main_ingredient": "Cauliflower (Gobi)"
     },
     {
       "id": 83,
@@ -2940,14 +3028,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408404/amol-veg-resto/dishes/chinese/veg-lolly-pop.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 94
+      "sort_order": 94,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 84,
@@ -2970,13 +3059,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408401/amol-veg-resto/dishes/chinese/baby-corn-chilly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 95
+      "sort_order": 95,
+      "gravy_type": "dry",
+      "main_ingredient": "Babycorn"
     },
     {
       "id": 85,
@@ -3000,13 +3090,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408401/amol-veg-resto/dishes/chinese/baby-corn-manchurian.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 96
+      "sort_order": 96,
+      "gravy_type": "dry",
+      "main_ingredient": "Babycorn"
     },
     {
       "id": 86,
@@ -3029,13 +3120,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408401/amol-veg-resto/dishes/chinese/baby-corn-65.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 97
+      "sort_order": 97,
+      "gravy_type": "dry",
+      "main_ingredient": "Babycorn"
     },
     {
       "id": 87,
@@ -3059,13 +3151,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/mushroom-manchurian.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 98
+      "sort_order": 98,
+      "gravy_type": "dry",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 88,
@@ -3088,13 +3181,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/mushroom-chilly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 99
+      "sort_order": 99,
+      "gravy_type": "dry",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 89,
@@ -3117,13 +3211,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408402/amol-veg-resto/dishes/chinese/gobi-chilly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 100
+      "sort_order": 100,
+      "gravy_type": "dry",
+      "main_ingredient": "Cauliflower (Gobi)"
     },
     {
       "id": 90,
@@ -3148,14 +3243,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408402/amol-veg-resto/dishes/chinese/chinese-bhel.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 101
+      "sort_order": 101,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 91,
@@ -3178,13 +3274,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408402/amol-veg-resto/dishes/chinese/chinese-sizzler.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 102
+      "sort_order": 102,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 92,
@@ -3208,13 +3305,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese/veg-spring-roll.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 103
+      "sort_order": 103,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 93,
@@ -3237,14 +3335,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408402/amol-veg-resto/dishes/chinese/cheese-ball.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 104
+      "sort_order": 104,
+      "gravy_type": "dry",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 94,
@@ -3267,14 +3366,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/honey-chilli-potato.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 105
+      "sort_order": 105,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 95,
@@ -3296,13 +3396,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408403/amol-veg-resto/dishes/chinese/shezwan-potato.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 106
+      "sort_order": 106,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 96,
@@ -3325,14 +3426,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408402/amol-veg-resto/dishes/chinese/corn-cheese-balls.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 107
+      "sort_order": 107,
+      "gravy_type": "dry",
+      "main_ingredient": "Sweet Corn"
     },
     {
       "id": 105,
@@ -3356,13 +3458,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/soup/veg-manchow-soup.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 108
+      "sort_order": 108,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 106,
@@ -3385,13 +3488,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/soup/hot-and-sour-veg-soup.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 109
+      "sort_order": 109,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 107,
@@ -3413,13 +3517,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/soup/lemon-coriander-soup.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 110
+      "sort_order": 110,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 108,
@@ -3441,13 +3545,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408439/amol-veg-resto/dishes/soup/veg-noodle-soup.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 111
+      "sort_order": 111,
+      "gravy_type": "gravy",
+      "main_ingredient": "Noodles"
     },
     {
       "id": 109,
@@ -3470,13 +3574,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408438/amol-veg-resto/dishes/soup/cream-of-spinach-soup.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 112
+      "sort_order": 112,
+      "gravy_type": "gravy",
+      "main_ingredient": "Spinach (Palak)"
     },
     {
       "id": 110,
@@ -3498,13 +3602,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408438/amol-veg-resto/dishes/soup/cream-of-veg-soup.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 113
+      "sort_order": 113,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 111,
@@ -3526,13 +3630,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408438/amol-veg-resto/dishes/soup/cream-of-tomato-soup.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 114
+      "sort_order": 114,
+      "gravy_type": "gravy",
+      "main_ingredient": "Tomato"
     },
     {
       "id": 112,
@@ -3555,13 +3659,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408438/amol-veg-resto/dishes/soup/cream-of-mushroom-soup.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 115
+      "sort_order": 115,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 113,
@@ -3583,13 +3687,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/amol-special-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 116
+      "sort_order": 116,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 114,
@@ -3613,13 +3717,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/veg-fried-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 117
+      "sort_order": 117,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 115,
@@ -3643,13 +3747,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/veg-triple-rice.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 118
+      "sort_order": 118,
+      "gravy_type": "gravy",
+      "main_ingredient": "Rice"
     },
     {
       "id": 116,
@@ -3673,13 +3778,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/shezwan-fried-rice.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 119
+      "sort_order": 119,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 117,
@@ -3702,13 +3808,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/shezwan-triple-rice.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 120
+      "sort_order": 120,
+      "gravy_type": "gravy",
+      "main_ingredient": "Rice"
     },
     {
       "id": 118,
@@ -3730,13 +3837,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/mushroom-fried-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 121
+      "sort_order": 121,
+      "gravy_type": "dry",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 119,
@@ -3758,13 +3865,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/babycorn-fried-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 122
+      "sort_order": 122,
+      "gravy_type": "dry",
+      "main_ingredient": "Babycorn"
     },
     {
       "id": 120,
@@ -3786,13 +3893,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/paneer-fried-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 123
+      "sort_order": 123,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 121,
@@ -3816,13 +3923,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/hongkong-fried-rice.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 124
+      "sort_order": 124,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 122,
@@ -3845,13 +3953,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/singapuri-fried-rice.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 125
+      "sort_order": 125,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 123,
@@ -3874,13 +3983,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408406/amol-veg-resto/dishes/chinese-rice/onion-chilly-fried-rice.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 126
+      "sort_order": 126,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 124,
@@ -3902,13 +4012,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/garlic-fried-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 127
+      "sort_order": 127,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 125,
@@ -3931,13 +4041,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408405/amol-veg-resto/dishes/chinese-rice/combination-fried-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 128
+      "sort_order": 128,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 242,
@@ -3957,13 +4067,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408437/amol-veg-resto/dishes/rice/half-plain-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 129
+      "sort_order": 129,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 243,
@@ -3983,13 +4093,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408436/amol-veg-resto/dishes/rice/basmati-plain-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 130
+      "sort_order": 130,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 244,
@@ -4010,13 +4120,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408436/amol-veg-resto/dishes/rice/basmati-jeera-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 131
+      "sort_order": 131,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 245,
@@ -4037,13 +4147,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408437/amol-veg-resto/dishes/rice/half-basmati-jeera-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 132
+      "sort_order": 132,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 246,
@@ -4065,13 +4175,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408436/amol-veg-resto/dishes/rice/basmati-masala-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 133
+      "sort_order": 133,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 247,
@@ -4094,13 +4204,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408436/amol-veg-resto/dishes/rice/curd-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 134
+      "sort_order": 134,
+      "gravy_type": "dry",
+      "main_ingredient": "Curd"
     },
     {
       "id": 248,
@@ -4122,13 +4232,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408436/amol-veg-resto/dishes/rice/basmati-ghee-rice.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 135
+      "sort_order": 135,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 249,
@@ -4151,13 +4261,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408438/amol-veg-resto/dishes/rice/veg-pulav.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 136
+      "sort_order": 136,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 252,
@@ -4179,13 +4289,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408437/amol-veg-resto/dishes/rice/green-peas-pulav.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 137
+      "sort_order": 137,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 253,
@@ -4208,13 +4318,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408436/amol-veg-resto/dishes/rice/dal-chawal-khichadi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 138
+      "sort_order": 138,
+      "gravy_type": "dry",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 254,
@@ -4238,13 +4348,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408437/amol-veg-resto/dishes/rice/dal-khichadi-tadka.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 139
+      "sort_order": 139,
+      "gravy_type": "dry",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 126,
@@ -4267,13 +4377,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408419/amol-veg-resto/dishes/noodles/amol-special-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 140
+      "sort_order": 140,
+      "gravy_type": "dry",
+      "main_ingredient": "Noodles"
     },
     {
       "id": 127,
@@ -4296,13 +4406,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408420/amol-veg-resto/dishes/noodles/thai-hakka-noodles.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 141
+      "sort_order": 141,
+      "gravy_type": "dry",
+      "main_ingredient": "Noodles"
     },
     {
       "id": 128,
@@ -4326,13 +4437,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408420/amol-veg-resto/dishes/noodles/veg-hakka-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 142
+      "sort_order": 142,
+      "gravy_type": "dry",
+      "main_ingredient": "Noodles"
     },
     {
       "id": 129,
@@ -4354,13 +4465,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408421/amol-veg-resto/dishes/noodles/veg-hongkong-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 143
+      "sort_order": 143,
+      "gravy_type": "dry",
+      "main_ingredient": "Noodles"
     },
     {
       "id": 130,
@@ -4384,13 +4495,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408421/amol-veg-resto/dishes/noodles/veg-schezwan-noodles.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 144
+      "sort_order": 144,
+      "gravy_type": "dry",
+      "main_ingredient": "Noodles"
     },
     {
       "id": 131,
@@ -4412,13 +4524,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408420/amol-veg-resto/dishes/noodles/mushroom-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 145
+      "sort_order": 145,
+      "gravy_type": "dry",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 132,
@@ -4440,13 +4552,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408420/amol-veg-resto/dishes/noodles/paneer-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 146
+      "sort_order": 146,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 133,
@@ -4468,13 +4580,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408420/amol-veg-resto/dishes/noodles/babycorn-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 147
+      "sort_order": 147,
+      "gravy_type": "dry",
+      "main_ingredient": "Babycorn"
     },
     {
       "id": 134,
@@ -4496,13 +4608,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408420/amol-veg-resto/dishes/noodles/garlic-corn-noodles.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 148
+      "sort_order": 148,
+      "gravy_type": "dry",
+      "main_ingredient": "Sweet Corn"
     },
     {
       "id": 135,
@@ -4526,13 +4638,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408415/amol-veg-resto/dishes/main-course/tava-bhaji.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 149
+      "sort_order": 149,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 136,
@@ -4555,13 +4668,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408415/amol-veg-resto/dishes/main-course/veg-bhuna.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 150
+      "sort_order": 150,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 137,
@@ -4584,13 +4698,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/main-course/veg-maratha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 151
+      "sort_order": 151,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 138,
@@ -4614,13 +4728,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408415/amol-veg-resto/dishes/main-course/veg-hyderabadi.webp"
       ],
       "tags": [
-        "veg",
-        "Green Gravy"
+        "Green Gravy",
+        "Spicy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 152
+      "sort_order": 152,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 139,
@@ -4643,13 +4759,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408417/amol-veg-resto/dishes/main-course/veg-kolhapuri.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 153
+      "sort_order": 153,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 140,
@@ -4672,13 +4789,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/main-course/veg-maharani.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 154
+      "sort_order": 154,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 141,
@@ -4702,13 +4819,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408415/amol-veg-resto/dishes/main-course/veg-kadai.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 155
+      "sort_order": 155,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 142,
@@ -4730,13 +4848,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/main-course/veg-makhanwala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 156
+      "sort_order": 156,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 143,
@@ -4759,13 +4877,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408415/amol-veg-resto/dishes/main-course/veg-banarasi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 157
+      "sort_order": 157,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 144,
@@ -4788,13 +4906,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408418/amol-veg-resto/dishes/main-course/veg-shahi-kurma.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 158
+      "sort_order": 158,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 145,
@@ -4816,13 +4934,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408417/amol-veg-resto/dishes/main-course/veg-khema.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 159
+      "sort_order": 159,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 146,
@@ -4846,13 +4965,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408415/amol-veg-resto/dishes/main-course/veg-jaipuri.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 160
+      "sort_order": 160,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 147,
@@ -4874,13 +4994,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408417/amol-veg-resto/dishes/main-course/veg-kofta.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 161
+      "sort_order": 161,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 148,
@@ -4902,13 +5022,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/main-course/malai-kofta.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 162
+      "sort_order": 162,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 149,
@@ -4931,13 +5051,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408414/amol-veg-resto/dishes/main-course/nargisi-kofta.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 163
+      "sort_order": 163,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 150,
@@ -4960,13 +5080,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408412/amol-veg-resto/dishes/main-course/methi-masala.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 164
+      "sort_order": 164,
+      "gravy_type": "gravy",
+      "main_ingredient": "Fenugreek (Methi)"
     },
     {
       "id": 151,
@@ -4988,13 +5109,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408412/amol-veg-resto/dishes/main-course/methi-malai.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 165
+      "sort_order": 165,
+      "gravy_type": "gravy",
+      "main_ingredient": "Fenugreek (Methi)"
     },
     {
       "id": 152,
@@ -5016,13 +5137,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408412/amol-veg-resto/dishes/main-course/methi-malai-mutter.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 166
+      "sort_order": 166,
+      "gravy_type": "gravy",
+      "main_ingredient": "Fenugreek (Methi)"
     },
     {
       "id": 153,
@@ -5045,13 +5166,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408412/amol-veg-resto/dishes/main-course/methi-fry.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 167
+      "sort_order": 167,
+      "gravy_type": "dry",
+      "main_ingredient": "Fenugreek (Methi)"
     },
     {
       "id": 154,
@@ -5074,13 +5195,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408412/amol-veg-resto/dishes/main-course/methi-besan.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 168
+      "sort_order": 168,
+      "gravy_type": "gravy",
+      "main_ingredient": "Fenugreek (Methi)"
     },
     {
       "id": 155,
@@ -5103,13 +5224,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/main-course/gobi-masala.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 169
+      "sort_order": 169,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cauliflower (Gobi)"
     },
     {
       "id": 156,
@@ -5132,13 +5254,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408414/amol-veg-resto/dishes/main-course/mushroom-masala.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 170
+      "sort_order": 170,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 157,
@@ -5160,13 +5283,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408414/amol-veg-resto/dishes/main-course/mushroom-methi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 171
+      "sort_order": 171,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mushroom"
     },
     {
       "id": 158,
@@ -5189,13 +5312,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408414/amol-veg-resto/dishes/main-course/stuff-capsicum.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 172
+      "sort_order": 172,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 159,
@@ -5217,13 +5340,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408414/amol-veg-resto/dishes/main-course/stuff-tomato.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 173
+      "sort_order": 173,
+      "gravy_type": "gravy",
+      "main_ingredient": "Tomato"
     },
     {
       "id": 160,
@@ -5246,13 +5369,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/main-course/cheese-tomato.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 174
+      "sort_order": 174,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 161,
@@ -5275,13 +5399,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/main-course/cheese-anguri.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 175
+      "sort_order": 175,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cheese"
     },
     {
       "id": 162,
@@ -5304,13 +5429,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408414/amol-veg-resto/dishes/main-course/palak-maharani.webp"
       ],
       "tags": [
-        "veg",
         "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 176
+      "sort_order": 176,
+      "gravy_type": "gravy",
+      "main_ingredient": "Spinach (Palak)"
     },
     {
       "id": 163,
@@ -5333,13 +5459,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408413/amol-veg-resto/dishes/main-course/mix-veg.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 177
+      "sort_order": 177,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 164,
@@ -5362,13 +5488,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408433/amol-veg-resto/dishes/punjabi-dishes/dal-fry.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 178
+      "sort_order": 178,
+      "gravy_type": "dry",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 165,
@@ -5391,13 +5517,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408433/amol-veg-resto/dishes/punjabi-dishes/dal-tadaka.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 179
+      "sort_order": 179,
+      "gravy_type": "gravy",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 166,
@@ -5420,13 +5546,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408433/amol-veg-resto/dishes/punjabi-dishes/dal-makhanwala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 180
+      "sort_order": 180,
+      "gravy_type": "gravy",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 167,
@@ -5448,13 +5574,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408432/amol-veg-resto/dishes/punjabi-dishes/dal-butter-fry.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 181
+      "sort_order": 181,
+      "gravy_type": "dry",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 168,
@@ -5476,13 +5602,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408432/amol-veg-resto/dishes/punjabi-dishes/dal-fry-methi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 182
+      "sort_order": 182,
+      "gravy_type": "dry",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 169,
@@ -5504,13 +5630,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408433/amol-veg-resto/dishes/punjabi-dishes/dal-kolhapuri.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 183
+      "sort_order": 183,
+      "gravy_type": "gravy",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 170,
@@ -5533,13 +5660,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408432/amol-veg-resto/dishes/punjabi-dishes/dal-achari.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 184
+      "sort_order": 184,
+      "gravy_type": "gravy",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 171,
@@ -5562,13 +5690,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408433/amol-veg-resto/dishes/punjabi-dishes/dal-maharani.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 185
+      "sort_order": 185,
+      "gravy_type": "gravy",
+      "main_ingredient": "Lentils (Dal)"
     },
     {
       "id": 172,
@@ -5591,13 +5719,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408430/amol-veg-resto/dishes/punjabi-dishes/aloo-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 186
+      "sort_order": 186,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 173,
@@ -5619,13 +5747,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408430/amol-veg-resto/dishes/punjabi-dishes/aloo-jeera.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 187
+      "sort_order": 187,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 174,
@@ -5647,13 +5775,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408430/amol-veg-resto/dishes/punjabi-dishes/aloo-fry.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 188
+      "sort_order": 188,
+      "gravy_type": "dry",
+      "main_ingredient": "Potato"
     },
     {
       "id": 175,
@@ -5675,13 +5803,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408433/amol-veg-resto/dishes/punjabi-dishes/dum-aloo.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 189
+      "sort_order": 189,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 176,
@@ -5703,13 +5831,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408431/amol-veg-resto/dishes/punjabi-dishes/aloo-methi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 190
+      "sort_order": 190,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 177,
@@ -5732,13 +5860,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408430/amol-veg-resto/dishes/punjabi-dishes/aloo-gobi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 191
+      "sort_order": 191,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cauliflower (Gobi)"
     },
     {
       "id": 178,
@@ -5761,12 +5889,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408431/amol-veg-resto/dishes/punjabi-dishes/aloo-palak.webp"
       ],
       "tags": [
-        "veg"
+        "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 192
+      "sort_order": 192,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 179,
@@ -5788,13 +5918,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408430/amol-veg-resto/dishes/punjabi-dishes/aloo-matar.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 193
+      "sort_order": 193,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 180,
@@ -5816,13 +5946,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408430/amol-veg-resto/dishes/punjabi-dishes/aloo-capsicum-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 194
+      "sort_order": 194,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 181,
@@ -5844,13 +5974,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408432/amol-veg-resto/dishes/punjabi-dishes/capsicum-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 195
+      "sort_order": 195,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 182,
@@ -5872,13 +6002,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408431/amol-veg-resto/dishes/punjabi-dishes/baingan-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 196
+      "sort_order": 196,
+      "gravy_type": "gravy",
+      "main_ingredient": "Brinjal (Baingan)"
     },
     {
       "id": 183,
@@ -5901,13 +6031,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408431/amol-veg-resto/dishes/punjabi-dishes/baingan-bharta.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 197
+      "sort_order": 197,
+      "gravy_type": "gravy",
+      "main_ingredient": "Brinjal (Baingan)"
     },
     {
       "id": 184,
@@ -5930,13 +6060,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/punjabi-dishes/achari-baingan.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 198
+      "sort_order": 198,
+      "gravy_type": "gravy",
+      "main_ingredient": "Brinjal (Baingan)"
     },
     {
       "id": 185,
@@ -5959,13 +6090,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408431/amol-veg-resto/dishes/punjabi-dishes/baingan-aloo.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 199
+      "sort_order": 199,
+      "gravy_type": "gravy",
+      "main_ingredient": "Potato"
     },
     {
       "id": 186,
@@ -5987,13 +6118,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408432/amol-veg-resto/dishes/punjabi-dishes/bhendi-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 200
+      "sort_order": 200,
+      "gravy_type": "gravy",
+      "main_ingredient": "Bhindi (Okra)"
     },
     {
       "id": 187,
@@ -6016,13 +6147,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408432/amol-veg-resto/dishes/punjabi-dishes/bhendi-fry.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 201
+      "sort_order": 201,
+      "gravy_type": "dry",
+      "main_ingredient": "Bhindi (Okra)"
     },
     {
       "id": 188,
@@ -6045,12 +6177,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408434/amol-veg-resto/dishes/punjabi-dishes/green-peas-masala.webp"
       ],
       "tags": [
-        "veg"
+        "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 202
+      "sort_order": 202,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 189,
@@ -6073,13 +6207,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408434/amol-veg-resto/dishes/punjabi-dishes/shenga-bhaji.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 203
+      "sort_order": 203,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 190,
@@ -6101,13 +6235,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408435/amol-veg-resto/dishes/punjabi-dishes/tomato-bhaji.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 204
+      "sort_order": 204,
+      "gravy_type": "gravy",
+      "main_ingredient": "Tomato"
     },
     {
       "id": 191,
@@ -6130,12 +6264,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408434/amol-veg-resto/dishes/punjabi-dishes/plain-palak.webp"
       ],
       "tags": [
-        "veg"
+        "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 205
+      "sort_order": 205,
+      "gravy_type": "gravy",
+      "main_ingredient": "Spinach (Palak)"
     },
     {
       "id": 192,
@@ -6158,12 +6294,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408434/amol-veg-resto/dishes/punjabi-dishes/garlic-palak.webp"
       ],
       "tags": [
-        "veg"
+        "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 206
+      "sort_order": 206,
+      "gravy_type": "gravy",
+      "main_ingredient": "Spinach (Palak)"
     },
     {
       "id": 193,
@@ -6186,13 +6324,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408435/amol-veg-resto/dishes/punjabi-dishes/shev-masala-bhaji.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 207
+      "sort_order": 207,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 194,
@@ -6216,13 +6354,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408435/amol-veg-resto/dishes/punjabi-dishes/shev-masala-tadka.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 208
+      "sort_order": 208,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 195,
@@ -6245,13 +6384,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408434/amol-veg-resto/dishes/punjabi-dishes/onion-bhaji.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 209
+      "sort_order": 209,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 196,
@@ -6275,12 +6415,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408434/amol-veg-resto/dishes/punjabi-dishes/ghati-gravy.webp"
       ],
       "tags": [
-        "veg"
+        "Spicy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 210
+      "sort_order": 210,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 197,
@@ -6303,13 +6445,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408431/amol-veg-resto/dishes/punjabi-dishes/besan-fry.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 211
+      "sort_order": 211,
+      "gravy_type": "dry",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 198,
@@ -6332,13 +6474,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408424/amol-veg-resto/dishes/paneer-main-course/paneer-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 212
+      "sort_order": 212,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 199,
@@ -6361,13 +6503,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-butter-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 213
+      "sort_order": 213,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 200,
@@ -6391,13 +6533,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-kadai.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 214
+      "sort_order": 214,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 201,
@@ -6421,13 +6564,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408424/amol-veg-resto/dishes/paneer-main-course/paneer-tikka-masala.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 215
+      "sort_order": 215,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 202,
@@ -6450,13 +6594,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-chilly-milly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 216
+      "sort_order": 216,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 203,
@@ -6479,13 +6624,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408424/amol-veg-resto/dishes/paneer-main-course/shahi-panner.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 217
+      "sort_order": 217,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 204,
@@ -6508,13 +6653,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408421/amol-veg-resto/dishes/paneer-main-course/mutter-paneer.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 218
+      "sort_order": 218,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 205,
@@ -6538,13 +6683,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408421/amol-veg-resto/dishes/paneer-main-course/palak-paneer.webp"
       ],
       "tags": [
-        "veg",
         "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 219
+      "sort_order": 219,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 206,
@@ -6567,13 +6713,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408423/amol-veg-resto/dishes/paneer-main-course/paneer-kolhapuri.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 220
+      "sort_order": 220,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 207,
@@ -6597,13 +6744,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-hyderabadi.webp"
       ],
       "tags": [
-        "veg",
-        "Green Gravy"
+        "Green Gravy",
+        "Spicy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 221
+      "sort_order": 221,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 208,
@@ -6625,13 +6774,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408423/amol-veg-resto/dishes/paneer-main-course/paneer-makhanwala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 222
+      "sort_order": 222,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 209,
@@ -6654,13 +6803,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-kaju-kurma.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 223
+      "sort_order": 223,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 210,
@@ -6683,13 +6832,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-burji.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 224
+      "sort_order": 224,
+      "gravy_type": "dry",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 211,
@@ -6712,13 +6861,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408424/amol-veg-resto/dishes/paneer-main-course/paneer-methi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 225
+      "sort_order": 225,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 212,
@@ -6741,13 +6890,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408423/amol-veg-resto/dishes/paneer-main-course/paneer-kofta.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 226
+      "sort_order": 226,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 213,
@@ -6771,13 +6920,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408422/amol-veg-resto/dishes/paneer-main-course/paneer-jalfrezi.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 227
+      "sort_order": 227,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 214,
@@ -6800,13 +6950,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408424/amol-veg-resto/dishes/paneer-main-course/paneer-sismi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 228
+      "sort_order": 228,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 215,
@@ -6829,13 +6979,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408424/amol-veg-resto/dishes/paneer-main-course/paneer-rajwadi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 229
+      "sort_order": 229,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 216,
@@ -6858,13 +7008,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408421/amol-veg-resto/dishes/paneer-main-course/achar-paneer.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 230
+      "sort_order": 230,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 217,
@@ -6888,13 +7039,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408423/amol-veg-resto/dishes/paneer-main-course/paneer-lababdar.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 231
+      "sort_order": 231,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 218,
@@ -6917,13 +7068,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408423/amol-veg-resto/dishes/paneer-main-course/paneer-kurkure.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 232
+      "sort_order": 232,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 219,
@@ -6946,13 +7098,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408423/amol-veg-resto/dishes/paneer-main-course/paneer-kaju-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 233
+      "sort_order": 233,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 220,
@@ -6975,13 +7127,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408410/amol-veg-resto/dishes/kaju-special/kaju-masala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 234
+      "sort_order": 234,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 221,
@@ -7004,13 +7156,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408410/amol-veg-resto/dishes/kaju-special/kaju-curry.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 235
+      "sort_order": 235,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 222,
@@ -7034,13 +7186,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408410/amol-veg-resto/dishes/kaju-special/kaju-mastana.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 236
+      "sort_order": 236,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 223,
@@ -7063,13 +7215,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/kaju-special/matar-kaju-kurma.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 237
+      "sort_order": 237,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 224,
@@ -7091,13 +7243,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/kaju-special/veg-kaju-kurma.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 238
+      "sort_order": 238,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 225,
@@ -7120,13 +7272,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408410/amol-veg-resto/dishes/kaju-special/kaju-masala-creamy.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "mild",
       "is_available": 1,
-      "sort_order": 239
+      "sort_order": 239,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 226,
@@ -7149,13 +7301,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408410/amol-veg-resto/dishes/kaju-special/achar-kaju.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 240
+      "sort_order": 240,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 227,
@@ -7178,13 +7331,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408411/amol-veg-resto/dishes/kaju-special/kaju-palak.webp"
       ],
       "tags": [
-        "veg",
         "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 241
+      "sort_order": 241,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 228,
@@ -7207,13 +7361,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408398/amol-veg-resto/dishes/amol-special-dishes/amol-veg-garden.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 242
+      "sort_order": 242,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 229,
@@ -7237,13 +7391,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408397/amol-veg-resto/dishes/amol-special-dishes/amol-veg-handi.webp"
       ],
       "tags": [
-        "veg",
         "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 243
+      "sort_order": 243,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 230,
@@ -7266,13 +7421,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408398/amol-veg-resto/dishes/amol-special-dishes/amol-veg-pahadi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 244
+      "sort_order": 244,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 231,
@@ -7296,13 +7451,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408398/amol-veg-resto/dishes/amol-special-dishes/amol-veg-jalfrezi.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 245
+      "sort_order": 245,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 232,
@@ -7326,13 +7482,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408398/amol-veg-resto/dishes/amol-special-dishes/amol-veg-hariyali.webp"
       ],
       "tags": [
-        "veg",
         "Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 246
+      "sort_order": 246,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 233,
@@ -7355,13 +7512,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408399/amol-veg-resto/dishes/amol-special-dishes/amol-veg-patiala.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 247
+      "sort_order": 247,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 234,
@@ -7385,13 +7542,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408397/amol-veg-resto/dishes/amol-special-dishes/amol-veg-chilly-milly.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 248
+      "sort_order": 248,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 235,
@@ -7414,13 +7572,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408397/amol-veg-resto/dishes/amol-special-dishes/amol-veg-diwani-handi.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 249
+      "sort_order": 249,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 236,
@@ -7443,13 +7601,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408399/amol-veg-resto/dishes/amol-special-dishes/amol-veg-sham-savera.webp"
       ],
       "tags": [
-        "veg",
         "Red & Green Gravy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 250
+      "sort_order": 250,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 237,
@@ -7472,13 +7631,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408397/amol-veg-resto/dishes/amol-special-dishes/amol-veg-dilruba.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 251
+      "sort_order": 251,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 238,
@@ -7502,13 +7661,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408397/amol-veg-resto/dishes/amol-special-dishes/amol-special-paneer-malvani.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 252
+      "sort_order": 252,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 239,
@@ -7532,13 +7692,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408399/amol-veg-resto/dishes/amol-special-dishes/special-kaju-malvani.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 253
+      "sort_order": 253,
+      "gravy_type": "gravy",
+      "main_ingredient": "Cashew (Kaju)"
     },
     {
       "id": 240,
@@ -7561,13 +7722,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408398/amol-veg-resto/dishes/amol-special-dishes/amol-veg-malvani.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 254
+      "sort_order": 254,
+      "gravy_type": "gravy",
+      "main_ingredient": "Mixed Veg"
     },
     {
       "id": 241,
@@ -7592,13 +7754,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408399/amol-veg-resto/dishes/amol-special-dishes/paneer-kaju-malvani.webp"
       ],
       "tags": [
-        "veg",
         "Spicy"
       ],
       "badges": [],
       "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 255
+      "sort_order": 255,
+      "gravy_type": "gravy",
+      "main_ingredient": "Paneer"
     },
     {
       "id": 250,
@@ -7622,13 +7785,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408437/amol-veg-resto/dishes/rice/veg-biryani.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "medium",
       "is_available": 1,
-      "sort_order": 256
+      "sort_order": 256,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 251,
@@ -7653,13 +7816,15 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408438/amol-veg-resto/dishes/rice/veg-hyderabadi-biryani.webp"
       ],
       "tags": [
-        "veg",
-        "Green Gravy"
+        "Green Gravy",
+        "Spicy"
       ],
       "badges": [],
-      "spice_level": "none",
+      "spice_level": "spicy",
       "is_available": 1,
-      "sort_order": 257
+      "sort_order": 257,
+      "gravy_type": "dry",
+      "main_ingredient": "Rice"
     },
     {
       "id": 258,
@@ -7680,13 +7845,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/bhartiya-roti/kadak-bhakari.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 258
+      "sort_order": 258,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 259,
@@ -7707,13 +7873,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/bhartiya-roti/chapati.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 259
+      "sort_order": 259,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 260,
@@ -7733,13 +7899,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408399/amol-veg-resto/dishes/bhartiya-roti/butter-chapati.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 260
+      "sort_order": 260,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 261,
@@ -7759,13 +7925,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/bhartiya-roti/tava-paratha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 261
+      "sort_order": 261,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 262,
@@ -7785,13 +7951,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408399/amol-veg-resto/dishes/bhartiya-roti/butter-tava-paratha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 262
+      "sort_order": 262,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 263,
@@ -7811,13 +7977,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408444/amol-veg-resto/dishes/tandoori-roti-naan/tandoori-roti.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 263
+      "sort_order": 263,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 264,
@@ -7837,13 +8003,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/butter-tandoori-roti.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 264
+      "sort_order": 264,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 265,
@@ -7864,13 +8030,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408444/amol-veg-resto/dishes/tandoori-roti-naan/plain-naan.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 265
+      "sort_order": 265,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 266,
@@ -7891,13 +8057,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408442/amol-veg-resto/dishes/tandoori-roti-naan/butter-naan.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 266
+      "sort_order": 266,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 267,
@@ -7919,13 +8085,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/cheese-naan.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 267
+      "sort_order": 267,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 268,
@@ -7947,13 +8114,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408442/amol-veg-resto/dishes/tandoori-roti-naan/butter-cheese-naan.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 268
+      "sort_order": 268,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 269,
@@ -7974,13 +8142,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/garlic-naan.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 269
+      "sort_order": 269,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 270,
@@ -8001,13 +8169,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408442/amol-veg-resto/dishes/tandoori-roti-naan/butter-garlic-naan.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 270
+      "sort_order": 270,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 271,
@@ -8029,13 +8197,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/garlic-cheese-naan.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 271
+      "sort_order": 271,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 272,
@@ -8057,13 +8226,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408441/amol-veg-resto/dishes/tandoori-roti-naan/butter-cheese-garlic-naan.webp"
       ],
       "tags": [
-        "veg",
         "Overloaded Cheese"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 272
+      "sort_order": 272,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 273,
@@ -8084,13 +8254,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/plain-kulcha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 273
+      "sort_order": 273,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 274,
@@ -8111,13 +8281,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408442/amol-veg-resto/dishes/tandoori-roti-naan/butter-kulcha.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 274
+      "sort_order": 274,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 275,
@@ -8138,13 +8308,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408443/amol-veg-resto/dishes/tandoori-roti-naan/laccha-paratha.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 275
+      "sort_order": 275,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 276,
@@ -8165,13 +8336,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408442/amol-veg-resto/dishes/tandoori-roti-naan/butter-laccha-paratha.webp"
       ],
       "tags": [
-        "veg",
         "Crunchy"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 276
+      "sort_order": 276,
+      "gravy_type": "none",
+      "main_ingredient": "Wheat & Flour"
     },
     {
       "id": 280,
@@ -8192,12 +8364,14 @@
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408409/amol-veg-resto/dishes/ice-cream-cold-drinks/cold-drinks-250ml.webp"
       ],
       "tags": [
-        "veg"
+        "Sweet"
       ],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 277
+      "sort_order": 277,
+      "gravy_type": "none",
+      "main_ingredient": "Beverage"
     },
     {
       "id": 255,
@@ -8219,13 +8393,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408435/amol-veg-resto/dishes/raita/kanda-raita.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 278
+      "sort_order": 278,
+      "gravy_type": "none",
+      "main_ingredient": "Curd"
     },
     {
       "id": 256,
@@ -8247,13 +8421,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408435/amol-veg-resto/dishes/raita/kakdi-raita.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 279
+      "sort_order": 279,
+      "gravy_type": "none",
+      "main_ingredient": "Curd"
     },
     {
       "id": 257,
@@ -8276,13 +8450,13 @@
       "images": [
         "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408435/amol-veg-resto/dishes/raita/boondi-raita.webp"
       ],
-      "tags": [
-        "veg"
-      ],
+      "tags": [],
       "badges": [],
       "spice_level": "none",
       "is_available": 1,
-      "sort_order": 280
+      "sort_order": 280,
+      "gravy_type": "none",
+      "main_ingredient": "Curd"
     }
   ]
 }

@@ -7,15 +7,15 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'on-ink bg-forest text-on-ink border border-forest shadow-[var(--shadow-card)] hov:bg-forest-hover hov:border-forest-hover hov:-translate-y-0.5 hov:shadow-[var(--shadow-hover)] active:translate-y-0',
+    'on-ink bg-maroon text-on-ink border border-maroon shadow-[var(--shadow-card)] hov:bg-maroon-hover hov:border-maroon-hover hov:-translate-y-0.5 hov:shadow-[var(--shadow-hover)] active:translate-y-0',
   dark:
     'on-ink bg-roast text-cream border border-roast shadow-[var(--shadow-card)] hov:bg-espresso hov:-translate-y-0.5 hov:shadow-[var(--shadow-hover)] active:translate-y-0',
   cream:
     'bg-white text-roast border border-latte shadow-[var(--shadow-xs)] hov:bg-sand hov:border-stone hov:-translate-y-0.5 hov:shadow-[var(--shadow-card)] active:translate-y-0',
   outline:
-    'bg-transparent text-roast border border-stone hov:bg-forest hov:border-forest hov:text-on-ink',
+    'bg-transparent text-roast border border-stone hov:bg-maroon hov:border-maroon hov:text-on-ink',
   'outline-light':
-    'on-ink bg-transparent text-cream border border-cream/40 hov:bg-cream hov:border-cream hov:text-forest',
+    'on-ink bg-transparent text-cream border border-cream/40 hov:bg-cream hov:border-cream hov:text-maroon',
   ghost:
     'bg-transparent text-roast border border-transparent hov:bg-sand',
 };
@@ -132,8 +132,8 @@ export function ButtonAnchor({
 }
 
 const iconTones = {
-  roast: 'on-ink bg-forest text-on-ink border border-forest hov:bg-forest-hover',
-  orange: 'on-ink bg-forest text-on-ink border border-forest hov:bg-forest-hover',
+  roast: 'on-ink bg-maroon text-on-ink border border-maroon hov:bg-maroon-hover',
+  orange: 'on-ink bg-brand-orange text-roast border border-brand-orange hov:bg-brand-orange-hover',
   cream: 'bg-white text-roast border border-latte shadow-[var(--shadow-xs)] hov:bg-sand',
   sand: 'bg-sand text-roast border border-latte hov:bg-latte',
   ghost: 'bg-transparent text-roast hov:bg-sand',

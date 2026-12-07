@@ -97,9 +97,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className="on-ink round pointer-events-auto flex min-h-11 items-center gap-3 rounded-full border border-gold/40 bg-forest py-2 pr-4 pl-4 text-[14px] font-medium text-on-ink shadow-[var(--shadow-float)]"
+              className="on-ink round pointer-events-auto flex min-h-11 items-center gap-3 rounded-full border border-brand-orange/40 bg-maroon py-2 pr-4 pl-4 text-[14px] font-medium text-on-ink shadow-[var(--shadow-float)]"
             >
-              <CircleCheck className="size-4 shrink-0 text-gold" aria-hidden />
+              <CircleCheck className="size-4 shrink-0 text-brand-orange" aria-hidden />
               <span>{t.message}</span>
               {t.action}
             </motion.div>

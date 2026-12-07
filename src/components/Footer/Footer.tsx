@@ -42,8 +42,13 @@ export function Footer() {
   const footerNote = footerContent.note || '';
 
   return (
-    <div id="site-footer" className="site-footer">
-      <footer className="on-ink border-t border-latte bg-forest pt-14 pb-12 text-on-ink">
+    <div id="site-footer" className="site-footer relative bg-cream">
+      <div
+        className="scallop-top"
+        style={{ ['--scallop-top' as string]: 'var(--ds-primary)' }}
+        aria-hidden="true"
+      />
+      <footer className="on-ink pattern-food-dark bg-maroon pt-12 pb-12 text-on-ink">
         <div className="container-page">
           {/* Top Brand + Quick CTA Band */}
           <div className="flex flex-col justify-between gap-6 border-b border-cream/15 pb-10 md:flex-row md:items-end">
@@ -74,7 +79,7 @@ export function Footer() {
             <div className="flex flex-wrap gap-3">
               <a
                 href="/menu/"
-                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream bg-cream px-6 text-[14px] font-semibold text-forest transition-transform duration-200 hov:-translate-y-0.5 hov:bg-white"
+                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream bg-cream px-6 text-[14px] font-semibold text-maroon transition-transform duration-200 hov:-translate-y-0.5 hov:bg-white"
               >
                 <UtensilsCrossed className="size-4" aria-hidden />
                 <span>Explore Menu</span>
@@ -84,9 +89,9 @@ export function Footer() {
                 href="/review"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream/30 bg-transparent px-6 text-[14px] font-medium text-cream transition-colors hov:border-[#E7D2AC] hov:text-[#E7D2AC]"
+                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream/30 bg-transparent px-6 text-[14px] font-medium text-cream transition-colors hov:border-brand-orange-on-dark hov:text-brand-orange-on-dark"
               >
-                <Star className="size-4 text-[#D8BE8E]" aria-hidden />
+                <Star className="size-4 text-brand-orange-on-dark" aria-hidden />
                 <span>Review Us</span>
               </a>
             </div>
