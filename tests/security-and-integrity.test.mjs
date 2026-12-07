@@ -227,6 +227,14 @@ describe('Security, Database & API Integrity Suite', () => {
     const [savedDish] = await query('SELECT special_price, special_price_override FROM dishes WHERE id = $1', [dishJson.id]);
     assert.equal(savedDish.special_price, 0);
     assert.equal(savedDish.special_price_override, 0);
+    await fetch(`${baseUrl}/api/admin/dishes/${dishJson.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+    });
+    await fetch(`${baseUrl}/api/admin/dishes/${dishJson.id}/permanent`, {
+      method: 'DELETE',
+      headers: { Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+    });
 
     // 6. Dashboard numeric types + SEO page_name
     const dashRes = await fetch(`${baseUrl}/api/admin/dashboard`, {
@@ -1273,16 +1281,37 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(delMasterIngRes.status, 400);
 
     const menuDataRaw = JSON.parse(fs.readFileSync(path.resolve('public/menu/restaurant_menu_data.json'), 'utf8'));
-    assert.equal(menuDataRaw.categories.length, 22, 'Menu JSON must have 22 categories');
+    assert.equal(menuDataRaw.categories.length, 23, 'Menu JSON must have 23 categories');
     assert.equal(menuDataRaw.dishes.length, 280, 'Menu JSON must have 280 dishes');
-    assert.ok(menuDataRaw.categories.every((c) => String(c.image_url || '').includes('cloudinary.com')));
+    const jsonCatIds = new Set(menuDataRaw.categories.map((c) => c.id));
+    const jsonDishIds = new Set(menuDataRaw.dishes.map((d) => d.id));
+    assert.equal(jsonDishIds.size, 280, 'Every dish ID must be unique (no duplicates)');
+    assert.ok(menuDataRaw.dishes.every((d) => jsonCatIds.has(d.category_id)), 'Every dish must belong to a valid category');
+    const masalaPapadDishes = menuDataRaw.dishes.filter((d) => d.category_id === 'masala-papad');
+    const parathasDishes = menuDataRaw.dishes.filter((d) => d.category_id === 'parathas');
+    assert.equal(masalaPapadDishes.length, 5, 'Masala Papad must only keep the 5 papad dishes');
+    assert.ok(masalaPapadDishes.every((d) => /papad/i.test(d.name)), 'Every dish in Masala Papad must be a papad');
+    assert.equal(parathasDishes.length, 8, 'Parathas category must contain 8 paratha dishes');
+    assert.ok(menuDataRaw.categories.every((c) => (c.id === 'parathas' ? c.image_url === '/images/dish-placeholder.svg' : String(c.image_url || '').includes('cloudinary.com'))));
     assert.ok(menuDataRaw.dishes.every((d) => Array.isArray(d.ingredients) && d.ingredients.length > 0));
     assert.ok(menuDataRaw.dishes.every((d) => typeof d.gravy_type === 'string' && typeof d.main_ingredient === 'string' && d.main_ingredient.length > 0));
+
+    // Verify seeded API / DB contains all 23 categories & 280 dishes cleanly (after cleanup)
+    const cleanPubRes = await fetch(`${baseUrl}/api/public/menu/main`);
+    assert.equal(cleanPubRes.status, 200);
+    const cleanPubMenu = await cleanPubRes.json();
+    assert.equal(cleanPubMenu.categories.length, 23, 'Seeded public menu API must return 23 categories');
+    assert.equal(cleanPubMenu.dishes.length, 280, 'Seeded public menu API must return 280 dishes');
+    assert.ok(cleanPubMenu.categories.some((c) => c.id === 'parathas' && c.name === 'Parathas'), 'Parathas category must appear in public menu API');
+    const dbMasalaPapads = cleanPubMenu.dishes.filter((d) => d.category_id === 'masala-papad');
+    assert.equal(dbMasalaPapads.length, 5);
+    assert.ok(dbMasalaPapads.every((d) => /papad/i.test(d.name)));
 
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(prerenderedHtml.includes('--ds-primary: #3A2118;'), 'Menu page must use Maroon-Brown primary token');
     assert.ok(prerenderedHtml.includes('--ds-accent: #F58220;'), 'Menu page must use Logo Orange accent token');
     assert.ok(prerenderedHtml.includes('id="filterToggleBtn"') && prerenderedHtml.includes('id="menuFilterPanel"'), 'Menu page must include filter trigger and multi-group filter panel');
+    assert.ok(prerenderedHtml.includes('id="cat-group-parathas"'), 'Prerendered menu must include Parathas section');
     assert.ok(prerenderedHtml.includes('id="modalIngredientsBox"'));
     assert.ok(!prerenderedHtml.includes('id="modalIngredientsCount"'), 'Ingredients count pill must not be rendered');
     assert.ok(prerenderedHtml.includes("let dishImagesMode = 'off'"), 'Default dish image mode must be off');

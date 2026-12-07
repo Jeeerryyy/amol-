@@ -162,14 +162,14 @@ export const KITCHEN_CATEGORIES: KitchenCategory[] = [
   {
     id: 'masala-papad',
     name: 'Masala Papad',
-    countLabel: '15 Dishes',
+    countLabel: '5 Dishes',
     imageSrc: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617509/amol-veg-resto/categories/amol-v2-masala-papad.png',
     alt: 'Crisp Masala Papad topped with fresh onion, tomato and spices',
   },
   {
     id: 'paneer-starters',
     name: 'Paneer Starters',
-    countLabel: '27 Dishes',
+    countLabel: '30 Dishes',
     imageSrc: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617515/amol-veg-resto/categories/amol-v2-paneer-tikka.png',
     alt: 'Charcoal-grilled and wok-tossed Paneer Starters',
   },
@@ -239,9 +239,16 @@ export const KITCHEN_CATEGORIES: KitchenCategory[] = [
   {
     id: 'roti-naan',
     name: 'Roti & Naan',
-    countLabel: '19 Dishes',
+    countLabel: '15 Dishes',
     imageSrc: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617519/amol-veg-resto/categories/amol-v2-roti-naan.png',
-    alt: 'Freshly blistered Tandoori Roti, Naan, and Parathas',
+    alt: 'Freshly blistered Tandoori Roti, Naan, and Kulchas',
+  },
+  {
+    id: 'parathas',
+    name: 'Parathas',
+    countLabel: '8 Dishes',
+    imageSrc: '/images/dish-placeholder.svg',
+    alt: 'Stuffed Aloo Paratha, Methi Paratha, Tava Paratha and Laccha Parathas',
   },
   {
     id: 'drinks',
@@ -253,9 +260,9 @@ export const KITCHEN_CATEGORIES: KitchenCategory[] = [
   {
     id: 'boondi-raita',
     name: 'Boondi Raita',
-    countLabel: '3 Dishes',
+    countLabel: '6 Dishes',
     imageSrc: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617476/amol-veg-resto/categories/amol-v2-boondi-raita.png',
-    alt: 'Chilled curd Boondi and vegetable Raita',
+    alt: 'Chilled curd Boondi Raita and fresh salads',
   },
 ];
 

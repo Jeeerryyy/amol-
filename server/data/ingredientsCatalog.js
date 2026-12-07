@@ -1,5 +1,5 @@
 // Auto-generated from amol-menu-ingredients.md & Cloudinary category uploads.
-// Shared canonical catalog for 22 categories, 150 master ingredients, and 5 special tags.
+// Shared canonical catalog for 23 categories, 150 master ingredients, and 7 master tags.
 
 export const CATEGORY_V2_DEFINITIONS = [
   {
@@ -203,11 +203,21 @@ export const CATEGORY_V2_DEFINITIONS = [
     "image_public_id": "amol-veg-resto/categories/amol-v2-roti-naan"
   },
   {
+    "id": "parathas",
+    "name": "Parathas",
+    "description": "",
+    "visible": 1,
+    "sort_order": 21,
+    "group_id": "main_course",
+    "image_url": "/images/dish-placeholder.svg",
+    "image_public_id": null
+  },
+  {
     "id": "drinks",
     "name": "Drinks",
     "description": "",
     "visible": 1,
-    "sort_order": 21,
+    "sort_order": 22,
     "group_id": "fast_food",
     "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617487/amol-veg-resto/categories/amol-v2-drinks.png",
     "image_public_id": "amol-veg-resto/categories/amol-v2-drinks"
@@ -217,7 +227,7 @@ export const CATEGORY_V2_DEFINITIONS = [
     "name": "Boondi Raita",
     "description": "",
     "visible": 1,
-    "sort_order": 22,
+    "sort_order": 23,
     "group_id": "main_course",
     "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617476/amol-veg-resto/categories/amol-v2-boondi-raita.png",
     "image_public_id": "amol-veg-resto/categories/amol-v2-boondi-raita"

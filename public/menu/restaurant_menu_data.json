@@ -181,11 +181,20 @@
       "image_public_id": "amol-veg-resto/categories/amol-v2-roti-naan"
     },
     {
+      "id": "parathas",
+      "name": "Parathas",
+      "description": "",
+      "image_url": "/images/dish-placeholder.svg",
+      "image_public_id": null,
+      "visible": 1,
+      "sort_order": 21
+    },
+    {
       "id": "drinks",
       "name": "Drinks",
       "description": "",
       "visible": 1,
-      "sort_order": 21,
+      "sort_order": 22,
       "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617487/amol-veg-resto/categories/amol-v2-drinks.png",
       "image_public_id": "amol-veg-resto/categories/amol-v2-drinks"
     },
@@ -194,7 +203,7 @@
       "name": "Boondi Raita",
       "description": "",
       "visible": 1,
-      "sort_order": 22,
+      "sort_order": 23,
       "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617476/amol-veg-resto/categories/amol-v2-boondi-raita.png",
       "image_public_id": "amol-veg-resto/categories/amol-v2-boondi-raita"
     }
@@ -1591,8 +1600,8 @@
     {
       "id": 44,
       "name": "Masala Bhakri",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 50,
       "price_type": "single",
       "description": "",
@@ -1653,8 +1662,8 @@
     {
       "id": 46,
       "name": "Green Salad",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Boondi Raita",
+      "category_id": "boondi-raita",
       "price": 80,
       "price_type": "single",
       "description": "",
@@ -1682,8 +1691,8 @@
     {
       "id": 47,
       "name": "Tomato Salad",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Boondi Raita",
+      "category_id": "boondi-raita",
       "price": 60,
       "price_type": "single",
       "description": "",
@@ -1711,8 +1720,8 @@
     {
       "id": 48,
       "name": "Kakdi Salad",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Boondi Raita",
+      "category_id": "boondi-raita",
       "price": 60,
       "price_type": "single",
       "description": "",
@@ -1739,8 +1748,8 @@
     {
       "id": 49,
       "name": "Aloo Paratha",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 70,
       "price_type": "single",
       "description": "",
@@ -1768,8 +1777,8 @@
     {
       "id": 50,
       "name": "Methi Paratha",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 80,
       "price_type": "single",
       "description": "",
@@ -1796,8 +1805,8 @@
     {
       "id": 54,
       "name": "Harabhara Kabab",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Paneer Starters",
+      "category_id": "paneer-starters",
       "price": 180,
       "price_type": "single",
       "description": "",
@@ -1828,8 +1837,8 @@
     {
       "id": 55,
       "name": "Aloo Tikki",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Paneer Starters",
+      "category_id": "paneer-starters",
       "price": 170,
       "price_type": "single",
       "description": "",
@@ -1859,8 +1868,8 @@
     {
       "id": 56,
       "name": "Methi Aloo Tikki",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Paneer Starters",
+      "category_id": "paneer-starters",
       "price": 180,
       "price_type": "single",
       "description": "",
@@ -1890,8 +1899,8 @@
     {
       "id": 57,
       "name": "Masala Kulcha",
-      "category": "Masala Papad",
-      "category_id": "masala-papad",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 70,
       "price_type": "single",
       "description": "",
@@ -7910,8 +7919,8 @@
     {
       "id": 261,
       "name": "Tava Paratha",
-      "category": "Roti & Naan",
-      "category_id": "roti-naan",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 20,
       "price_type": "single",
       "description": "",
@@ -7936,8 +7945,8 @@
     {
       "id": 262,
       "name": "Butter Tava Paratha",
-      "category": "Roti & Naan",
-      "category_id": "roti-naan",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 25,
       "price_type": "single",
       "description": "",
@@ -8292,8 +8301,8 @@
     {
       "id": 275,
       "name": "Laccha Paratha",
-      "category": "Roti & Naan",
-      "category_id": "roti-naan",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 40,
       "price_type": "single",
       "description": "",
@@ -8320,8 +8329,8 @@
     {
       "id": 276,
       "name": "Butter Laccha Paratha",
-      "category": "Roti & Naan",
-      "category_id": "roti-naan",
+      "category": "Parathas",
+      "category_id": "parathas",
       "price": 50,
       "price_type": "single",
       "description": "",

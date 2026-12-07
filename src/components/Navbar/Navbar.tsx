@@ -144,12 +144,12 @@ function MenuOverlay({
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           style={{ willChange: 'transform, opacity' }}
-          className="pattern-food-orange fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-brand-orange text-roast"
+          className="on-ink pattern-food-dark fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-maroon text-cream"
         >
           {/* Overlay Top Bar */}
           <div className="container-page relative z-10 flex items-center justify-between py-5 sm:py-6">
             <Link to="/" onClick={onClose} aria-label="Amol Veg Resto Home">
-              <Logo size="lg" tone="dark" />
+              <Logo size="lg" tone="light" />
             </Link>
 
             <IconButton tone="cream" size="md" data-autofocus aria-label="Close navigation menu" onClick={onClose}>
@@ -168,8 +168,8 @@ function MenuOverlay({
                   const itemClass = cx(
                     'display group inline-flex items-center gap-3 text-[clamp(30px,5vw,52px)] leading-[1.06] transition-transform duration-200 hov:translate-x-2',
                     isCurrent
-                      ? 'text-maroon underline decoration-maroon/50 decoration-2 underline-offset-8'
-                      : 'text-roast hov:text-maroon'
+                      ? 'text-cream underline decoration-cream/85 decoration-2 underline-offset-8'
+                      : 'text-cream hov:text-on-ink-muted'
                   );
 
                   return (
@@ -200,8 +200,8 @@ function MenuOverlay({
             <div className="rounded-[var(--radius-lg)] border border-latte/25 bg-cream p-5 text-roast shadow-[var(--shadow-float)] sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <PureVegBadge label="100% Pure Vegetarian · Since 1990" />
-                <span className="eyebrow inline-flex items-center gap-1.5 text-brand-orange-ink">
-                  <Star className="size-3.5 fill-brand-orange text-brand-orange" aria-hidden />
+                <span className="eyebrow inline-flex items-center gap-1.5 text-maroon">
+                  <Star className="size-3.5 fill-maroon text-maroon" aria-hidden />
                   Solapur Favourite
                 </span>
               </div>
@@ -241,7 +241,7 @@ function MenuOverlay({
             </div>
           </div>
 
-          <div className="container-page relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-roast/15 py-4 text-[12.5px] font-semibold text-roast/85">
+          <div className="container-page relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-cream/15 py-4 text-[12.5px] font-medium text-on-ink-muted">
             <span>Open Daily: 11:00 AM – 11:30 PM</span>
             <span>Amol Veg Resto · Solapur, Maharashtra</span>
           </div>

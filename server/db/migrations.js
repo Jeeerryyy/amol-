@@ -11,7 +11,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-07-v3';
+export const SCHEMA_VERSION = '2026-12-07-v4';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -724,6 +724,44 @@ export async function runMigrations() {
     );
   } catch (err) {
     console.warn('[Migrations] Note on menu_buttons color migration:', err.message);
+  }
+
+  // Migration: Split Parathas (and non-papad salads/snacks) out of Masala Papad & Roti/Naan
+  try {
+    const existingCats = await query('SELECT id FROM categories');
+    if (existingCats.length > 0) {
+      const nowIso = new Date().toISOString();
+      const hasParathas = existingCats.some((c) => c.id === 'parathas');
+      if (!hasParathas) {
+        await query("UPDATE categories SET sort_order = 22 WHERE id = 'drinks' AND sort_order = 21");
+        await query("UPDATE categories SET sort_order = 23 WHERE id = 'boondi-raita' AND sort_order = 22");
+        await query(
+          "INSERT INTO categories (id, name, description, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING",
+          ['parathas', 'Parathas', '', '/images/dish-placeholder.svg', null, 1, 21, nowIso, nowIso]
+        );
+      }
+
+      await query(
+        `UPDATE dishes SET category_id = 'parathas', updated_at = $1
+         WHERE category_id IN ('masala-papad', 'roti-naan')
+           AND LOWER(name) IN ('aloo paratha', 'methi paratha', 'masala bhakri', 'masala kulcha', 'tava paratha', 'butter tava paratha', 'laccha paratha', 'butter laccha paratha')`,
+        [nowIso]
+      );
+      await query(
+        `UPDATE dishes SET category_id = 'boondi-raita', updated_at = $1
+         WHERE category_id = 'masala-papad'
+           AND LOWER(name) IN ('green salad', 'tomato salad', 'kakdi salad')`,
+        [nowIso]
+      );
+      await query(
+        `UPDATE dishes SET category_id = 'paneer-starters', updated_at = $1
+         WHERE category_id = 'masala-papad'
+           AND LOWER(name) IN ('harabhara kabab', 'aloo tikki', 'methi aloo tikki')`,
+        [nowIso]
+      );
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on Parathas split migration:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');
