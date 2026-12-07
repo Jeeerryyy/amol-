@@ -349,19 +349,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             ))}
           </nav>
 
-          <div
-            style={{
-              marginTop: 'auto',
-              paddingTop: '14px',
-              borderTop: '1px solid var(--admin-border)',
-              fontSize: '12px',
-              color: 'var(--admin-text-tertiary)',
-              lineHeight: 1.6,
-            }}
-          >
-            <div style={{ fontWeight: 600, color: 'var(--admin-text-secondary)' }}>Amol Veg Resto</div>
-            <div>Timezone: Asia/Kolkata (IST)</div>
-            <div>Currency: INR (₹)</div>
+          <div className="admin-sidebar-footer">
+            <div className="admin-sidebar-footer-brand">Amol Veg Resto</div>
+            <div className="admin-sidebar-footer-meta">
+              <div className="admin-sidebar-footer-row">
+                <span>Timezone</span>
+                <strong>Asia/Kolkata (IST)</strong>
+              </div>
+              <div className="admin-sidebar-footer-row">
+                <span>Currency</span>
+                <strong>INR (₹)</strong>
+              </div>
+            </div>
           </div>
         </aside>
 

@@ -1334,9 +1334,9 @@ describe('Security, Database & API Integrity Suite', () => {
 
     assert.ok(indexHtml.includes('/haptics.js'), 'index.html must load /haptics.js');
     assert.ok(indexHtml.includes('/hero-frames/ezgif-frame-001.webp'), 'index.html must preload frame 001 WebP');
-    assert.ok(heroScrollTsx.includes('h-[150vh]'), 'HeroScroll container must use compact 150vh scroll distance');
-    assert.ok(heroScrollTsx.includes('useSpring('), 'HeroScroll must use responsive spring damping');
-    assert.ok(heroScrollTsx.includes('/ 0.85'), 'HeroScroll must complete 153-frame reveal by 85% scroll progress');
+    assert.ok(heroScrollTsx.includes('h-[225vh]'), 'HeroScroll container must restore smooth 225vh scroll distance');
+    assert.ok(heroScrollTsx.includes('useSpring('), 'HeroScroll must use damped spring scrub smoothing');
+    assert.ok(heroScrollTsx.includes('/ 0.92'), 'HeroScroll must spread 153-frame reveal smoothly across 92% scroll progress');
     assert.ok(heroScrollTsx.includes('const TOTAL_FRAMES = 153;') && heroScrollTsx.includes('.webp'), 'HeroScroll must target 153 WebP frames');
 
     const heroFramesDir = path.resolve('public/hero-frames');

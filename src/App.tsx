@@ -186,9 +186,12 @@ function ViewTransitionBridge({ children }: { children: React.ReactNode }) {
             fn();
           });
         });
-        Promise.resolve(vt?.finished).finally(() => {
-          delete document.documentElement.dataset.vtActive;
-        });
+        Promise.resolve(vt?.ready).catch(() => {});
+        Promise.resolve(vt?.finished)
+          .catch(() => {})
+          .finally(() => {
+            delete document.documentElement.dataset.vtActive;
+          });
       } catch {
         delete document.documentElement.dataset.vtActive;
         fn();

@@ -293,11 +293,11 @@ export function HeroScroll() {
     offset: ['start start', 'end end'],
   });
 
-  // Compact ~0.25-0.3s damped scrub so wheel notches, trackpad momentum, and touch feel crisp and immediate
+  // Smooth ~1.2s damped scrub (overdamped spring, zero overshoot) across desktop wheel, trackpad & touch
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 360,
-    damping: 34,
-    mass: 0.35,
+    stiffness: 95,
+    damping: 24,
+    mass: 1.1,
   });
 
   const titleOpacity = useTransform(smoothProgress, [0, 0.24], [1, 0]);
@@ -426,8 +426,8 @@ export function HeroScroll() {
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
     if (reduced) return;
     const clamped = Math.min(1, Math.max(0, latest));
-    // Finish all 153 lid-lift frames by 85% scroll progress so motion stays smooth and unhurried
-    const revealProgress = Math.min(1, clamped / 0.85);
+    // Spread all 153 lid-lift frames smoothly across 0%–92% scroll progress (~1.2s damped follow)
+    const revealProgress = Math.min(1, clamped / 0.92);
     const idx = Math.min(TOTAL_FRAMES - 1, Math.round(revealProgress * (TOTAL_FRAMES - 1)));
     setScrollStarted(clamped > 0.06);
     setTitleHidden(clamped >= 0.22);
@@ -448,7 +448,7 @@ export function HeroScroll() {
       className={
         reduced
           ? 'relative min-h-[88svh] w-full bg-[#FCE7C4] text-cream'
-          : 'relative h-[150vh] w-full bg-[#FCE7C4] text-cream'
+          : 'relative h-[225vh] w-full bg-[#FCE7C4] text-cream'
       }
     >
       <div

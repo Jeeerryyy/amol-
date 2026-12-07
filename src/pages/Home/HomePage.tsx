@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ExternalLink, MapPin, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
@@ -80,13 +80,14 @@ function KitchenCategoryCard({
     <a
       href={`/menu/?category=${encodeURIComponent(cat.name)}`}
       tabIndex={isClone ? -1 : undefined}
+      draggable={false}
       className="kitchen-marquee-card group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
     >
       <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
         <SmartImage
           src={cat.imageSrc}
           alt={cat.alt}
-          loading="eager"
+          loading="lazy"
           optimizeWidth={420}
           containerClassName="size-full"
           className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
@@ -101,6 +102,260 @@ function KitchenCategoryCard({
         </p>
       </div>
     </a>
+  );
+}
+
+const CAROUSEL_RESUME_DELAY_MS = 2000;
+const CAROUSEL_LOOP_DURATION_S = 50;
+const CAROUSEL_DRAG_THRESHOLD_PX = 5;
+
+function wrapOffset(value: number, loopWidth: number): number {
+  if (loopWidth <= 0) return 0;
+  return ((value % loopWidth) + loopWidth) % loopWidth;
+}
+
+function KitchenCategoriesCarousel({
+  categories,
+  reduced,
+}: {
+  categories: KitchenCategory[];
+  reduced: boolean;
+}) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const primaryGroupRef = useRef<HTMLDivElement>(null);
+
+  const offsetRef = useRef<number>(0);
+  const loopWidthRef = useRef<number>(0);
+  const pauseStateRef = useRef({ hover: false, hold: false, focus: false, hidden: false });
+  const resumeAtRef = useRef<number>(0);
+  const suppressClickRef = useRef<boolean>(false);
+  const suppressResetTimerRef = useRef<number | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  const [isDragging, setIsDragging] = useState(false);
+
+  const applyTransform = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.style.transform = `translate3d(${-offsetRef.current.toFixed(2)}px, 0, 0)`;
+  }, []);
+
+  const scheduleSuppressClear = useCallback(() => {
+    if (suppressResetTimerRef.current !== null) {
+      window.clearTimeout(suppressResetTimerRef.current);
+    }
+    suppressResetTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      suppressResetTimerRef.current = null;
+    }, 140);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+      if (suppressResetTimerRef.current !== null) {
+        window.clearTimeout(suppressResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const primary = primaryGroupRef.current;
+    const track = trackRef.current;
+    const viewport = viewportRef.current;
+    if (!primary || !track || !viewport) return;
+
+    if (reduced) {
+      offsetRef.current = 0;
+      loopWidthRef.current = 0;
+      track.style.transform = '';
+      return;
+    }
+
+    const updateMetrics = () => {
+      const w = primary.getBoundingClientRect().width;
+      if (w > 0) {
+        loopWidthRef.current = w;
+        offsetRef.current = wrapOffset(offsetRef.current, w);
+        applyTransform();
+      }
+    };
+
+    updateMetrics();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(updateMetrics) : null;
+    ro?.observe(primary);
+    window.addEventListener('resize', updateMetrics, { passive: true });
+
+    const onVisibilityChange = () => {
+      pauseStateRef.current.hidden = document.hidden;
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Non-passive horizontal trackpad swipe support while letting vertical page scroll pass freely
+    const onWheel = (e: WheelEvent) => {
+      const lw = loopWidthRef.current;
+      if (lw <= 0) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1) {
+        e.preventDefault();
+        offsetRef.current = wrapOffset(offsetRef.current + e.deltaX, lw);
+        applyTransform();
+        resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
+      }
+    };
+    viewport.addEventListener('wheel', onWheel, { passive: false });
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const p = pauseStateRef.current;
+      const lw = loopWidthRef.current;
+      if (!p.hover && !p.hold && !p.focus && !p.hidden && lw > 0 && now >= resumeAtRef.current) {
+        const speedPxPerSec = lw / CAROUSEL_LOOP_DURATION_S;
+        offsetRef.current = wrapOffset(offsetRef.current + speedPxPerSec * dt, lw);
+        applyTransform();
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener('resize', updateMetrics);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      viewport.removeEventListener('wheel', onWheel);
+    };
+  }, [applyTransform, categories, reduced]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduced) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    dragCleanupRef.current?.();
+
+    const active = {
+      id: e.pointerId,
+      pointerType: e.pointerType,
+      startX: e.clientX,
+      startY: e.clientY,
+      startOffset: offsetRef.current,
+      dragged: false,
+      abortedToVertical: false,
+    };
+
+    pauseStateRef.current.hold = true;
+    resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
+    suppressClickRef.current = false;
+
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== active.id || active.abortedToVertical) return;
+      const dx = ev.clientX - active.startX;
+      const dy = ev.clientY - active.startY;
+
+      if (active.pointerType !== 'mouse' && !active.dragged) {
+        if (Math.abs(dy) > Math.abs(dx) + 4 && Math.abs(dy) > 6) {
+          active.abortedToVertical = true;
+          return;
+        }
+      }
+
+      if (!active.dragged && Math.abs(dx) > CAROUSEL_DRAG_THRESHOLD_PX) {
+        active.dragged = true;
+        setIsDragging(true);
+      }
+
+      if (active.dragged && loopWidthRef.current > 0) {
+        offsetRef.current = wrapOffset(active.startOffset - dx, loopWidthRef.current);
+        applyTransform();
+        resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      if (dragCleanupRef.current === cleanup) {
+        dragCleanupRef.current = null;
+      }
+    };
+
+    const onEnd = (ev: PointerEvent) => {
+      if (ev.pointerId !== active.id) return;
+      cleanup();
+      pauseStateRef.current.hold = false;
+      setIsDragging(false);
+      resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
+      if (active.dragged) {
+        suppressClickRef.current = true;
+        scheduleSuppressClear();
+      }
+    };
+
+    dragCleanupRef.current = cleanup;
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onEnd, { passive: true });
+    window.addEventListener('pointercancel', onEnd, { passive: true });
+  };
+
+  return (
+    <div
+      ref={viewportRef}
+      className={`kitchen-marquee-viewport relative z-10 mt-10${isDragging ? ' is-dragging' : ''}`}
+      role="region"
+      aria-label="Fresh From Our Kitchen Categories"
+      onDragStart={(e) => e.preventDefault()}
+      onPointerDown={handlePointerDown}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') pauseStateRef.current.hover = true;
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') {
+          pauseStateRef.current.hover = false;
+          resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
+        }
+      }}
+      onFocusCapture={(e) => {
+        try {
+          if (e.target instanceof Element && !e.target.matches(':focus-visible')) return;
+        } catch {
+          // Fallback to pausing cleanly if selector check isn't supported
+        }
+        pauseStateRef.current.focus = true;
+      }}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          pauseStateRef.current.focus = false;
+          resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
+        }
+      }}
+      onClickCapture={(e) => {
+        if (suppressClickRef.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClickRef.current = false;
+        }
+      }}
+    >
+      <div ref={trackRef} className="kitchen-marquee-track">
+        <div ref={primaryGroupRef} className="kitchen-marquee-group">
+          {categories.map((cat) => (
+            <KitchenCategoryCard key={`primary-${cat.id}`} cat={cat} />
+          ))}
+        </div>
+        <div className="kitchen-marquee-group" aria-hidden="true">
+          {categories.map((cat) => (
+            <KitchenCategoryCard key={`clone-${cat.id}`} cat={cat} isClone />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -334,24 +589,7 @@ export function HomePage() {
           />
         </div>
 
-        <div
-          className="kitchen-marquee-viewport relative z-10 mt-10"
-          role="region"
-          aria-label="Fresh From Our Kitchen Categories"
-        >
-          <div className="kitchen-marquee-track">
-            <div className="kitchen-marquee-group">
-              {kitchenCategories.map((cat) => (
-                <KitchenCategoryCard key={`primary-${cat.id}`} cat={cat} />
-              ))}
-            </div>
-            <div className="kitchen-marquee-group" aria-hidden="true">
-              {kitchenCategories.map((cat) => (
-                <KitchenCategoryCard key={`clone-${cat.id}`} cat={cat} isClone />
-              ))}
-            </div>
-          </div>
-        </div>
+        <KitchenCategoriesCarousel categories={kitchenCategories} reduced={reduced} />
 
         <div className="container-page relative z-10 mt-10 flex justify-center">
           <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>

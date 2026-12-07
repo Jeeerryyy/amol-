@@ -394,15 +394,6 @@
   animation: vtPageIn 180ms var(--ease-out) both;
 }
 
-@keyframes kitchenMarqueeScroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 .kitchen-marquee-viewport {
   --marquee-gap: 14px;
   --marquee-card-w: 160px;
@@ -410,6 +401,10 @@
   width: 100%;
   overflow: hidden;
   padding-block: 6px 10px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
@@ -424,6 +419,10 @@
     #000 calc(100% - 32px),
     transparent 100%
   );
+}
+
+.kitchen-marquee-viewport.is-dragging {
+  cursor: grabbing;
 }
 
 @media (min-width: 640px) {
@@ -452,7 +451,7 @@
   width: max-content;
   will-change: transform;
   transform: translate3d(0, 0, 0);
-  animation: kitchenMarqueeScroll 50s linear infinite;
+  touch-action: pan-y;
 }
 
 .kitchen-marquee-group {
@@ -466,17 +465,12 @@
 .kitchen-marquee-card {
   width: var(--marquee-card-w);
   flex-shrink: 0;
+  -webkit-user-drag: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .kitchen-marquee-viewport:hover .kitchen-marquee-track {
-    animation-play-state: paused;
-  }
-}
-
-.kitchen-marquee-viewport:focus-within .kitchen-marquee-track,
-.kitchen-marquee-viewport:active .kitchen-marquee-track {
-  animation-play-state: paused;
+.kitchen-marquee-card img {
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -488,6 +482,8 @@
 
   .kitchen-marquee-viewport {
     overflow-x: auto;
+    touch-action: pan-x pan-y;
+    cursor: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -webkit-mask-image: none;
@@ -499,7 +495,6 @@
   }
 
   .kitchen-marquee-track {
-    animation: none !important;
     transform: none !important;
   }
 
