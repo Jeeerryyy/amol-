@@ -5777,20 +5777,20 @@
         <button
           type="button"
           id="menuSoundToggleBtn"
-          class="menu-top-btn btn-sound-toggle is-sound-on"
+          class="menu-top-btn btn-sound-toggle"
           data-haptic-sound-toggle="true"
           onclick="toggleMenuSound()"
-          aria-pressed="true"
-          aria-label="Mute interface tap sounds"
-          title="UI Sound On (tap to mute)"
+          aria-pressed="false"
+          aria-label="Unmute interface sounds"
+          title="Sound Off (tap to enable)"
         >
-          <svg class="sound-icon-off" style="display: none;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          <svg class="sound-icon-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <line x1="22" y1="9" x2="16" y2="15"></line>
             <line x1="16" y1="9" x2="22" y2="15"></line>
           </svg>
-          <svg class="sound-icon-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          <svg class="sound-icon-on" style="display: none;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -5979,7 +5979,7 @@
       <div class="menu-filter-groups" id="menuFilterGroups"></div>
       <div class="menu-filter-mobile-footer">
         <button type="button" class="filter-clear-link" onclick="clearAllMenuFilters()">Clear all</button>
-        <button type="button" class="menu-filter-apply-btn" onclick="closeFilterPanel()">Done</button>
+        <button type="button" class="menu-filter-apply-btn" onclick="applyAndCloseFilterPanel()">Done</button>
       </div>
     </div>
 
@@ -13076,6 +13076,9 @@
     function toggleFilterOption(groupKey, rawVal) {
       const val = String(rawVal || '').trim().toLowerCase();
       if (!val || !activeFilters[groupKey]) return;
+      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
+        window.AmolHaptics.select();
+      }
       const idx = activeFilters[groupKey].indexOf(val);
       if (idx >= 0) {
         activeFilters[groupKey].splice(idx, 1);
@@ -13088,6 +13091,9 @@
     }
 
     function clearAllMenuFilters() {
+      if (window.AmolHaptics && typeof window.AmolHaptics.toggle === 'function') {
+        window.AmolHaptics.toggle();
+      }
       activeFilters = { gravy: [], spice: [], mainIngredient: [], tags: [] };
       currentMainGroup = 'all';
       currentSelectedCategory = null;
@@ -13128,6 +13134,13 @@
         btn.classList.add('active');
         btn.setAttribute('aria-expanded', 'true');
       }
+    }
+
+    function applyAndCloseFilterPanel() {
+      if (window.AmolHaptics && typeof window.AmolHaptics.toggle === 'function') {
+        window.AmolHaptics.toggle();
+      }
+      closeFilterPanel();
     }
 
     function closeFilterPanel() {
@@ -13260,6 +13273,9 @@
     }
 
     function selectMainCategory(groupId) {
+      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
+        window.AmolHaptics.select();
+      }
       currentMainGroup = groupId;
       currentSelectedCategory = null;
       currentSearch = '';
@@ -13273,6 +13289,9 @@
     }
 
     function selectCategory(catName) {
+      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
+        window.AmolHaptics.select();
+      }
       currentSelectedCategory = catName;
       currentSearch = '';
       const input = document.getElementById('searchInput');
@@ -13628,6 +13647,9 @@
     function openDish(id) {
       const dish = allDishes.find(d => String(d.id) === String(id));
       if (!dish) return;
+      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
+        window.AmolHaptics.select();
+      }
 
       activeDishSelectedVariant = null;
       const cleanTitle = String(dish.name || '').replace(/\s*\[VERIFY\]\s*/gi, '').trim();

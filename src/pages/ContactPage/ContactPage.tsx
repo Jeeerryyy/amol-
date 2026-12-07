@@ -97,6 +97,7 @@ export function ContactPage() {
         setSubmitError(apiErr);
         return;
       }
+      window.AmolHaptics?.success();
       setIsSubmitted(true);
     } catch {
       setSubmitError('Network error while sending message. Please call +91 72496 64983 or WhatsApp us.');
@@ -343,7 +344,10 @@ export function ContactPage() {
                       <button
                         key={s}
                         type="button"
-                        onClick={() => setRating(s)}
+                        onClick={() => {
+                          setRating(s);
+                          window.AmolHaptics?.star(s);
+                        }}
                         aria-label={`Rate ${s} stars`}
                         className="p-1 transition-transform hov:scale-110"
                       >

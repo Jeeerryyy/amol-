@@ -198,6 +198,7 @@ export const ReviewPage: React.FC = () => {
 
   const handleStarSelect = (rating: number) => {
     setStars(rating);
+    window.AmolHaptics?.star(rating);
 
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;
@@ -235,6 +236,7 @@ export const ReviewPage: React.FC = () => {
       ? selectedIds.filter((id) => id !== optionId)
       : [...selectedIds, optionId];
     setSelectedIds(updated);
+    window.AmolHaptics?.toggle();
 
     if (!userEdited) {
       setReviewText(buildLocalDraft(stars, updated, seed, reviewConfigData.options));
@@ -283,6 +285,7 @@ export const ReviewPage: React.FC = () => {
 
     // Open Google Review synchronously on direct user click before async work so popup blockers never intercept it
     window.open(reviewConfigData.googleReviewUrl, '_blank', 'noopener,noreferrer');
+    window.AmolHaptics?.success();
 
     const params = new URLSearchParams({
       type: 'submitted',
@@ -405,7 +408,10 @@ export const ReviewPage: React.FC = () => {
                   variant="cream"
                   size="md"
                   icon={copiedToast ? <Check aria-hidden /> : <Copy aria-hidden />}
-                  onClick={() => copyToClipboard(reviewText)}
+                  onClick={() => {
+                    window.AmolHaptics?.success();
+                    copyToClipboard(reviewText);
+                  }}
                 >
                   {copiedToast
                     ? REVIEW_CONFIG.UI.reviewCopiedState.copiedSuccessToast

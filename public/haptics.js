@@ -1,25 +1,37 @@
 /*!
- * Amol Veg Resto — Lightweight Haptics & Web Audio Feedback Helper
- * - Android: navigator.vibrate (25ms / 50ms / 90ms) on touch devices
- * - iOS Safari 17.4+: synchronous <input type="checkbox" switch> label click inside tap event
- * - Optional Web Audio soft tick/pop (<100ms), On by default (mutable & remembered in localStorage)
- * - Honors prefers-reduced-motion, 50ms tap cooldown, passive capture listener (preserves Safari redirects/popups)
+ * Amol Veg Resto — Subtle Tactile Haptics & Preloaded Web Audio Helper
+ * - Meaningful feedback only (Select, Toggle/Confirm, Star, Success); zero global tap listeners
+ * - Android: [8], [10, 30, 12], [12, 40, 12, 40, 24] via navigator.vibrate
+ * - iPhone Safari (17.4+): single light <input type="checkbox" switch> click on Select & Success only
+ * - Sounds: preloaded MP3s in /public/sounds/ via Web Audio API, Off by default, volume capped at 0.30
+ * - Honors prefers-reduced-motion and enforces 60ms cooldown
  */
 (function (global) {
   'use strict';
 
-  var STORAGE_KEY = 'amol_sound_enabled';
-  var COOLDOWN_MS = 50;
-  var LEVELS = {
-    light: 25,
-    medium: 50,
-    strong: 90,
+  var STORAGE_KEY = 'amol_ui_sound';
+  var COOLDOWN_MS = 60;
+  var VOLUME = 0.30;
+
+  var PATTERNS = {
+    select: [8],
+    toggle: [10, 30, 12],
+    success: [12, 40, 12, 40, 24],
   };
 
+  var SOUND_FILES = {
+    select: '/sounds/select.mp3',
+    toggle: '/sounds/toggle.mp3',
+    star: '/sounds/star.mp3',
+    success: '/sounds/success.mp3',
+  };
+
+  var STAR_PITCH_RATES = [1.0, 1.12, 1.25, 1.41, 1.59];
+
   var audioCtx = null;
+  var bufferCache = {};
+  var inflightLoads = {};
   var lastTriggerAt = 0;
-  var internalDispatch = false;
-  var handledEvents = typeof WeakSet === 'function' ? new WeakSet() : null;
   var switchLabelEl = null;
 
   function isReducedMotion() {
@@ -33,21 +45,23 @@
     }
   }
 
-  function readSoundSetting() {
+  function isSoundEnabled() {
     try {
-      if (!global.localStorage) return true;
-      return global.localStorage.getItem(STORAGE_KEY) !== '0';
+      return Boolean(
+        global.localStorage &&
+        global.localStorage.getItem(STORAGE_KEY) === '1'
+      );
     } catch {
-      return true;
+      return false;
     }
   }
 
-  function writeSoundSetting(enabled) {
+  function writeSoundEnabled(enabled) {
     try {
       if (!global.localStorage) return;
       global.localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
     } catch {
-      // Ignore private browsing / storage quota errors cleanly
+      // Ignore storage quota or private browsing errors
     }
   }
 
@@ -136,30 +150,29 @@
     return switchLabelEl;
   }
 
-  function fireHapticHardware(level) {
-    var ms = LEVELS[level] || LEVELS.light;
-    var caps = detectCapabilities();
+  function fireHaptic(kind) {
+    var pattern = PATTERNS[kind];
+    if (!pattern) return false;
 
+    var caps = detectCapabilities();
     if (caps.canAndroidVibrate) {
       try {
-        global.navigator.vibrate(ms);
+        global.navigator.vibrate(pattern.slice());
         return true;
       } catch {
         return false;
       }
     }
 
-    if (caps.canIOSSwitch) {
+    // iPhone Safari: single light switch tick on Select & Success moments only (never Toggle or patterns)
+    if (caps.canIOSSwitch && (kind === 'select' || kind === 'success')) {
       try {
         var label = ensureIOSSwitchLabel();
         if (!label) return false;
-        internalDispatch = true;
         label.click();
         return true;
       } catch {
         return false;
-      } finally {
-        internalDispatch = false;
       }
     }
 
@@ -174,9 +187,9 @@
         audioCtx = new AudioCtx();
       }
       if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
-        var p = audioCtx.resume();
-        if (p && typeof p.catch === 'function') {
-          p.catch(function () {});
+        var resumePromise = audioCtx.resume();
+        if (resumePromise && typeof resumePromise.catch === 'function') {
+          resumePromise.catch(function () {});
         }
       }
       return audioCtx;
@@ -185,76 +198,136 @@
     }
   }
 
-  function scheduleTone(ctx, level) {
-    try {
-      var now = ctx.currentTime;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      var dur = 0.036;
-
-      if (level === 'strong') {
-        dur = 0.072;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + dur);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.085, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      } else if (level === 'medium') {
-        dur = 0.058;
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(540, now + 0.022);
-        osc.frequency.exponentialRampToValueAtTime(300, now + dur);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.075, now + 0.007);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      } else {
-        dur = 0.036;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(860, now);
-        osc.frequency.exponentialRampToValueAtTime(440, now + dur);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.06, now + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  function decodeBufferCompat(ctx, arrayBuf) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var maybePromise = ctx.decodeAudioData(
+          arrayBuf,
+          function (decoded) {
+            resolve(decoded);
+          },
+          function (err) {
+            reject(err);
+          }
+        );
+        if (maybePromise && typeof maybePromise.then === 'function') {
+          maybePromise.then(resolve, reject);
+        }
+      } catch (err) {
+        reject(err);
       }
+    });
+  }
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.005);
+  function loadSound(soundKey) {
+    var src = SOUND_FILES[soundKey];
+    if (!src) return Promise.resolve(null);
+    if (bufferCache[soundKey]) {
+      return Promise.resolve(bufferCache[soundKey]);
+    }
+    if (inflightLoads[soundKey]) {
+      return inflightLoads[soundKey];
+    }
+
+    var ctx = ensureAudioContext();
+    if (!ctx || typeof global.fetch !== 'function') {
+      return Promise.resolve(null);
+    }
+
+    var promise = global
+      .fetch(src, { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res || !res.ok) return null;
+        return res.arrayBuffer();
+      })
+      .then(function (arr) {
+        if (!arr) return null;
+        return decodeBufferCompat(ctx, arr);
+      })
+      .then(function (decoded) {
+        if (decoded) {
+          bufferCache[soundKey] = decoded;
+        }
+        delete inflightLoads[soundKey];
+        return decoded || null;
+      })
+      .catch(function () {
+        delete inflightLoads[soundKey];
+        return null;
+      });
+
+    inflightLoads[soundKey] = promise;
+    return promise;
+  }
+
+  function preloadSounds() {
+    if (isReducedMotion() || !isSoundEnabled()) {
+      return Promise.resolve([]);
+    }
+    var keys = Object.keys(SOUND_FILES);
+    var tasks = [];
+    for (var i = 0; i < keys.length; i++) {
+      tasks.push(loadSound(keys[i]));
+    }
+    return Promise.all(tasks);
+  }
+
+  function playDecodedBuffer(ctx, decoded, playbackRate) {
+    try {
+      var source = ctx.createBufferSource();
+      source.buffer = decoded;
+      if (source.playbackRate && typeof playbackRate === 'number' && playbackRate > 0) {
+        source.playbackRate.value = playbackRate;
+      }
+      var gainNode = ctx.createGain();
+      var clampedVol = Math.min(0.35, Math.max(0.25, VOLUME));
+      gainNode.gain.setValueAtTime(clampedVol, ctx.currentTime || 0);
+      source.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      source.start(0);
       return true;
     } catch {
       return false;
     }
   }
 
-  function playTone(level) {
-    if (isReducedMotion() || !readSoundSetting()) return false;
+  function playSound(soundKey, playbackRate) {
+    if (isReducedMotion() || !isSoundEnabled()) return false;
+    if (!SOUND_FILES[soundKey]) return false;
+
     var ctx = ensureAudioContext();
     if (!ctx) return false;
-    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-      try {
-        var p = ctx.resume();
-        if (p && typeof p.then === 'function') {
-          p.then(function () {
-            if (!isReducedMotion() && readSoundSetting()) {
-              scheduleTone(ctx, level);
-            }
-          }).catch(function () {});
-          return true;
+
+    var cached = bufferCache[soundKey];
+    if (cached) {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        try {
+          var rp = ctx.resume();
+          if (rp && typeof rp.then === 'function') {
+            rp.then(function () {
+              if (!isReducedMotion() && isSoundEnabled()) {
+                playDecodedBuffer(ctx, cached, playbackRate);
+              }
+            }).catch(function () {});
+            return true;
+          }
+        } catch {
+          // Fall through cleanly
         }
-      } catch {
-        // Fall through cleanly
       }
+      return playDecodedBuffer(ctx, cached, playbackRate);
     }
-    return scheduleTone(ctx, level);
+
+    loadSound(soundKey).then(function (decoded) {
+      if (decoded && !isReducedMotion() && isSoundEnabled()) {
+        playDecodedBuffer(ctx, decoded, playbackRate);
+      }
+    });
+    return true;
   }
 
-  function trigger(level, options) {
-    var lvl = LEVELS[level] ? level : 'light';
+  function runMoment(hapticKind, soundKey, options) {
     var opts = options || {};
-
     if (isReducedMotion()) {
       return { haptics: false, sound: false, skipped: 'reduced-motion' };
     }
@@ -265,186 +338,52 @@
     }
     lastTriggerAt = now;
 
-    var didHaptic = opts.haptics === false ? false : fireHapticHardware(lvl);
-    var didSound = opts.sound === false ? false : playTone(lvl);
-    return { haptics: didHaptic, sound: didSound, level: lvl };
+    var didHaptic = opts.haptics === false ? false : fireHaptic(hapticKind);
+    var didSound = opts.sound === false ? false : playSound(soundKey, opts.playbackRate);
+    return {
+      haptics: didHaptic,
+      sound: didSound,
+      kind: hapticKind,
+      soundKey: soundKey,
+    };
   }
 
-  function isAdminRoute() {
-    try {
-      var loc = global.location || {};
-      var p = String(loc.pathname || '/');
-      var h = String(loc.hash || '');
-      return (
-        p === '/admin' ||
-        p.indexOf('/admin/') === 0 ||
-        h === '#/admin' ||
-        h.indexOf('#/admin/') === 0
-      );
-    } catch {
-      return false;
-    }
+  function select(options) {
+    return runMoment('select', 'select', options);
   }
 
-  function isInteractiveAdminTick(target) {
-    if (!target || typeof target.closest !== 'function') return false;
-    var input = target.closest('input[type="checkbox"]');
-    if (input && !input.disabled) return true;
-    var roleBox = target.closest('[role="checkbox"], [role="switch"]');
-    if (roleBox && roleBox.getAttribute('aria-disabled') !== 'true') return true;
-    var label = target.closest('label');
-    if (label) {
-      var ctrl = label.control || label.querySelector('input[type="checkbox"]');
-      if (ctrl && ctrl.type === 'checkbox' && !ctrl.disabled) return true;
-    }
-    return false;
+  function toggle(options) {
+    return runMoment('toggle', 'toggle', options);
   }
 
-  function resolveElementText(el) {
-    var aria = el.getAttribute ? el.getAttribute('aria-label') || '' : '';
-    var txt = el.textContent || '';
-    return (aria + ' ' + txt).replace(/\s+/g, ' ').trim();
-  }
-
-  function classifyTapTarget(target) {
-    if (!target || typeof target.closest !== 'function') return null;
-    if (target.closest('[data-haptic-internal]')) return null;
-
-    if (isAdminRoute()) {
-      return isInteractiveAdminTick(target)
-        ? { level: 'medium', sound: false }
-        : null;
-    }
-
-    var textInput = target.closest(
-      'input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea, select'
-    );
-    if (textInput && !target.closest('button')) return null;
-
-    var el = target.closest(
-      'button, a, [role="button"], [role="tab"], input[type="checkbox"], input[type="radio"], [role="checkbox"], [role="switch"], label, summary, [data-haptic], .menu-category-card, .menu-dish-card, .dish-text-card'
-    );
-    if (!el) return null;
-
-    // If a label does not actually wrap or point to a checkbox/radio control, only react if it contains an interactive control
-    if (el.tagName === 'LABEL') {
-      var ctrl = el.control || el.querySelector('input[type="checkbox"], input[type="radio"]');
-      if (!ctrl) return null;
-      el = ctrl;
-    }
-
-    if (
-      el.disabled ||
-      (el.getAttribute && el.getAttribute('aria-disabled') === 'true')
-    ) {
-      return null;
-    }
-
-    var explicit = el.getAttribute && el.getAttribute('data-haptic');
-    if (explicit === 'none') return null;
-    if (explicit === 'light' || explicit === 'medium' || explicit === 'strong') {
-      return { level: explicit, sound: true };
-    }
-
-    var cls = typeof el.className === 'string' ? el.className : '';
-    var id = el.id || '';
-    var href = (el.getAttribute && el.getAttribute('href')) || '';
-    var lowerHref = href.toLowerCase();
-    var combinedText = resolveElementText(el).toLowerCase();
-
-    // Strong: Review Us, Reserve, Call, WhatsApp (keep Explore drawer nav list items light unless tel:)
-    var isDrawerNavLink = Boolean(
-      el.closest('[role="dialog"][aria-label="Site navigation"] nav')
-    );
-
-    if (
-      lowerHref.indexOf('tel:') === 0 ||
-      lowerHref.indexOf('wa.me/') !== -1 ||
-      lowerHref.indexOf('whatsapp.com') !== -1 ||
-      id === 'modalWhatsAppBtn' ||
-      cls.indexOf('btn-review-us') !== -1
-    ) {
-      return { level: 'strong', sound: true };
-    }
-
-    if (
-      !isDrawerNavLink &&
-      /\b(review\s*us|submit to google review|open google again|open google\s*(&|and)?\s*post|reserve(\s*a?\s*table)?|book\s*a?\s*table|whatsapp|call\s*(waiter|us|now|\+?\d))\b/i.test(
-        combinedText
-      )
-    ) {
-      return { level: 'strong', sound: true };
-    }
-
-    if (
-      (el.tagName === 'BUTTON' && el.type === 'submit') ||
-      (el.closest && el.closest('#review-page') && /\b(post|submit)\b/i.test(combinedText))
-    ) {
-      return { level: 'strong', sound: true };
-    }
-
-    // Medium: Filter apply/clear, sound toggle, checkboxes/radios, ingredient/tag/vibe/star toggles
-    if (
-      el.type === 'checkbox' ||
-      el.type === 'radio' ||
-      (el.getAttribute &&
-        (el.getAttribute('role') === 'checkbox' ||
-          el.getAttribute('role') === 'switch' ||
-          el.getAttribute('role') === 'radio')) ||
-      cls.indexOf('menu-filter-apply-btn') !== -1 ||
-      cls.indexOf('filter-clear-link') !== -1 ||
-      cls.indexOf('option-chip') !== -1 ||
-      cls.indexOf('star-btn') !== -1 ||
-      id === 'menuSoundToggleBtn' ||
-      (el.closest && el.closest('#menuEmptyState'))
-    ) {
-      return { level: 'medium', sound: true };
-    }
-
-    // Light: Category cards, tabs, filter chips, hamburger open/close, dish open, modal controls, normal public links/buttons
-    return { level: 'light', sound: true };
-  }
-
-  function handleGlobalTap(ev) {
-    if (!ev || internalDispatch) return;
-    if (handledEvents && handledEvents.has(ev)) return;
-    if (handledEvents) handledEvents.add(ev);
-
-    var target = ev.target;
-    if (!target) return;
-
-    // Let dedicated sound toggle handle its own click without colliding with cooldown
-    if (
-      target.closest &&
-      target.closest('[data-haptic-sound-toggle], #menuSoundToggleBtn')
-    ) {
-      return;
-    }
-
-    var match = classifyTapTarget(target);
-    if (!match) return;
-
-    trigger(match.level, {
-      haptics: true,
-      sound: match.sound !== false,
+  function star(rating, options) {
+    var num = Number(rating) || 1;
+    var idx = Math.max(0, Math.min(STAR_PITCH_RATES.length - 1, Math.round(num) - 1));
+    var opts = Object.assign({}, options || {}, {
+      playbackRate: STAR_PITCH_RATES[idx],
     });
+    return runMoment('success', 'star', opts);
+  }
+
+  function success(options) {
+    return runMoment('success', 'success', options);
   }
 
   function syncToggleButtons() {
     var doc = global.document;
     if (!doc || typeof doc.querySelectorAll !== 'function') return;
-    var enabled = readSoundSetting();
+    var enabled = isSoundEnabled();
     var btns = doc.querySelectorAll('[data-haptic-sound-toggle], #menuSoundToggleBtn');
     for (var i = 0; i < btns.length; i++) {
       var btn = btns[i];
       btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
       btn.setAttribute(
         'aria-label',
-        enabled ? 'Mute interface tap sounds' : 'Unmute interface tap sounds'
+        enabled ? 'Mute interface sounds' : 'Unmute interface sounds'
       );
       btn.setAttribute(
         'title',
-        enabled ? 'UI Sound On (tap to mute)' : 'UI Sound Off (tap to enable)'
+        enabled ? 'Sound On (tap to mute)' : 'Sound Off (tap to enable)'
       );
       btn.classList.toggle('is-sound-on', enabled);
       var offIcon = btn.querySelector('.sound-icon-off');
@@ -456,9 +395,10 @@
 
   function setSoundEnabled(enabled) {
     var next = Boolean(enabled);
-    writeSoundSetting(next);
-    if (next) {
+    writeSoundEnabled(next);
+    if (next && !isReducedMotion()) {
       ensureAudioContext();
+      preloadSounds();
     }
     syncToggleButtons();
     try {
@@ -466,73 +406,79 @@
         new CustomEvent('amol:soundchange', { detail: { enabled: next } })
       );
     } catch {
-      // Ignore CustomEvent issues in constrained environments
+      // Ignore environments without CustomEvent
     }
     return next;
   }
 
   function toggleSound() {
-    var next = !readSoundSetting();
+    var next = !isSoundEnabled();
     setSoundEnabled(next);
-    trigger('medium', {
-      haptics: true,
-      sound: next,
-      ignoreCooldown: true,
-    });
+    if (next && !isReducedMotion()) {
+      playSound('select');
+    }
     return next;
   }
 
-  function attachGlobalListeners() {
+  function setupFirstTapUnlock() {
     var doc = global.document;
     if (!doc || typeof doc.addEventListener !== 'function') return;
-    if (doc.__amolHapticsAttached) return;
-    doc.__amolHapticsAttached = true;
+    if (doc.__amolAudioInitDone) return;
+    doc.__amolAudioInitDone = true;
 
-    // Capture phase ensures interactive controls inside stopPropagation() modals/lightboxes still trigger haptics cleanly,
-    // while passive + non-canceling execution never blocks Safari redirects, tel:/wa.me links, or window.open popups.
-    doc.addEventListener('click', handleGlobalTap, { capture: true, passive: true });
+    var syncNow = function () {
+      syncToggleButtons();
+      if (isSoundEnabled() && !isReducedMotion()) {
+        var unlockOnce = function () {
+          ensureAudioContext();
+          preloadSounds();
+        };
+        doc.addEventListener('pointerdown', unlockOnce, { once: true, capture: true, passive: true });
+        doc.addEventListener('click', unlockOnce, { once: true, capture: true, passive: true });
+      }
+    };
 
     if (doc.readyState === 'loading') {
-      doc.addEventListener('DOMContentLoaded', syncToggleButtons, { once: true });
+      doc.addEventListener('DOMContentLoaded', syncNow, { once: true });
     } else {
-      syncToggleButtons();
+      syncNow();
     }
 
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('storage', function (ev) {
         if (!ev || ev.key === STORAGE_KEY) {
           syncToggleButtons();
+          if (isSoundEnabled() && !isReducedMotion()) {
+            preloadSounds();
+          }
         }
       });
     }
   }
 
   var api = {
-    trigger: trigger,
-    light: function (opts) {
-      return trigger('light', opts);
-    },
-    medium: function (opts) {
-      return trigger('medium', opts);
-    },
-    strong: function (opts) {
-      return trigger('strong', opts);
-    },
-    isSoundEnabled: readSoundSetting,
+    select: select,
+    toggle: toggle,
+    star: star,
+    success: success,
+    isSoundEnabled: isSoundEnabled,
     setSoundEnabled: setSoundEnabled,
     toggleSound: toggleSound,
     syncToggleButtons: syncToggleButtons,
+    preloadSounds: preloadSounds,
+    isReducedMotion: isReducedMotion,
+    detectCapabilities: detectCapabilities,
     isHapticsSupported: function () {
       return detectCapabilities().isSupported;
     },
-    isReducedMotion: isReducedMotion,
-    detectCapabilities: detectCapabilities,
-    classifyTapTarget: classifyTapTarget,
-    LEVELS: LEVELS,
+    PATTERNS: PATTERNS,
+    SOUND_FILES: SOUND_FILES,
+    STAR_PITCH_RATES: STAR_PITCH_RATES,
     COOLDOWN_MS: COOLDOWN_MS,
+    VOLUME: VOLUME,
     STORAGE_KEY: STORAGE_KEY,
   };
 
   global.AmolHaptics = api;
-  attachGlobalListeners();
+  setupFirstTapUnlock();
 })(typeof window !== 'undefined' ? window : globalThis);

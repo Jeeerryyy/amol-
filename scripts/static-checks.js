@@ -17,6 +17,11 @@ const expectedAssets = [
   'public/menu/index.html',
   'public/menu/restaurant_menu_data.json',
   'public/haptics.js',
+  'public/sounds/select.mp3',
+  'public/sounds/toggle.mp3',
+  'public/sounds/star.mp3',
+  'public/sounds/success.mp3',
+  'public/sounds/CREDITS.md',
 ];
 
 for (const a of expectedAssets) {
