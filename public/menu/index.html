@@ -117,8 +117,8 @@
       --fw-ui: 600;
       --type-section-size: clamp(26px, 3vw, 34px);
       --type-card-title-size: 16px;
-      --type-dish-title-size: 17.5px;
-      --type-dish-price-size: 16.5px;
+      --type-dish-title-size: 18px;
+      --type-dish-price-size: 17px;
       --type-body-size: 16px;
       --type-body-sm-size: 15px;
       --type-btn-card-size: 14px;
@@ -1323,22 +1323,16 @@
     }
 
     .dish-card-price {
-      display: inline-flex;
-      align-items: center;
-      align-self: flex-start;
       color: var(--ds-accent-ink);
-      background-color: var(--ds-accent-soft);
-      border: 1px solid rgba(245, 130, 32, 0.42);
-      border-radius: 10px;
-      padding: 5px 11px;
+      border-top: 1px solid var(--ds-border);
+      padding: 8px 0 0;
       font-family: var(--font-sans);
       font-size: var(--type-dish-price-size);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.01em;
-      line-height: 1.15;
+      line-height: 1.2;
       margin-top: auto;
-      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1836,24 +1830,17 @@
       font-weight: 700;
       letter-spacing: -0.015em;
       color: var(--ds-text-primary);
-      margin: 0 0 8px 0;
+      margin: 0 0 6px 0;
       line-height: 1.12;
     }
 
     .modal-dish-price {
-      display: inline-flex;
-      align-items: center;
       font-family: var(--font-sans);
-      font-size: 21px;
+      font-size: 24px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
       color: var(--ds-accent-ink);
-      background-color: var(--ds-accent-soft);
-      border: 1px solid rgba(245, 130, 32, 0.42);
-      border-radius: 10px;
-      padding: 6px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-dish-description {
@@ -2405,12 +2392,12 @@
       }
 
       .dish-card-body {
-        padding: 7px 6px 8px;
-        gap: 5px;
+        padding: 7px 7px 8px;
+        gap: 4px;
       }
 
       .dish-card-title {
-        font-size: 12px;
+        font-size: 11.5px;
         line-height: 1.22;
         gap: 4px;
         min-height: 0;
@@ -2445,9 +2432,8 @@
       }
 
       .dish-card-price {
-        font-size: 14px;
-        padding: 3.5px 8px;
-        border-radius: 7px;
+        font-size: 14.5px;
+        padding: 6px 0 0;
       }
 
       .category-card-meta {
@@ -2469,12 +2455,12 @@
       }
 
       .menu-dish-card.dish-text-card {
-        padding: 9px 7px;
-        min-height: 82px;
+        padding: 9px 8px;
+        min-height: 78px;
       }
 
       .menu-dish-card.dish-text-card .dish-card-body {
-        gap: 7px;
+        gap: 6px;
       }
 
       .menu-dish-card.dish-text-card .dish-card-title {
