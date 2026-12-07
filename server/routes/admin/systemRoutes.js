@@ -7,6 +7,7 @@ import {
 import { exportContentBackup, exportScansCsv, exportReviewsCsv } from '../../services/exportService.js';
 import { settingsUpdateSchema } from '../../validation/schemas.js';
 import { clearPublicCache } from '../../lib/publicCache.js';
+import { normalizeMenuTabsOrder } from '../../../menuTabs.config.js';
 import { parseSchemaBody } from './shared.js';
 
 const router = express.Router();
@@ -16,16 +17,19 @@ const router = express.Router();
 // ============================================================================
 router.get('/settings', async (req, res, next) => {
   try {
-    const [{ markup, rounding }, imgModeRows] = await Promise.all([
+    const [{ markup, rounding }, settingRows] = await Promise.all([
       getPricingSettings(),
-      query("SELECT value FROM settings WHERE key = 'dish_images_mode' LIMIT 1"),
+      query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order')"),
     ]);
-    const rawMode = String(imgModeRows?.[0]?.value || 'off').trim();
+    const rowMap = new Map(settingRows.map((r) => [r.key, r.value]));
+    const rawMode = String(rowMap.get('dish_images_mode') || 'off').trim();
     const dishImagesMode = ['off', 'selected', 'all'].includes(rawMode) ? rawMode : 'off';
+    const menuTabsOrder = normalizeMenuTabsOrder(rowMap.get('menu_tabs_order'));
     return res.json({
       special_markup_percent: markup,
       rounding_step: rounding,
       dish_images_mode: dishImagesMode,
+      menu_tabs_order: menuTabsOrder,
     });
   } catch (err) {
     next(err);
@@ -39,7 +43,9 @@ router.put('/settings', async (req, res, next) => {
       return res.status(400).json({ error: parsed.error });
     }
 
-    const { special_markup_percent, rounding_step, dish_images_mode } = parsed.data;
+    const { special_markup_percent, rounding_step, dish_images_mode, menu_tabs_order } = parsed.data;
+    const normalizedTabsOrder =
+      menu_tabs_order !== undefined ? normalizeMenuTabsOrder(menu_tabs_order) : undefined;
     const now = new Date().toISOString();
 
     const result = await withTransaction(async () => {
@@ -66,6 +72,13 @@ router.put('/settings', async (req, res, next) => {
         );
       }
 
+      if (normalizedTabsOrder !== undefined) {
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('menu_tabs_order', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [JSON.stringify(normalizedTabsOrder), now]
+        );
+      }
+
       if (special_markup_percent !== undefined || rounding_step !== undefined) {
         return recalculateAllNonOverriddenPrices();
       }
@@ -77,12 +90,15 @@ router.put('/settings', async (req, res, next) => {
     const message =
       special_markup_percent !== undefined || rounding_step !== undefined
         ? `Pricing settings saved. Updated ${result.updatedDishes} dish(es) and ${result.updatedVariants} variant(s).`
-        : 'Menu display settings saved.';
+        : normalizedTabsOrder !== undefined && dish_images_mode === undefined
+          ? 'Menu tab order saved and applied to live menu.'
+          : 'Menu display settings saved.';
 
     return res.json({
       success: true,
       message,
       dish_images_mode,
+      menu_tabs_order: normalizedTabsOrder,
     });
   } catch (err) {
     next(err);

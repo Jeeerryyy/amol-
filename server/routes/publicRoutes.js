@@ -20,6 +20,7 @@ import {
 } from '../lib/publicCache.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
+import { DEFAULT_MENU_TABS_ORDER, normalizeMenuTabsOrder } from '../../menuTabs.config.js';
 import { DEFAULT_MASTER_TAGS } from '../data/tagsCatalog.js';
 import { contactInquirySchema, reviewEventSchema } from '../validation/schemas.js';
 
@@ -468,7 +469,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 
   const cached = getCached(cacheKey);
   if (cached) {
-    return sendCachedJson(res, cached, { maxAgeSeconds: 0, sMaxAgeSeconds: 180, swrSeconds: 86400 });
+    return sendCachedJson(res, cached, { maxAgeSeconds: 0, sMaxAgeSeconds: 5, swrSeconds: 15 });
   }
 
   try {
@@ -494,7 +495,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       ORDER BY sort_order ASC
     `;
 
-    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, dishImgModeRows, masterTags] =
+    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, menuSettingRows, masterTags] =
       await Promise.all([
         query('SELECT * FROM menus WHERE id = $1', [menuId]),
         query(dishSql),
@@ -503,12 +504,14 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
         query('SELECT * FROM categories WHERE visible = 1 ORDER BY sort_order ASC'),
         query('SELECT * FROM seo_pages WHERE id = $1', [menuId === 'special' ? 'special-menu' : 'menu']),
         query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC'),
-        query("SELECT value FROM settings WHERE key = 'dish_images_mode' LIMIT 1"),
+        query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order')"),
         query('SELECT id, name, hint, is_custom, sort_order FROM master_tags ORDER BY is_custom ASC, sort_order ASC, name ASC'),
       ]);
 
-    const rawDishImagesMode = String(dishImgModeRows?.[0]?.value || 'off').trim();
+    const menuSettingMap = new Map(menuSettingRows.map((r) => [r.key, r.value]));
+    const rawDishImagesMode = String(menuSettingMap.get('dish_images_mode') || 'off').trim();
     const dishImagesMode = ['off', 'selected', 'all'].includes(rawDishImagesMode) ? rawDishImagesMode : 'off';
+    const menuTabsOrder = normalizeMenuTabsOrder(menuSettingMap.get('menu_tabs_order'));
 
     const menuDetails = menuRows?.[0];
     const seo = seoRows?.[0];
@@ -555,6 +558,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       dishes,
       master_tags: Array.isArray(masterTags) && masterTags.length > 0 ? masterTags : DEFAULT_MASTER_TAGS,
       dish_images_mode: dishImagesMode,
+      menu_tabs_order: menuTabsOrder,
       buttons: buttons || [],
       menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
       seo: seo || {
@@ -564,8 +568,8 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       },
     };
 
-    setCached(cacheKey, payload, 120);
-    return sendCachedJson(res, payload, { maxAgeSeconds: 0, sMaxAgeSeconds: 180, swrSeconds: 86400 });
+    setCached(cacheKey, payload, 15);
+    return sendCachedJson(res, payload, { maxAgeSeconds: 0, sMaxAgeSeconds: 5, swrSeconds: 15 });
   } catch (err) {
     console.warn(`[Public API] Database unavailable for /api/public/menu/${menuId}, serving local menu data:`, err.message);
     try {
@@ -584,6 +588,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
           dishes: raw.dishes || [],
           master_tags: DEFAULT_MASTER_TAGS,
           dish_images_mode: ['off', 'selected', 'all'].includes(raw.dish_images_mode) ? raw.dish_images_mode : 'off',
+          menu_tabs_order: [...DEFAULT_MENU_TABS_ORDER],
           buttons: [
             { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#3A2118', hover_color: '#F58220', is_enabled: 1, sort_order: 1 },
             { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2A1710', hover_color: '#F58220', is_enabled: 1, sort_order: 2 }

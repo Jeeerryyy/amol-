@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { LEGAL_CONFIG } from '../legal.config.js';
+import { DEFAULT_MENU_TABS_ORDER, MENU_TABS_CATALOG } from '../menuTabs.config.js';
 import { DEFAULT_MASTER_TAGS } from '../server/data/tagsCatalog.js';
 
 const menuDataPath = path.resolve('public/menu/restaurant_menu_data.json');
@@ -13,28 +14,30 @@ const dishes = menuData.dishes || [];
 
 console.log(`Prerendering ${categories.length} categories and ${dishes.length} dishes...`);
 
+const MENU_TAB_LABEL_MAP = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
+
 const MAIN_CATEGORY_DEFS = [
   {
     id: 'all',
-    label: 'All',
+    label: MENU_TAB_LABEL_MAP.get('all') || 'All',
     subCategories: [],
     icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2.5"/><rect x="18" y="5" width="9" height="9" rx="2.5"/><rect x="5" y="18" width="9" height="9" rx="2.5"/><rect x="18" y="18" width="9" height="9" rx="2.5"/></svg>`,
   },
   {
     id: 'fast_food',
-    label: 'Fast Food',
+    label: MENU_TAB_LABEL_MAP.get('fast_food') || 'Fast Food',
     subCategories: ['Pizza', 'Grill Sandwiches', 'French Fries', 'Burgers', 'Cold Coffee', 'Milkshake', 'Brownie', 'Ice Cream', 'Drinks'],
     icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`,
   },
   {
     id: 'starters',
-    label: 'Starter',
+    label: MENU_TAB_LABEL_MAP.get('starters') || 'Starter',
     subCategories: ['Masala Papad', 'Paneer Starters', 'Chinese Starters', 'Soups'],
     icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`,
   },
   {
     id: 'main_course',
-    label: 'Main Course',
+    label: MENU_TAB_LABEL_MAP.get('main_course') || 'Main Course',
     subCategories: ['Rice', 'Noodles', 'Main Course', 'Paneer Main Course', 'Kaju Special', 'Amol Veg Special', 'Biryani', 'Roti & Naan', 'Parathas', 'Boondi Raita'],
     icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`,
   },
@@ -87,8 +90,9 @@ function safeMediaUrl(raw, fallback = '/images/dish-placeholder.svg', optimizeWi
 }
 
 // 1. Build Main Category Tabs HTML
-const defaultMainGroup = 'all';
-const mainTabsHtml = MAIN_CATEGORY_DEFS.map((def) => {
+const defaultMainGroup = DEFAULT_MENU_TABS_ORDER[0] || 'all';
+const defById = new Map(MAIN_CATEGORY_DEFS.map((d) => [d.id, d]));
+const mainTabsHtml = DEFAULT_MENU_TABS_ORDER.map((id) => defById.get(id)).filter(Boolean).map((def) => {
   const isActive = def.id === defaultMainGroup;
   const safeIdAttr = escapeHtml(escapeJsSingle(def.id));
   const safeLabel = escapeHtml(def.label);

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, query, isPostgres } from './connection.js';
+import { DEFAULT_MENU_TABS_ORDER } from '../../menuTabs.config.js';
 import { DEFAULT_MASTER_INGREDIENTS } from '../data/ingredientsCatalog.js';
 import {
   DEFAULT_MASTER_TAGS,
@@ -353,7 +354,7 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on dishes column migration:', err.message);
   }
 
-  // Migration: Ensure default dish_images_mode setting exists ('off' by default)
+  // Migration: Ensure default dish_images_mode and menu_tabs_order settings exist
   try {
     const existingSetting = await query("SELECT key FROM settings WHERE key = 'dish_images_mode'");
     if (existingSetting.length === 0) {
@@ -364,6 +365,18 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on dish_images_mode seed:', err.message);
+  }
+
+  try {
+    const existingTabsSetting = await query("SELECT key FROM settings WHERE key = 'menu_tabs_order'");
+    if (existingTabsSetting.length === 0) {
+      await query(
+        "INSERT INTO settings (key, value, updated_at) VALUES ('menu_tabs_order', $1, $2) ON CONFLICT DO NOTHING",
+        [JSON.stringify(DEFAULT_MENU_TABS_ORDER), new Date().toISOString()]
+      );
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on menu_tabs_order seed:', err.message);
   }
 
   // Migration: Ensure categories.image_url and image_public_id exist on legacy DBs

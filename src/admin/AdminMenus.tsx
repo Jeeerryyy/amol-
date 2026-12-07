@@ -8,12 +8,19 @@ import {
   Video,
   Check,
   Layers,
+  LayoutGrid,
   Sliders,
   AlertCircle,
   Upload,
 } from 'lucide-react';
+import {
+  DEFAULT_MENU_TABS_ORDER,
+  MenuTabId,
+  normalizeMenuTabsOrder,
+} from '../../menuTabs.config.js';
 import { MenuDishesPanel } from './menus/MenuDishesPanel';
 import { MenuCategoriesPanel } from './menus/MenuCategoriesPanel';
+import { MenuTabsPanel } from './menus/MenuTabsPanel';
 import { MenuTrashPanel } from './menus/MenuTrashPanel';
 import { MenuVideoPanel } from './menus/MenuVideoPanel';
 import { MenuButtonsPanel } from './menus/MenuButtonsPanel';
@@ -31,12 +38,13 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     special_markup_percent: number;
     rounding_step: number;
     dish_images_mode?: 'off' | 'selected' | 'all';
+    menu_tabs_order?: MenuTabId[];
   }>('/settings');
   const cachedMenus = adminApi.getCached<any[]>('/menus');
   const cachedButtons = adminApi.getCached<any[]>('/menu-buttons');
   const hasWarmCache = Boolean(Array.isArray(cachedDishes) && Array.isArray(cachedCategories));
 
-  const [activeMenuTab, setActiveMenuTab] = useState<'dishes' | 'categories' | 'video' | 'buttons' | 'trash'>('dishes');
+  const [activeMenuTab, setActiveMenuTab] = useState<'dishes' | 'categories' | 'tabs' | 'video' | 'buttons' | 'trash'>('dishes');
   const [isMobileView, setIsMobileView] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 860px)').matches : false
   );
@@ -53,6 +61,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     if (
       requestedTab === 'dishes' ||
       requestedTab === 'categories' ||
+      requestedTab === 'tabs' ||
       requestedTab === 'video' ||
       requestedTab === 'buttons' ||
       requestedTab === 'trash'
@@ -78,6 +87,11 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     cachedSettings?.dish_images_mode || 'off'
   );
   const [savingImagesMode, setSavingImagesMode] = useState<boolean>(false);
+  const [menuTabsOrder, setMenuTabsOrder] = useState<MenuTabId[]>(() =>
+    normalizeMenuTabsOrder(cachedSettings?.menu_tabs_order)
+  );
+  const [savingMenuTabs, setSavingMenuTabs] = useState<boolean>(false);
+  const [menuTabsStatusMsg, setMenuTabsStatusMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(!hasWarmCache);
   const [refreshing, setRefreshing] = useState<boolean>(hasWarmCache);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -177,6 +191,15 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
   const [menuData, setMenuData] = useState<any[]>(Array.isArray(cachedMenus) ? cachedMenus : []);
   const [selectedMenuForVideo, setSelectedMenuForVideo] = useState<'main' | 'special'>('main');
 
+  const clearLocalMenuSwrCache = () => {
+    try {
+      window.localStorage.removeItem('amol_menu_swr_main');
+      window.localStorage.removeItem('amol_menu_swr_special');
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3800);
@@ -214,6 +237,9 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         pSettings?.dish_images_mode === 'all'
       ) {
         setDishImagesMode(pSettings.dish_images_mode);
+      }
+      if (Array.isArray(pSettings?.menu_tabs_order)) {
+        setMenuTabsOrder(normalizeMenuTabsOrder(pSettings.menu_tabs_order));
       }
       setMenuData(menus);
       setButtons(btnList || []);
@@ -715,12 +741,50 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         all: 'All Dishes Photos ON',
       };
       showToast(`Menu Dish Photos mode set to: ${labelMap[nextMode]}`);
+      clearLocalMenuSwrCache();
     } catch (err: any) {
       setDishImagesMode(prevMode);
       showToast(err.message || 'Failed to update menu photo display mode', 'error');
     } finally {
       setSavingImagesMode(false);
     }
+  };
+
+  const persistMenuTabsOrder = async (nextOrder: MenuTabId[], successText: string) => {
+    if (savingMenuTabs) return;
+    const normalized = normalizeMenuTabsOrder(nextOrder);
+    const prevOrder = menuTabsOrder;
+    setSavingMenuTabs(true);
+    setMenuTabsStatusMsg(null);
+    setMenuTabsOrder(normalized);
+    try {
+      await adminFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ menu_tabs_order: normalized }),
+      });
+      clearLocalMenuSwrCache();
+      setMenuTabsStatusMsg(successText);
+      showToast(successText);
+    } catch (err: any) {
+      setMenuTabsOrder(prevOrder);
+      showToast(err.message || 'Failed to save menu tab order', 'error');
+    } finally {
+      setSavingMenuTabs(false);
+    }
+  };
+
+  const handleSaveMenuTabsOrder = async (nextOrder: MenuTabId[]) => {
+    await persistMenuTabsOrder(
+      nextOrder,
+      'Menu tab order saved and applied to live menu.'
+    );
+  };
+
+  const handleResetMenuTabsOrder = async () => {
+    await persistMenuTabsOrder(
+      [...DEFAULT_MENU_TABS_ORDER],
+      'Menu tab order reset to default (All first).'
+    );
   };
 
   // Dish Image Upload via Cloudinary
@@ -971,16 +1035,9 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     }
   };
 
-  // Reorder Categories sequentially
-  const handleMoveCategoryOrder = async (index: number, direction: 'up' | 'down') => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= categories.length) return;
-
+  // Reorder Categories sequentially (shared by arrow buttons & drag-and-drop)
+  const handleReorderCategoriesList = async (nextCats: any[]) => {
     const prevCats = [...categories];
-    const nextCats = [...categories];
-    const [moved] = nextCats.splice(index, 1);
-    nextCats.splice(targetIndex, 0, moved);
-
     const normalized = nextCats.map((c, i) => ({ ...c, sort_order: i + 1 }));
     setCategories(normalized);
 
@@ -991,10 +1048,22 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
           items: normalized.map((c) => ({ id: c.id, sort_order: c.sort_order })),
         }),
       });
+      clearLocalMenuSwrCache();
+      showToast('Category order updated.');
     } catch (err: any) {
       setCategories(prevCats);
       showToast(err.message || 'Failed to reorder categories', 'error');
     }
+  };
+
+  const handleMoveCategoryOrder = async (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= categories.length) return;
+
+    const nextCats = [...categories];
+    const [moved] = nextCats.splice(index, 1);
+    nextCats.splice(targetIndex, 0, moved);
+    await handleReorderCategoriesList(nextCats);
   };
 
   // Video Management Update
@@ -1202,6 +1271,14 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         </button>
         <button
           type="button"
+          className={`admin-tab-btn ${activeMenuTab === 'tabs' ? 'active' : ''}`}
+          onClick={() => setActiveMenuTab('tabs')}
+        >
+          <LayoutGrid size={16} />
+          <span>Menu Tabs ({menuTabsOrder.length})</span>
+        </button>
+        <button
+          type="button"
           className={`admin-tab-btn ${activeMenuTab === 'video' ? 'active' : ''}`}
           onClick={() => setActiveMenuTab('video')}
         >
@@ -1284,7 +1361,19 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
             setIsCatModalOpen(true);
           }}
           onMoveOrder={handleMoveCategoryOrder}
+          onReorderList={handleReorderCategoriesList}
           onDelete={handleDeleteCategory}
+        />
+      )}
+
+      {/* TAB 2B: MENU TABS REORDER */}
+      {activeMenuTab === 'tabs' && (
+        <MenuTabsPanel
+          savedOrder={menuTabsOrder}
+          isSaving={savingMenuTabs}
+          statusMessage={menuTabsStatusMsg}
+          onSaveOrder={handleSaveMenuTabsOrder}
+          onResetDefault={handleResetMenuTabsOrder}
         />
       )}
 

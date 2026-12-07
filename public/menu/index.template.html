@@ -2961,7 +2961,10 @@
     let categories = [];
     let masterTags = [];
     let dishImagesMode = 'off';
-    let currentMainGroup = 'all';
+    const DEFAULT_MAIN_TAB_ORDER = ['all', 'fast_food', 'starters', 'main_course'];
+    let mainTabOrder = [...DEFAULT_MAIN_TAB_ORDER];
+    let hasUserSelectedTab = false;
+    let currentMainGroup = mainTabOrder[0];
     let currentSelectedCategory = null;
     let currentSearch = '';
     let isFilterPanelOpen = false;
@@ -2999,6 +3002,30 @@
         icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`
       }
     ];
+
+    function normalizeMainTabOrder(raw) {
+      if (!Array.isArray(raw) || raw.length !== DEFAULT_MAIN_TAB_ORDER.length) {
+        return [...DEFAULT_MAIN_TAB_ORDER];
+      }
+      const validSet = new Set(DEFAULT_MAIN_TAB_ORDER);
+      const seen = new Set();
+      for (const id of raw) {
+        if (typeof id !== 'string' || !validSet.has(id) || seen.has(id)) {
+          return [...DEFAULT_MAIN_TAB_ORDER];
+        }
+        seen.add(id);
+      }
+      return [...raw];
+    }
+
+    function getOrderedMainCategoryDefs() {
+      const defMap = new Map(MAIN_CATEGORY_DEFS.map(def => [def.id, def]));
+      return mainTabOrder.map(id => defMap.get(id)).filter(Boolean);
+    }
+
+    function getDefaultMainGroupId() {
+      return mainTabOrder[0] || 'all';
+    }
 
     function slugifyCat(str) {
       return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '-');
@@ -3395,9 +3422,17 @@
       const activeBtn = track.querySelector('.main-cat-btn.active');
       if (!activeBtn) return;
       // Only adjust horizontal scroll inside the tab bar so vertical page position stays untouched
-      if (nav.scrollWidth > nav.clientWidth + 2 && typeof nav.scrollTo === 'function') {
+      if (nav.scrollWidth > nav.clientWidth + 2) {
         const targetLeft = Math.max(0, activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2);
-        nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        try {
+          if (typeof nav.scrollTo === 'function') {
+            nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
+          } else {
+            nav.scrollLeft = targetLeft;
+          }
+        } catch {
+          nav.scrollLeft = targetLeft;
+        }
       }
     }
 
@@ -3405,7 +3440,7 @@
       const track = document.getElementById('mainCategoryTrack');
       if (!track) return;
       const filtering = Boolean(currentSearch) || getActiveFilterCount() > 0;
-      track.innerHTML = MAIN_CATEGORY_DEFS.map(def => {
+      track.innerHTML = getOrderedMainCategoryDefs().map(def => {
         const isActive = def.id === currentMainGroup && (!filtering || def.id !== 'all' || getActiveFilterCount() > 0);
         const safeId = escapeHtml(escapeJsSingleQuoted(def.id));
         const safeLabel = escapeHtml(def.label);
@@ -3490,7 +3525,8 @@
         window.AmolHaptics.toggle();
       }
       activeFilters = { gravy: [], spice: [], mainIngredient: [], tags: [] };
-      currentMainGroup = 'all';
+      hasUserSelectedTab = false;
+      currentMainGroup = getDefaultMainGroupId();
       currentSelectedCategory = null;
       const input = document.getElementById('searchInput');
       if (input && input.value) {
@@ -3695,6 +3731,7 @@
       if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
         window.AmolHaptics.select();
       }
+      hasUserSelectedTab = true;
       currentMainGroup = groupId;
       currentSelectedCategory = null;
       currentSearch = '';
@@ -4595,6 +4632,9 @@
         );
         if (matchedMeta) {
           currentSelectedCategory = matchedMeta.label;
+          if (!hasUserSelectedTab && matchedMeta.groupId) {
+            currentMainGroup = matchedMeta.groupId;
+          }
         }
       }
     }
@@ -4605,9 +4645,11 @@
       const nextImgMode = ['off', 'selected', 'all'].includes(data.dish_images_mode)
         ? data.dish_images_mode
         : 'off';
+      const nextTabOrder = normalizeMainTabOrder(data.menu_tabs_order);
 
       const digest = JSON.stringify({
         imgMode: nextImgMode,
+        tabs: nextTabOrder,
         cats: (data.categories || []).map(c => [c.id, c.name, c.image_url || '']),
         tags: (data.master_tags || []).map(t => (t && t.name ? t.name : t)),
         dishes: (data.dishes || []).map(d => [d.id, d.price, d.is_available, d.show_image ? 1 : 0, d.name, d.gravy_type || '', d.spice_level || '', d.main_ingredient || '', (d.tags || []).join(','), d.ingredient_note || '', (d.ingredients || []).length]),
@@ -4615,6 +4657,10 @@
         menu: data.menu ? [data.menu.title, data.menu.subtitle, data.menu.video_url] : null,
       });
 
+      mainTabOrder = nextTabOrder;
+      if (!hasUserSelectedTab && !currentSelectedCategory) {
+        currentMainGroup = getDefaultMainGroupId();
+      }
       dishImagesMode = nextImgMode;
 
       if (Array.isArray(data.master_tags)) {

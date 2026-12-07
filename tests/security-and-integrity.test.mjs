@@ -1102,7 +1102,7 @@ describe('Security, Database & API Integrity Suite', () => {
     const pubMenuRes = await fetch(`${baseUrl}/api/public/menu/main`);
     assert.equal(pubMenuRes.status, 200);
     const pubMenuCache = pubMenuRes.headers.get('cache-control') || '';
-    assert.ok(pubMenuCache.includes('s-maxage=180') && pubMenuCache.includes('stale-while-revalidate=86400'));
+    assert.ok(pubMenuCache.includes('s-maxage=5') && pubMenuCache.includes('stale-while-revalidate=15'));
 
     const pubButtonsRes = await fetch(`${baseUrl}/api/public/menu-buttons`);
     assert.equal(pubButtonsRes.status, 200);
@@ -1307,6 +1307,48 @@ describe('Security, Database & API Integrity Suite', () => {
     const dbMasalaPapads = cleanPubMenu.dishes.filter((d) => d.category_id === 'masala-papad');
     assert.equal(dbMasalaPapads.length, 5);
     assert.ok(dbMasalaPapads.every((d) => /papad/i.test(d.name)));
+    assert.deepEqual(
+      cleanPubMenu.menu_tabs_order,
+      ['all', 'fast_food', 'starters', 'main_course'],
+      'Default menu_tabs_order must preserve All -> Fast Food -> Starter -> Main Course'
+    );
+
+    // Reject duplicate, missing, or unknown tab IDs
+    for (const invalidOrder of [
+      ['main_course', 'starters', 'fast_food'],
+      ['main_course', 'starters', 'fast_food', 'fast_food'],
+      ['all', 'fast_food', 'starters', 'desserts'],
+    ]) {
+      const invalidTabRes = await fetch(`${baseUrl}/api/admin/settings`, {
+        method: 'PUT',
+        headers: authHeaders,
+        body: JSON.stringify({ menu_tabs_order: invalidOrder }),
+      });
+      assert.equal(invalidTabRes.status, 400, `Invalid menu_tabs_order ${JSON.stringify(invalidOrder)} must fail validation`);
+    }
+
+    // Reorder tabs (moving All to last) -> immediately reflected in both /main and /special public endpoints
+    const customTabOrder = ['main_course', 'starters', 'fast_food', 'all'];
+    const saveTabOrderRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ menu_tabs_order: customTabOrder }),
+    });
+    assert.equal(saveTabOrderRes.status, 200);
+    const mainReordered = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    const specialReordered = await (await fetch(`${baseUrl}/api/public/menu/special`)).json();
+    assert.deepEqual(mainReordered.menu_tabs_order, customTabOrder);
+    assert.deepEqual(specialReordered.menu_tabs_order, customTabOrder);
+
+    // Reset tab order back to default
+    const resetTabRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ menu_tabs_order: ['all', 'fast_food', 'starters', 'main_course'] }),
+    });
+    assert.equal(resetTabRes.status, 200);
+    const mainReset = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    assert.deepEqual(mainReset.menu_tabs_order, ['all', 'fast_food', 'starters', 'main_course']);
 
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(prerenderedHtml.includes('--ds-primary: #3A2118;'), 'Menu page must use Maroon-Brown primary token');

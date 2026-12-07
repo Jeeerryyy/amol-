@@ -580,9 +580,10 @@
 }
 
 .admin-btn-primary:disabled {
-  background-color: var(--admin-border-light);
-  color: var(--admin-text-tertiary);
-  opacity: 0.5;
+  background-color: #EFE5D8;
+  border-color: var(--admin-border);
+  color: #6A5247;
+  opacity: 0.78;
   cursor: not-allowed;
 }
 
@@ -1737,4 +1738,110 @@
   .admin-table-wrap {
     border-radius: var(--admin-radius-sm);
   }
+}
+
+/* ==========================================================================
+   Menu Tabs & Category Drag-and-Drop Reorder UI
+   ========================================================================== */
+.admin-tabs-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--admin-radius-md);
+  background: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border-subtle);
+}
+
+.admin-tabs-preview-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+}
+
+.admin-tabs-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-tab-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface-card);
+  color: var(--admin-text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.admin-tab-preview-pill.is-default {
+  background: var(--admin-primary-action, #3A2118);
+  border-color: var(--admin-primary-action, #3A2118);
+  color: #FFF8F0;
+}
+
+.admin-reorder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-reorder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--admin-radius-md);
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface-card);
+  cursor: grab;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.admin-reorder-row:hover {
+  border-color: var(--admin-border-strong, #CBB89E);
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.admin-reorder-row.is-dragging,
+.admin-reorder-tr.is-dragging {
+  opacity: 0.55;
+  cursor: grabbing;
+}
+
+.admin-reorder-row.is-drag-over {
+  border: 2px dashed var(--admin-accent);
+  background: rgba(245, 130, 32, 0.06);
+}
+
+.admin-reorder-tr {
+  cursor: grab;
+  transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.admin-reorder-tr.is-drag-over td {
+  border-top: 2px dashed var(--admin-accent);
+  background: rgba(245, 130, 32, 0.06);
+}
+
+.admin-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--admin-text-dim);
+  flex-shrink: 0;
+  cursor: grab;
+}
+
+.admin-badge-warning {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid rgba(217, 119, 6, 0.25);
 }

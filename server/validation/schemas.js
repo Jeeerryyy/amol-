@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MENU_TAB_IDS, isValidMenuTabsOrder } from '../../menuTabs.config.js';
 
 const safeMediaUrlSchema = z
   .string()
@@ -137,6 +138,12 @@ export const settingsUpdateSchema = z
     special_markup_percent: z.coerce.number().min(0).max(200).optional(),
     rounding_step: z.coerce.number().int().min(1).max(100).optional(),
     dish_images_mode: z.enum(['off', 'selected', 'all']).optional(),
+    menu_tabs_order: z
+      .array(z.string().trim())
+      .refine((arr) => isValidMenuTabsOrder(arr), {
+        message: `menu_tabs_order must include all ${MENU_TAB_IDS.length} menu tabs (${MENU_TAB_IDS.join(', ')}) exactly once`,
+      })
+      .optional(),
     currency_symbol: z.string().trim().max(5).optional(),
     restaurant_name: z.string().trim().max(100).optional(),
     contact_phone: z.string().trim().max(30).optional(),
@@ -148,6 +155,7 @@ export const settingsUpdateSchema = z
       data.special_markup_percent !== undefined ||
       data.rounding_step !== undefined ||
       data.dish_images_mode !== undefined ||
+      data.menu_tabs_order !== undefined ||
       Object.keys(data).length > 0,
     'At least one setting field must be provided'
   );

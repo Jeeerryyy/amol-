@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowDown, ArrowUp, Edit, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Edit, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { useDragReorderList } from './useDragReorderList';
 
 export const MenuCategoriesPanel: React.FC<{
   categories: any[];
@@ -7,104 +8,161 @@ export const MenuCategoriesPanel: React.FC<{
   onOpenAdd: () => void;
   onOpenEdit: (cat: any) => void;
   onMoveOrder: (index: number, direction: 'up' | 'down') => void;
+  onReorderList?: (nextCategories: any[]) => void;
   onDelete: (cat: any) => void;
-}> = ({ categories, dishes, onOpenAdd, onOpenEdit, onMoveOrder, onDelete }) => (
-  <div style={{ maxWidth: '800px' }}>
-    <div className="admin-card">
-      <div className="admin-card-header">
-        <h3 className="admin-card-title">Shared Categories ({categories.length})</h3>
-        <button
-          type="button"
-          className="admin-btn admin-btn-primary admin-btn-sm"
-          onClick={onOpenAdd}
-        >
-          <Plus size={14} />
-          <span>Add Category</span>
-        </button>
-      </div>
+}> = ({
+  categories,
+  dishes,
+  onOpenAdd,
+  onOpenEdit,
+  onMoveOrder,
+  onReorderList,
+  onDelete,
+}) => {
+  const handleReorder = (nextCats: any[]) => {
+    if (onReorderList) {
+      onReorderList(nextCats);
+    }
+  };
 
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Category Name</th>
-              <th>Dishes Count</th>
-              <th>Status</th>
-              <th style={{ textAlign: 'right' }}>Reorder & Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((cat, idx) => {
-              const count = dishes.filter((d) => d.category_id === cat.id).length;
-              return (
-                <tr key={cat.id}>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      {cat.image_url && (
-                        <img
-                          src={cat.image_url}
-                          alt={cat.name}
-                          style={{
-                            width: '38px',
-                            height: '38px',
-                            borderRadius: '8px',
-                            objectFit: 'cover',
-                            border: '1px solid var(--admin-border)',
-                            flexShrink: 0,
-                          }}
-                        />
-                      )}
-                      <div>
-                        <div style={{ fontWeight: 500 }}>{cat.name}</div>
-                        {cat.description && <div style={{ fontSize: '12px', color: 'var(--admin-text-dim)' }}>{cat.description}</div>}
+  const { draggingIndex, dragOverIndex, getDragProps } = useDragReorderList<any>(
+    categories,
+    handleReorder,
+    !onReorderList
+  );
+
+  return (
+    <div style={{ maxWidth: '840px' }}>
+      <div className="admin-card">
+        <div className="admin-card-header">
+          <div>
+            <h3 className="admin-card-title">Shared Categories ({categories.length})</h3>
+            <p style={{ fontSize: '12.5px', color: 'var(--admin-text-muted)', margin: '4px 0 0 0' }}>
+              Drag rows or use Up/Down arrows to reorder how categories appear on the menu grid.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="admin-btn admin-btn-primary admin-btn-sm"
+            onClick={onOpenAdd}
+          >
+            <Plus size={14} />
+            <span>Add Category</span>
+          </button>
+        </div>
+
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Category Name</th>
+                <th>Dishes Count</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Reorder & Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((cat, idx) => {
+                const count = dishes.filter((d) => d.category_id === cat.id).length;
+                const isDragging = draggingIndex === idx;
+                const isDragOver = dragOverIndex === idx && draggingIndex !== null && draggingIndex !== idx;
+                return (
+                  <tr
+                    key={cat.id}
+                    {...(onReorderList ? getDragProps(idx) : {})}
+                    className={[
+                      onReorderList ? 'admin-reorder-tr' : '',
+                      isDragging ? 'is-dragging' : '',
+                      isDragOver ? 'is-drag-over' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {onReorderList && (
+                          <span className="admin-drag-handle" aria-hidden="true" title="Drag to reorder">
+                            <GripVertical size={15} />
+                          </span>
+                        )}
+                        {cat.image_url && (
+                          <img
+                            src={cat.image_url}
+                            alt={cat.name}
+                            style={{
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '8px',
+                              objectFit: 'cover',
+                              border: '1px solid var(--admin-border)',
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        <div>
+                          <div style={{ fontWeight: 500 }}>{cat.name}</div>
+                          {cat.description && (
+                            <div style={{ fontSize: '12px', color: 'var(--admin-text-dim)' }}>
+                              {cat.description}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td>{count} dishes</td>
-                  <td>
-                    <span className={`admin-badge ${cat.visible ? 'admin-badge-success' : 'admin-badge-neutral'}`}>
-                      {cat.visible ? 'Visible' : 'Hidden'}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-ghost admin-btn-sm"
-                      onClick={() => onMoveOrder(idx, 'up')}
-                      disabled={idx === 0}
-                    >
-                      <ArrowUp size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-ghost admin-btn-sm"
-                      onClick={() => onMoveOrder(idx, 'down')}
-                      disabled={idx === categories.length - 1}
-                    >
-                      <ArrowDown size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-ghost admin-btn-sm"
-                      onClick={() => onOpenEdit(cat)}
-                    >
-                      <Edit size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-ghost admin-btn-sm"
-                      style={{ color: 'var(--admin-danger)' }}
-                      onClick={() => onDelete(cat)}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                    <td>{count} dishes</td>
+                    <td>
+                      <span
+                        className={`admin-badge ${
+                          cat.visible ? 'admin-badge-success' : 'admin-badge-neutral'
+                        }`}
+                      >
+                        {cat.visible ? 'Visible' : 'Hidden'}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-ghost admin-btn-sm"
+                        onClick={() => onMoveOrder(idx, 'up')}
+                        disabled={idx === 0}
+                        aria-label={`Move ${cat.name} up`}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-ghost admin-btn-sm"
+                        onClick={() => onMoveOrder(idx, 'down')}
+                        disabled={idx === categories.length - 1}
+                        aria-label={`Move ${cat.name} down`}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-ghost admin-btn-sm"
+                        onClick={() => onOpenEdit(cat)}
+                        aria-label={`Edit ${cat.name}`}
+                      >
+                        <Edit size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-ghost admin-btn-sm"
+                        style={{ color: 'var(--admin-danger)' }}
+                        onClick={() => onDelete(cat)}
+                        aria-label={`Delete ${cat.name}`}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
