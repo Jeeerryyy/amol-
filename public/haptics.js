@@ -1,8 +1,8 @@
 /*!
  * Amol Veg Resto — Lightweight Haptics & Web Audio Feedback Helper
- * - Android: navigator.vibrate (10ms / 20ms / 40ms) on touch devices
+ * - Android: navigator.vibrate (25ms / 50ms / 90ms) on touch devices
  * - iOS Safari 17.4+: synchronous <input type="checkbox" switch> label click inside tap event
- * - Optional Web Audio soft tick/pop (<100ms), Off by default, remembered in localStorage
+ * - Optional Web Audio soft tick/pop (<100ms), On by default (mutable & remembered in localStorage)
  * - Honors prefers-reduced-motion, 50ms tap cooldown, passive capture listener (preserves Safari redirects/popups)
  */
 (function (global) {
@@ -11,9 +11,9 @@
   var STORAGE_KEY = 'amol_sound_enabled';
   var COOLDOWN_MS = 50;
   var LEVELS = {
-    light: 10,
-    medium: 20,
-    strong: 40,
+    light: 25,
+    medium: 50,
+    strong: 90,
   };
 
   var audioCtx = null;
@@ -35,9 +35,10 @@
 
   function readSoundSetting() {
     try {
-      return global.localStorage && global.localStorage.getItem(STORAGE_KEY) === '1';
+      if (!global.localStorage) return true;
+      return global.localStorage.getItem(STORAGE_KEY) !== '0';
     } catch {
-      return false;
+      return true;
     }
   }
 
@@ -184,41 +185,37 @@
     }
   }
 
-  function playTone(level) {
-    if (isReducedMotion() || !readSoundSetting()) return false;
-    var ctx = ensureAudioContext();
-    if (!ctx) return false;
-
+  function scheduleTone(ctx, level) {
     try {
       var now = ctx.currentTime;
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
-      var dur = 0.032;
+      var dur = 0.036;
 
       if (level === 'strong') {
-        dur = 0.068;
+        dur = 0.072;
         osc.type = 'sine';
         osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + dur);
+        osc.frequency.exponentialRampToValueAtTime(660, now + dur);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.06, now + 0.008);
+        gain.gain.linearRampToValueAtTime(0.085, now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       } else if (level === 'medium') {
-        dur = 0.054;
+        dur = 0.058;
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.022);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.022);
         osc.frequency.exponentialRampToValueAtTime(300, now + dur);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.052, now + 0.007);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.007);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       } else {
-        dur = 0.032;
+        dur = 0.036;
         osc.type = 'sine';
         osc.frequency.setValueAtTime(860, now);
         osc.frequency.exponentialRampToValueAtTime(440, now + dur);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.042, now + 0.004);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.004);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       }
 
@@ -230,6 +227,28 @@
     } catch {
       return false;
     }
+  }
+
+  function playTone(level) {
+    if (isReducedMotion() || !readSoundSetting()) return false;
+    var ctx = ensureAudioContext();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      try {
+        var p = ctx.resume();
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            if (!isReducedMotion() && readSoundSetting()) {
+              scheduleTone(ctx, level);
+            }
+          }).catch(function () {});
+          return true;
+        }
+      } catch {
+        // Fall through cleanly
+      }
+    }
+    return scheduleTone(ctx, level);
   }
 
   function trigger(level, options) {

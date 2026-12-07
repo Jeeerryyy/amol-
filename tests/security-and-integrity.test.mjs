@@ -1460,18 +1460,20 @@ describe('Security, Database & API Integrity Suite', () => {
 
     // 1. Desktop should stay completely silent for haptics even if navigator.vibrate function exists
     const desktopMock = loadHapticsMock({ coarse: false, hasVibrate: true });
-    assert.equal(desktopMock.api.isSoundEnabled(), false, 'UI sound must be Off by default');
-    assert.equal(desktopMock.getAudioCtxCount(), 0, 'AudioContext must not initialize before user tap');
+    assert.equal(desktopMock.api.isSoundEnabled(), true, 'UI sound must be On by default');
+    assert.equal(desktopMock.getAudioCtxCount(), 0, 'AudioContext must not initialize before first user tap');
     const deskRes = desktopMock.api.strong();
     assert.equal(deskRes.haptics, false, 'Desktop must not fire haptics');
+    assert.equal(desktopMock.getAudioCtxCount(), 1, 'AudioContext starts on first user tap when sound is enabled');
     assert.equal(desktopMock.vibrateCalls.length, 0);
 
-    // 2. Android touch device: light/medium/strong durations + 50ms cooldown + Web Audio < 100ms
+    // 2. Android touch device: stronger light/medium/strong durations (25/50/90ms) + 50ms cooldown + Web Audio < 100ms
     const androidMock = loadHapticsMock({
       ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/126.0 Mobile Safari/537.36',
       coarse: true,
       maxTouchPoints: 5,
     });
+    assert.equal(androidMock.getAudioCtxCount(), 0, 'AudioContext stays uncreated until first tap');
     androidMock.api.light();
     const rapidBlocked = androidMock.api.strong();
     assert.equal(rapidBlocked.skipped, 'cooldown', 'Taps within 50ms must not stack');
@@ -1479,16 +1481,21 @@ describe('Security, Database & API Integrity Suite', () => {
     androidMock.api.medium();
     androidMock.advanceMs(60);
     androidMock.api.strong();
-    assert.deepEqual(androidMock.vibrateCalls, [10, 20, 40], 'Android vibration durations must be 10ms, 20ms, 40ms');
-    assert.equal(androidMock.getAudioCtxCount(), 0, 'Sound stays uncreated while muted');
+    assert.deepEqual(androidMock.vibrateCalls, [25, 50, 90], 'Android vibration durations must be 25ms, 50ms, 90ms');
+    assert.equal(androidMock.getAudioCtxCount(), 1, 'AudioContext starts on first tap');
+    assert.ok(androidMock.oscCalls.length >= 3 && androidMock.oscCalls.every((o) => o.dur < 0.1), 'Generated sound envelopes must stay under 100ms');
 
     androidMock.advanceMs(60);
     androidMock.api.toggleSound();
-    assert.equal(androidMock.store.get('amol_sound_enabled'), '1', 'Sound toggle must persist in localStorage');
-    assert.equal(androidMock.getAudioCtxCount(), 1, 'AudioContext starts only after user tap unmutes');
+    assert.equal(androidMock.store.get('amol_sound_enabled'), '0', 'Sound mute must persist as 0 in localStorage');
+    const mutedOscCount = androidMock.oscCalls.length;
     androidMock.advanceMs(60);
     androidMock.api.light();
-    assert.ok(androidMock.oscCalls.length >= 2 && androidMock.oscCalls.every((o) => o.dur < 0.1), 'Generated sound envelopes must stay under 100ms');
+    assert.equal(androidMock.oscCalls.length, mutedOscCount, 'Muted state must skip Web Audio tone playback');
+    androidMock.advanceMs(60);
+    androidMock.api.toggleSound();
+    assert.equal(androidMock.store.get('amol_sound_enabled'), '1', 'Sound unmute must persist as 1 in localStorage');
+    assert.ok(androidMock.oscCalls.length > mutedOscCount, 'Unmuting restores Web Audio playback');
 
     // 3. iOS Safari 17.4+ switch-label fallback
     const iosMock = loadHapticsMock({
