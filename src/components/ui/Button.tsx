@@ -2,30 +2,32 @@ import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type 
 import { Link, type LinkProps } from 'react-router-dom';
 import { cx } from '../../lib/hooks';
 
-export type ButtonVariant = 'primary' | 'dark' | 'cream' | 'outline' | 'ghost';
+export type ButtonVariant = 'primary' | 'dark' | 'cream' | 'outline' | 'outline-light' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-orange text-roast border-2 border-roast shadow-[var(--shadow-hard)] hov:bg-cream hov:-translate-y-0.5 active:translate-y-0',
+    'on-ink bg-forest text-on-ink border border-forest shadow-[var(--shadow-card)] hov:bg-forest-hover hov:border-forest-hover hov:-translate-y-0.5 hov:shadow-[var(--shadow-hover)] active:translate-y-0',
   dark:
-    'on-ink bg-roast text-cream border-2 border-roast shadow-[var(--shadow-hard-sm)] hov:bg-espresso hov:-translate-y-0.5 active:translate-y-0',
+    'on-ink bg-roast text-cream border border-roast shadow-[var(--shadow-card)] hov:bg-espresso hov:-translate-y-0.5 hov:shadow-[var(--shadow-hover)] active:translate-y-0',
   cream:
-    'bg-cream text-roast border-2 border-roast shadow-[var(--shadow-hard)] hov:bg-sand hov:-translate-y-0.5 active:translate-y-0',
+    'bg-white text-roast border border-latte shadow-[var(--shadow-xs)] hov:bg-sand hov:border-stone hov:-translate-y-0.5 hov:shadow-[var(--shadow-card)] active:translate-y-0',
   outline:
-    'bg-transparent text-roast border-2 border-roast hov:bg-roast hov:text-cream',
+    'bg-transparent text-roast border border-stone hov:bg-forest hov:border-forest hov:text-on-ink',
+  'outline-light':
+    'on-ink bg-transparent text-cream border border-cream/40 hov:bg-cream hov:border-cream hov:text-forest',
   ghost:
-    'bg-transparent text-roast border-2 border-transparent hov:bg-sand',
+    'bg-transparent text-roast border border-transparent hov:bg-sand',
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'min-h-10 px-3.5 py-2 text-[13.5px] sm:px-4 sm:text-[15px]',
-  md: 'min-h-12 px-4 py-2.5 text-[15px] sm:px-6 sm:text-[17px]',
-  lg: 'min-h-13 px-4 py-3 text-[15px] sm:min-h-14 sm:px-7 sm:text-[19px]',
+  sm: 'min-h-10 px-4 py-2 text-[13.5px] sm:px-5 sm:text-[14px]',
+  md: 'min-h-11 px-5 py-2.5 text-[14.5px] sm:px-6 sm:text-[15px]',
+  lg: 'min-h-12 px-6 py-3 text-[15px] sm:px-7 sm:text-[15.5px]',
 };
 
 const base =
-  'condensed inline-flex max-w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] text-center leading-tight select-none whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:scale-[0.97] disabled:pointer-events-none disabled:opacity-45';
+  'round inline-flex max-w-full items-center justify-center gap-2 rounded-full font-medium tracking-[0.01em] text-center leading-tight select-none whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:scale-[0.98] disabled:pointer-events-none disabled:opacity-45';
 
 function Content({
   children,
@@ -130,10 +132,10 @@ export function ButtonAnchor({
 }
 
 const iconTones = {
-  roast: 'on-ink bg-roast text-cream hov:bg-espresso',
-  orange: 'bg-orange text-roast border-2 border-roast hov:bg-cream',
-  cream: 'bg-cream text-roast border-2 border-roast hov:bg-sand',
-  sand: 'bg-sand text-roast border-2 border-roast hov:bg-latte',
+  roast: 'on-ink bg-forest text-on-ink border border-forest hov:bg-forest-hover',
+  orange: 'on-ink bg-forest text-on-ink border border-forest hov:bg-forest-hover',
+  cream: 'bg-white text-roast border border-latte shadow-[var(--shadow-xs)] hov:bg-sand',
+  sand: 'bg-sand text-roast border border-latte hov:bg-latte',
   ghost: 'bg-transparent text-roast hov:bg-sand',
 };
 

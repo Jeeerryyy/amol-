@@ -74,7 +74,7 @@ export function FaqPage() {
             ))}
           </div>
 
-          <div className="mt-10 rounded-[var(--radius-xl)] border-2 border-roast bg-white px-6 py-2 shadow-[var(--shadow-hard)] sm:px-8">
+          <div className="mt-10 rounded-[var(--radius-card)] border border-latte bg-white px-6 py-2 shadow-[var(--shadow-card)] sm:px-8">
             {visibleFaqs.map((item, idx) => (
               <Disclosure
                 key={item.id}
@@ -85,21 +85,21 @@ export function FaqPage() {
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-6 text-center shadow-[var(--shadow-hard)] sm:flex-row sm:text-left">
-            <div className="flex items-start gap-3">
-              <span className="round inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-roast bg-orange text-roast">
+          <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-card)] border border-latte bg-white p-6 text-center shadow-[var(--shadow-card)] sm:flex-row sm:text-left">
+            <div className="flex items-start gap-3.5">
+              <span className="round inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-forest/20 bg-[#EBF4EE] text-forest">
                 <HelpCircle className="size-5" aria-hidden />
               </span>
               <div>
-                <h3 className="condensed text-[20px] text-roast">Still Need Quick Help?</h3>
-                <p className="text-[14px] font-medium text-muted">
+                <h3 className="font-serif text-[22px] font-semibold text-roast">Still Need Quick Help?</h3>
+                <p className="text-[14px] font-normal text-muted">
                   Call us on {livePhone} or drop a table/parcel inquiry.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2.5">
-              <ButtonLink to="/contact" variant="dark" size="sm" iconRight={<ArrowRight aria-hidden />}>
+              <ButtonLink to="/contact" variant="primary" size="sm" iconRight={<ArrowRight aria-hidden />}>
                 Contact / Reserve
               </ButtonLink>
               <ButtonAnchor href={liveMapsUrl} target="_blank" rel="noopener noreferrer" variant="cream" size="sm">

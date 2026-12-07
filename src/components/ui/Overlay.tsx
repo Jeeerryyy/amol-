@@ -28,7 +28,7 @@ export function Modal({
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-scrim/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-scrim/55 backdrop-blur-[4px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -40,23 +40,23 @@ export function Modal({
             aria-modal="true"
             aria-label={title}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            initial={{ opacity: 0, y: 16, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: 12, scale: 0.99 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className={cx(
-              'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-lg)] border-2 border-roast bg-cream shadow-[var(--shadow-float)] outline-none sm:rounded-[var(--radius-lg)]',
+              'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-lg)] border border-latte bg-cream shadow-[var(--shadow-float)] outline-none sm:rounded-[var(--radius-lg)]',
               size === 'md' ? 'sm:max-w-[520px]' : 'sm:max-w-[780px]'
             )}
           >
-            <div className="flex items-center justify-between gap-4 border-b-2 border-latte px-6 pt-5 pb-3">
+            <div className="flex items-center justify-between gap-4 border-b border-latte bg-white/70 px-6 pt-5 pb-3.5">
               <h2 className="display text-[28px] text-roast sm:text-[32px]">{title}</h2>
-              <IconButton tone="sand" size="sm" aria-label="Close" onClick={onClose}>
+              <IconButton tone="cream" size="sm" aria-label="Close" onClick={onClose}>
                 <X aria-hidden />
               </IconButton>
             </div>
             <div className="overflow-y-auto px-6 py-5">{children}</div>
-            {footer && <div className="border-t-2 border-latte bg-sand/60 px-6 py-4">{footer}</div>}
+            {footer && <div className="border-t border-latte bg-white/70 px-6 py-4">{footer}</div>}
           </motion.div>
         </div>
       )}
@@ -97,9 +97,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className="on-ink pointer-events-auto flex min-h-12 items-center gap-3 rounded-[var(--radius-sm)] border-2 border-orange bg-roast py-2 pr-3 pl-4 text-[15px] font-semibold text-cream shadow-[var(--shadow-hard)]"
+              className="on-ink round pointer-events-auto flex min-h-11 items-center gap-3 rounded-full border border-gold/40 bg-forest py-2 pr-4 pl-4 text-[14px] font-medium text-on-ink shadow-[var(--shadow-float)]"
             >
-              <CircleCheck className="size-4 shrink-0 text-orange" aria-hidden />
+              <CircleCheck className="size-4 shrink-0 text-gold" aria-hidden />
               <span>{t.message}</span>
               {t.action}
             </motion.div>

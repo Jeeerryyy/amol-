@@ -100,12 +100,12 @@ const homeJsonLd = {
 };
 
 const prerenderedShell = `
-  <div style="padding: 24px; text-align: center; font-family: 'Bricolage Grotesque', 'Montserrat', sans-serif; background-color: #FFF8F0; color: #2A1710;">
-    <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 12px;">Amol Veg Resto — Pure Vegetarian Restaurant in Solapur</h1>
-    <p style="font-size: 16px; margin-bottom: 16px; color: #6B4F43;">Authentic South Indian, Punjabi, Chinese & Maharashtrian Thalis in Sakhar Peth since 1990.</p>
+  <div style="padding: 32px 24px; text-align: center; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background-color: #F7F5F0; color: #1A201D;">
+    <h1 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 600; margin-bottom: 12px;">Amol Veg Resto — Pure Vegetarian Restaurant in Solapur</h1>
+    <p style="font-size: 16px; margin-bottom: 20px; color: #5D645E;">Authentic South Indian, Punjabi, Chinese & Maharashtrian Thalis in Sakhar Peth since 1990.</p>
     <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-      <a href="/menu/" style="background: #F58220; color: #2A1710; border: 2px solid #2A1710; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-size: 15px; font-weight: 800;">Explore Menu</a>
-      <a href="tel:+917249664983" style="background: #FFF8F0; color: #2A1710; border: 2px solid #2A1710; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-size: 15px; font-weight: 700;">Call: +91 72496 64983</a>
+      <a href="/menu/" style="background: #1B3B2B; color: #F7F5F0; border: 1px solid #1B3B2B; padding: 11px 22px; border-radius: 9999px; text-decoration: none; font-size: 14px; font-weight: 600;">Explore Menu</a>
+      <a href="tel:+917249664983" style="background: #FFFFFF; color: #1A201D; border: 1px solid #E4DFD4; padding: 11px 22px; border-radius: 9999px; text-decoration: none; font-size: 14px; font-weight: 600;">Call: +91 72496 64983</a>
     </div>
   </div>
 `;
@@ -119,7 +119,7 @@ const updatedHtml = `<!DOCTYPE html>
     <meta name="description" content="Looking for authentic pure veg food in Solapur? Amol Veg Resto in Sakhar Peth serves fresh South Indian, Punjabi, Chinese & Thalis. Call +91 72496 64983." />
     <link rel="canonical" href="https://amolvegresto.in/" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#F58220" />
+    <meta name="theme-color" content="#1B3B2B" />
     <meta name="format-detection" content="telephone=yes" />
 
     <!-- Open Graph -->
@@ -161,15 +161,15 @@ ${process.env.GOOGLE_SITE_VERIFICATION ? `    <meta name="google-site-verificati
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
     <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
 
     <!-- Preload Hero LCP Frame -->
     <link rel="preload" as="image" href="/hero-frames/ezgif-frame-001.jpg" fetchpriority="high" />
 
     <style>
       html, body {
-        background-color: #FFF8F0;
-        color: #2A1710;
+        background-color: #F7F5F0;
+        color: #1A201D;
         margin: 0;
         padding: 0;
       }

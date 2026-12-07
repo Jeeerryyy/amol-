@@ -478,7 +478,7 @@ export function HeroScroll() {
           className="pointer-events-none absolute top-[46px] -left-6 z-10 w-36 brightness-[0.94] contrast-[1.08] saturate-[1.16] drop-shadow-[10px_18px_12px_rgba(42,23,16,0.2)] select-none sm:top-[46px] sm:-left-4 sm:w-44 sm:brightness-100 sm:contrast-100 sm:saturate-100 md:w-56 lg:w-72"
         />
 
-        {/* Top Zone: Chiseled Cinzel Brand Lockup & Editorial Rules on Mobile / Fades on Desktop Lid-Lift */}
+        {/* Top Zone: Refined Serif Brand Lockup & Eyebrow Rules */}
         <motion.div
           id="hero-title-block"
           style={reduced || isMobileViewport ? undefined : { opacity: titleOpacity, y: titleY }}
@@ -489,12 +489,8 @@ export function HeroScroll() {
             initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              fontFamily: isMobileViewport
-                ? "'Cinzel', var(--font-serif-hero)"
-                : 'var(--font-serif-hero)',
-            }}
-            className="text-[clamp(41px,11.2vw,48px)] leading-[1.04] font-bold tracking-[0.04em] text-[#281209] uppercase sm:text-[clamp(44px,5.6vw,72px)] sm:leading-none sm:tracking-[0.03em] sm:text-roast"
+            style={{ fontFamily: 'var(--font-serif-hero)' }}
+            className="text-[clamp(40px,10.5vw,50px)] leading-[1.04] font-semibold tracking-[0.04em] text-[#1A201D] uppercase sm:text-[clamp(48px,5.6vw,74px)] sm:leading-none sm:tracking-[0.03em]"
           >
             AMOL
             <br className="sm:hidden" />{' '}
@@ -507,22 +503,22 @@ export function HeroScroll() {
             transition={{ delay: 0.1, duration: 0.4 }}
             className="mt-2.5 flex w-full max-w-[330px] items-center justify-center gap-4 sm:mt-3 sm:max-w-[540px] sm:gap-5"
           >
-            <span className="h-[1px] flex-1 bg-[#3D2214]/60 sm:bg-roast/30" aria-hidden="true" />
-            <p className="shrink-0 font-['Montserrat',var(--font-sans)] text-[11px] leading-[1.6] font-medium tracking-[0.23em] text-[#2D180C] uppercase sm:font-sans sm:text-[12px] sm:leading-snug sm:font-semibold sm:tracking-[0.22em] sm:text-espresso">
+            <span className="h-[1px] flex-1 bg-[#1A201D]/35" aria-hidden="true" />
+            <p className="font-sans shrink-0 text-[10.5px] leading-[1.6] font-semibold tracking-[0.22em] text-[#1A201D] uppercase sm:text-[11.5px] sm:leading-snug sm:tracking-[0.22em]">
               PURE VEG CUISINE
               <br className="sm:hidden" />{' '}
               FOR EVERY OCCASION
             </p>
-            <span className="h-[1px] flex-1 bg-[#3D2214]/60 sm:bg-roast/30" aria-hidden="true" />
+            <span className="h-[1px] flex-1 bg-[#1A201D]/35" aria-hidden="true" />
           </motion.div>
         </motion.div>
 
-        {/* Bottom Zone: Lifted cleanly onto the tabletop foreground on mobile; pinned cleanly at bottom on desktop */}
-        <div className="container-page relative z-20 flex flex-col items-center pb-[clamp(64px,16svh,148px)] text-center sm:pb-7">
+        {/* Bottom Zone: Pill CTAs cleanly grounded over tabletop foreground */}
+        <div className="container-page relative z-20 flex flex-col items-center pb-[clamp(64px,16svh,148px)] text-center sm:pb-8">
           <div className="flex w-full max-w-[294px] flex-col gap-3.5 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
             <a
               href="/menu/"
-              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,#EA751D_0%,#DA6210_100%)] px-7 font-['Montserrat',var(--font-sans)] text-[13.5px] font-medium tracking-[0.16em] text-white uppercase shadow-[0_10px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] transition-[transform,background-color] duration-150 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[205px] sm:gap-2 sm:rounded-[12px] sm:bg-orange sm:bg-none sm:px-6 sm:font-sans sm:text-[14px] sm:font-bold sm:tracking-[0.06em] sm:text-roast sm:shadow-[0_6px_18px_rgba(42,23,16,0.34)] hov:-translate-y-0.5 sm:hov:bg-cream"
+              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center gap-2.5 rounded-full border border-[#1B3B2B] bg-[#1B3B2B] px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-[#F7F5F0] uppercase shadow-[0_12px_28px_rgba(16,28,20,0.32)] transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-[#142D21]"
             >
               <span>Explore Menu</span>
               <ArrowRight className="size-4" aria-hidden />
@@ -530,7 +526,7 @@ export function HeroScroll() {
 
             <Link
               to="/contact"
-              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#F0E1D2]/85 bg-[#2A1306]/75 px-7 font-['Montserrat',var(--font-sans)] text-[13.5px] font-medium tracking-[0.16em] text-[#FAF0E6] uppercase shadow-[0_8px_20px_rgba(0,0,0,0.4)] backdrop-blur-sm transition-[transform,background-color] duration-150 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[205px] sm:rounded-[12px] sm:border-0 sm:bg-cream sm:px-6 sm:font-sans sm:text-[14px] sm:font-bold sm:tracking-[0.06em] sm:text-roast sm:shadow-[0_6px_18px_rgba(42,23,16,0.34)] sm:backdrop-blur-none hov:bg-[#3A1C0A]/85 sm:hov:bg-sand"
+              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center rounded-full border border-[#E4DFD4]/80 bg-[#F7F5F0]/92 px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-[#1A201D] uppercase shadow-[0_8px_20px_rgba(16,28,20,0.22)] backdrop-blur-sm transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-white"
             >
               Reserve a Table
             </Link>
@@ -544,10 +540,10 @@ export function HeroScroll() {
                   : 'pointer-events-none mt-4 hidden flex-col items-center gap-1 opacity-95 transition-opacity duration-300 sm:flex'
               }
             >
-              <span className="text-[11px] font-semibold tracking-[0.22em] text-cream uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+              <span className="text-[11px] font-medium tracking-[0.2em] text-[#F7F5F0] uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
                 Scroll to lift the lids
               </span>
-              <ChevronsDown className="size-4 animate-bounce text-cream/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]" aria-hidden />
+              <ChevronsDown className="size-4 animate-bounce text-[#F7F5F0]/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]" aria-hidden />
             </div>
           )}
         </div>

@@ -43,8 +43,7 @@ export function Footer() {
 
   return (
     <div id="site-footer" className="site-footer">
-      <div className="scallop-top" style={{ '--scallop-top': 'var(--color-roast)' } as React.CSSProperties} aria-hidden />
-      <footer className="on-ink bg-roast pt-10 pb-10 text-cream">
+      <footer className="on-ink border-t border-latte bg-forest pt-14 pb-12 text-on-ink">
         <div className="container-page">
           {/* Top Brand + Quick CTA Band */}
           <div className="flex flex-col justify-between gap-6 border-b border-cream/15 pb-10 md:flex-row md:items-end">
@@ -57,17 +56,17 @@ export function Footer() {
                 <img
                   src="/logo-96.webp"
                   alt="Amol Veg Resto Logo"
-                  width={56}
-                  height={56}
+                  width={52}
+                  height={52}
                   loading="lazy"
                   decoding="async"
-                  className="round size-13 shrink-0 rounded-full border-2 border-cream/25 object-contain sm:size-15"
+                  className="round size-12 shrink-0 rounded-full border border-cream/25 object-contain sm:size-13"
                 />
-                <span className="font-display text-[26px] leading-none font-bold tracking-[-0.02em] text-cream lowercase sm:text-[32px]">
-                  amol veg resto
+                <span className="font-display text-[26px] leading-none font-semibold tracking-[-0.015em] text-cream sm:text-[32px]">
+                  Amol Veg Resto
                 </span>
               </Link>
-              <p className="mt-3 max-w-[440px] text-[16px] leading-relaxed text-on-ink-muted">
+              <p className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-on-ink-muted">
                 {footer.tagline} Serving authentic Sakhar Peth &amp; Pure Vegetarian delicacies in Solapur since 1990.
               </p>
             </div>
@@ -75,7 +74,7 @@ export function Footer() {
             <div className="flex flex-wrap gap-3">
               <a
                 href="/menu/"
-                className="condensed inline-flex h-12 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-orange bg-orange px-6 text-[17px] text-roast transition-transform hov:-translate-y-0.5 hov:bg-cream"
+                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream bg-cream px-6 text-[14px] font-semibold text-forest transition-transform duration-200 hov:-translate-y-0.5 hov:bg-white"
               >
                 <UtensilsCrossed className="size-4" aria-hidden />
                 <span>Explore Menu</span>
@@ -85,9 +84,9 @@ export function Footer() {
                 href="/review"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="condensed inline-flex h-12 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-cream/30 bg-espresso px-6 text-[17px] text-cream transition-colors hov:border-orange hov:text-orange"
+                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream/30 bg-transparent px-6 text-[14px] font-medium text-cream transition-colors hov:border-[#E7D2AC] hov:text-[#E7D2AC]"
               >
-                <Star className="size-4 text-orange" aria-hidden />
+                <Star className="size-4 text-[#D8BE8E]" aria-hidden />
                 <span>Review Us</span>
               </a>
             </div>
@@ -97,13 +96,13 @@ export function Footer() {
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {/* Col 1: Visit */}
             <div>
-              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Visit Solapur Kitchen</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-on-ink-muted">{address}</p>
+              <h3 className="eyebrow text-[#D8BE8E]">Visit Solapur Kitchen</h3>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-on-ink-muted">{address}</p>
               <a
                 href={mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-orange hover:underline"
+                className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#E7D2AC] hover:underline"
               >
                 <MapPin className="size-4 shrink-0" aria-hidden />
                 <span>Get Google Maps Directions</span>
@@ -113,8 +112,8 @@ export function Footer() {
 
             {/* Col 2: Explore */}
             <div>
-              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Explore</h3>
-              <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+              <h3 className="eyebrow text-[#D8BE8E]">Explore</h3>
+              <ul className="mt-3 flex flex-col gap-2.5 text-[14.5px]">
                 <li><Link to="/" className="text-on-ink-muted hover:text-cream">Home</Link></li>
                 <li><a href="/menu/" className="text-on-ink-muted hover:text-cream">Digital Menu (280+)</a></li>
                 <li><Link to="/about" className="text-on-ink-muted hover:text-cream">Our Story (Since 1990)</Link></li>
@@ -124,8 +123,8 @@ export function Footer() {
 
             {/* Col 3: Services */}
             <div>
-              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Dining &amp; Service</h3>
-              <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+              <h3 className="eyebrow text-[#D8BE8E]">Dining &amp; Service</h3>
+              <ul className="mt-3 flex flex-col gap-2.5 text-[14.5px]">
                 <li><Link to="/contact" className="text-on-ink-muted hover:text-cream">Table Reservations</Link></li>
                 <li><a href="/review" target="_blank" rel="noopener noreferrer" className="text-on-ink-muted hover:text-cream">Share Google Review</a></li>
                 <li><Link to="/faq" className="text-on-ink-muted hover:text-cream">Common Questions (FAQ)</Link></li>
@@ -136,7 +135,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-on-ink-muted hover:text-cream"
                   >
-                    <MessageCircle className="size-4 text-orange" aria-hidden />
+                    <MessageCircle className="size-4 text-[#D8BE8E]" aria-hidden />
                     <span>WhatsApp Order / Inquiry</span>
                   </a>
                 </li>
@@ -145,36 +144,36 @@ export function Footer() {
 
             {/* Col 4: Contact & Hours */}
             <div>
-              <h3 className="condensed text-[15px] tracking-[0.06em] text-orange">Open Daily</h3>
-              <p className="mt-3 text-[15px] font-bold text-cream">{hours}</p>
+              <h3 className="eyebrow text-[#D8BE8E]">Open Daily</h3>
+              <p className="mt-3 text-[15px] font-medium text-cream">{hours}</p>
               <a
                 href={telHref}
-                className="mt-2 inline-flex items-center gap-2 text-[16px] font-extrabold text-orange hover:underline"
+                className="mt-2 inline-flex items-center gap-2 text-[15.5px] font-semibold text-[#E7D2AC] hover:underline"
               >
                 <Phone className="size-4" aria-hidden />
                 <span>{phone}</span>
               </a>
               {altPhone && altPhone !== phone && (
-                <p className="mt-1 text-[13px] font-semibold text-on-ink-muted">{altPhone}</p>
+                <p className="mt-1 text-[13px] font-medium text-on-ink-muted">{altPhone}</p>
               )}
               {contactEmail && (
                 <a href={`mailto:${contactEmail}`} className="mt-1 block text-[13px] text-on-ink-muted hover:text-cream">
                   {contactEmail}
                 </a>
               )}
-              <p className="mt-3 text-[13px] text-on-ink-muted">{fssaiText}</p>
+              <p className="mt-3 text-[12.5px] text-on-ink-muted">{fssaiText}</p>
               {footerNote && (
                 <p className="mt-1.5 text-[12px] text-on-ink-muted">{footerNote}</p>
               )}
               {(instagramUrl || facebookUrl) && (
                 <div className="mt-3 flex flex-wrap gap-3 text-[13px]">
                   {instagramUrl && (
-                    <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-orange hover:underline">
+                    <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-[#E7D2AC] hover:underline">
                       Instagram
                     </a>
                   )}
                   {facebookUrl && (
-                    <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="text-orange hover:underline">
+                    <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="text-[#E7D2AC] hover:underline">
                       Facebook
                     </a>
                   )}

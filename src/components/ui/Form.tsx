@@ -9,7 +9,7 @@ import {
 import { cx } from '../../lib/hooks';
 
 const control =
-  'w-full rounded-[var(--radius-sm)] border-2 border-roast/25 bg-white px-4 text-[16px] text-roast transition-[border-color,box-shadow] duration-[var(--duration-fast)] placeholder:text-muted/75 hov:border-roast/50 focus:border-roast focus:shadow-[var(--shadow-hard-sm)] focus:outline-none disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted aria-invalid:border-orange-text';
+  'w-full rounded-[var(--radius-sm)] border border-latte bg-white px-4 text-[15px] text-roast transition-[border-color,box-shadow] duration-[var(--duration-fast)] placeholder:text-muted/70 hov:border-stone focus:border-forest focus:shadow-[var(--focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted aria-invalid:border-[#9B2C2C]';
 
 interface FieldProps {
   label: string;
@@ -28,18 +28,18 @@ export function Field({ label, error, hint, optional, className, children }: Fie
 
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-[14px] font-bold text-roast">
+      <label htmlFor={id} className="text-[13.5px] font-medium text-roast">
         {label}
         {optional && <span className="font-normal text-muted"> (optional)</span>}
       </label>
       {children({ id, describedBy, invalid: !!error })}
       {hint && !error && (
-        <p id={hintId} className="text-[13px] text-muted">
+        <p id={hintId} className="text-[12.5px] text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-[13px] font-semibold text-orange-text">
+        <p id={errorId} className="text-[12.5px] font-medium text-[#9B2C2C]">
           {error}
         </p>
       )}
@@ -158,10 +158,10 @@ export function Chip({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border-2 px-4 text-[14px] font-bold transition-[background-color,color,border-color,transform] duration-[var(--duration-fast)] prs:scale-95 disabled:cursor-not-allowed disabled:opacity-40',
+        'round inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] prs:scale-98 disabled:cursor-not-allowed disabled:opacity-40',
         selected
-          ? 'on-ink border-roast bg-roast text-cream shadow-[var(--shadow-hard-sm)]'
-          : 'border-roast/25 bg-cream text-roast hov:border-roast',
+          ? 'on-ink border-forest bg-forest text-on-ink shadow-[var(--shadow-card)]'
+          : 'border-latte bg-white text-roast hov:border-stone hov:bg-sand',
         className
       )}
     >

@@ -1,278 +1,71 @@
 /* ==========================================================================
-   AMOL VEG RESTO - DESIGN TOKENS & GLOBAL STYLES
-   Sampled directly from 'lanmding page.png' source of truth
+   AMOL VEG RESTO - SHARED DESIGN TOKENS (SINGLE SOURCE OF TRUTH)
+   Synced across React SPA (src/styles/theme.css) and /menu/ via prerender-menu.mjs
    ========================================================================== */
 
+/* === SHARED_DESIGN_TOKENS_START === */
 :root {
-  /* Colors (Unified with Digital Menu Palette) */
-  --color-cream-bg: #FAF2E7;          /* Warm cream canvas matching menu */
-  --color-cream-card: #FFFFFF;        /* Crisp white elevated card surface matching menu cards */
-  --color-tab-surface: #FAF5EE;       /* Subtle warm surface for inactive tabs & chips */
-  --color-accent-orange: #C84B14;     /* Signature burnt orange (menu primary accent) */
-  --color-accent-orange-hover: #AD3E0E;
-  --color-orange-text: #9A3B12;       /* Deep sienna ink for links & highlights (high contrast on cream) */
-  --color-amber-pill: #F4CD73;        /* Warm golden amber pill */
-  --color-amber-price-bg: #FCE3AD;    /* Warm amber price chip background from menu cards */
-  --color-gold-wave: #F3B73C;         /* Warm golden corner accent */
-  --color-text-dark: #2B170B;         /* Deep espresso brown for headings & body ink */
-  --color-text-espresso: #3B1E10;     /* Espresso brown for pills & dark accents */
-  --color-text-muted: #6B5545;        /* Muted cocoa brown for descriptions */
-  --color-border: #E5D6C5;            /* Hairline borders & section dividers */
-  --color-peach-card: #FCE3AD;        /* Warm amber accent card behind About image & open FAQ */
-  --color-placeholder-bg: #F8EFE4;    /* Warm image box fill */
-  --color-placeholder-icon: #7A5C43;  /* Placeholder icon color */
-  --color-footer-bar: #2B170B;        /* Deep espresso bottom footer bar */
-  --color-quote-mark: #F1B98A;        /* Large testimonial quote mark */
-  --color-olive-leaf: #6B7A3A;        /* Olive green for botanical accents */
+  /* Palette: Muted Alabaster Off-White, Deep Botanical Forest & Soft Gold */
+  --ds-bg-canvas: #F7F5F0;
+  --ds-bg-surface: #FFFFFF;
+  --ds-bg-surface-muted: #EFECE4;
+  --ds-bg-surface-hover: #E8E3D8;
+  --ds-border: #E4DFD4;
+  --ds-border-strong: #CCC4B4;
 
-  /* Subtle Warm Surfaces */
-  --color-warm-badge-bg: rgba(200, 75, 20, 0.08);
-  --color-warm-badge-border: rgba(200, 75, 20, 0.22);
-  --color-warm-surface-hover: #F5E8D8;
-  --glass-light-bg: rgba(250, 242, 231, 0.94);
-  --glass-blur: blur(14px);
+  --ds-primary: #1B3B2B;
+  --ds-primary-hover: #142D21;
+  --ds-primary-fg: #F7F5F0;
 
-  /* Typography: Single title family (Questrial 400) + Single body/UI sans (Montserrat 400/500) */
-  --font-heading: 'Questrial', sans-serif;
-  --font-serif: 'Questrial', sans-serif;
-  --font-display: 'Questrial', sans-serif;
-  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ds-accent: #B69156;
+  --ds-accent-ink: #8C6B35;
+  --ds-accent-soft: #F3EDE2;
 
-  /* Font Weights: Strictly 400 for body text; 400 or 500 for titles/buttons */
-  --fw-normal: 400;
-  --fw-medium: 500;
-  --fw-semibold: 500;
-  --fw-bold: 400;
-  --fw-heading: 400;
-  --fw-ui: 500;
+  --ds-text-primary: #1A201D;
+  --ds-text-secondary: #5D645E;
+  --ds-text-tertiary: #7B827B;
+  --ds-text-on-dark: #F7F5F0;
+  --ds-text-on-dark-muted: #D5DBD4;
 
-  /* Compact, Consistent Type Scale + Strict 1px Card & Button Offsets */
-  --type-display-size: clamp(34px, 3.8vw, 48px);
-  --type-display-lh: 1.06;
-  --type-h1-size: clamp(30px, 3.2vw, 42px);
-  --type-h1-lh: 1.08;
-  --type-h2-size: clamp(26px, 2.5vw, 34px);
-  --type-h2-lh: 1.12;
-  --type-h3-size: clamp(21px, 1.9vw, 25px);
-  --type-h3-lh: 1.18;
-  --type-card-title-size: clamp(18px, 1.4vw, 20px);
-  --type-card-title-lh: 1.25;
-  --type-body-size: 16px;
-  --type-body-lh: 1.65;
-  --type-body-sm-size: 15px;         /* Card body text (1px < 16px body) & outer button text */
-  --type-body-sm-lh: 1.55;
-  --type-btn-card-size: 14px;        /* Button text inside 15px cards/meta rows */
-  --type-caption-size: 13px;         /* Card meta / secondary captions */
-  --type-btn-compact-size: 12px;     /* Compact button next to 13px metadata */
-  --type-label-size: 12px;
-  --type-label-spacing: 0em;
-  --type-tracking-display: -0.03em;
-  --type-tracking-h1: -0.025em;
-  --type-tracking-h2: -0.02em;
-  --type-tracking-h3: -0.015em;
-  --type-tracking-card: -0.01em;
+  --ds-leaf: #2A6B41;
+  --ds-leaf-soft: #EBF4EE;
+  --ds-danger: #9B2C2C;
+  --ds-danger-soft: #FDF2F2;
+  --ds-glass-bg: rgba(247, 245, 240, 0.90);
 
-  /* Spacing & Generous Section Breathing Room */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
-  --space-4xl: 88px;
-  --section-y: clamp(68px, 7vw, 108px);
-  --section-y-sm: clamp(56px, 6vw, 80px);
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-heading: var(--font-serif);
+  --font-display: var(--font-serif);
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Layout */
-  --container-max-width: 1320px;
-  --section-gutter: 24px;
-
-  /* Border Radii */
-  --radius-sm: 6px;
-  --radius-md: 14px;
+  /* Radii: Generous 16-20px cards & pill controls */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-card: 18px;
   --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-xl: 24px;
   --radius-pill: 9999px;
 
-  /* Restrained Tinted Warm Shadows (Zero harsh pure-black shadows) */
-  --shadow-sm: 0 1px 3px rgba(43, 23, 11, 0.04);
-  --shadow-card: 0 4px 18px rgba(43, 23, 11, 0.06);
-  --shadow-hover: 0 8px 24px rgba(43, 23, 11, 0.09);
-  --shadow-popover: 0 12px 32px rgba(43, 23, 11, 0.12);
+  /* Spacing Rhythm */
+  --space-grid-gap: 22px;
+  --space-grid-gap-mobile: 14px;
+  --section-y: clamp(64px, 7vw, 104px);
+  --section-y-sm: clamp(48px, 5vw, 76px);
 
-  /* Global Accessible Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(200, 75, 20, 0.25);
+  /* Soft Diffused Shadows */
+  --shadow-xs: 0 1px 3px rgba(24, 34, 28, 0.04);
+  --shadow-card: 0 2px 10px rgba(24, 34, 28, 0.04);
+  --shadow-hover: 0 12px 28px rgba(24, 34, 28, 0.08);
+  --shadow-float: 0 24px 60px rgba(20, 30, 24, 0.14);
+  --shadow-drawer: 0 16px 40px rgba(20, 30, 24, 0.12);
+
+  /* Calm Motion & Accessible Focus */
+  --duration-fast: 180ms;
+  --duration-base: 260ms;
+  --duration-slow: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus-ring: 0 0 0 3px rgba(27, 59, 43, 0.16);
 }
-
-/* Base Resets */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  font-family: var(--font-sans);
-  background-color: var(--color-cream-bg);
-  color: var(--color-text-dark);
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body {
-  min-height: 100vh;
-  font-size: var(--type-body-size);
-  font-weight: var(--fw-normal);
-  line-height: var(--type-body-lh);
-  background-color: var(--color-cream-bg);
-  overflow-x: clip;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-  transition: opacity 0.2s ease, color 0.2s ease;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-}
-
-/* Utility Layout Classes */
-
-
-/* Screen reader only utility (FAANG accessible standard: zero visual/flow layout footprint) */
-.sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-.container {
-  width: 100%;
-  max-width: var(--container-max-width);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--section-gutter);
-  padding-right: var(--section-gutter);
-}
-
-.text-orange {
-  color: var(--color-accent-orange) !important;
-}
-
-/* All Headings & Big Text: one family, one real weight, balanced wrapping. */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: var(--fw-heading);
-  color: var(--color-text-dark);
-  letter-spacing: var(--type-tracking-h2);
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: var(--type-h1-size);
-  line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-tracking-h1);
-}
-
-h2 {
-  font-size: var(--type-h2-size);
-  line-height: var(--type-h2-lh);
-}
-
-h3 {
-  font-size: var(--type-h3-size);
-  line-height: var(--type-h3-lh);
-  letter-spacing: var(--type-tracking-h3);
-}
-
-.text-heading,
-.heading-text,
-.display-text,
-.text-serif {
-  font-family: var(--font-heading);
-}
-
-em,
-i {
-  font-style: normal;
-}
-
-strong,
-b {
-  font-weight: var(--fw-medium);
-}
-
-/* All Paragraphs, Sentences, Body Copy & Small Texts */
-p,
-span:not([class*="heading"]):not([class*="title"]):not([class*="serif"]),
-li,
-label,
-input,
-textarea,
-select,
-small,
-strong,
-em,
-b,
-i,
-blockquote,
-dd,
-dt,
-figcaption,
-.text-sans,
-.text-body,
-.body-text,
-.small-text,
-.description,
-.subtitle,
-.eyebrow {
-  font-family: var(--font-sans);
-}
-
-/* Subtle texture overlay for paper look */
-.paper-bg {
-  background-color: var(--color-cream-bg);
-  background-image: radial-gradient(rgba(107, 85, 69, 0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Global Accessible Focus Ring */
-:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-/* Accessibility: Respect Reduced Motion across all components */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-
+/* === SHARED_DESIGN_TOKENS_END === */

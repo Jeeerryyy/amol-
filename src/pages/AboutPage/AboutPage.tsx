@@ -50,10 +50,14 @@ export function AboutPage() {
         body={aboutPage.hero.description}
         action={
           <>
-            <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
+            <ButtonAnchor href="/menu/" variant="cream" size="md" iconRight={<ArrowRight aria-hidden />}>
               Explore Full Menu
             </ButtonAnchor>
-            <ButtonLink to="/contact" variant="cream" size="md">
+            <ButtonLink
+              to="/contact"
+              variant="outline-light"
+              size="md"
+            >
               Reserve a Table
             </ButtonLink>
           </>
@@ -62,19 +66,19 @@ export function AboutPage() {
 
       {/* Storefront Showcase + Stats */}
       <section className="container-page pt-16 pb-12">
-        <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-2 shadow-[var(--shadow-hard-lg)] sm:p-3">
+        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-white p-2 shadow-[var(--shadow-card)] sm:p-3">
           <SmartImage
             src={aboutPage.hero.sketchSrc}
             fallbackSrc="/images/hero-storefront.jpg"
             alt={aboutPage.hero.sketchAlt}
             optimizeWidth={1280}
             loading="eager"
-            containerClassName="aspect-[16/9] max-h-[520px] w-full rounded-[var(--radius-lg)]"
+            containerClassName="aspect-[16/9] max-h-[520px] w-full rounded-[var(--radius-md)]"
             className="size-full object-cover"
           />
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
           {aboutPage.stats.map((stat) => (
             <StatPlaque key={stat.label} value={stat.value} label={stat.label} />
           ))}
@@ -82,9 +86,9 @@ export function AboutPage() {
       </section>
 
       {/* Owner Quote & Story */}
-      <section className="container-page py-12">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div className="rotate-[-1.5deg] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-3 shadow-[var(--shadow-hard-lg)]">
+      <section className="container-page py-14">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div className="overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-white p-2.5 shadow-[var(--shadow-hover)]">
             <SmartImage
               src={aboutPage.space.secondaryImage.src}
               fallbackSrc="/images/hero-dish-card.jpg"
@@ -98,19 +102,19 @@ export function AboutPage() {
 
           <div className="flex flex-col gap-5">
             <Kicker>From Our Kitchen Table</Kicker>
-            <h2 className="display text-[clamp(38px,5vw,58px)] text-roast">
+            <h2 className="display text-[clamp(36px,4.8vw,54px)] text-roast">
               {aboutPage.owner.heading.prefix}{' '}
-              <span className="text-orange-text">{aboutPage.owner.heading.highlight}</span>
+              <span className="text-gold-ink">{aboutPage.owner.heading.highlight}</span>
             </h2>
-            <p className="text-[17px] leading-relaxed font-medium text-muted">
+            <p className="text-[16px] leading-relaxed font-normal text-muted">
               {aboutPage.owner.narrative}
             </p>
 
-            <blockquote className="rounded-[var(--radius-lg)] border-2 border-roast bg-sand p-6 shadow-[var(--shadow-hard)]">
-              <p className="text-[19px] leading-relaxed font-bold text-roast">
+            <blockquote className="rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]">
+              <p className="font-serif text-[20px] leading-relaxed font-medium text-roast sm:text-[22px]">
                 “{aboutPage.owner.quote}”
               </p>
-              <footer className="condensed mt-3 text-[15px] text-orange-text">
+              <footer className="eyebrow mt-3 text-gold-ink">
                 — {aboutPage.owner.author}, Founder · Amol Veg Resto
               </footer>
             </blockquote>
@@ -119,10 +123,10 @@ export function AboutPage() {
       </section>
 
       {/* 3 Numbered Values */}
-      <section className="border-y-2 border-roast bg-sand py-16">
+      <section className="border-y border-latte bg-sand py-18">
         <div className="container-page">
           <Kicker>What We Stand For</Kicker>
-          <h2 className="display mt-2 text-[clamp(36px,5vw,56px)] text-roast">
+          <h2 className="display mt-2 text-[clamp(34px,4.5vw,52px)] text-roast">
             Three Promises On Every Plate
           </h2>
 
@@ -130,11 +134,11 @@ export function AboutPage() {
             {AMOL_VALUES.map((val) => (
               <div
                 key={val.num}
-                className="flex flex-col gap-3 rounded-[var(--radius-lg)] border-2 border-roast bg-cream p-6 shadow-[var(--shadow-hard)]"
+                className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]"
               >
-                <span className="display text-[44px] text-orange-text">{val.num}</span>
-                <h3 className="condensed text-[24px] text-roast">{val.title}</h3>
-                <p className="text-[15px] leading-relaxed font-medium text-muted">{val.body}</p>
+                <span className="display text-[40px] text-gold-ink">{val.num}</span>
+                <h3 className="font-serif text-[23px] font-semibold text-roast">{val.title}</h3>
+                <p className="text-[14.5px] leading-relaxed font-normal text-muted">{val.body}</p>
               </div>
             ))}
           </div>
@@ -142,29 +146,29 @@ export function AboutPage() {
       </section>
 
       {/* Dining Hall & Amenities */}
-      <section className="container-page py-16">
+      <section className="container-page py-18">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <Kicker>Our Dining Space</Kicker>
-            <h2 className="display mt-2 text-[clamp(36px,5vw,56px)] text-roast">
+            <h2 className="display mt-2 text-[clamp(34px,4.5vw,52px)] text-roast">
               {aboutPage.space.heading.prefix}{' '}
-              <span className="text-orange-text">{aboutPage.space.heading.highlight}</span>
+              <span className="text-gold-ink">{aboutPage.space.heading.highlight}</span>
             </h2>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {AMENITIES.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.id}
-                className="rounded-[var(--radius-lg)] border-2 border-roast bg-cream p-5 shadow-[var(--shadow-hard-sm)]"
+                className="rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]"
               >
-                <span className="inline-flex size-10 items-center justify-center rounded-[var(--radius-xs)] border-2 border-roast bg-orange text-roast">
+                <span className="inline-flex size-10 items-center justify-center rounded-[var(--radius-sm)] border border-latte bg-cream text-forest">
                   <Icon className="size-5" aria-hidden />
                 </span>
-                <h3 className="condensed mt-3 text-[20px] text-roast">{item.title}</h3>
+                <h3 className="mt-4 font-serif text-[21px] font-semibold text-roast">{item.title}</h3>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{item.subtitle}</p>
               </div>
             );
@@ -172,9 +176,9 @@ export function AboutPage() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="on-ink mt-14 flex flex-col items-center justify-between gap-6 rounded-[var(--radius-xl)] border-2 border-roast bg-roast p-8 text-center text-cream shadow-[var(--shadow-hard-lg)] md:flex-row md:text-left">
+        <div className="on-ink mt-14 flex flex-col items-center justify-between gap-6 rounded-[var(--radius-lg)] border border-forest bg-forest p-8 text-center text-on-ink shadow-[var(--shadow-card)] md:flex-row md:p-10 md:text-left">
           <div>
-            <h2 className="display text-[clamp(32px,4vw,46px)] text-cream">
+            <h2 className="display text-[clamp(30px,3.8vw,44px)] text-cream">
               {aboutPage.visitCta.heading}
             </h2>
             <p className="mt-2 max-w-[540px] text-[15px] text-on-ink-muted">
@@ -183,10 +187,15 @@ export function AboutPage() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-3">
-            <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
+            <ButtonAnchor href="/menu/" variant="cream" size="md" iconRight={<ArrowRight aria-hidden />}>
               {aboutPage.visitCta.menuBtnText}
             </ButtonAnchor>
-            <ButtonLink to="/contact" variant="cream" size="md" icon={<MapPin aria-hidden />}>
+            <ButtonLink
+              to="/contact"
+              variant="outline-light"
+              size="md"
+              icon={<MapPin aria-hidden />}
+            >
               {aboutPage.visitCta.contactBtnText}
             </ButtonLink>
           </div>

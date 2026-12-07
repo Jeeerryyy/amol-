@@ -21,15 +21,6 @@ import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
 import { DishCard, PhotoCard, ReviewStack, StackedCardCarousel } from '../../components/ui/Cards';
 import { DishModal } from '../../components/ui/DishModal';
 import { Kicker, PureVegBadge, SectionHeading } from '../../components/ui/Display';
-import {
-  Cloud,
-  CoffeeCupDoodle,
-  DosaDoodle,
-  FriesDoodle,
-  HandiDoodle,
-  VegBurgerDoodle,
-  WavyRibbon,
-} from '../../components/ui/Doodles';
 
 const formatPrice = (value: unknown): string => {
   if (typeof value === 'number' && Number.isFinite(value) && value > 0) return `₹${value}`;
@@ -51,25 +42,25 @@ const STRIP_DECK_ITEMS: StripDeckItem[] = [
 function GalleryFeatureCard({ stacked = false, reduced }: { stacked?: boolean; reduced: boolean }) {
   return (
     <motion.div
-      whileHover={stacked || reduced ? undefined : { rotate: 0, scale: 1.03, y: -4 }}
-      transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
+      whileHover={stacked || reduced ? undefined : { y: -3 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className={
         stacked
-          ? 'flex h-[385px] flex-col justify-between rounded-[var(--radius-lg)] border-2 border-roast bg-orange p-6 text-roast shadow-[var(--shadow-hard)]'
-          : 'flex h-full min-h-[290px] rotate-[1.5deg] flex-col justify-between rounded-[var(--radius-lg)] border-2 border-roast bg-orange p-6 text-roast shadow-[var(--shadow-hard)] sm:rotate-[2.2deg]'
+          ? 'on-ink flex h-[385px] flex-col justify-between rounded-[var(--radius-card)] border border-forest bg-forest p-7 text-on-ink shadow-[var(--shadow-card)]'
+          : 'on-ink flex h-full min-h-[290px] flex-col justify-between rounded-[var(--radius-card)] border border-forest bg-forest p-7 text-on-ink shadow-[var(--shadow-card)] transition-shadow duration-200 hov:shadow-[var(--shadow-hover)]'
       }
     >
       <div>
         <PureVegBadge label="Dine-In & Gallery" />
-        <h2 className="display mt-4 text-[34px] leading-[0.95]">
+        <h2 className="display mt-4 text-[32px] leading-[1.06] text-cream">
           Inside Our Kitchen &amp; Hall
         </h2>
-        <p className="mt-2.5 text-[15px] leading-snug font-semibold text-roast/90">
+        <p className="mt-2.5 text-[14.5px] leading-relaxed font-normal text-on-ink-muted">
           Real plates from Sakhar Peth, crisp tandoori spreads, and spotless AC dining.
         </p>
       </div>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <ButtonLink to="/gallery" variant="dark" size="sm" iconRight={<ArrowRight aria-hidden />}>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <ButtonLink to="/gallery" variant="cream" size="sm" iconRight={<ArrowRight aria-hidden />}>
           View Gallery
         </ButtonLink>
       </div>
@@ -149,8 +140,8 @@ export function HomePage() {
       {/* 1. HERO: 125-Frame Scroll-Triggered Feast Reveal */}
       <HeroScroll />
 
-      {/* 3. PHOTO STRIP: Stacked 1-on-1 Deck on Mobile / 4-Up Grid on Tablet & Desktop */}
-      <section className="overflow-x-clip bg-cream py-14 sm:py-20" id="photo-showcase">
+      {/* 3. PHOTO STRIP: Stacked Deck on Mobile / Uniform 4-Up Grid on Tablet & Desktop */}
+      <section className="overflow-x-clip bg-cream py-16 sm:py-22" id="photo-showcase">
         <div className="container-page">
           {isMobileDeck ? (
             <StackedCardCarousel
@@ -172,9 +163,9 @@ export function HomePage() {
               }
             />
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-center">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
               {PHOTO_STRIP_ITEMS.map((photo) => (
-                <PhotoCard key={photo.id} photo={photo} />
+                <PhotoCard key={photo.id} photo={photo} className="flex flex-col" />
               ))}
 
               <GalleryFeatureCard reduced={reduced} />
@@ -183,40 +174,33 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. DIGITAL MENU BANNER: Zigzag Deep Roast Poster Band */}
+      {/* 4. DIGITAL MENU BANNER: Calm Deep Botanical Forest Band */}
       <section
         id="digital-menu-banner"
-        className="zigzag on-ink doodles-dark relative overflow-hidden bg-roast py-18 text-cream sm:py-24"
-        style={{ '--zigzag': 'var(--color-cream)' } as React.CSSProperties}
+        className="on-ink relative overflow-hidden border-y border-latte bg-forest py-18 text-on-ink sm:py-24"
       >
-        <DosaDoodle className="pointer-events-none absolute top-10 left-[5%] hidden size-16 -rotate-12 text-cream/15 lg:block" />
-        <VegBurgerDoodle className="pointer-events-none absolute right-[6%] bottom-10 hidden size-16 rotate-12 text-cream/15 lg:block" />
-        <FriesDoodle className="pointer-events-none absolute bottom-12 left-[9%] hidden size-14 rotate-6 text-cream/12 xl:block" />
-        <HandiDoodle className="pointer-events-none absolute top-12 right-[10%] hidden size-14 -rotate-6 text-cream/12 xl:block" />
-        <CoffeeCupDoodle className="pointer-events-none absolute top-1/2 left-[2%] hidden size-12 -translate-y-1/2 text-cream/10 xl:block" />
-
         <div className="container-page relative z-10 flex flex-col items-center text-center">
           <SectionHeading
             on="dark"
             kicker="Live Digital Menu"
-            title={
-              <span className="hero-poster-on-dark">
-                280+ Pure Veg Delicacies
-              </span>
-            }
+            title="280+ Pure Veg Delicacies"
             subtitle="Fast Food, Crispy Starters, Indo-Chinese Wok, Solapuri & North Indian Mains, Fresh Rotis, and Cold Beverages — browse live prices anytime."
           />
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <ButtonAnchor
               href="/menu/"
-              variant="primary"
+              variant="cream"
               size="lg"
               iconRight={<ArrowRight aria-hidden />}
             >
               Open Full Menu
             </ButtonAnchor>
-            <ButtonLink to="/about" variant="cream" size="lg">
+            <ButtonLink
+              to="/about"
+              variant="outline-light"
+              size="lg"
+            >
               Our 1990 Story
             </ButtonLink>
           </div>
@@ -224,7 +208,7 @@ export function HomePage() {
       </section>
 
       {/* 5. TOP PICKS / SIGNATURE DISHES (Synced with Admin Popular Dishes API) */}
-      <section className="bg-cream py-20 sm:py-24" id="popular-dishes">
+      <section className="bg-cream py-18 sm:py-24" id="popular-dishes">
         <div className="container-page">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading
@@ -233,7 +217,7 @@ export function HomePage() {
               title={
                 <>
                   {popularHeader.prefix}{' '}
-                  <span className="text-orange-text">{popularHeader.highlight}</span>
+                  <span className="text-gold-ink">{popularHeader.highlight}</span>
                 </>
               }
               subtitle={popularHeader.subtitle}
@@ -244,8 +228,8 @@ export function HomePage() {
           </div>
 
           {popularLoaded && dishes.length === 0 ? (
-            <div className="mt-8 rounded-[var(--radius-lg)] border-2 border-roast bg-sand p-8 text-center">
-              <p className="condensed text-[18px] text-roast">Explore our full 280+ dishes on the live menu</p>
+            <div className="mt-8 rounded-[var(--radius-card)] border border-latte bg-white p-8 text-center shadow-[var(--shadow-card)]">
+              <p className="text-[16px] font-medium text-roast">Explore our full 280+ dishes on the live menu</p>
             </div>
           ) : isMobileDeck ? (
             <StackedCardCarousel
@@ -271,10 +255,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. MENU CATEGORIES GRID: Compact Square Category Boxes with Authentic Dish Imagery */}
-      <section className="relative scroll-mt-16 overflow-hidden bg-sand py-20 sm:py-24" id="kitchen-craft">
-        <WavyRibbon className="pointer-events-none absolute inset-x-0 top-1/2 h-[340px] w-full -translate-y-1/2 opacity-75 sm:h-[420px]" />
-
+      {/* 6. MENU CATEGORIES GRID */}
+      <section className="relative scroll-mt-16 overflow-hidden border-y border-latte bg-sand py-18 sm:py-24" id="kitchen-craft">
         <div className="container-page relative z-10">
           <SectionHeading
             kicker="Hot & Cold Craft"
@@ -282,28 +264,28 @@ export function HomePage() {
             subtitle="Explore pure vegetarian categories prepared fresh to order — from grill sandwiches and pizzas to tandoori starters, Chinese wok, rich paneer mains, and thick cold coffee."
           />
 
-          <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+          <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {KITCHEN_CATEGORIES.map((cat) => (
               <a
                 key={cat.id}
                 href={`/menu/?category=${encodeURIComponent(cat.name)}`}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-cream shadow-[var(--shadow-hard-sm)] transition-[transform,box-shadow] duration-150 hov:-translate-y-1 hov:shadow-[var(--shadow-hard)]"
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-200 hov:-translate-y-0.5 hov:border-stone hov:shadow-[var(--shadow-hover)]"
               >
-                <div className="aspect-square w-full overflow-hidden border-b-2 border-roast bg-sand">
+                <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
                   <SmartImage
                     src={cat.imageSrc}
                     alt={cat.alt}
                     loading="lazy"
-                    optimizeWidth={320}
+                    optimizeWidth={420}
                     containerClassName="size-full"
-                    className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+                    className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col items-center justify-center px-1.5 py-2 text-center sm:px-2 sm:py-3">
-                  <h3 className="text-[11.5px] leading-tight font-bold text-roast sm:text-[13.5px]">
+                <div className="flex flex-1 flex-col justify-between gap-1.5 px-4 py-3.5 text-left">
+                  <h3 className="font-sans text-[14.5px] leading-snug font-semibold text-roast sm:text-[15px]">
                     {cat.name}
                   </h3>
-                  <p className="mt-0.5 text-[10px] font-medium text-mocha sm:text-[11px]">
+                  <p className="text-[12.5px] font-normal text-muted">
                     {cat.countLabel}
                   </p>
                 </div>
@@ -311,77 +293,74 @@ export function HomePage() {
             ))}
           </div>
 
-          <div className="mt-9 flex justify-center">
-            <ButtonAnchor href="/menu/" variant="dark" size="md" iconRight={<ArrowRight aria-hidden />}>
-              Browse All 24 Categories
+          <div className="mt-10 flex justify-center">
+            <ButtonAnchor href="/menu/" variant="primary" size="md" iconRight={<ArrowRight aria-hidden />}>
+              Browse All Categories
             </ButtonAnchor>
           </div>
         </div>
       </section>
 
-      {/* 7. PURE VEG DINING FEATURE: Editorial Asymmetric Handi Spotlight */}
-      <section className="bg-cream py-20 sm:py-24" id="pure-veg-dining">
+      {/* 7. PURE VEG DINING FEATURE */}
+      <section className="bg-cream py-18 sm:py-24" id="pure-veg-dining">
         <div className="container-page grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
           <div className="flex flex-col items-start text-left">
             <div className="flex items-center gap-3.5">
-              <span className="text-[11px] font-bold tracking-[0.22em] text-roast uppercase sm:text-[12px]">
+              <span className="eyebrow text-gold-ink">
                 Amol Veg Resto
               </span>
-              <span className="h-[1.5px] w-11 bg-orange-text/75" aria-hidden="true" />
+              <span className="h-[1px] w-10 bg-gold" aria-hidden="true" />
             </div>
 
-            <h2
-              style={{ fontFamily: 'var(--font-serif-editorial)' }}
-              className="mt-5 text-[clamp(38px,5vw,64px)] leading-[1.06] font-bold tracking-[-0.02em] text-roast"
-            >
+            <h2 className="display mt-5 text-[clamp(36px,4.8vw,58px)] leading-[1.06] text-roast">
               Pure Veg Dining
               <br />
-              in <span className="text-orange-text">Solapur</span>
+              in <span className="text-gold-ink">Solapur</span>
             </h2>
 
-            <p className="mt-5 max-w-[390px] text-[16px] leading-[1.65] font-medium text-mocha">
+            <p className="mt-5 max-w-[400px] text-[16px] leading-relaxed font-normal text-muted">
               A variety of delicious vegetarian dishes, freshly prepared and served with care.
             </p>
 
             <a
               href="/menu/"
-              className="round mt-7 inline-flex h-12 items-center gap-2.5 rounded-[10px] bg-orange-text px-7 text-[15px] font-semibold tracking-[0.01em] text-white shadow-[0_8px_22px_rgba(42,23,16,0.16)] transition-[transform,background-color] duration-150 hov:-translate-y-0.5 hov:bg-espresso"
+              className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-forest bg-forest px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-200 hov:-translate-y-0.5 hov:bg-forest-hover hov:shadow-[var(--shadow-hover)]"
             >
               <span>View Menu</span>
               <ArrowRight className="size-4" aria-hidden />
             </a>
           </div>
 
-          <div className="round aspect-[4/3.45] w-full overflow-hidden rounded-tl-[110px] rounded-tr-[18px] rounded-br-[18px] rounded-bl-[110px] bg-espresso shadow-[0_22px_48px_rgba(42,23,16,0.14)] sm:rounded-tl-[165px] sm:rounded-tr-[22px] sm:rounded-br-[22px] sm:rounded-bl-[165px]">
+          <div className="overflow-hidden rounded-[var(--radius-xl)] border border-latte bg-sand shadow-[var(--shadow-hover)]">
             <SmartImage
               src="/images/hero-dish-card.jpg"
               alt="Steaming rich Paneer Butter Masala curry served in a hammered copper handi at Amol Veg Resto"
               loading="lazy"
               optimizeWidth={720}
-              containerClassName="size-full"
-              className="size-full object-cover object-center transition-transform duration-500 ease-out hov:scale-[1.03]"
+              containerClassName="aspect-[4/3.35] w-full"
+              className="size-full object-cover object-center transition-transform duration-500 ease-[var(--ease-out)] hov:scale-[1.03]"
             />
           </div>
         </div>
       </section>
 
       {/* 8. REVIEWS: Stacked Interactive Deck + Direct AI Review Builder Link */}
-      <section className="border-t-2 border-roast bg-sand py-20 sm:py-24" id="testimonials">
+      <section className="border-t border-latte bg-sand py-18 sm:py-24" id="testimonials">
         <div className="container-page grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
             <Kicker>Trusted In Solapur</Kicker>
-            <h2 className="display mt-3 text-[clamp(42px,5.5vw,68px)] text-roast">
+            <h2 className="display mt-3 text-[clamp(36px,5vw,56px)] text-roast">
               What Our Guests Say
             </h2>
 
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-roast bg-cream px-4 py-1.5 shadow-[var(--shadow-hard-sm)]">
-              <Star className="size-4 fill-[#F5B31B] text-roast" aria-hidden />
-              <span className="condensed text-[15px] text-roast">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-latte bg-white px-4 py-1.5 shadow-[var(--shadow-xs)]">
+              <Star className="size-4 fill-[#B69156] text-[#B69156]" aria-hidden />
+              <span className="text-[13.5px] font-medium text-roast">
                 {siteConfig.testimonials.rating.scoreText} · {siteConfig.testimonials.rating.reviewCount}
               </span>
             </div>
 
-            <p className="mt-4 max-w-[460px] text-[16px] leading-relaxed font-medium text-muted">
+            <p className="mt-4 max-w-[460px] text-[16px] leading-relaxed font-normal text-muted">
               Families across Sakhar Peth and travellers passing through Solapur count on our clean AC dining hall, consistent masala warmth, and honest prices.
             </p>
 
@@ -400,7 +379,7 @@ export function HomePage() {
                 href={googleReviewHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="outline"
+                variant="cream"
                 size="md"
                 iconRight={<ExternalLink aria-hidden />}
               >
@@ -414,19 +393,17 @@ export function HomePage() {
       </section>
 
       {/* 9. VISIT US CTA BANNER */}
-      <section className="relative overflow-hidden border-t-2 border-roast bg-cream pt-16 pb-20 sm:pt-20 sm:pb-24">
-        <Cloud className="pointer-events-none absolute top-6 left-[4%] hidden w-28 lg:block" />
-        <Cloud className="pointer-events-none absolute top-10 right-[5%] hidden w-24 lg:block" />
-
+      <section className="relative overflow-hidden border-t border-latte bg-cream py-20 sm:py-24">
         <div className="container-page relative z-10 flex flex-col items-center text-center">
-          <h2 className="display max-w-[14ch] text-[clamp(44px,6.5vw,84px)] text-roast">
-            Hungry Now? Drop By Or Order Ahead
+          <Kicker>Visit Us Today</Kicker>
+          <h2 className="display mt-3 max-w-[15ch] text-[clamp(38px,5.8vw,64px)] text-roast">
+            Drop By For Lunch Or Order Ahead
           </h2>
-          <p className="mt-4 max-w-[540px] text-[16px] leading-relaxed font-medium text-muted">
+          <p className="mt-4 max-w-[540px] text-[16px] leading-relaxed font-normal text-muted">
             {visitUsAddress}
           </p>
 
-          <div className="mt-7 flex flex-wrap justify-center gap-3.5">
+          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
             <ButtonAnchor href="/menu/" variant="primary" size="lg" iconRight={<ArrowRight aria-hidden />}>
               Explore Menu
             </ButtonAnchor>
@@ -434,7 +411,7 @@ export function HomePage() {
               href={mapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              variant="dark"
+              variant="cream"
               size="lg"
               icon={<MapPin aria-hidden />}
             >

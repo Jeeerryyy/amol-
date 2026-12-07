@@ -36,7 +36,7 @@ export function DishModal({
     >
       {dish && (
         <div className="grid gap-6 sm:grid-cols-[1fr_1.15fr] sm:items-center">
-          <div className="overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-sand">
+          <div className="overflow-hidden rounded-[var(--radius-md)] border border-latte bg-sand">
             <SmartImage
               src={dish.imageSrc || '/images/hero-dish-card.jpg'}
               alt={dish.title}
@@ -47,7 +47,7 @@ export function DishModal({
             />
           </div>
 
-          <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-col items-start gap-3">
             <PureVegBadge />
 
             <h3 className="display text-[28px] leading-tight text-roast sm:text-[32px]">
@@ -55,7 +55,7 @@ export function DishModal({
             </h3>
 
             {dish.price && (
-              <p className="condensed text-[28px] font-bold text-orange-text">{dish.price}</p>
+              <p className="text-[22px] font-semibold text-forest">{dish.price}</p>
             )}
           </div>
         </div>

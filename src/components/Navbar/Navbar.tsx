@@ -38,10 +38,10 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
     <>
       <header
         id="site-navbar"
-        className="site-navbar fixed inset-x-0 top-0 z-50 border-b border-roast/12 bg-white/75 text-roast backdrop-blur-md backdrop-saturate-150"
+        className="site-navbar fixed inset-x-0 top-0 z-50 border-b border-latte bg-cream/90 text-roast backdrop-blur-md backdrop-saturate-150"
       >
-        <div className="container-page flex h-14 items-center justify-between gap-3 sm:h-[60px] sm:gap-4">
-          {/* Left Corner: Larger Official Amol Logo + "amol veg resto" Name (no hover effects) */}
+        <div className="container-page flex h-14 items-center justify-between gap-3 sm:h-[64px] sm:gap-4">
+          {/* Left Corner: Official Amol Logo + Brand Wordmark */}
           <Link
             to="/"
             onClick={() => setMenuOpen(false)}
@@ -51,20 +51,20 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
             <img
               src="/logo-96.webp"
               alt="Amol Veg Resto Logo"
-              width={48}
-              height={48}
+              width={44}
+              height={44}
               decoding="async"
-              className="round size-11 rounded-full object-contain sm:size-12"
+              className="round size-10 rounded-full object-contain sm:size-11"
             />
             <span className="navbar-brand-text inline-flex items-center leading-none">
-              <span className="navbar-title font-display text-[16px] font-extrabold tracking-[-0.03em] text-roast lowercase whitespace-nowrap sm:text-[21px]">
+              <span className="navbar-title font-display text-[19px] font-semibold tracking-[-0.015em] text-roast whitespace-nowrap sm:text-[23px]">
                 Amol Veg Resto
               </span>
             </span>
           </Link>
 
           {/* Center Desktop Navigation Links */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
             {DESKTOP_NAV_LINKS.map((item) => {
               const isActive = current === item.key;
               return (
@@ -73,10 +73,10 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
                   className={cx(
-                    'condensed text-[15px] tracking-[0.04em] transition-colors',
+                    'text-[14px] font-medium tracking-[0.01em] transition-colors',
                     isActive
-                      ? 'text-orange-text underline decoration-2 underline-offset-4'
-                      : 'text-roast hov:text-orange-text'
+                      ? 'font-semibold text-forest underline decoration-gold decoration-2 underline-offset-8'
+                      : 'text-roast/80 hov:text-forest'
                   )}
                 >
                   {item.label}
@@ -85,11 +85,11 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right: Slim Menu Shortcut + Mobile/All Explore Curtain Trigger */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Right: Slim Pill Menu Shortcut + Explore Overlay Trigger */}
+          <div className="flex shrink-0 items-center gap-2.5">
             <a
               href="/menu/"
-              className="condensed round inline-flex h-8 items-center gap-1.5 rounded-full border border-roast bg-orange px-3.5 text-[13px] text-roast transition-colors hov:bg-cream sm:px-4"
+              className="on-ink round inline-flex h-9 items-center gap-1.5 rounded-full border border-forest bg-forest px-4 text-[13px] font-medium text-on-ink shadow-[var(--shadow-xs)] transition-colors hov:bg-forest-hover sm:px-4.5"
             >
               <UtensilsCrossed className="size-3.5" aria-hidden />
               <span>Menu</span>
@@ -101,11 +101,11 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               className={cx(
-                'condensed on-ink round inline-flex h-8 items-center gap-1.5 rounded-full border border-roast bg-roast px-3 text-[13px] text-cream transition-colors hov:bg-espresso sm:px-3.5',
-                current !== 'home' && 'border-orange'
+                'round inline-flex h-9 items-center gap-1.5 rounded-full border border-latte bg-white px-3.5 text-[13px] font-medium text-roast shadow-[var(--shadow-xs)] transition-colors hov:border-stone hov:bg-sand sm:px-4',
+                current !== 'home' && 'border-stone'
               )}
             >
-              <MenuIcon className="size-3.5 text-orange" aria-hidden />
+              <MenuIcon className="size-3.5 text-forest" aria-hidden />
               <span className="hidden sm:inline">Explore</span>
             </button>
           </div>
@@ -144,17 +144,15 @@ function MenuOverlay({
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           style={{ willChange: 'transform, opacity' }}
-          className="fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-orange text-roast"
+          className="on-ink fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-forest text-on-ink"
         >
-          <div className="doodles pointer-events-none fixed inset-0 z-0 opacity-85" aria-hidden="true" />
-
           {/* Overlay Top Bar */}
           <div className="container-page relative z-10 flex items-center justify-between py-5 sm:py-6">
             <Link to="/" onClick={onClose} aria-label="Amol Veg Resto Home">
-              <Logo size="lg" tone="dark" />
+              <Logo size="lg" tone="light" />
             </Link>
 
-            <IconButton tone="roast" size="md" data-autofocus aria-label="Close navigation menu" onClick={onClose}>
+            <IconButton tone="cream" size="md" data-autofocus aria-label="Close navigation menu" onClick={onClose}>
               <X aria-hidden />
             </IconButton>
           </div>
@@ -162,14 +160,14 @@ function MenuOverlay({
           {/* Main Grid: Navigation Links + Pure Veg Spotlight Card */}
           <div className="container-page relative z-10 my-auto grid gap-8 py-4 sm:gap-10 sm:py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <nav aria-label="Primary pages">
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-3">
                 {OVERLAY_LINKS.map((item) => {
                   const isCurrent =
                     (item.to === '/' && activePage === 'home') ||
                     item.to === `/${activePage}`;
                   const itemClass = cx(
-                    'display group inline-flex items-center gap-3 text-[clamp(30px,5.2vw,58px)] leading-[0.98] transition-transform duration-150 hov:translate-x-2',
-                    isCurrent ? 'hero-poster-word' : 'text-roast hov:text-cream'
+                    'display group inline-flex items-center gap-3 text-[clamp(30px,5vw,52px)] leading-[1.06] transition-transform duration-200 hov:translate-x-2',
+                    isCurrent ? 'text-[#E7D2AC]' : 'text-cream hov:text-[#E7D2AC]'
                   );
 
                   return (
@@ -183,7 +181,7 @@ function MenuOverlay({
                           onClick={onClose}
                         >
                           <span>{item.label}</span>
-                          <ArrowRight className="size-7 opacity-60 transition-transform group-hover:translate-x-1 group-hover:opacity-100" aria-hidden />
+                          <ArrowRight className="size-6 opacity-60 transition-transform group-hover:translate-x-1 group-hover:opacity-100" aria-hidden />
                         </a>
                       ) : (
                         <Link to={item.to} className={itemClass} onClick={onClose}>
@@ -197,16 +195,16 @@ function MenuOverlay({
             </nav>
 
             {/* Right Card: 100% Pure Veg Kitchen Spotlight */}
-            <div className="rounded-[var(--radius-xl)] border-2 border-roast bg-cream p-5 shadow-[var(--shadow-hard-lg)] sm:p-7">
+            <div className="rounded-[var(--radius-lg)] border border-latte/25 bg-cream p-5 text-roast shadow-[var(--shadow-float)] sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <PureVegBadge label="100% Pure Vegetarian · Since 1990" />
-                <span className="condensed inline-flex items-center gap-1 text-[13px] text-orange-text">
-                  <Star className="size-3.5 fill-[#F5B31B] text-roast" aria-hidden />
+                <span className="eyebrow inline-flex items-center gap-1.5 text-gold-ink">
+                  <Star className="size-3.5 fill-[#B69156] text-[#B69156]" aria-hidden />
                   Solapur Favourite
                 </span>
               </div>
 
-              <div className="mt-4 overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-sand">
+              <div className="mt-4 overflow-hidden rounded-[var(--radius-md)] border border-latte bg-sand">
                 <img
                   src="/images/hero-dish-card.jpg"
                   alt="Steaming Pure Vegetarian Paneer Gravy and Tandoor Roti at Amol Veg Resto"
@@ -218,30 +216,30 @@ function MenuOverlay({
               <h3 className="display mt-4 text-[26px] text-roast sm:text-[28px]">
                 Sakhar Peth&apos;s Family Table
               </h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed font-medium text-muted">
+              <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
                 {siteConfig.footer.visitUs.address}
               </p>
 
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
                   href="/menu/"
-                  className="condensed inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-roast bg-orange px-5 text-[15px] text-roast shadow-[var(--shadow-hard-sm)] transition-transform hov:-translate-y-0.5 sm:text-[16px]"
+                  className="on-ink round inline-flex h-11 items-center gap-2 rounded-full border border-forest bg-forest px-5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-colors hov:bg-forest-hover"
                 >
                   <span>Explore 280+ Menu</span>
                   <ArrowRight className="size-4" aria-hidden />
                 </a>
                 <a
                   href={siteConfig.navbar.callAction.tel}
-                  className="condensed on-ink inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border-2 border-roast bg-roast px-5 text-[15px] text-cream transition-transform hov:-translate-y-0.5 sm:text-[16px]"
+                  className="round inline-flex h-11 items-center gap-2 rounded-full border border-latte bg-white px-5 text-[14px] font-medium text-roast transition-colors hov:bg-sand"
                 >
-                  <Phone className="size-4 text-orange" aria-hidden />
+                  <Phone className="size-4 text-forest" aria-hidden />
                   <span>{siteConfig.navbar.callAction.phone}</span>
                 </a>
               </div>
             </div>
           </div>
 
-          <div className="container-page relative z-10 flex flex-wrap items-center justify-between gap-2 border-t-2 border-roast/15 py-4 text-[13px] font-bold">
+          <div className="container-page relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-cream/15 py-4 text-[12.5px] font-medium text-on-ink-muted">
             <span>Open Daily: 11:00 AM – 11:30 PM</span>
             <span>Amol Veg Resto · Solapur, Maharashtra</span>
           </div>

@@ -25,7 +25,7 @@ export const SkeletonCardGrid: React.FC<{
     {Array.from({ length: count }).map((_, idx) => (
       <div
         key={idx}
-        className="overflow-hidden rounded-[var(--radius-lg)] border-2 border-roast/15 bg-white p-0 shadow-sm"
+        className="overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white p-0 shadow-[var(--shadow-card)]"
       >
         <div className={cx('skeleton-shimmer w-full', aspectClassName)} />
         <div className="space-y-3 p-5">

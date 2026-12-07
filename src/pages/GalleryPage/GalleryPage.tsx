@@ -113,8 +113,8 @@ export function GalleryPage() {
             <SkeletonCardGrid count={6} />
           </div>
         ) : galleryLoaded && filteredItems.length === 0 ? (
-          <div className="mt-10 rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-10 text-center">
-            <p className="condensed text-[20px] text-roast">No gallery photos available right now</p>
+          <div className="mt-10 rounded-[var(--radius-card)] border border-latte bg-white p-10 text-center shadow-[var(--shadow-card)]">
+            <p className="font-serif text-[22px] font-semibold text-roast">No gallery photos available right now</p>
             <p className="mt-1 text-[14px] text-muted">Check back soon or browse our freshly updated digital menu.</p>
           </div>
         ) : (
@@ -122,9 +122,9 @@ export function GalleryPage() {
           {filteredItems.map((item, idx) => (
             <motion.article
               key={item.id}
-              whileHover={reduced ? undefined : { y: -4 }}
-              transition={{ duration: 0.22 }}
-              className="group overflow-hidden rounded-[var(--radius-lg)] border-2 border-roast bg-white shadow-[var(--shadow-hard)] transition-shadow hov:shadow-[var(--shadow-hard-lg)]"
+              whileHover={reduced ? undefined : { y: -3 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="group overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hov:border-stone hov:shadow-[var(--shadow-hover)]"
             >
               <button
                 type="button"
@@ -132,7 +132,7 @@ export function GalleryPage() {
                 className="flex w-full flex-col text-left focus-visible:outline-none"
                 aria-label={`Open full preview of ${item.title}`}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-roast bg-sand">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
                   <SmartImage
                     src={item.imageSrc}
                     fallbackSrc="/images/hero-dish-card.jpg"
@@ -140,20 +140,20 @@ export function GalleryPage() {
                     optimizeWidth={720}
                     loading={idx < 3 ? 'eager' : 'lazy'}
                     containerClassName="size-full"
-                    className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                    className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
                   />
-                  <span className="condensed round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border-2 border-roast bg-cream/95 px-3 py-1 text-[12px] text-roast shadow-[var(--shadow-hard-sm)]">
-                    <Maximize2 className="size-3.5" aria-hidden />
+                  <span className="round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-cream/90 px-3 py-1 text-[12px] font-medium text-roast backdrop-blur-sm shadow-[var(--shadow-xs)]">
+                    <Maximize2 className="size-3" aria-hidden />
                     Zoom
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1.5 p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="condensed text-[21px] text-roast">{item.title}</h2>
+                    <h2 className="font-sans text-[16px] font-semibold text-roast">{item.title}</h2>
                     <PureVegBadge label={item.category} />
                   </div>
-                  <p className="text-[14px] leading-relaxed text-muted">{item.caption}</p>
+                  <p className="text-[13.5px] leading-relaxed text-muted">{item.caption}</p>
                 </div>
               </button>
             </motion.article>
@@ -162,7 +162,7 @@ export function GalleryPage() {
         )}
 
         <div className="mt-14 flex flex-col items-center gap-4 text-center">
-          <p className="condensed text-[18px] text-roast">Craving What You See?</p>
+          <p className="eyebrow text-gold-ink">Craving What You See?</p>
           <ButtonAnchor href="/menu/" variant="primary" size="lg" icon={<Utensils aria-hidden />}>
             Explore All 280+ Pure Veg Dishes
           </ButtonAnchor>
@@ -230,12 +230,12 @@ function GalleryLightbox({
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[820px] overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-cream shadow-[var(--shadow-float)]"
+            className="relative w-full max-w-[820px] overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-cream shadow-[var(--shadow-float)]"
           >
-            <div className="flex items-center justify-between gap-4 border-b-2 border-latte px-5 py-3.5">
-              <h3 className="condensed text-[22px] text-roast">{item.title}</h3>
+            <div className="flex items-center justify-between gap-4 border-b border-latte bg-white px-5 py-3.5">
+              <h3 className="font-serif text-[22px] font-semibold text-roast">{item.title}</h3>
               <IconButton
-                tone="sand"
+                tone="cream"
                 size="sm"
                 data-autofocus
                 aria-label="Close photo preview"
@@ -245,14 +245,14 @@ function GalleryLightbox({
               </IconButton>
             </div>
 
-            <div className="relative bg-roast">
+            <div className="relative bg-forest">
               <SmartImage
                 src={item.imageSrc}
                 fallbackSrc="/images/hero-dish-card.jpg"
                 alt={item.title}
                 optimizeWidth={1280}
                 loading="eager"
-                containerClassName="min-h-[260px] bg-roast"
+                containerClassName="min-h-[260px] bg-forest"
                 className="max-h-[65vh] w-full object-contain"
               />
               {total > 1 && (
@@ -281,9 +281,9 @@ function GalleryLightbox({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-sand px-5 py-3.5 text-[14px] font-semibold text-roast">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-latte bg-white px-5 py-3.5 text-[14px] font-normal text-roast">
               <span>{item.caption}</span>
-              <span className="condensed text-orange-text">
+              <span className="eyebrow text-gold-ink">
                 {index + 1} / {total}
               </span>
             </div>

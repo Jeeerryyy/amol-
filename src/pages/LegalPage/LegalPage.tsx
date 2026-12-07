@@ -70,16 +70,16 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
         title={data?.title || defaultTitle}
         body="Transparency and guest trust across our Solapur restaurant and digital services."
         action={
-          <ButtonLink to="/" variant="primary" size="sm" icon={<ArrowLeft aria-hidden />}>
+          <ButtonLink to="/" variant="cream" size="sm" icon={<ArrowLeft aria-hidden />}>
             Back to Home
           </ButtonLink>
         }
       />
 
       <section className="container-page py-14">
-        <article className="mx-auto max-w-[820px] rounded-[var(--radius-xl)] border-2 border-roast bg-white p-6 shadow-[var(--shadow-hard)] sm:p-10">
+        <article className="mx-auto max-w-[820px] rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-card)] sm:p-10">
           {data?.updated_at && (
-            <p className="condensed mb-4 text-[14px] text-orange-text">
+            <p className="eyebrow mb-4 text-gold-ink">
               Last Updated:{' '}
               {new Date(data.updated_at).toLocaleDateString('en-IN', {
                 year: 'numeric',
@@ -93,7 +93,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ slug }) => {
             <SkeletonDocument />
           ) : (
             <div
-              className="prose max-w-none space-y-4 text-[16px] leading-relaxed text-roast [&_h2]:display [&_h2]:mt-6 [&_h2]:text-[32px] [&_h3]:condensed [&_h3]:mt-5 [&_h3]:text-[22px] [&_h3]:text-orange-text [&_p]:text-muted"
+              className="prose max-w-none space-y-4 text-[16px] leading-relaxed text-roast [&_h2]:display [&_h2]:mt-6 [&_h2]:text-[30px] [&_h3]:font-serif [&_h3]:mt-5 [&_h3]:text-[22px] [&_h3]:font-semibold [&_h3]:text-forest [&_p]:text-muted"
               dangerouslySetInnerHTML={{ __html: sanitizeLegalHtml(data?.content_html || '') }}
             />
           )}

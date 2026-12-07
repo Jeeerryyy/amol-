@@ -29,28 +29,28 @@ export const CookieBanner: React.FC = () => {
     <aside
       role="region"
       aria-label={banner.heading}
-      className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-[520px] rounded-[var(--radius-lg)] border-2 border-roast bg-cream p-4 text-roast shadow-[var(--shadow-hard)] sm:left-auto sm:p-5"
+      className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-[520px] rounded-[var(--radius-card)] border border-latte bg-white p-5 text-roast shadow-[var(--shadow-float)] sm:left-auto"
     >
-      <p className="condensed text-[15px] text-orange-text">{banner.heading}</p>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
+      <p className="eyebrow text-gold-ink">{banner.heading}</p>
+      <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
         {banner.description}{' '}
-        <Link to={LEGAL_CONFIG.ROUTES.privacy} className="font-bold text-roast underline hover:text-orange-text">
+        <Link to={LEGAL_CONFIG.ROUTES.privacy} className="font-semibold text-forest underline hover:text-gold-ink">
           {banner.privacyLabel}
         </Link>
         .
       </p>
-      <div className="mt-3 flex flex-wrap justify-end gap-2">
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
         <button
           type="button"
           onClick={() => handleChoice('essential_only')}
-          className="condensed rounded-[var(--radius-sm)] border-2 border-roast bg-white px-3.5 py-1.5 text-[13px] text-roast transition-colors hov:bg-sand"
+          className="round rounded-full border border-latte bg-cream px-4 py-1.5 text-[13px] font-medium text-roast transition-colors hov:bg-sand"
         >
           {banner.declineLabel}
         </button>
         <button
           type="button"
           onClick={() => handleChoice('accepted')}
-          className="condensed rounded-[var(--radius-sm)] border-2 border-roast bg-orange px-4 py-1.5 text-[13px] text-roast transition-colors hov:bg-cream"
+          className="round on-ink rounded-full border border-forest bg-forest px-4 py-1.5 text-[13px] font-medium text-on-ink transition-colors hov:bg-forest-hover"
         >
           {banner.acceptLabel}
         </button>

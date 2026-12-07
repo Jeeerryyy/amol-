@@ -117,10 +117,10 @@ export function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
           {/* Left: Stylized Sakhar Peth Landmark Card + Direct Reach Details */}
           <div className="flex flex-col gap-6">
-            <div className="overflow-hidden rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-5 shadow-[var(--shadow-hard)]">
+            <div className="overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between gap-2">
                 <PureVegBadge label={`Open Today · ${displayHours}`} />
-                <span className="condensed text-[13px] text-orange-text">Sakhar Peth</span>
+                <span className="eyebrow text-gold-ink">Sakhar Peth</span>
               </div>
 
               {/* Custom Solapur City Map Visual Linking Directly to Google Maps */}
@@ -129,7 +129,7 @@ export function ContactPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open Amol Veg Resto Solapur location on Google Maps"
-                className="group relative mt-4 block w-full overflow-hidden rounded-[var(--radius-md)] border-2 border-roast bg-cream"
+                className="group relative mt-4 block w-full overflow-hidden rounded-[var(--radius-md)] border border-latte bg-sand"
               >
                 <SmartImage
                   src="/images/solapur-map.jpg"
@@ -144,27 +144,27 @@ export function ContactPage() {
 
               <div className="mt-5 flex flex-col gap-4">
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-1 size-5 shrink-0 text-orange-text" aria-hidden />
+                  <MapPin className="mt-1 size-5 shrink-0 text-gold-ink" aria-hidden />
                   <div>
-                    <h2 className="condensed text-[17px] text-roast">{contactPage.info.location.title}</h2>
-                    <p className="mt-0.5 text-[14px] leading-relaxed font-medium text-muted">
+                    <h2 className="font-sans text-[15px] font-semibold text-roast">{contactPage.info.location.title}</h2>
+                    <p className="mt-0.5 text-[14px] leading-relaxed font-normal text-muted">
                       {displayAddress}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="mt-0.5 size-5 shrink-0 text-orange-text" aria-hidden />
+                  <Phone className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
                   <div>
-                    <h2 className="condensed text-[17px] text-roast">{contactPage.info.call.title}</h2>
-                    <a href={displayTel} className="mt-0.5 inline-block text-[15px] font-extrabold text-roast hover:text-orange-text">
+                    <h2 className="font-sans text-[15px] font-semibold text-roast">{contactPage.info.call.title}</h2>
+                    <a href={displayTel} className="mt-0.5 inline-block text-[15px] font-semibold text-forest hover:text-gold-ink">
                       {displayPhone}
                     </a>
                     {displayAltPhone && displayAltPhone !== displayPhone && (
-                      <div className="mt-0.5 text-[14px] font-bold text-muted">{displayAltPhone}</div>
+                      <div className="mt-0.5 text-[14px] font-medium text-muted">{displayAltPhone}</div>
                     )}
                     {displayEmail && (
-                      <a href={`mailto:${displayEmail}`} className="mt-0.5 block text-[13px] font-semibold text-muted hover:text-orange-text">
+                      <a href={`mailto:${displayEmail}`} className="mt-0.5 block text-[13px] font-medium text-muted hover:text-forest">
                         {displayEmail}
                       </a>
                     )}
@@ -172,10 +172,10 @@ export function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 size-5 shrink-0 text-orange-text" aria-hidden />
+                  <Clock className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
                   <div>
-                    <h2 className="condensed text-[17px] text-roast">{contactPage.info.hours.title}</h2>
-                    <p className="mt-0.5 text-[14px] font-semibold text-muted">{displayHours}</p>
+                    <h2 className="font-sans text-[15px] font-semibold text-roast">{contactPage.info.hours.title}</h2>
+                    <p className="mt-0.5 text-[14px] font-normal text-muted">{displayHours}</p>
                   </div>
                 </div>
               </div>
@@ -185,7 +185,7 @@ export function ContactPage() {
                   href={displayMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  variant="dark"
+                  variant="primary"
                   size="sm"
                   icon={<Route aria-hidden />}
                   iconRight={<ExternalLink aria-hidden />}
@@ -231,21 +231,21 @@ export function ContactPage() {
           {/* Right: Working Inquiry Form */}
           <div
             id="contact-form-card"
-            className="scroll-mt-28 rounded-[var(--radius-xl)] border-2 border-roast bg-white p-6 shadow-[var(--shadow-hard-lg)] sm:p-8"
+            className="scroll-mt-28 rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
           >
-            <h2 className="display text-[36px] text-roast">
+            <h2 className="display text-[34px] text-roast">
               {contactPage.form.heading.prefix}{' '}
-              <span className="text-orange-text">{contactPage.form.heading.highlight}</span>
+              <span className="text-gold-ink">{contactPage.form.heading.highlight}</span>
             </h2>
-            <p className="mt-1 text-[15px] font-medium text-muted">
+            <p className="mt-1 text-[15px] font-normal text-muted">
               Book a family table, inquire about takeaway parcels, or send your event date.
             </p>
 
             {isSubmitted ? (
-              <div className="mt-6 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border-2 border-roast bg-sand p-6">
-                <CheckCircle className="size-10 text-leaf" aria-hidden />
-                <h3 className="display text-[30px] text-roast">Message Received!</h3>
-                <p className="text-[15px] leading-relaxed font-medium text-muted">
+              <div className="mt-6 flex flex-col items-start gap-4 rounded-[var(--radius-card)] border border-latte bg-cream p-6">
+                <CheckCircle className="size-9 text-leaf" aria-hidden />
+                <h3 className="display text-[28px] text-roast">Message Received!</h3>
+                <p className="text-[15px] leading-relaxed font-normal text-muted">
                   Thank you for reaching out to Amol Veg Resto. Our Sakhar Peth team will get back to you promptly.
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -334,8 +334,8 @@ export function ContactPage() {
                 />
 
                 {/* Optional quick experience star picker */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border-2 border-latte bg-sand/60 px-4 py-2.5">
-                  <span className="condensed text-[14px] text-roast">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-latte bg-cream px-4 py-2.5">
+                  <span className="text-[13px] font-medium text-roast">
                     {contactPage.form.ratingLabel} (optional)
                   </span>
                   <div className="flex items-center gap-1">
@@ -350,7 +350,7 @@ export function ContactPage() {
                         <Star
                           className={cx(
                             'size-5',
-                            s <= rating ? 'fill-[#F5B31B] text-roast' : 'fill-transparent text-muted/50'
+                            s <= rating ? 'fill-[#B69156] text-[#B69156]' : 'fill-transparent text-muted/45'
                           )}
                           aria-hidden
                         />

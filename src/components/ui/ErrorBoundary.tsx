@@ -26,7 +26,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           role="alert"
           className="container-page flex min-h-[60vh] flex-col items-center justify-center py-20 text-center"
         >
-          <p className="condensed text-[13px] tracking-[0.12em] text-orange-text uppercase">
+          <p className="eyebrow text-gold-ink">
             Something Went Wrong
           </p>
           <h1 className="display mt-2 text-[34px] text-roast sm:text-[42px]">
@@ -39,13 +39,13 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="condensed rounded-[var(--radius-sm)] border-2 border-roast bg-orange px-5 py-2.5 text-[15px] text-roast shadow-[var(--shadow-hard-sm)]"
+              className="on-ink round rounded-full border border-forest bg-forest px-6 py-2.5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-colors hov:bg-forest-hover"
             >
               Reload Page
             </button>
             <a
               href="/"
-              className="condensed rounded-[var(--radius-sm)] border-2 border-roast bg-cream px-5 py-2.5 text-[15px] text-roast"
+              className="round rounded-full border border-latte bg-white px-6 py-2.5 text-[14px] font-medium text-roast transition-colors hov:bg-sand"
             >
               Return Home
             </a>

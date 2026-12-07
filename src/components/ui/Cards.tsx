@@ -25,23 +25,23 @@ export function DishCard({
 }) {
   return (
     <motion.article
-      whileHover={{ y: -5 }}
-      transition={{ duration: 0.22, ease: [0.34, 1.56, 0.64, 1] }}
-      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border-2 border-roast bg-white shadow-[var(--shadow-hard)] transition-shadow hov:shadow-[var(--shadow-hard-lg)]"
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hov:border-stone hov:shadow-[var(--shadow-hover)]"
     >
       <button
         type="button"
         onClick={() => onSelect(dish)}
         className="flex flex-1 flex-col text-left focus-visible:outline-none"
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-roast bg-sand">
+        <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
           <SmartImage
             src={dish.imageSrc || '/images/hero-dish-card.jpg'}
             alt={dish.title}
             loading="lazy"
             optimizeWidth={560}
             containerClassName="size-full"
-            className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.06]"
+            className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
           />
           <div className="absolute top-3 left-3">
             <PureVegBadge label="Pure Veg" />
@@ -49,17 +49,17 @@ export function DishCard({
         </div>
 
         <div className="flex flex-1 flex-col justify-between gap-3 p-5">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-[21px] leading-snug font-bold text-roast">{dish.title}</h3>
+          <div className="flex items-start justify-between gap-2.5">
+            <h3 className="text-[20px] leading-snug font-semibold text-roast">{dish.title}</h3>
             {dish.price && (
-              <span className="condensed shrink-0 text-[20px] text-orange-text">
+              <span className="shrink-0 text-[15px] font-semibold text-forest">
                 {dish.price}
               </span>
             )}
           </div>
 
           <div className="mt-1 flex items-center justify-end border-t border-latte pt-3">
-            <span className="condensed inline-flex shrink-0 items-center gap-1 text-[12px] text-roast transition-transform group-hover:translate-x-1">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-gold-ink transition-transform duration-200 group-hover:translate-x-1">
               Details <ArrowRight className="size-3.5" aria-hidden />
             </span>
           </div>
@@ -72,7 +72,6 @@ export function DishCard({
 export function PhotoCard({
   photo,
   className,
-  stacked = false,
 }: {
   photo: ShowcasePhoto;
   className?: string;
@@ -80,25 +79,24 @@ export function PhotoCard({
 }) {
   return (
     <motion.figure
-      style={stacked ? undefined : { rotate: `${photo.tilt}deg` }}
-      whileHover={stacked ? undefined : { rotate: 0, scale: 1.03, y: -4 }}
-      transition={{ duration: 0.28, ease: [0.34, 1.56, 0.64, 1] }}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className={cx(
-        'overflow-hidden rounded-[var(--radius-lg)] border-2 border-roast bg-white p-2.5 shadow-[var(--shadow-hard)]',
+        'overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hov:border-stone hov:shadow-[var(--shadow-hover)]',
         className
       )}
     >
-      <div className="aspect-[4/4.3] overflow-hidden rounded-[var(--radius-sm)] border border-roast/20 bg-sand">
+      <div className="aspect-[4/4.2] w-full overflow-hidden border-b border-latte bg-sand">
         <SmartImage
           src={photo.src}
           alt={photo.alt}
           loading="lazy"
           optimizeWidth={560}
           containerClassName="size-full"
-          className="size-full object-cover"
+          className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] hov:scale-[1.03]"
         />
       </div>
-      <figcaption className="condensed pt-2.5 pb-1 text-center text-[15px] text-roast">
+      <figcaption className="px-4 py-3.5 text-center text-[14px] font-medium text-roast">
         {photo.caption}
       </figcaption>
     </motion.figure>
@@ -156,12 +154,12 @@ export function StackedCardCarousel<T>({
       aria-label={ariaLabel}
       className={cx('mx-auto w-full max-w-[340px]', className)}
     >
-      <div className="relative pr-3 pb-4">
+      <div className="relative pb-3">
         {items.length > 2 && (
           <div
             aria-hidden="true"
             className={cx(
-              'pointer-events-none absolute inset-0 right-3 bottom-4 translate-x-3 translate-y-4 rotate-[3.2deg] scale-[0.94] rounded-[var(--radius-lg)] border-2 border-roast opacity-85 shadow-[var(--shadow-hard-sm)]',
+              'pointer-events-none absolute inset-x-3 top-2 bottom-2 translate-y-2 rounded-[var(--radius-card)] border border-latte opacity-65 shadow-[var(--shadow-xs)]',
               backCardBg
             )}
           />
@@ -170,7 +168,7 @@ export function StackedCardCarousel<T>({
           <div
             aria-hidden="true"
             className={cx(
-              'pointer-events-none absolute inset-0 right-3 bottom-4 translate-x-1.5 translate-y-2 -rotate-[2.4deg] scale-[0.97] rounded-[var(--radius-lg)] border-2 border-roast shadow-[var(--shadow-hard)]',
+              'pointer-events-none absolute inset-x-1.5 top-1 bottom-2.5 translate-y-1 rounded-[var(--radius-card)] border border-latte opacity-90 shadow-[var(--shadow-card)]',
               backCardBg
             )}
           />
@@ -186,26 +184,24 @@ export function StackedCardCarousel<T>({
                 : {
                     enter: (dir: number) => ({
                       opacity: 0,
-                      x: dir > 0 ? 48 : -48,
-                      rotate: dir > 0 ? 3 : -3,
-                      scale: 0.96,
+                      x: dir > 0 ? 32 : -32,
+                      scale: 0.98,
                     }),
-                    center: { opacity: 1, x: 0, rotate: 0, scale: 1 },
+                    center: { opacity: 1, x: 0, scale: 1 },
                     exit: (dir: number) => ({
                       opacity: 0,
-                      x: dir > 0 ? -76 : 76,
-                      rotate: dir > 0 ? -5 : 5,
-                      scale: 0.94,
+                      x: dir > 0 ? -40 : 40,
+                      scale: 0.98,
                     }),
                   }
             }
             initial={reduced ? false : 'enter'}
             animate="center"
             exit={reduced ? undefined : 'exit'}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             drag={reduced || items.length < 2 ? false : 'x'}
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.38}
+            dragElastic={0.35}
             onDragEnd={(_, info) => {
               if (info.offset.x < -40 || info.velocity.x < -280) step(1);
               else if (info.offset.x > 40 || info.velocity.x > 280) step(-1);
@@ -218,17 +214,17 @@ export function StackedCardCarousel<T>({
       </div>
 
       {items.length > 1 && (
-        <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
+        <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
           <button
             type="button"
             onClick={() => step(-1)}
             aria-label={`Previous in ${ariaLabel}`}
-            className="round inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-roast bg-cream text-roast shadow-[var(--shadow-hard-sm)] transition-transform active:translate-y-0.5"
+            className="round inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-latte bg-white text-roast shadow-[var(--shadow-xs)] transition-colors hover:bg-sand"
           >
-            <ChevronLeft className="size-5" aria-hidden />
+            <ChevronLeft className="size-4.5" aria-hidden />
           </button>
 
-          <div className="flex items-center gap-1.5 rounded-full border-2 border-roast bg-cream px-3 py-1.5 shadow-[var(--shadow-hard-sm)]">
+          <div className="flex items-center gap-1.5 rounded-full border border-latte bg-white px-3 py-1.5 shadow-[var(--shadow-xs)]">
             {items.map((item, i) => {
               const active = i === activeIndex;
               return (
@@ -239,13 +235,13 @@ export function StackedCardCarousel<T>({
                   aria-label={`Show card ${i + 1} of ${items.length}`}
                   aria-current={active ? 'true' : undefined}
                   className={cx(
-                    'round h-2 rounded-full transition-all duration-200',
-                    active ? 'w-5 border border-roast bg-orange' : 'w-2 bg-roast/25'
+                    'round h-1.5 rounded-full transition-all duration-200',
+                    active ? 'w-5 bg-forest' : 'w-1.5 bg-stone'
                   )}
                 />
               );
             })}
-            <span className="condensed ml-1.5 text-[13px] text-roast" aria-live="polite">
+            <span className="ml-1.5 text-[12px] font-medium text-muted" aria-live="polite">
               {activeIndex + 1} / {items.length}
             </span>
           </div>
@@ -254,9 +250,9 @@ export function StackedCardCarousel<T>({
             type="button"
             onClick={() => step(1)}
             aria-label={`Next in ${ariaLabel}`}
-            className="round inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-roast bg-orange text-roast shadow-[var(--shadow-hard-sm)] transition-transform active:translate-y-0.5"
+            className="round on-ink inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-forest bg-forest text-on-ink shadow-[var(--shadow-xs)] transition-colors hover:bg-forest-hover"
           >
-            <ChevronRight className="size-5" aria-hidden />
+            <ChevronRight className="size-4.5" aria-hidden />
           </button>
         </div>
       )}
@@ -276,32 +272,32 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
   const next = () => setIndex((i) => (i + 1) % safeReviews.length);
 
   return (
-    <div id="reviews-stack-card" className="relative mx-auto w-full max-w-[460px] pr-2 pb-2 sm:pr-0 sm:pb-0">
-      {/* Back deck card for tactile stacked depth */}
+    <div id="reviews-stack-card" className="relative mx-auto w-full max-w-[480px] pb-3">
+      {/* Subtle grounded back deck card for depth */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 translate-x-1.5 translate-y-2 rotate-[2deg] rounded-[var(--radius-xl)] border-2 border-roast bg-sand p-7 opacity-90 shadow-[var(--shadow-hard)] sm:translate-x-3 sm:translate-y-3 sm:rotate-[3deg]"
+        className="absolute inset-x-3 top-2 bottom-0 rounded-[var(--radius-lg)] border border-latte bg-cream/70 p-6 opacity-80 shadow-[var(--shadow-card)]"
       >
-        <p className="condensed text-[15px] text-muted">{nextCard?.attribution}</p>
+        <p className="eyebrow text-muted/60">{nextCard?.attribution}</p>
       </div>
 
       {/* Front active interactive card */}
       <div
         data-review-card
-        className="relative rounded-[var(--radius-xl)] border-2 border-roast bg-cream p-5 shadow-[var(--shadow-hard-lg)] sm:p-8"
+        className="relative rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-hover)] sm:p-8"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1" aria-label="Rated 5 stars">
             {Array.from({ length: 5 }, (_, i) => (
               <Star
                 key={i}
-                className="size-4 fill-[#F5B31B] text-[#2A1710]"
-                strokeWidth={2}
+                className="size-4 fill-[#B69156] text-[#B69156]"
+                strokeWidth={1.75}
                 aria-hidden
               />
             ))}
           </div>
-          <span className="condensed rounded-[var(--radius-xs)] border border-roast bg-sand px-2.5 py-0.5 text-[12px] text-roast">
+          <span className="round rounded-full border border-latte bg-cream px-3 py-0.5 text-[12px] font-medium text-muted">
             {activeIndex + 1} / {safeReviews.length}
           </span>
         </div>
@@ -312,7 +308,7 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
             <p
               key={`quote-sizer-${rev.id}`}
               aria-hidden="true"
-              className="invisible pointer-events-none col-start-1 row-start-1 text-[17px] leading-relaxed font-semibold text-roast select-none sm:text-[19px]"
+              className="invisible pointer-events-none col-start-1 row-start-1 font-serif text-[19px] leading-relaxed font-medium text-roast select-none sm:text-[22px]"
             >
               “{rev.quote}”
             </p>
@@ -321,34 +317,34 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
           <AnimatePresence mode="wait" initial={false}>
             <motion.blockquote
               key={active.id || activeIndex}
-              initial={reduced ? false : { opacity: 0, y: 5 }}
+              initial={reduced ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="col-start-1 row-start-1 text-[17px] leading-relaxed font-semibold text-roast sm:text-[19px]"
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="col-start-1 row-start-1 font-serif text-[19px] leading-relaxed font-medium text-roast sm:text-[22px]"
             >
               “{active.quote}”
             </motion.blockquote>
           </AnimatePresence>
         </div>
 
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-latte pt-4">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-latte pt-4">
           <div className="grid min-w-0 items-center">
             {safeReviews.map((rev) => (
               <span
                 key={`attr-sizer-${rev.id}`}
                 aria-hidden="true"
-                className="condensed invisible pointer-events-none col-start-1 row-start-1 text-[14px] text-orange-text not-italic select-none sm:text-[16px]"
+                className="eyebrow invisible pointer-events-none col-start-1 row-start-1 text-gold-ink not-italic select-none"
               >
                 — {rev.attribution}
               </span>
             ))}
-            <cite className="condensed col-start-1 row-start-1 text-[14px] text-orange-text not-italic sm:text-[16px]">
+            <cite className="eyebrow col-start-1 row-start-1 text-gold-ink not-italic">
               — {active.attribution}
             </cite>
           </div>
 
-          <Button size="sm" variant="dark" onClick={next} className="shrink-0">
+          <Button size="sm" variant="primary" onClick={next} className="shrink-0">
             Next review
           </Button>
         </div>
@@ -370,18 +366,18 @@ export function Disclosure({
   const reduced = useReducedMotion();
 
   return (
-    <div className="border-b-2 border-latte">
+    <div className="border-b border-latte last:border-b-0">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hov:text-orange-text"
+        className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hov:text-forest"
       >
-        <span className="condensed text-[20px] leading-snug text-roast sm:text-[22px]">{q}</span>
+        <span className="font-serif text-[21px] leading-snug font-semibold text-roast sm:text-[23px]">{q}</span>
         <span
           className={cx(
-            'round inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-roast transition-colors',
-            open ? 'on-ink bg-roast text-cream' : 'bg-cream text-roast'
+            'round inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors',
+            open ? 'on-ink border-forest bg-forest text-on-ink' : 'border-latte bg-cream text-roast'
           )}
         >
           <ChevronDown
@@ -400,7 +396,7 @@ export function Disclosure({
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="pb-5 text-[16px] leading-relaxed font-medium text-muted">{a}</div>
+            <div className="pb-5 text-[15.5px] leading-relaxed font-normal text-muted">{a}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -410,9 +406,9 @@ export function Disclosure({
 
 export function StatPlaque({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col items-center rounded-[var(--radius-lg)] border-2 border-roast bg-cream p-5 text-center shadow-[var(--shadow-hard)]">
-      <span className="display text-[clamp(36px,5vw,52px)] text-orange-text">{value}</span>
-      <span className="mt-1.5 text-[14px] font-bold text-roast">{label}</span>
+    <div className="flex flex-col items-center rounded-[var(--radius-card)] border border-latte bg-white p-6 text-center shadow-[var(--shadow-card)]">
+      <span className="display text-[clamp(34px,4.5vw,48px)] text-forest">{value}</span>
+      <span className="mt-1.5 text-[13.5px] font-medium text-muted">{label}</span>
     </div>
   );
 }
@@ -425,8 +421,8 @@ export function HighlightPill({
   text: string;
 }) {
   return (
-    <span className="condensed inline-flex items-center gap-1.5 rounded-full border-2 border-roast bg-sand px-3.5 py-1.5 text-[13px] text-roast">
-      {icon ?? <Sparkles className="size-3.5 text-orange-text" aria-hidden />}
+    <span className="round inline-flex items-center gap-1.5 rounded-full border border-latte bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-roast shadow-[var(--shadow-xs)]">
+      {icon ?? <Sparkles className="size-3.5 text-gold-ink" aria-hidden />}
       {text}
     </span>
   );
@@ -435,8 +431,8 @@ export function HighlightPill({
 export function PrepTime({ mins }: { mins?: string }) {
   if (!mins) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-[13px] font-bold text-muted">
-      <Clock className="size-3.5 text-orange-text" aria-hidden />
+    <span className="inline-flex items-center gap-1 text-[13px] font-medium text-muted">
+      <Clock className="size-3.5 text-gold-ink" aria-hidden />
       {mins}
     </span>
   );
