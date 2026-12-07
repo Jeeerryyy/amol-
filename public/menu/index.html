@@ -328,6 +328,40 @@
       justify-content: center;
     }
 
+    .hero-video-wrapper:fullscreen,
+    .hero-video-wrapper:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background-color: #000000 !important;
+    }
+
+    .hero-video-wrapper:fullscreen .hero-video-player,
+    .hero-video-wrapper:-webkit-full-screen .hero-video-player {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #000000;
+    }
+
+    .hero-video-wrapper:fullscreen .hero-video-overlay,
+    .hero-video-wrapper:fullscreen .hero-video-caption,
+    .hero-video-wrapper:-webkit-full-screen .hero-video-overlay,
+    .hero-video-wrapper:-webkit-full-screen .hero-video-caption {
+      display: none;
+    }
+
+    .hero-video-wrapper:fullscreen .hero-video-corner-controls,
+    .hero-video-wrapper:-webkit-full-screen .hero-video-corner-controls {
+      right: max(16px, env(safe-area-inset-right, 16px));
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    }
+
     .hero-video-player {
       width: 100%;
       height: 100%;
@@ -1950,14 +1984,14 @@
       }
     }
 
-    /* MOBILE (<= 640px): Roomy 2-Column Editorial Card Grid */
+    /* MOBILE (<= 640px): 3-Column Compact Cards & Single-Row Category Tabs */
     @media (max-width: 640px) {
       body {
         padding: 12px 0 48px 0;
       }
 
       .menu-container {
-        padding: 0 14px;
+        padding: 0 12px;
       }
 
       .menu-top-bar {
@@ -1972,7 +2006,7 @@
       }
 
       .menu-hero-video-section {
-        margin-bottom: 18px;
+        margin-bottom: 16px;
       }
 
       .hero-video-wrapper {
@@ -2008,31 +2042,55 @@
 
       .menu-sticky-control-bar {
         padding: 10px 0 12px 0;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
+      }
+
+      .menu-main-category-nav {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        scroll-behavior: smooth;
+        margin: 0 -12px 10px;
+        padding: 2px 12px;
+      }
+
+      .menu-main-category-nav::-webkit-scrollbar {
+        display: none;
       }
 
       .main-category-tabs-track {
-        gap: 6px;
-      }
-
-      .main-cat-btn {
-        min-height: 34px;
-        padding: 6px 13px;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        width: max-content;
+        min-width: 0;
+        margin: 0 auto;
         gap: 5px;
       }
 
+      .main-cat-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 30px;
+        padding: 5px 9px;
+        gap: 4px;
+      }
+
       .main-cat-icon {
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
       }
 
       .main-cat-icon svg {
-        width: 13px;
-        height: 13px;
+        width: 12px;
+        height: 12px;
       }
 
       .main-cat-label {
-        font-size: 12px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.005em;
       }
 
       .menu-search-section {
@@ -2145,59 +2203,124 @@
         padding: 3px 9px;
       }
 
-      /* Roomy 2-Column Mobile Grid */
+      /* Crisp 3-Column Mobile Grid (Categories + Subcategory Dishes on 360-430px phones) */
       .dishes-cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-grid-gap-mobile);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .menu-dish-card {
+        border-radius: 12px;
       }
 
       .dish-card-body {
-        padding: 11px 12px 12px;
-        gap: 6px;
+        padding: 7px 7px 8px;
+        gap: 4px;
       }
 
       .dish-card-title {
-        font-size: 13.5px;
-        line-height: 1.28;
-        gap: 5px;
+        font-size: 11px;
+        line-height: 1.2;
+        gap: 4px;
+        min-height: 0;
+      }
+
+      .dish-title-text {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
       }
 
       .dish-veg-symbol {
-        width: 10px;
-        height: 10px;
-        margin-top: 2.5px;
+        width: 8.5px;
+        height: 8.5px;
+        border-width: 1.1px;
+        margin-top: 2px;
       }
 
       .dish-veg-symbol-dot {
-        width: 4.5px;
-        height: 4.5px;
+        width: 4px;
+        height: 4px;
       }
 
       .dish-card-price {
-        font-size: 13px;
-        padding: 6px 0 0;
+        font-size: 11px;
+        padding: 5px 0 0;
+      }
+
+      .category-card-meta {
+        font-size: 9.5px;
+        gap: 3px;
+      }
+
+      .category-card-arrow svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      .dish-card-badge {
+        top: 5px;
+        left: 5px;
+        padding: 2px 6px;
+        font-size: 8.5px;
+        max-width: calc(100% - 28px);
       }
 
       .menu-dish-card.dish-text-card {
-        padding: 13px 14px;
-        min-height: 92px;
+        padding: 9px 8px;
+        min-height: 78px;
+      }
+
+      .menu-dish-card.dish-text-card .dish-card-body {
+        gap: 6px;
       }
 
       .menu-dish-card.dish-text-card .dish-card-title {
-        font-size: 13.5px;
-        line-height: 1.28;
+        font-size: 11px;
+        line-height: 1.22;
+      }
+
+      .dish-text-status-row {
+        margin-bottom: 2px;
+      }
+
+      .dish-text-pill {
+        font-size: 8px;
+        padding: 1.5px 5px;
+        letter-spacing: 0.04em;
+      }
+
+      .dish-card-tags-row {
+        gap: 3px;
+        margin-top: 4px;
+      }
+
+      .dish-card-tag-pill {
+        font-size: 8.5px;
+        padding: 1.5px 5px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .dish-card-tag-pill:nth-child(n+3) {
+        display: none;
+      }
+
+      .dish-card-detail-line {
+        display: none;
       }
 
       .dish-card-fullscreen-btn {
-        width: 24px;
-        height: 24px;
-        bottom: 6px;
-        right: 6px;
+        width: 22px;
+        height: 22px;
+        bottom: 5px;
+        right: 5px;
       }
 
       .dish-card-fullscreen-btn svg {
-        width: 12px;
-        height: 12px;
+        width: 11px;
+        height: 11px;
       }
 
       .dish-modal-container {
@@ -12605,21 +12728,132 @@
       }
     }
 
+    function isIOSVideoPlatform() {
+      try {
+        const nav = window.navigator || {};
+        const ua = String(nav.userAgent || '');
+        return /iPhone|iPad|iPod/i.test(ua) || (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints || 0) > 1);
+      } catch {
+        return false;
+      }
+    }
+
+    let heroOrientationLocked = false;
+
+    function lockLandscapeOrientation() {
+      try {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
+          heroOrientationLocked = true;
+          const p = window.screen.orientation.lock('landscape');
+          if (p && typeof p.catch === 'function') p.catch(() => { heroOrientationLocked = false; });
+        }
+      } catch {
+        heroOrientationLocked = false;
+      }
+    }
+
+    function unlockOrientationSafely() {
+      if (!heroOrientationLocked) return;
+      heroOrientationLocked = false;
+      try {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.unlock === 'function') {
+          window.screen.orientation.unlock();
+        }
+      } catch {
+        // Ignore cleanly
+      }
+    }
+
+    function syncFullscreenUiState() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
+      const wrapper = document.getElementById('heroVideoWrapper');
+      const isHeroFs = Boolean(fsEl && wrapper && (fsEl === wrapper || fsEl.id === 'heroVideo'));
+      const fsBtn = document.getElementById('videoFsBtn');
+      if (fsBtn) {
+        fsBtn.setAttribute('aria-pressed', isHeroFs ? 'true' : 'false');
+        fsBtn.setAttribute('aria-label', isHeroFs ? 'Exit fullscreen video' : 'Fullscreen video');
+      }
+      if (!isHeroFs) {
+        unlockOrientationSafely();
+      }
+    }
+
     function toggleHeroFullscreen() {
-      const target = document.getElementById('heroVideoWrapper') || document.getElementById('heroVideo');
+      const wrapper = document.getElementById('heroVideoWrapper');
+      const video = document.getElementById('heroVideo');
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
+
+      if (fsEl) {
+        try {
+          if (document.exitFullscreen) {
+            Promise.resolve(document.exitFullscreen()).catch(() => { }).finally(unlockOrientationSafely);
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+            unlockOrientationSafely();
+          }
+        } catch {
+          unlockOrientationSafely();
+        }
+        return;
+      }
+
+      // iPhone Safari does not support screen.orientation.lock; native video fullscreen auto-rotates landscape media
+      const canLockOrient = Boolean(window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function');
+      if (isIOSVideoPlatform() && video && typeof video.webkitEnterFullscreen === 'function' && !canLockOrient) {
+        try {
+          heroUserEnabledPlay = true;
+          updateLowDataPlayButton(false);
+          if (video.paused) ensureHeroVideoPlaying();
+          video.webkitEnterFullscreen();
+        } catch {
+          // Ignore cleanly if blocked
+        }
+        return;
+      }
+
+      const target = wrapper || video;
       if (!target) return;
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.();
-      } else if (target.requestFullscreen) {
-        target.requestFullscreen().catch(() => { });
-      } else {
-        document.getElementById('heroVideo')?.webkitEnterFullscreen?.();
+      heroUserEnabledPlay = true;
+      updateLowDataPlayButton(false);
+
+      const enterReq = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (typeof enterReq === 'function') {
+        try {
+          const req = enterReq.call(target);
+          if (req && typeof req.then === 'function') {
+            req.then(() => {
+              lockLandscapeOrientation();
+            }).catch(() => {
+              if (video && typeof video.webkitEnterFullscreen === 'function') {
+                try { video.webkitEnterFullscreen(); } catch { }
+              }
+            });
+          } else {
+            lockLandscapeOrientation();
+          }
+        } catch {
+          if (video && typeof video.webkitEnterFullscreen === 'function') {
+            try { video.webkitEnterFullscreen(); } catch { }
+          }
+        }
+      } else if (video && typeof video.webkitEnterFullscreen === 'function') {
+        try {
+          video.webkitEnterFullscreen();
+        } catch {
+          // Ignore cleanly
+        }
       }
     }
 
     (function bindHeroVideoEvents() {
       const v = document.getElementById('heroVideo');
       if (!v) return;
+      document.addEventListener('fullscreenchange', syncFullscreenUiState);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUiState);
+      v.addEventListener('webkitendfullscreen', () => {
+        unlockOrientationSafely();
+        ensureHeroVideoPlaying();
+      });
       const net = getMenuNetworkProfile();
       v.muted = true;
       v.loop = true;
@@ -12759,6 +12993,19 @@
       return '#';
     }
 
+    function scrollActiveMainTabIntoView() {
+      const nav = document.querySelector('.menu-main-category-nav');
+      const track = document.getElementById('mainCategoryTrack');
+      if (!nav || !track) return;
+      const activeBtn = track.querySelector('.main-cat-btn.active');
+      if (!activeBtn) return;
+      // Only adjust horizontal scroll inside the tab bar so vertical page position stays untouched
+      if (nav.scrollWidth > nav.clientWidth + 2 && typeof nav.scrollTo === 'function') {
+        const targetLeft = Math.max(0, activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2);
+        nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      }
+    }
+
     function renderMainCategoryTabs() {
       const track = document.getElementById('mainCategoryTrack');
       if (!track) return;
@@ -12781,6 +13028,7 @@
           </button>
         `;
       }).join('');
+      scrollActiveMainTabIntoView();
     }
 
     function getActiveFilterCount() {
@@ -13952,17 +14200,24 @@
         const dynBar = document.getElementById('menuDynamicBar');
         const dynTitle = document.getElementById('menuDynamicTitle');
         const dynSub = document.getElementById('menuDynamicSubtitle');
-        const mTitle = String(data.menu.title || '').trim();
-        const mSub = String(data.menu.subtitle || '').trim();
-        const hasCustomHeader =
-          isSpecial ||
-          (mTitle && mTitle !== 'Menu') ||
-          (mSub && mSub !== 'Pure Vegetarian Delights');
-        if (dynBar && dynTitle && dynSub && (hasCustomHeader || mTitle)) {
-          dynTitle.textContent = mTitle || (isSpecial ? 'Special Menu' : 'Menu');
-          dynSub.textContent = mSub || '';
-          dynSub.style.display = mSub ? 'inline' : 'none';
-          dynBar.style.display = 'flex';
+        const rawTitle = String(data.menu.title || '').trim();
+        const rawSub = String(data.menu.subtitle || '').trim();
+        // Strip legacy "Pure Vegetarian Delights" tag and hide the Menu pill completely on main /menu/
+        const cleanSub = /^pure vegetarian delights$/i.test(rawSub) ? '' : rawSub;
+        const showSpecialHeader = Boolean(
+          isSpecial && ((rawTitle && rawTitle !== 'Menu') || cleanSub)
+        );
+        if (dynBar && dynTitle && dynSub) {
+          if (showSpecialHeader) {
+            dynTitle.textContent = rawTitle || 'Special Menu';
+            dynSub.textContent = cleanSub;
+            dynSub.style.display = cleanSub ? 'inline' : 'none';
+            dynBar.style.display = 'flex';
+          } else {
+            dynTitle.textContent = '';
+            dynSub.textContent = '';
+            dynBar.style.display = 'none';
+          }
         }
 
         if (data.menu.video_url) {

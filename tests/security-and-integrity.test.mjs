@@ -1322,6 +1322,9 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(dishCardsSection.length > 0 && !dishCardsSection.includes('<img '), 'Dish cards in subcategories must remain imageless by default');
     assert.ok(prerenderedHtml.includes('/haptics.js'), 'Menu page must include shared /haptics.js helper');
     assert.ok(prerenderedHtml.includes('id="menuSoundToggleBtn"'), 'Menu header must include sound mute/unmute toggle');
+    assert.ok(prerenderedHtml.includes("orientation.lock('landscape')"), 'Menu hero video must attempt landscape lock on fullscreen enter');
+    assert.ok(prerenderedHtml.includes('webkitEnterFullscreen'), 'Menu hero video must fallback to native iOS video fullscreen');
+    assert.ok(prerenderedHtml.includes('grid-template-columns: repeat(3, minmax(0, 1fr));') && prerenderedHtml.includes('flex-wrap: nowrap;'), 'Mobile menu must configure 3-column grid and non-wrapping category tabs');
   });
 
   it('validates haptics helper (Android/iOS/Desktop/Reduced-Motion/Cooldown/Sound/Admin) and fast HeroScroll configuration', async () => {
