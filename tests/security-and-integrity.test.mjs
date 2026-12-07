@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'amol-sec-test-'));
 const tempDbPath = path.join(tempDir, 'test.db');
@@ -1319,5 +1320,209 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(prerenderedHtml.includes('dish-text-card'));
     const dishCardsSection = prerenderedHtml.split('id="cat-group-')[1] || '';
     assert.ok(dishCardsSection.length > 0 && !dishCardsSection.includes('<img '), 'Dish cards in subcategories must remain imageless by default');
+    assert.ok(prerenderedHtml.includes('/haptics.js'), 'Menu page must include shared /haptics.js helper');
+    assert.ok(prerenderedHtml.includes('id="menuSoundToggleBtn"'), 'Menu header must include sound mute/unmute toggle');
+  });
+
+  it('validates haptics helper (Android/iOS/Desktop/Reduced-Motion/Cooldown/Sound/Admin) and fast HeroScroll configuration', async () => {
+    const hapticsCode = fs.readFileSync(path.resolve('public/haptics.js'), 'utf8');
+    const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
+    const heroScrollTsx = fs.readFileSync(path.resolve('src/components/HeroScroll/HeroScroll.tsx'), 'utf8');
+
+    assert.ok(indexHtml.includes('/haptics.js'), 'index.html must load /haptics.js');
+    assert.ok(heroScrollTsx.includes('h-[150vh]'), 'HeroScroll container must use compact 150vh scroll distance');
+    assert.ok(heroScrollTsx.includes('useSpring('), 'HeroScroll must use responsive spring damping');
+    assert.ok(heroScrollTsx.includes('/ 0.75'), 'HeroScroll must complete frame reveal by 75% scroll progress');
+
+    function loadHapticsMock({
+      ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+      platform = 'Win32',
+      maxTouchPoints = 0,
+      coarse = false,
+      reducedMotion = false,
+      hasVibrate = true,
+      pathname = '/',
+    } = {}) {
+      let nowMs = 10000;
+      const vibrateCalls = [];
+      const oscCalls = [];
+      let audioCtxCount = 0;
+      const store = new Map();
+      const createdElements = [];
+      const labelClicks = [];
+
+      function makeEl(tag) {
+        const attrs = {};
+        const children = [];
+        const el = {
+          tagName: tag.toUpperCase(),
+          id: '',
+          type: '',
+          style: {},
+          tabIndex: 0,
+          disabled: false,
+          children,
+          setAttribute: (k, v) => { attrs[k] = String(v); },
+          getAttribute: (k) => (attrs[k] !== undefined ? attrs[k] : null),
+          appendChild: (c) => { children.push(c); return c; },
+          addEventListener: () => {},
+          closest: (sel) => {
+            if (sel === '[data-haptic-internal]') return attrs['data-haptic-internal'] ? el : null;
+            return null;
+          },
+          click: () => {
+            if (tag.toLowerCase() === 'label') labelClicks.push(attrs.for || el.id || 'label');
+          },
+        };
+        createdElements.push(el);
+        return el;
+      }
+
+      const bodyChildren = [];
+      const docListeners = {};
+      const mockDoc = {
+        readyState: 'complete',
+        body: {
+          contains: (el) => createdElements.includes(el),
+          appendChild: (el) => { bodyChildren.push(el); return el; },
+        },
+        createElement: makeEl,
+        getElementById: (id) => createdElements.find((e) => e.id === id) || null,
+        querySelectorAll: () => [],
+        addEventListener: (ev, fn) => { docListeners[ev] = fn; },
+      };
+
+      function MockAudioContext() {
+        audioCtxCount += 1;
+        this.currentTime = 1.0;
+        this.state = 'running';
+        this.destination = {};
+        this.resume = () => Promise.resolve();
+        this.createOscillator = () => {
+          const osc = {
+            type: 'sine',
+            frequency: { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+            connect: () => {},
+            start: (t) => { osc.startT = t; },
+            stop: (t) => { osc.stopT = t; oscCalls.push({ startT: osc.startT, stopT: t, dur: t - osc.startT }); },
+          };
+          return osc;
+        };
+        this.createGain = () => ({
+          gain: { setValueAtTime: () => {}, linearRampToValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} },
+          connect: () => {},
+        });
+      }
+
+      const MockDate = class extends Date {
+        static now() { return nowMs; }
+      };
+
+      const sandbox = {
+        window: null,
+        globalThis: null,
+        document: mockDoc,
+        navigator: {
+          userAgent: ua,
+          platform,
+          maxTouchPoints,
+          vibrate: hasVibrate ? (ms) => { vibrateCalls.push(ms); return true; } : undefined,
+        },
+        location: { pathname, hash: '' },
+        localStorage: {
+          getItem: (k) => (store.has(k) ? store.get(k) : null),
+          setItem: (k, v) => { store.set(k, String(v)); },
+        },
+        matchMedia: (q) => ({
+          matches: q.includes('prefers-reduced-motion') ? reducedMotion : q.includes('pointer: coarse') ? coarse : false,
+        }),
+        AudioContext: MockAudioContext,
+        CustomEvent: class { constructor(name, opts) { this.type = name; this.detail = opts?.detail; } },
+        WeakSet,
+        Date: MockDate,
+        addEventListener: () => {},
+        dispatchEvent: () => {},
+      };
+      sandbox.window = sandbox;
+      sandbox.globalThis = sandbox;
+      vm.runInNewContext(hapticsCode, sandbox);
+      return {
+        api: sandbox.AmolHaptics,
+        vibrateCalls,
+        oscCalls,
+        labelClicks,
+        createdElements,
+        store,
+        getAudioCtxCount: () => audioCtxCount,
+        advanceMs: (ms) => { nowMs += ms; },
+      };
+    }
+
+    // 1. Desktop should stay completely silent for haptics even if navigator.vibrate function exists
+    const desktopMock = loadHapticsMock({ coarse: false, hasVibrate: true });
+    assert.equal(desktopMock.api.isSoundEnabled(), false, 'UI sound must be Off by default');
+    assert.equal(desktopMock.getAudioCtxCount(), 0, 'AudioContext must not initialize before user tap');
+    const deskRes = desktopMock.api.strong();
+    assert.equal(deskRes.haptics, false, 'Desktop must not fire haptics');
+    assert.equal(desktopMock.vibrateCalls.length, 0);
+
+    // 2. Android touch device: light/medium/strong durations + 50ms cooldown + Web Audio < 100ms
+    const androidMock = loadHapticsMock({
+      ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/126.0 Mobile Safari/537.36',
+      coarse: true,
+      maxTouchPoints: 5,
+    });
+    androidMock.api.light();
+    const rapidBlocked = androidMock.api.strong();
+    assert.equal(rapidBlocked.skipped, 'cooldown', 'Taps within 50ms must not stack');
+    androidMock.advanceMs(60);
+    androidMock.api.medium();
+    androidMock.advanceMs(60);
+    androidMock.api.strong();
+    assert.deepEqual(androidMock.vibrateCalls, [10, 20, 40], 'Android vibration durations must be 10ms, 20ms, 40ms');
+    assert.equal(androidMock.getAudioCtxCount(), 0, 'Sound stays uncreated while muted');
+
+    androidMock.advanceMs(60);
+    androidMock.api.toggleSound();
+    assert.equal(androidMock.store.get('amol_sound_enabled'), '1', 'Sound toggle must persist in localStorage');
+    assert.equal(androidMock.getAudioCtxCount(), 1, 'AudioContext starts only after user tap unmutes');
+    androidMock.advanceMs(60);
+    androidMock.api.light();
+    assert.ok(androidMock.oscCalls.length >= 2 && androidMock.oscCalls.every((o) => o.dur < 0.1), 'Generated sound envelopes must stay under 100ms');
+
+    // 3. iOS Safari 17.4+ switch-label fallback
+    const iosMock = loadHapticsMock({
+      ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1',
+      platform: 'iPhone',
+      maxTouchPoints: 5,
+      coarse: true,
+      hasVibrate: false,
+    });
+    const iosRes = iosMock.api.light();
+    assert.equal(iosRes.haptics, true, 'iOS 17.4+ switch trick must fire when vibrate API unavailable');
+    assert.equal(iosMock.labelClicks.length, 1);
+    const switchEl = iosMock.createdElements.find((e) => e.id === 'amol-haptic-switch');
+    assert.ok(switchEl && switchEl.type === 'checkbox' && switchEl.getAttribute('switch') !== null);
+
+    // 4. prefers-reduced-motion disables both haptics and sound
+    const reducedMock = loadHapticsMock({
+      ua: 'Mozilla/5.0 (Linux; Android 14)',
+      coarse: true,
+      reducedMotion: true,
+    });
+    reducedMock.api.setSoundEnabled(true);
+    const redRes = reducedMock.api.strong();
+    assert.equal(redRes.skipped, 'reduced-motion');
+    assert.equal(reducedMock.vibrateCalls.length, 0);
+    assert.equal(reducedMock.oscCalls.length, 0);
+
+    // 5. Admin route skips everything except checkbox tick marks (haptics only, sound off)
+    const adminMock = loadHapticsMock({ pathname: '/admin/menus', coarse: true });
+    const fakeBtn = { tagName: 'BUTTON', className: 'admin-btn-primary', closest: (s) => (s.includes('button') ? fakeBtn : null) };
+    const fakeCheckbox = { tagName: 'INPUT', type: 'checkbox', disabled: false, closest: (s) => (s.includes('checkbox') ? fakeCheckbox : null) };
+    assert.equal(adminMock.api.classifyTapTarget(fakeBtn), null, 'Admin non-tick buttons must be skipped');
+    const tickClassification = adminMock.api.classifyTapTarget(fakeCheckbox);
+    assert.equal(tickClassification?.level, 'medium', 'Admin tick marks must trigger medium haptics');
+    assert.equal(tickClassification?.sound, false, 'Admin tick marks must not play sound');
   });
 });

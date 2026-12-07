@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronsDown } from 'lucide-react';
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useMediaQuery, useReducedMotion } from '../../lib/hooks';
 import { getNetworkProfile } from '../../utils/network';
@@ -293,8 +293,15 @@ export function HeroScroll() {
     offset: ['start start', 'end end'],
   });
 
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
-  const titleY = useTransform(scrollYProgress, [0, 0.22], [0, -24]);
+  // Compact ~0.25-0.3s damped scrub so wheel notches, trackpad momentum, and touch feel crisp and immediate
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 360,
+    damping: 34,
+    mass: 0.35,
+  });
+
+  const titleOpacity = useTransform(smoothProgress, [0, 0.24], [1, 0]);
+  const titleY = useTransform(smoothProgress, [0, 0.24], [0, -24]);
 
   const renderFrame = useCallback((targetIdx: number) => {
     const canvas = canvasRef.current;
@@ -416,12 +423,14 @@ export function HeroScroll() {
     };
   }, [reduced, renderFrame]);
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
     if (reduced) return;
     const clamped = Math.min(1, Math.max(0, latest));
-    const idx = Math.min(TOTAL_FRAMES - 1, Math.round(clamped * (TOTAL_FRAMES - 1)));
-    setScrollStarted(clamped > 0.08);
-    setTitleHidden(clamped >= 0.2);
+    // Finish all 125 lid-lift frames by 75% scroll progress (~1–2 comfortable swipes)
+    const revealProgress = Math.min(1, clamped / 0.75);
+    const idx = Math.min(TOTAL_FRAMES - 1, Math.round(revealProgress * (TOTAL_FRAMES - 1)));
+    setScrollStarted(clamped > 0.06);
+    setTitleHidden(clamped >= 0.22);
     if (idx !== activeFrameRef.current) {
       activeFrameRef.current = idx;
       setDisplayFrame(idx + 1);
@@ -439,7 +448,7 @@ export function HeroScroll() {
       className={
         reduced
           ? 'relative min-h-[88svh] w-full bg-[#E8D3B4] text-cream'
-          : 'relative h-[215vh] w-full bg-[#E8D3B4] text-cream'
+          : 'relative h-[150vh] w-full bg-[#E8D3B4] text-cream'
       }
     >
       <div

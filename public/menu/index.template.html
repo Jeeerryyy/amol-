@@ -19,6 +19,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
+  <script src="/haptics.js" defer></script>
   <style>
 /* === SHARED_DESIGN_TOKENS_START === */
 :root {
@@ -217,8 +218,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 18px;
+    }
+
+    .menu-top-actions-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .menu-top-btn {
@@ -236,12 +243,44 @@
       text-decoration: none;
       border: 1px solid var(--ds-border);
       box-shadow: var(--shadow-xs);
+      cursor: pointer;
       transition: background-color var(--duration-fast) var(--ease-out),
         color var(--duration-fast) var(--ease-out),
         border-color var(--duration-fast) var(--ease-out),
         transform var(--duration-fast) var(--ease-out),
         box-shadow var(--duration-fast) var(--ease-out);
       white-space: nowrap;
+    }
+
+    .btn-sound-toggle {
+      background-color: var(--ds-bg-surface);
+      color: var(--ds-text-primary);
+      padding: 0 14px;
+    }
+
+    .btn-sound-toggle:hover {
+      background-color: var(--ds-bg-surface-muted);
+      border-color: var(--ds-border-strong);
+      color: var(--ds-text-primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-sound-toggle.is-sound-on {
+      background-color: var(--ds-accent-soft);
+      border-color: var(--ds-accent);
+      color: var(--ds-primary);
+    }
+
+    @media (max-width: 639px) {
+      .btn-sound-toggle {
+        width: 38px;
+        min-width: 38px;
+        padding: 0;
+      }
+
+      .btn-sound-toggle .sound-btn-label {
+        display: none;
+      }
     }
 
     .btn-review-us {
@@ -2290,15 +2329,42 @@
         <span>Review Us</span>
       </a>
 
-      <a href="/#/" class="menu-top-btn btn-back-website">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <line x1="10" y1="14" x2="21" y2="3"></line>
-        </svg>
-        <span>Back to Website</span>
-      </a>
+      <div class="menu-top-actions-right">
+        <button
+          type="button"
+          id="menuSoundToggleBtn"
+          class="menu-top-btn btn-sound-toggle"
+          data-haptic-sound-toggle="true"
+          onclick="toggleMenuSound()"
+          aria-pressed="false"
+          aria-label="Unmute interface tap sounds"
+          title="UI Sound Off (tap to enable)"
+        >
+          <svg class="sound-icon-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+          <svg class="sound-icon-on" style="display: none;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span class="sound-btn-label">Sound</span>
+        </button>
+
+        <a href="/#/" class="menu-top-btn btn-back-website">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>Back to Website</span>
+        </a>
+      </div>
     </header>
 
     <div id="menuDynamicBar" class="menu-dynamic-bar" style="display: none;">
@@ -2814,6 +2880,12 @@
         return `<svg class="btn-icon-svg" aria-hidden="true" width="18" height="18" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Swiggy</title><path d="M12.034 24c-.376-.411-2.075-2.584-3.95-5.513-.547-.916-.901-1.63-.833-1.814.178-.48 3.355-.743 4.333-.308.298.132.29.307.29.409 0 .44-.022 1.619-.022 1.619a.441.441 0 1 0 .883-.002l-.005-2.939c0-.255-.278-.319-.331-.329-.511-.002-1.548-.006-2.661-.006-2.457 0-3.006.101-3.423-.172-.904-.591-2.383-4.577-2.417-6.819C3.849 4.964 5.723 2.225 8.362.868A8.13 8.13 0 0 1 12.026 0c4.177 0 7.617 3.153 8.075 7.209l.001.011c.084.981-5.321 1.189-6.39.904-.164-.044-.206-.212-.206-.284L13.5 4.996a.442.442 0 0 0-.884.002l.009 3.866a.33.33 0 0 0 .268.32l3.354-.001c1.79 0 2.542.207 3.042.588.333.254.461.739.349 1.37C18.633 16.755 12.273 23.71 12.034 24z"/></svg>`;
       }
       return `<svg class="btn-icon-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 10a4 4 0 0 1-8 0M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></g></svg>`;
+    }
+
+    function toggleMenuSound() {
+      if (window.AmolHaptics && typeof window.AmolHaptics.toggleSound === 'function') {
+        window.AmolHaptics.toggleSound();
+      }
     }
 
     function escapeHtml(str) {

@@ -180,6 +180,7 @@ ${process.env.GOOGLE_SITE_VERIFICATION ? `    <meta name="google-site-verificati
     <noscript>
 ${prerenderedShell}
     </noscript>
+    <script src="/haptics.js" defer></script>
     <script type="module" src="/src/main.tsx"></script>
     <!-- Schema.org JSON-LD Graph at end of body for non-blocking parser discovery -->
     <script type="application/ld+json">

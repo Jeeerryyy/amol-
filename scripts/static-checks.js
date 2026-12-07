@@ -16,6 +16,7 @@ const expectedAssets = [
   'public/images/hero-storefront.jpg',
   'public/menu/index.html',
   'public/menu/restaurant_menu_data.json',
+  'public/haptics.js',
 ];
 
 for (const a of expectedAssets) {
