@@ -1,4 +1,5 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useContext, useEffect, useMemo, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { MotionConfig } from 'motion/react';
 import {
@@ -6,8 +7,11 @@ import {
   Navigate,
   Route,
   Routes,
+  UNSAFE_NavigationContext,
   useLocation,
   useNavigate,
+  type NavigateOptions,
+  type To,
 } from 'react-router-dom';
 import { Navbar } from './components/Navbar/Navbar';
 import { Footer } from './components/Footer/Footer';
@@ -137,9 +141,84 @@ function getActivePage(pathname: string): 'home' | 'about' | 'contact' | 'galler
   return 'home';
 }
 
+function canRunViewTransition(targetPath: string): boolean {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
+    return false;
+  }
+  if (targetPath.startsWith('/admin') || window.location.pathname.startsWith('/admin')) {
+    return false;
+  }
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    return false;
+  }
+  return true;
+}
+
+function ViewTransitionBridge({ children }: { children: React.ReactNode }) {
+  const navCtx = useContext(UNSAFE_NavigationContext);
+  const { pathname } = useLocation();
+  const prevPathRef = useRef(pathname);
+
+  useEffect(() => {
+    prevPathRef.current = pathname;
+  }, [pathname]);
+
+  const wrappedCtx = useMemo(() => {
+    if (!navCtx || typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
+      return navCtx;
+    }
+    const orig = navCtx.navigator;
+    const runNav = (fn: () => void, to: To) => {
+      const targetStr =
+        typeof to === 'string'
+          ? to
+          : typeof to === 'object' && to !== null && 'pathname' in to
+            ? String(to.pathname || '')
+            : '';
+      if (!targetStr || targetStr === prevPathRef.current || !canRunViewTransition(targetStr)) {
+        fn();
+        return;
+      }
+      try {
+        document.documentElement.dataset.vtActive = '1';
+        const vt = document.startViewTransition(() => {
+          flushSync(() => {
+            fn();
+          });
+        });
+        Promise.resolve(vt?.finished).finally(() => {
+          delete document.documentElement.dataset.vtActive;
+        });
+      } catch {
+        delete document.documentElement.dataset.vtActive;
+        fn();
+      }
+    };
+
+    return {
+      ...navCtx,
+      navigator: {
+        ...orig,
+        push: (to: To, state?: unknown, opts?: NavigateOptions) =>
+          runNav(() => orig.push(to, state, opts), to),
+        replace: (to: To, state?: unknown, opts?: NavigateOptions) =>
+          runNav(() => orig.replace(to, state, opts), to),
+      },
+    };
+  }, [navCtx]);
+
+  return (
+    <UNSAFE_NavigationContext.Provider value={wrappedCtx}>
+      {children}
+    </UNSAFE_NavigationContext.Provider>
+  );
+}
+
 function PublicShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const activePage = getActivePage(pathname);
+  const isVtInFlight =
+    typeof document !== 'undefined' && document.documentElement.dataset.vtActive === '1';
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-cream text-roast">
@@ -150,8 +229,10 @@ function PublicShell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Navbar activePage={activePage} />
-      <main id="main" className="flex-1">
-        {children}
+      <main id="main" className="vt-main flex-1">
+        <div key={pathname} className={isVtInFlight ? undefined : 'page-route-enter'}>
+          {children}
+        </div>
       </main>
       <Footer />
       <CookieBanner />
@@ -163,79 +244,81 @@ export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <BrowserRouter>
-          <RouteEffects />
-          <RouteErrorBoundary>
-            <Suspense fallback={<FallbackLoader />}>
-              <Routes>
-              {/* Fullscreen Admin Workbench (isolated from public header/footer) */}
-              <Route path="/admin/*" element={<AdminApp />} />
+        <BrowserRouter useTransitions={false}>
+          <ViewTransitionBridge>
+            <RouteEffects />
+            <RouteErrorBoundary>
+              <Suspense fallback={<FallbackLoader />}>
+                <Routes>
+                {/* Fullscreen Admin Workbench (isolated from public header/footer) */}
+                <Route path="/admin/*" element={<AdminApp />} />
 
-              {/* Standalone Review Page (isolated from public header/footer) */}
-              <Route path="/review" element={<ReviewPage />} />
-              <Route path="/review/" element={<ReviewPage />} />
+                {/* Standalone Review Page (isolated from public header/footer) */}
+                <Route path="/review" element={<ReviewPage />} />
+                <Route path="/review/" element={<ReviewPage />} />
 
-              {/* Public Routes inside Stackd-style Navbar + Scallop Footer Shell */}
-              <Route
-                path="/"
-                element={
-                  <PublicShell>
-                    <HomePage />
-                  </PublicShell>
-                }
-              />
-              <Route
-                path="/about"
-                element={
-                  <PublicShell>
-                    <AboutPage />
-                  </PublicShell>
-                }
-              />
-              <Route
-                path="/gallery"
-                element={
-                  <PublicShell>
-                    <GalleryPage />
-                  </PublicShell>
-                }
-              />
-              <Route
-                path="/contact"
-                element={
-                  <PublicShell>
-                    <ContactPage />
-                  </PublicShell>
-                }
-              />
-              <Route
-                path="/faq"
-                element={
-                  <PublicShell>
-                    <FaqPage />
-                  </PublicShell>
-                }
-              />
-              <Route
-                path="/privacy-policy"
-                element={
-                  <PublicShell>
-                    <LegalPage slug="privacy-policy" />
-                  </PublicShell>
-                }
-              />
-              <Route
-                path="/terms-and-conditions"
-                element={
-                  <PublicShell>
-                    <LegalPage slug="terms-and-conditions" />
-                  </PublicShell>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-            </Suspense>
-          </RouteErrorBoundary>
+                {/* Public Routes inside Stackd-style Navbar + Scallop Footer Shell */}
+                <Route
+                  path="/"
+                  element={
+                    <PublicShell>
+                      <HomePage />
+                    </PublicShell>
+                  }
+                />
+                <Route
+                  path="/about"
+                  element={
+                    <PublicShell>
+                      <AboutPage />
+                    </PublicShell>
+                  }
+                />
+                <Route
+                  path="/gallery"
+                  element={
+                    <PublicShell>
+                      <GalleryPage />
+                    </PublicShell>
+                  }
+                />
+                <Route
+                  path="/contact"
+                  element={
+                    <PublicShell>
+                      <ContactPage />
+                    </PublicShell>
+                  }
+                />
+                <Route
+                  path="/faq"
+                  element={
+                    <PublicShell>
+                      <FaqPage />
+                    </PublicShell>
+                  }
+                />
+                <Route
+                  path="/privacy-policy"
+                  element={
+                    <PublicShell>
+                      <LegalPage slug="privacy-policy" />
+                    </PublicShell>
+                  }
+                />
+                <Route
+                  path="/terms-and-conditions"
+                  element={
+                    <PublicShell>
+                      <LegalPage slug="terms-and-conditions" />
+                    </PublicShell>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+              </Suspense>
+            </RouteErrorBoundary>
+          </ViewTransitionBridge>
         </BrowserRouter>
       </ToastProvider>
     </MotionConfig>

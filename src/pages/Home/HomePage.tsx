@@ -300,7 +300,7 @@ export function HomePage() {
               <a
                 key={cat.id}
                 href={`/menu/?category=${encodeURIComponent(cat.name)}`}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-200 hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)]"
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
                   <SmartImage
@@ -309,7 +309,7 @@ export function HomePage() {
                     loading="lazy"
                     optimizeWidth={420}
                     containerClassName="size-full"
-                    className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+                    className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-1 px-3.5 py-3 text-left">
@@ -355,7 +355,7 @@ export function HomePage() {
 
             <a
               href="/menu/"
-              className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-maroon bg-maroon px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-200 hov:-translate-y-0.5 hov:bg-maroon-hover hov:shadow-[var(--shadow-hover)]"
+              className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-maroon bg-maroon px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:bg-maroon-hover hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
             >
               <span>View Menu</span>
               <ArrowRight className="size-4" aria-hidden />
@@ -369,7 +369,7 @@ export function HomePage() {
               loading="lazy"
               optimizeWidth={720}
               containerClassName="aspect-[4/3.35] w-full"
-              className="size-full object-cover object-center transition-transform duration-500 ease-[var(--ease-out)] hov:scale-[1.03]"
+              className="size-full object-cover object-center transition-transform duration-[200ms] ease-[var(--ease-out)] hov:scale-[1.03]"
             />
           </div>
         </div>

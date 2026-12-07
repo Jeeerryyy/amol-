@@ -81,10 +81,13 @@
   --shadow-float: 0 24px 60px rgba(36, 21, 15, 0.16);
   --shadow-drawer: 0 16px 40px rgba(36, 21, 15, 0.14);
 
-  /* Calm Motion & Accessible Focus */
-  --duration-fast: 180ms;
-  --duration-base: 260ms;
-  --duration-slow: 400ms;
+  /* Snappy Micro-Interaction Motion & Accessible Focus (<= 250ms budget) */
+  --t-fast: 100ms;
+  --t-base: 160ms;
+  --t-slow: 220ms;
+  --duration-fast: var(--t-fast);
+  --duration-base: var(--t-base);
+  --duration-slow: var(--t-slow);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --focus-ring: 0 0 0 3px rgba(245, 130, 32, 0.24);
 }
@@ -244,12 +247,17 @@
       border: 1px solid var(--ds-border);
       box-shadow: var(--shadow-xs);
       cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        transform var(--duration-fast) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
+      transition: background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out),
+        transform 120ms var(--ease-out),
+        box-shadow 120ms var(--ease-out);
       white-space: nowrap;
+    }
+
+    .menu-top-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .btn-sound-toggle {
@@ -307,7 +315,7 @@
       transform: translateY(-1px);
     }
 
-    /* HERO VIDEO PLAYER CARD */
+    /* HERO VIDEO PLAYER CARD (OG 540px Framing, Crisp Full-Bleed Playback) */
     .menu-hero-video-section {
       width: 100%;
       margin-bottom: 24px;
@@ -316,8 +324,9 @@
     .hero-video-wrapper {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 430px;
+      height: 50vh;
+      min-height: 300px;
+      max-height: 540px;
       border-radius: var(--radius-lg);
       overflow: hidden;
       background-color: #24150F;
@@ -349,13 +358,6 @@
       background-color: #000000;
     }
 
-    .hero-video-wrapper:fullscreen .hero-video-overlay,
-    .hero-video-wrapper:fullscreen .hero-video-caption,
-    .hero-video-wrapper:-webkit-full-screen .hero-video-overlay,
-    .hero-video-wrapper:-webkit-full-screen .hero-video-caption {
-      display: none;
-    }
-
     .hero-video-wrapper:fullscreen .hero-video-corner-controls,
     .hero-video-wrapper:-webkit-full-screen .hero-video-corner-controls {
       right: max(16px, env(safe-area-inset-right, 16px));
@@ -368,50 +370,6 @@
       object-fit: cover;
       object-position: center;
       display: block;
-    }
-
-    .hero-video-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(36, 21, 15, 0.08) 0%,
-        rgba(36, 21, 15, 0.22) 45%,
-        rgba(36, 21, 15, 0.78) 100%
-      );
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .hero-video-caption {
-      position: absolute;
-      left: 24px;
-      right: 112px;
-      bottom: 20px;
-      z-index: 3;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .hero-video-eyebrow {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--ds-accent-on-dark);
-    }
-
-    .hero-video-title {
-      font-family: var(--font-serif);
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.015em;
-      color: #FFF8F0;
-      margin: 0;
     }
 
     .hero-video-corner-controls {
@@ -437,15 +395,20 @@
       border: 1px solid rgba(255, 248, 240, 0.30);
       color: #FFF8F0;
       flex-shrink: 0;
-      transition: transform var(--duration-fast) var(--ease-out),
-        background-color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out);
+      transition: transform 120ms var(--ease-out),
+        background-color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out);
     }
 
     .hero-ctrl-btn:hover {
       background: var(--ds-primary);
       border-color: rgba(255, 248, 240, 0.6);
       transform: scale(1.04);
+    }
+
+    .hero-ctrl-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     /* STICKY CATEGORY & SEARCH CONTROLS */
@@ -487,11 +450,11 @@
       border: 1px solid var(--ds-border);
       color: var(--ds-text-primary);
       box-shadow: var(--shadow-xs);
-      transition: background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        transform var(--duration-fast) var(--ease-out),
-        box-shadow var(--duration-fast) var(--ease-out);
+      transition: background-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        transform 120ms var(--ease-out),
+        box-shadow 160ms var(--ease-out);
       user-select: none;
     }
 
@@ -499,6 +462,11 @@
       background-color: var(--ds-bg-surface-muted);
       border-color: var(--ds-border-strong);
       transform: translateY(-1px);
+    }
+
+    .main-cat-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .main-cat-btn.active {
@@ -650,16 +618,21 @@
       flex-shrink: 0;
       box-shadow: var(--shadow-xs);
       cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out),
-        transform var(--duration-fast) var(--ease-out);
+      transition: background-color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        transform 120ms var(--ease-out);
     }
 
     .menu-filter-pill-btn:hover {
       background-color: var(--ds-bg-surface-muted);
       border-color: var(--ds-border-strong);
       transform: translateY(-1px);
+    }
+
+    .menu-filter-pill-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .menu-filter-pill-btn.active,
@@ -696,6 +669,7 @@
 
     .active-filters-summary.visible {
       display: flex;
+      animation: menuFadeUp 160ms var(--ease-out) both;
     }
 
     .active-filter-chip {
@@ -710,10 +684,17 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 120ms var(--ease-out),
+        transform 120ms var(--ease-out);
     }
 
     .active-filter-chip:hover {
       background-color: #FCE2CA;
+    }
+
+    .active-filter-chip:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .filter-clear-link {
@@ -725,6 +706,74 @@
       color: var(--ds-primary);
       text-decoration: underline;
       cursor: pointer;
+      transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .filter-clear-link:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
+    }
+
+    @keyframes filterPanelIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes filterPanelOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+
+    @keyframes filterSheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes filterSheetOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+
+    @keyframes panelBackdropIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes panelBackdropOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
     }
 
     .menu-filter-backdrop {
@@ -743,6 +792,12 @@
 
     .menu-filter-panel.open {
       display: block;
+      animation: filterPanelIn 190ms var(--ease-out) both;
+    }
+
+    .menu-filter-panel.open.closing {
+      animation: filterPanelOut 140ms var(--ease-out) both;
+      pointer-events: none;
     }
 
     .menu-filter-panel-header {
@@ -808,14 +863,20 @@
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out);
+      transition: background-color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        transform 120ms var(--ease-out);
     }
 
     .filter-option-pill:hover {
       border-color: var(--ds-border-strong);
       background-color: var(--ds-bg-surface-muted);
+    }
+
+    .filter-option-pill:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .filter-option-pill.selected {
@@ -948,10 +1009,10 @@
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        transform var(--duration-fast) var(--ease-out);
+      transition: background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out),
+        transform 120ms var(--ease-out);
     }
 
     .btn-back-categories:hover {
@@ -959,6 +1020,11 @@
       border-color: var(--ds-primary);
       color: var(--ds-primary-fg);
       transform: translateY(-1px);
+    }
+
+    .btn-back-categories:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .category-group-heading,
@@ -991,6 +1057,26 @@
       white-space: nowrap;
     }
 
+    @keyframes menuFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .menu-view-fade {
+      animation: menuFadeUp 160ms var(--ease-out) both;
+    }
+
+    .menu-stagger-card {
+      animation: menuFadeUp 115ms var(--ease-out) both;
+      animation-delay: calc(var(--stagger-i, 0) * 25ms);
+    }
+
     /* UNIFORM SPACIOUS CARDS GRID (4 cols desktop, 3 tablet, 2 roomy cols mobile) */
     .dishes-cards-grid {
       display: grid;
@@ -1009,9 +1095,9 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: transform var(--duration-base) var(--ease-out),
-        box-shadow var(--duration-base) var(--ease-out),
-        border-color var(--duration-base) var(--ease-out);
+      transition: transform 120ms var(--ease-out),
+        box-shadow 120ms var(--ease-out),
+        border-color 120ms var(--ease-out);
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       min-width: 0;
@@ -1020,7 +1106,12 @@
     .menu-dish-card:hover {
       border-color: var(--ds-border-strong);
       box-shadow: var(--shadow-hover);
-      transform: translateY(-3px);
+      transform: translateY(-2px);
+    }
+
+    .menu-dish-card:active {
+      transform: scale(0.985);
+      transition-duration: 80ms;
     }
 
     .dish-card-image-box {
@@ -1042,11 +1133,11 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform var(--duration-slow) var(--ease-out), opacity 0.24s ease;
+      transition: transform 200ms var(--ease-out), opacity 160ms ease;
     }
 
     .menu-dish-card:hover .dish-card-img {
-      transform: scale(1.04);
+      transform: scale(1.03);
     }
 
     .dish-card-fullscreen-btn {
@@ -1067,9 +1158,9 @@
       cursor: pointer;
       z-index: 4;
       box-shadow: var(--shadow-xs);
-      transition: transform var(--duration-fast) var(--ease-out),
-        background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out);
+      transition: transform 120ms var(--ease-out),
+        background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out);
     }
 
     .dish-card-fullscreen-btn:hover {
@@ -1077,6 +1168,11 @@
       color: var(--ds-primary-fg);
       border-color: var(--ds-primary);
       transform: scale(1.06);
+    }
+
+    .dish-card-fullscreen-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     /* IMAGELESS TEXT DISH CARDS */
@@ -1246,14 +1342,21 @@
       -webkit-backdrop-filter: blur(5px);
       backdrop-filter: blur(5px);
       z-index: 1000;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 140ms var(--ease-out), visibility 0s linear 140ms;
     }
 
     .dish-modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 200ms var(--ease-out), visibility 0s linear 0s;
     }
 
     .dish-modal-container {
@@ -1266,6 +1369,15 @@
       border: 1px solid var(--ds-border);
       box-shadow: var(--shadow-float);
       overflow-y: auto;
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+    }
+
+    .dish-modal-backdrop.open .dish-modal-container {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
     }
 
     .dish-modal-container.has-media {
@@ -1289,15 +1401,21 @@
       font-weight: 500;
       cursor: pointer;
       z-index: 10;
-      transition: background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out);
+      transition: background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out),
+        transform 120ms var(--ease-out);
     }
 
     .modal-close-btn:hover {
       background-color: var(--ds-primary);
       border-color: var(--ds-primary);
       color: var(--ds-primary-fg);
+    }
+
+    .modal-close-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .dish-modal-content-grid {
@@ -1401,9 +1519,9 @@
       cursor: pointer;
       z-index: 5;
       box-shadow: var(--shadow-card);
-      transition: background-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out),
-        transform var(--duration-fast) var(--ease-out);
+      transition: background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out),
+        transform 120ms var(--ease-out);
     }
 
     .modal-fullscreen-btn:hover {
@@ -1411,6 +1529,11 @@
       color: var(--ds-primary-fg);
       border-color: var(--ds-primary);
       transform: scale(1.03);
+    }
+
+    .modal-fullscreen-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     /* FULL-SCREEN LIGHTBOX VIEWER */
@@ -1421,16 +1544,23 @@
       background: rgba(16, 24, 19, 0.94);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
-      display: none;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
       box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 140ms var(--ease-out), visibility 0s linear 140ms;
     }
 
     .fs-viewer-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 180ms var(--ease-out), visibility 0s linear 0s;
     }
 
     .fs-viewer-topbar {
@@ -1849,9 +1979,15 @@
       font-weight: 500;
       color: var(--ds-text-primary);
       cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out),
-        border-color var(--duration-fast) var(--ease-out),
-        color var(--duration-fast) var(--ease-out);
+      transition: background-color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+
+    .variant-select-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      transition-duration: 80ms;
     }
 
     .variant-select-btn.active {
@@ -2010,23 +2146,11 @@
       }
 
       .hero-video-wrapper {
+        height: auto;
+        aspect-ratio: 16 / 9;
+        min-height: 196px;
+        max-height: 250px;
         border-radius: 16px;
-        max-height: 215px;
-      }
-
-      .hero-video-caption {
-        left: 14px;
-        right: 88px;
-        bottom: 14px;
-      }
-
-      .hero-video-eyebrow {
-        font-size: 9.5px;
-        letter-spacing: 0.13em;
-      }
-
-      .hero-video-title {
-        font-size: 20px;
       }
 
       .hero-video-corner-controls {
@@ -2130,6 +2254,12 @@
         background: rgba(36, 21, 15, 0.5);
         backdrop-filter: blur(3px);
         z-index: 1040;
+        animation: panelBackdropIn 180ms var(--ease-out) both;
+      }
+
+      .menu-filter-backdrop.open.closing {
+        animation: panelBackdropOut 140ms var(--ease-out) both;
+        pointer-events: none;
       }
 
       .menu-filter-panel.open {
@@ -2144,6 +2274,12 @@
         overflow-y: auto;
         padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
         box-shadow: 0 -14px 36px rgba(36, 21, 15, 0.22);
+        animation: filterSheetIn 200ms var(--ease-out) both;
+      }
+
+      .menu-filter-panel.open.closing {
+        animation: filterSheetOut 140ms var(--ease-out) both;
+        pointer-events: none;
       }
 
       .menu-filter-groups {
@@ -2175,6 +2311,12 @@
         font-size: 13.5px;
         font-weight: 600;
         cursor: pointer;
+        transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
+      }
+
+      .menu-filter-apply-btn:active:not(:disabled) {
+        transform: scale(0.97);
+        transition-duration: 80ms;
       }
 
       .category-group-header {
@@ -2426,13 +2568,29 @@
 
       .dish-card-image-box:not(.loaded),
       .menu-skeleton-box,
-      .menu-skeleton-line {
+      .menu-skeleton-line,
+      .menu-view-fade,
+      .menu-stagger-card,
+      .menu-filter-panel,
+      .menu-filter-backdrop,
+      .active-filters-summary.visible {
         animation: none !important;
       }
 
       .dish-card-img.dish-lazy-img {
         opacity: 1 !important;
         transition: none !important;
+      }
+
+      .dish-modal-backdrop,
+      .dish-modal-container,
+      .fs-viewer-backdrop,
+      .menu-dish-card,
+      .main-cat-btn,
+      .menu-top-btn,
+      .menu-filter-pill-btn,
+      .filter-option-pill {
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -2500,11 +2658,6 @@
       <div class="hero-video-wrapper" id="heroVideoWrapper">
         <video id="heroVideo" class="hero-video-player" src="/hero-video.mp4" poster="/images/hero-feast-poster.webp"
           muted playsinline loop preload="none"></video>
-        <div class="hero-video-overlay" aria-hidden="true"></div>
-        <div class="hero-video-caption">
-          <span class="hero-video-eyebrow">Pure Veg Since 1990 &bull; Sakhar Peth</span>
-          <h2 class="hero-video-title">Amol Veg Resto Digital Menu</h2>
-        </div>
 
         <button type="button" class="hero-lowdata-play" id="heroLowDataPlay" onclick="triggerHeroVideoPlay()"
           aria-label="Play kitchen showcase video">
@@ -3313,11 +3466,21 @@
       }
     }
 
+    let filterCloseTimer = null;
+
     function openFilterPanel() {
+      if (filterCloseTimer) {
+        clearTimeout(filterCloseTimer);
+        filterCloseTimer = null;
+      }
       isFilterPanelOpen = true;
       renderFilterControls();
-      document.getElementById('menuFilterPanel')?.classList.add('open');
-      document.getElementById('menuFilterBackdrop')?.classList.add('open');
+      const panel = document.getElementById('menuFilterPanel');
+      const backdrop = document.getElementById('menuFilterBackdrop');
+      panel?.classList.remove('closing');
+      backdrop?.classList.remove('closing');
+      panel?.classList.add('open');
+      backdrop?.classList.add('open');
       const btn = document.getElementById('filterToggleBtn');
       if (btn) {
         btn.classList.add('active');
@@ -3334,13 +3497,27 @@
 
     function closeFilterPanel() {
       isFilterPanelOpen = false;
-      document.getElementById('menuFilterPanel')?.classList.remove('open');
-      document.getElementById('menuFilterBackdrop')?.classList.remove('open');
       const btn = document.getElementById('filterToggleBtn');
       if (btn) {
         btn.classList.remove('active');
         btn.setAttribute('aria-expanded', 'false');
       }
+      const panel = document.getElementById('menuFilterPanel');
+      const backdrop = document.getElementById('menuFilterBackdrop');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || (!panel?.classList.contains('open') && !backdrop?.classList.contains('open'))) {
+        panel?.classList.remove('open', 'closing');
+        backdrop?.classList.remove('open', 'closing');
+        return;
+      }
+      panel?.classList.add('closing');
+      backdrop?.classList.add('closing');
+      if (filterCloseTimer) clearTimeout(filterCloseTimer);
+      filterCloseTimer = setTimeout(() => {
+        panel?.classList.remove('open', 'closing');
+        backdrop?.classList.remove('open', 'closing');
+        filterCloseTimer = null;
+      }, 140);
     }
 
     function renderFilterControls() {
@@ -3540,6 +3717,8 @@
     }
 
     let activeDishSelectedVariant = null;
+    let lastMenuViewKey = '';
+    let hasCompletedInitialMenuRender = false;
 
     function resolveCategoryImage(catMeta, catDishes) {
       if (catMeta && catMeta.image) return safeMediaUrl(catMeta.image, '/images/dish-placeholder.svg');
@@ -3548,7 +3727,7 @@
       return safeMediaUrl(raw, '/images/dish-placeholder.svg');
     }
 
-    function renderCategoryCard(catMeta) {
+    function renderCategoryCard(catMeta, animClass = '', staggerAttr = '') {
       const cat = catMeta.label;
       const catDishes = getDishesForCategory(cat);
       const imgUrl = resolveCategoryImage(catMeta, catDishes);
@@ -3557,7 +3736,7 @@
       const safeCatAttr = escapeHtml(escapeJsSingleQuoted(cat));
 
       return `
-        <article class="menu-dish-card menu-category-card" role="button" tabindex="0" onclick="selectCategory('${safeCatAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('${safeCatAttr}');}" aria-label="Open ${safeCat} category (${count} items)">
+        <article class="menu-dish-card menu-category-card ${animClass}"${staggerAttr} role="button" tabindex="0" onclick="selectCategory('${safeCatAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategory('${safeCatAttr}');}" aria-label="Open ${safeCat} category (${count} items)">
           <div class="dish-card-image-box">
             <img src="${escapeHtml(imgUrl)}" alt="${safeCat} at Amol Veg Resto" class="dish-card-img dish-lazy-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');" onerror="this.src='/images/dish-placeholder.svg'; this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');">
           </div>
@@ -3613,7 +3792,7 @@
       return bits.length > 0 ? `<p class="dish-card-detail-line">${bits.join(' &middot; ')}</p>` : '';
     }
 
-    function renderDishCard(d, includeAttrDetails = false) {
+    function renderDishCard(d, includeAttrDetails = false, animClass = '', staggerAttr = '') {
       const isSoldOut = d.is_available === 0 || d.is_available === false;
       const showImg = shouldShowDishImage(d);
 
@@ -3630,9 +3809,9 @@
       const detailsHtml = renderDishDetailsLineHtml(d, includeAttrDetails);
 
       if (!showImg) {
-        const cardClasses = `menu-dish-card dish-text-card ${isSoldOut ? 'sold-out' : ''}`;
+        const cardClasses = `menu-dish-card dish-text-card ${isSoldOut ? 'sold-out' : ''} ${animClass}`;
         return `
-          <article class="${cardClasses}" role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
+          <article class="${cardClasses}"${staggerAttr} role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
             <div class="dish-card-body">
               <div>
                 ${isSoldOut ? '<div class="dish-text-status-row"><span class="dish-text-pill soldout">Sold Out</span></div>' : ''}
@@ -3649,13 +3828,13 @@
         `;
       }
 
-      const cardClasses = `menu-dish-card ${isSoldOut ? 'sold-out' : ''}`;
+      const cardClasses = `menu-dish-card ${isSoldOut ? 'sold-out' : ''} ${animClass}`;
       const rawImg = (d.images && d.images.length > 0 && d.images[0]) ? d.images[0] : '/images/dish-placeholder.svg';
       const imgUrl = safeMediaUrl(rawImg, '/images/dish-placeholder.svg');
       const topBadge = Array.isArray(d.badges) && d.badges.length > 0 ? d.badges[0] : (Array.isArray(d.tags) && d.tags.some(t => String(t).toLowerCase() === 'jain') ? 'Jain' : '');
 
       return `
-        <article class="${cardClasses}" role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
+        <article class="${cardClasses}"${staggerAttr} role="button" tabindex="0" onclick="openDish('${safeDishIdAttr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDish('${safeDishIdAttr}');}">
           <div class="dish-card-image-box">
             <img src="${escapeHtml(imgUrl)}" alt="${safeName}" class="dish-card-img dish-lazy-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');" onerror="this.src='/images/dish-placeholder.svg'; this.classList.add('is-loaded'); this.parentNode && this.parentNode.classList.add('loaded');">
             ${topBadge && !isSoldOut ? `<span class="dish-card-badge">${escapeHtml(topBadge)}</span>` : ''}
@@ -3684,6 +3863,16 @@
       const countEl = document.getElementById('resultsCount');
       const q = (currentSearch || '').toLowerCase().trim();
       const hasFilters = getActiveFilterCount() > 0;
+      const filterKey = `${[...(activeFilters.spice || [])].sort().join(',')}|${[...(activeFilters.mainIngredient || [])].sort().join(',')}|${[...(activeFilters.gravy || [])].sort().join(',')}|${[...(activeFilters.tags || [])].sort().join(',')}`;
+      const viewKey = `${currentMainGroup}|${currentSelectedCategory || ''}|${q}|${filterKey}`;
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldAnimateView = hasCompletedInitialMenuRender && viewKey !== lastMenuViewKey && !reducedMotion;
+      lastMenuViewKey = viewKey;
+      hasCompletedInitialMenuRender = true;
+      let cardStaggerIdx = 0;
+      const cardAnimClass = shouldAnimateView ? 'menu-stagger-card' : '';
+      const viewFadeClass = shouldAnimateView ? 'menu-view-fade' : '';
+      const nextStaggerAttr = () => (shouldAnimateView ? ` style="--stagger-i: ${Math.min(cardStaggerIdx++, 5)}"` : '');
 
       // Mode A: Live search OR active multi-group filters -> Combined results grouped by subcategory
       if (q || hasFilters) {
@@ -3708,7 +3897,7 @@
 
         if (filtered.length === 0) {
           container.innerHTML = `
-            <div id="menuEmptyState" style="text-align:center; padding: 56px 24px; color: var(--ds-text-secondary); background: var(--ds-bg-surface); border: 1px solid var(--ds-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);">
+            <div id="menuEmptyState" class="${viewFadeClass}" style="text-align:center; padding: 56px 24px; color: var(--ds-text-secondary); background: var(--ds-bg-surface); border: 1px solid var(--ds-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);">
               <h3 style="font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: var(--ds-text-primary); margin-bottom: 8px;">No matching dishes found</h3>
               <p style="font-size: 14px; font-weight: 400; margin-bottom: 18px;">Try adjusting or clearing your filters and search keywords.</p>
               <button type="button" class="btn-back-categories" style="background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-primary-fg);" onclick="clearAllMenuFilters()">
@@ -3730,13 +3919,13 @@
           if (catDishes.length > 0) {
             const safeCat = escapeHtml(cat);
             html += `
-              <section class="category-group-block" aria-label="${safeCat}">
+              <section class="category-group-block ${viewFadeClass}" aria-label="${safeCat}">
                 <div class="category-group-header">
                   <h2 class="category-group-heading">${safeCat}</h2>
                   <span class="category-count-pill">${catDishes.length} ${catDishes.length === 1 ? 'item' : 'items'}</span>
                 </div>
                 <div class="dishes-cards-grid">
-                  ${catDishes.map(d => renderDishCard(d, true)).join('')}
+                  ${catDishes.map(d => renderDishCard(d, true, cardAnimClass, nextStaggerAttr())).join('')}
                 </div>
               </section>
             `;
@@ -3761,7 +3950,7 @@
 
         if (catDishes.length === 0) {
           container.innerHTML = `
-            <section class="category-group-block" aria-label="${safeCat}">
+            <section class="category-group-block ${viewFadeClass}" aria-label="${safeCat}">
               <div class="category-drilldown-header">
                 <div class="category-drilldown-title-wrap">
                   <h2 class="category-group-heading">${safeCat}</h2>
@@ -3781,7 +3970,7 @@
         }
 
         container.innerHTML = `
-          <section class="category-group-block" aria-label="${safeCat}">
+          <section class="category-group-block ${viewFadeClass}" aria-label="${safeCat}">
             <div class="category-drilldown-header">
               <div class="category-drilldown-title-wrap">
                 <h2 class="category-group-heading">${safeCat}</h2>
@@ -3793,7 +3982,7 @@
               </button>
             </div>
             <div class="dishes-cards-grid">
-              ${catDishes.map(d => renderDishCard(d, false)).join('')}
+              ${catDishes.map(d => renderDishCard(d, false, cardAnimClass, nextStaggerAttr())).join('')}
             </div>
           </section>
         `;
@@ -3812,7 +4001,7 @@
 
       if (visibleCats.length === 0) {
         container.innerHTML = `
-          <div style="text-align:center; padding: 56px 24px; color: var(--ds-text-secondary); background: var(--ds-bg-surface); border: 1px solid var(--ds-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);">
+          <div class="${viewFadeClass}" style="text-align:center; padding: 56px 24px; color: var(--ds-text-secondary); background: var(--ds-bg-surface); border: 1px solid var(--ds-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);">
             <h3 style="font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: var(--ds-text-primary); margin-bottom: 8px;">No categories found</h3>
             <p style="font-size: 14px; font-weight: 400;">Switch tabs above or search directly for a dish.</p>
           </div>
@@ -3821,16 +4010,17 @@
       }
 
       container.innerHTML = `
-        <section class="category-group-block" aria-label="${escapeHtml(headingLabel)}">
+        <section class="category-group-block ${viewFadeClass}" aria-label="${escapeHtml(headingLabel)}">
           <div class="category-group-header">
             <h2 class="category-group-heading">${escapeHtml(headingLabel)}</h2>
             <span class="category-count-pill">${visibleCats.length} ${visibleCats.length === 1 ? 'category' : 'categories'}</span>
           </div>
           <div class="dishes-cards-grid">
-            ${visibleCats.map(renderCategoryCard).join('')}
+            ${visibleCats.map(catMeta => renderCategoryCard(catMeta, cardAnimClass, nextStaggerAttr())).join('')}
           </div>
         </section>
       `;
+      hydrateLoadedImages(container);
     }
 
     function openDish(id) {
@@ -4027,6 +4217,7 @@
       renderModalActionButtons(dish, currentPrice, isSoldOut);
       syncMenuButtons();
 
+      document.getElementById('dishModalContainer')?.scrollTo(0, 0);
       document.getElementById('dishModal').classList.add('open');
     }
 

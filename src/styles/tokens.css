@@ -63,10 +63,13 @@
   --shadow-float: 0 24px 60px rgba(36, 21, 15, 0.16);
   --shadow-drawer: 0 16px 40px rgba(36, 21, 15, 0.14);
 
-  /* Calm Motion & Accessible Focus */
-  --duration-fast: 180ms;
-  --duration-base: 260ms;
-  --duration-slow: 400ms;
+  /* Snappy Micro-Interaction Motion & Accessible Focus (<= 250ms budget) */
+  --t-fast: 100ms;
+  --t-base: 160ms;
+  --t-slow: 220ms;
+  --duration-fast: var(--t-fast);
+  --duration-base: var(--t-base);
+  --duration-slow: var(--t-slow);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --focus-ring: 0 0 0 3px rgba(245, 130, 32, 0.24);
 }

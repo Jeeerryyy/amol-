@@ -89,7 +89,7 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
           <div className="flex shrink-0 items-center gap-2.5">
             <a
               href="/menu/"
-              className="on-ink round inline-flex h-9 items-center gap-1.5 rounded-full border border-maroon bg-maroon px-4 text-[13px] font-medium text-on-ink shadow-[var(--shadow-xs)] transition-colors hov:bg-maroon-hover sm:px-4.5"
+              className="on-ink round inline-flex h-9 items-center gap-1.5 rounded-full border border-maroon bg-maroon px-4 text-[13px] font-medium text-on-ink shadow-[var(--shadow-xs)] transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-maroon-hover prs:scale-[0.97] prs:duration-[80ms] sm:px-4.5"
             >
               <UtensilsCrossed className="size-3.5" aria-hidden />
               <span>Menu</span>
@@ -101,7 +101,7 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               className={cx(
-                'round inline-flex h-9 items-center gap-1.5 rounded-full border border-latte bg-white px-3.5 text-[13px] font-medium text-roast shadow-[var(--shadow-xs)] transition-colors hov:border-stone hov:bg-sand sm:px-4',
+                'round inline-flex h-9 items-center gap-1.5 rounded-full border border-latte bg-white px-3.5 text-[13px] font-medium text-roast shadow-[var(--shadow-xs)] transition-[transform,background-color,border-color] duration-[120ms] ease-[var(--ease-out)] hov:border-stone hov:bg-sand prs:scale-[0.97] prs:duration-[80ms] sm:px-4',
                 current !== 'home' && 'border-stone'
               )}
             >
@@ -139,10 +139,17 @@ function MenuOverlay({
           aria-modal="true"
           aria-label="Site navigation"
           tabIndex={-1}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: -14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            transition: { duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] },
+          }}
+          exit={
+            reduced
+              ? { opacity: 0, transition: { duration: 0.01 } }
+              : { opacity: 0, y: -8, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }
+          }
           style={{ willChange: 'transform, opacity' }}
           className="on-ink pattern-food-dark fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-maroon text-cream"
         >
@@ -166,7 +173,7 @@ function MenuOverlay({
                     (item.to === '/' && activePage === 'home') ||
                     item.to === `/${activePage}`;
                   const itemClass = cx(
-                    'display group inline-flex items-center gap-3 text-[clamp(30px,5vw,52px)] leading-[1.06] transition-transform duration-200 hov:translate-x-2',
+                    'display group inline-flex items-center gap-3 text-[clamp(30px,5vw,52px)] leading-[1.06] transition-[transform,color] duration-[120ms] ease-[var(--ease-out)] hov:translate-x-2 prs:scale-[0.97] prs:duration-[80ms]',
                     isCurrent
                       ? 'text-cream underline decoration-cream/85 decoration-2 underline-offset-8'
                       : 'text-cream hov:text-on-ink-muted'
@@ -225,14 +232,14 @@ function MenuOverlay({
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
                   href="/menu/"
-                  className="on-ink round inline-flex h-11 items-center gap-2 rounded-full border border-maroon bg-maroon px-5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-colors hov:bg-maroon-hover"
+                  className="on-ink round inline-flex h-11 items-center gap-2 rounded-full border border-maroon bg-maroon px-5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-maroon-hover prs:scale-[0.97] prs:duration-[80ms]"
                 >
                   <span>Explore 280+ Menu</span>
                   <ArrowRight className="size-4" aria-hidden />
                 </a>
                 <a
                   href={siteConfig.navbar.callAction.tel}
-                  className="round inline-flex h-11 items-center gap-2 rounded-full border border-latte bg-white px-5 text-[14px] font-medium text-roast transition-colors hov:bg-sand"
+                  className="round inline-flex h-11 items-center gap-2 rounded-full border border-latte bg-white px-5 text-[14px] font-medium text-roast transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-sand prs:scale-[0.97] prs:duration-[80ms]"
                 >
                   <Phone className="size-4 text-maroon" aria-hidden />
                   <span>{siteConfig.navbar.callAction.phone}</span>

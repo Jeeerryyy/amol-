@@ -79,7 +79,7 @@ export function Footer() {
             <div className="flex flex-wrap gap-3">
               <a
                 href="/menu/"
-                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream bg-cream px-6 text-[14px] font-semibold text-maroon transition-transform duration-200 hov:-translate-y-0.5 hov:bg-white"
+                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream bg-cream px-6 text-[14px] font-semibold text-maroon transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:bg-white prs:scale-[0.97] prs:duration-[80ms]"
               >
                 <UtensilsCrossed className="size-4" aria-hidden />
                 <span>Explore Menu</span>
@@ -89,7 +89,7 @@ export function Footer() {
                 href="/review"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream/30 bg-transparent px-6 text-[14px] font-medium text-cream transition-colors hov:border-brand-orange-on-dark hov:text-brand-orange-on-dark"
+                className="round inline-flex h-11 items-center gap-2 rounded-full border border-cream/30 bg-transparent px-6 text-[14px] font-medium text-cream transition-[transform,border-color,color] duration-[120ms] ease-[var(--ease-out)] hov:border-brand-orange-on-dark hov:text-brand-orange-on-dark prs:scale-[0.97] prs:duration-[80ms]"
               >
                 <Star className="size-4 text-brand-orange-on-dark" aria-hidden />
                 <span>Review Us</span>

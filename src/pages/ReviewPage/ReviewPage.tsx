@@ -455,7 +455,7 @@ export const ReviewPage: React.FC = () => {
                         title={`${val} star${val > 1 ? 's' : ''}`}
                         onClick={() => handleStarSelect(val)}
                         className={cx(
-                          'star-btn round inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-all duration-200 hov:scale-105 prs:scale-95 sm:size-13',
+                          'star-btn round inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-[120ms] ease-[var(--ease-out)] hov:scale-105 prs:scale-[0.97] prs:duration-[80ms] sm:size-13',
                           isSelected
                             ? 'border-brand-orange/45 bg-brand-orange-soft text-brand-orange shadow-[var(--shadow-card)]'
                             : 'border-latte bg-cream text-muted hov:border-stone'
@@ -500,7 +500,7 @@ export const ReviewPage: React.FC = () => {
                           aria-pressed={pressed}
                           onClick={() => handleOptionToggle(opt.id)}
                           className={cx(
-                            'option-chip flex min-h-[46px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border px-3.5 py-2 text-left text-[13px] font-medium transition-colors duration-150 sm:text-[13.5px]',
+                            'option-chip flex min-h-[46px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border px-3.5 py-2 text-left text-[13px] font-medium transition-[transform,background-color,border-color,color] duration-[120ms] ease-[var(--ease-out)] prs:scale-[0.97] prs:duration-[80ms] sm:text-[13.5px]',
                             pressed
                               ? 'on-ink border-maroon bg-maroon text-on-ink shadow-[var(--shadow-xs)]'
                               : 'border-latte bg-cream text-roast hov:border-stone hov:bg-sand'

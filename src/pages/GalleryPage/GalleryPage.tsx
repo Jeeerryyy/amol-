@@ -122,9 +122,9 @@ export function GalleryPage() {
           {filteredItems.map((item, idx) => (
             <motion.article
               key={item.id}
-              whileHover={reduced ? undefined : { y: -3 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="group overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hov:border-stone hov:shadow-[var(--shadow-hover)]"
+              whileHover={reduced ? undefined : { y: -2 }}
+              transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="group overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:border-stone hov:shadow-[var(--shadow-hover)]"
             >
               <button
                 type="button"
@@ -140,7 +140,7 @@ export function GalleryPage() {
                     optimizeWidth={720}
                     loading={idx < 3 ? 'eager' : 'lazy'}
                     containerClassName="size-full"
-                    className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+                    className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
                   />
                   <span className="round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-cream/90 px-3 py-1 text-[12px] font-medium text-roast backdrop-blur-sm shadow-[var(--shadow-xs)]">
                     <Maximize2 className="size-3" aria-hidden />
@@ -216,7 +216,10 @@ function GalleryLightbox({
   return (
     <AnimatePresence>
       {item && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: reduced ? 0.01 : 0.14, ease: [0.22, 1, 0.36, 1] } }}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-scrim/80 p-4 backdrop-blur-xs"
           onClick={onClose}
         >
@@ -226,9 +229,17 @@ function GalleryLightbox({
             aria-modal="true"
             aria-label={item.title}
             tabIndex={-1}
-            initial={reduced ? false : { opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              transition: { duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: { duration: 0.01 } }
+                : { opacity: 0, scale: 0.97, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }
+            }
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-[820px] overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-cream shadow-[var(--shadow-float)]"
           >
@@ -288,7 +299,7 @@ function GalleryLightbox({
               </span>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

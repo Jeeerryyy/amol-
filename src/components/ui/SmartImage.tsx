@@ -71,7 +71,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
           onError?.(e);
         }}
         className={cx(
-          'transition-opacity duration-300',
+          'transition-opacity duration-[160ms] ease-[var(--ease-out)]',
           loaded ? 'opacity-100' : 'opacity-0',
           className
         )}

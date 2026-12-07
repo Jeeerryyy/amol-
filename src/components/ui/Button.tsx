@@ -27,7 +27,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const base =
-  'round inline-flex max-w-full items-center justify-center gap-2 rounded-full font-medium tracking-[0.01em] text-center leading-tight select-none whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)] prs:scale-[0.98] disabled:pointer-events-none disabled:opacity-45';
+  'round inline-flex max-w-full items-center justify-center gap-2 rounded-full font-medium tracking-[0.01em] text-center leading-tight select-none whitespace-normal sm:whitespace-nowrap transition-[transform,background-color,color,border-color,box-shadow] duration-[120ms] ease-[var(--ease-out)] prs:scale-[0.97] prs:duration-[80ms] disabled:pointer-events-none disabled:opacity-45';
 
 function Content({
   children,
@@ -151,7 +151,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       ref={ref}
       type={type}
       className={cx(
-        'round inline-flex items-center justify-center rounded-full select-none transition-[transform,background-color] duration-[var(--duration-fast)] prs:scale-95 disabled:pointer-events-none disabled:opacity-40 [&>svg]:size-5',
+        'round inline-flex items-center justify-center rounded-full select-none transition-[transform,background-color,color,border-color] duration-[120ms] ease-[var(--ease-out)] prs:scale-[0.97] prs:duration-[80ms] disabled:pointer-events-none disabled:opacity-40 [&>svg]:size-5',
         size === 'sm' ? 'size-10' : 'size-11',
         iconTones[tone],
         className

@@ -2,7 +2,7 @@ import { CircleCheck, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { cx, useFocusTrap } from '../../lib/hooks';
+import { cx, useFocusTrap, useReducedMotion } from '../../lib/hooks';
 import { IconButton } from './Button';
 
 export function Modal({
@@ -23,6 +23,8 @@ export function Modal({
   const ref = useRef<HTMLDivElement>(null);
   useFocusTrap(ref, open, onClose);
 
+  const reduced = useReducedMotion();
+
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -30,8 +32,8 @@ export function Modal({
           <motion.div
             className="absolute inset-0 bg-scrim/55 backdrop-blur-[4px]"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, transition: { duration: reduced ? 0.01 : 0.14, ease: [0.22, 1, 0.36, 1] } }}
             onClick={onClose}
           />
           <motion.div
@@ -40,10 +42,18 @@ export function Modal({
             aria-modal="true"
             aria-label={title}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 16, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.99 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: { duration: reduced ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: { duration: 0.01 } }
+                : { opacity: 0, y: 8, scale: 0.99, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }
+            }
             className={cx(
               'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-lg)] border border-latte bg-cream shadow-[var(--shadow-float)] outline-none sm:rounded-[var(--radius-lg)]',
               size === 'md' ? 'sm:max-w-[520px]' : 'sm:max-w-[780px]'
@@ -94,9 +104,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <motion.div
               key={t.id}
               layout
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }}
+              exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }}
               className="on-ink round pointer-events-auto flex min-h-11 items-center gap-3 rounded-full border border-brand-orange/40 bg-maroon py-2 pr-4 pl-4 text-[14px] font-medium text-on-ink shadow-[var(--shadow-float)]"
             >
               <CircleCheck className="size-4 shrink-0 text-brand-orange" aria-hidden />

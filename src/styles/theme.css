@@ -51,12 +51,15 @@
   --shadow-float: 0 24px 60px rgba(36, 21, 15, 0.16);
   --shadow-drawer: 0 16px 40px rgba(36, 21, 15, 0.14);
 
-  --duration-fast: 180ms;
-  --duration-base: 260ms;
-  --duration-slow: 400ms;
+  --t-fast: 100ms;
+  --t-base: 160ms;
+  --t-slow: 220ms;
+  --duration-fast: 100ms;
+  --duration-base: 160ms;
+  --duration-slow: 220ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-pop: pop 0.28s var(--ease-out) both;
+  --animate-pop: pop 180ms var(--ease-out) both;
 
   @keyframes pop {
     from {
@@ -216,14 +219,15 @@
     border: 1px solid var(--ds-border);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    transition: transform var(--duration-base) var(--ease-out),
-      box-shadow var(--duration-base) var(--ease-out),
-      border-color var(--duration-base) var(--ease-out);
+    transition: transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out),
+      border-color 120ms var(--ease-out);
   }
 
   .editorial-card:hover {
     border-color: var(--ds-border-strong);
     box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
   }
 
   /* Restored Decorative Details: Sawtooth Zigzag, Scallop Waves & Subtle Food Line Patterns */
@@ -318,11 +322,97 @@
   border-radius: 9999px;
 }
 
+@keyframes pageRouteEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vtPageOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vtPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-route-enter {
+  animation: pageRouteEnter 180ms var(--ease-out) both;
+}
+
+.site-navbar {
+  view-transition-name: site-navbar;
+}
+
+.vt-main {
+  view-transition-name: page-content;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(site-navbar) {
+  z-index: 60;
+}
+
+::view-transition-old(site-navbar),
+::view-transition-new(site-navbar) {
+  animation: none;
+}
+
+::view-transition-old(page-content) {
+  animation: vtPageOut 140ms var(--ease-out) both;
+}
+
+::view-transition-new(page-content) {
+  animation: vtPageIn 180ms var(--ease-out) both;
+}
+
+::view-transition-old(root) {
+  animation: vtPageOut 140ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: vtPageIn 180ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
   .animate-pop,
+  .page-route-enter,
   .skeleton-shimmer,
   [class*='animate-'] {
     animation: none !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(page-content),
+  ::view-transition-new(page-content) {
+    animation: none !important;
   }
 }

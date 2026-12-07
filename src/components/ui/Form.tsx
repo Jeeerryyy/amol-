@@ -158,7 +158,7 @@ export function Chip({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'round inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] prs:scale-98 disabled:cursor-not-allowed disabled:opacity-40',
+        'round inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-[transform,background-color,color,border-color,box-shadow] duration-[120ms] ease-[var(--ease-out)] prs:scale-[0.97] prs:duration-[80ms] disabled:cursor-not-allowed disabled:opacity-40',
         selected
           ? 'on-ink border-maroon bg-maroon text-on-ink shadow-[var(--shadow-card)]'
           : 'border-latte bg-white text-roast hov:border-stone hov:bg-sand',

@@ -23,11 +23,13 @@ export function DishCard({
   dish: SignatureDish;
   onSelect: (dish: SignatureDish) => void;
 }) {
+  const reduced = useReducedMotion();
+
   return (
     <motion.article
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hov:border-stone hov:shadow-[var(--shadow-hover)]"
+      whileHover={reduced ? undefined : { y: -2 }}
+      transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color,transform] duration-[120ms] ease-[var(--ease-out)] hov:border-stone hov:shadow-[var(--shadow-hover)] prs:scale-[0.985] prs:duration-[80ms]"
     >
       <button
         type="button"
@@ -41,7 +43,7 @@ export function DishCard({
             loading="lazy"
             optimizeWidth={560}
             containerClassName="size-full"
-            className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+            className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
           />
           <div className="absolute top-3 left-3">
             <PureVegBadge label="Pure Veg" />
@@ -59,7 +61,7 @@ export function DishCard({
           </div>
 
           <div className="mt-1 flex items-center justify-end border-t border-latte pt-3">
-            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-brand-orange-ink transition-transform duration-200 group-hover:translate-x-1">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-brand-orange-ink transition-transform duration-[120ms] ease-[var(--ease-out)] group-hover:translate-x-1">
               Details <ArrowRight className="size-3.5" aria-hidden />
             </span>
           </div>
@@ -77,12 +79,14 @@ export function PhotoCard({
   className?: string;
   stacked?: boolean;
 }) {
+  const reduced = useReducedMotion();
+
   return (
     <motion.figure
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={reduced ? undefined : { y: -2 }}
+      transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
       className={cx(
-        'overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hov:border-stone hov:shadow-[var(--shadow-hover)]',
+        'overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color,transform] duration-[120ms] ease-[var(--ease-out)] hov:border-stone hov:shadow-[var(--shadow-hover)]',
         className
       )}
     >
@@ -93,7 +97,7 @@ export function PhotoCard({
           loading="lazy"
           optimizeWidth={560}
           containerClassName="size-full"
-          className="size-full object-cover transition-transform duration-500 ease-[var(--ease-out)] hov:scale-[1.03]"
+          className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] hov:scale-[1.03]"
         />
       </div>
       <figcaption className="px-4 py-3.5 text-center text-[14px] font-medium text-roast">
@@ -198,7 +202,7 @@ export function StackedCardCarousel<T>({
             initial={reduced ? false : 'enter'}
             animate="center"
             exit={reduced ? undefined : 'exit'}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             drag={reduced || items.length < 2 ? false : 'x'}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.35}
@@ -235,7 +239,7 @@ export function StackedCardCarousel<T>({
                   aria-label={`Show card ${i + 1} of ${items.length}`}
                   aria-current={active ? 'true' : undefined}
                   className={cx(
-                    'round h-1.5 rounded-full transition-all duration-200',
+                    'round h-1.5 rounded-full transition-[width,background-color] duration-[160ms] ease-[var(--ease-out)]',
                     active ? 'w-5 bg-maroon' : 'w-1.5 bg-stone'
                   )}
                 />
@@ -381,7 +385,7 @@ export function Disclosure({
           )}
         >
           <ChevronDown
-            className={cx('size-4 transition-transform duration-200', open && 'rotate-180')}
+            className={cx('size-4 transition-transform duration-[160ms] ease-[var(--ease-out)]', open && 'rotate-180')}
             aria-hidden
           />
         </span>
@@ -390,10 +394,10 @@ export function Disclosure({
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            initial={reduced ? false : { height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={reduced ? undefined : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            initial={reduced ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
             <div className="pb-5 text-[15.5px] leading-relaxed font-normal text-muted">{a}</div>
