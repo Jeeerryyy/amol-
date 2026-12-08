@@ -449,13 +449,24 @@
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--ds-border);
-      padding: 12px 0 14px 0;
-      margin: 0 0 24px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      margin: 0 0 22px 0;
     }
 
-    /* TIER 1: SLIM PILL FILTER TABS */
+    /* TIER 2: SLIM PILL FILTER TABS */
+    .menu-main-category-nav-wrap {
+      position: relative;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      min-width: 0;
+    }
+
     .menu-main-category-nav {
-      margin-bottom: 12px;
+      margin: 0;
     }
 
     .main-category-tabs-track {
@@ -463,7 +474,7 @@
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .main-cat-btn {
@@ -535,12 +546,24 @@
       font-weight: 600;
     }
 
-    /* TIER 2: SEARCH BAR & COUNT */
+    /* TIER 1: SEARCH BAR & FILTER BUTTON */
     .menu-search-section {
+      grid-column: 1;
+      grid-row: 1;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       width: 100%;
+      min-width: 0;
+    }
+
+    .menu-results-meta {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
     }
 
     .search-input-wrap {
@@ -686,11 +709,13 @@
     }
 
     .active-filters-summary {
+      grid-column: 1 / -1;
+      grid-row: 3;
       display: none;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 0;
       padding-top: 10px;
       border-top: 1px solid var(--ds-border);
     }
@@ -2201,8 +2226,39 @@
       }
 
       .menu-sticky-control-bar {
-        padding: 10px 0 12px 0;
-        margin-bottom: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 12px 0;
+        margin: 0 0 14px 0;
+      }
+
+      .menu-main-category-nav-wrap {
+        order: 2;
+        margin: 0 -12px;
+      }
+
+      .menu-main-category-nav-wrap::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 44px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 160ms var(--ease-out);
+        background: linear-gradient(
+          to left,
+          rgba(250, 245, 238, 0.98) 16%,
+          rgba(250, 245, 238, 0.72) 55%,
+          rgba(250, 245, 238, 0) 100%
+        );
+      }
+
+      .menu-main-category-nav-wrap.has-scroll-right::after {
+        opacity: 1;
       }
 
       .menu-main-category-nav {
@@ -2212,7 +2268,7 @@
         scrollbar-width: none;
         -ms-overflow-style: none;
         scroll-behavior: smooth;
-        margin: 0 -12px 10px;
+        margin: 0;
         padding: 2px 12px;
       }
 
@@ -2226,52 +2282,83 @@
         width: max-content;
         min-width: 0;
         margin: 0 auto;
-        gap: 5px;
+        gap: 9px;
+        padding-right: 12px;
       }
 
       .main-cat-btn {
         flex: 0 0 auto;
         white-space: nowrap;
-        min-height: 30px;
-        padding: 5px 9px;
-        gap: 4px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 17px;
+        gap: 7px;
+        border-width: 1px;
       }
 
       .main-cat-icon {
-        width: 12px;
-        height: 12px;
+        width: 16px;
+        height: 16px;
       }
 
       .main-cat-icon svg {
-        width: 12px;
-        height: 12px;
+        width: 16px;
+        height: 16px;
       }
 
       .main-cat-label {
-        font-size: 10.5px;
+        font-size: 14px;
         font-weight: 600;
         letter-spacing: 0.005em;
       }
 
       .menu-search-section {
+        order: 1;
         gap: 8px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
       }
 
       .search-input-wrap {
-        flex: 1 1 160px;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      .search-icon {
+        left: 14px;
       }
 
       .search-input {
-        height: 38px;
-        padding: 0 34px 0 36px;
-        font-size: 13px;
+        height: 44px;
+        padding: 0 28px 0 36px;
+        font-size: 16px;
+      }
+
+      .search-input::placeholder {
+        font-size: 12.5px;
       }
 
       .menu-filter-pill-btn {
-        height: 38px;
-        padding: 0 13px;
-        font-size: 12.5px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 14px;
+        border-width: 1px;
+        gap: 7px;
+      }
+
+      .menu-filter-pill-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .active-filters-summary {
+        order: 3;
+      }
+
+      .menu-results-meta {
+        order: 4;
+        width: 100%;
+        gap: 0;
       }
 
       .search-results-divider {
@@ -2279,7 +2366,7 @@
       }
 
       .menu-results-count {
-        font-size: 12px;
+        font-size: 12.5px;
         width: 100%;
       }
 
@@ -2743,14 +2830,9 @@
       </div>
     </section>
 
-    <!-- STICKY CATEGORY & SEARCH BAR -->
+    <!-- STICKY SEARCH, CATEGORY TABS & FILTER BAR -->
     <div class="menu-sticky-control-bar">
-      <!-- TIER 1: 4 MAIN CATEGORIES -->
-      <nav class="menu-main-category-nav" aria-label="Main menu categories">
-        <div class="main-category-tabs-track" id="mainCategoryTrack"><!-- Rendered by prerender / JS --></div>
-      </nav>
-
-      <!-- TIER 2: SEARCH BAR, FILTER BUTTON & RESULTS COUNT -->
+      <!-- TIER 1: SEARCH BAR & FILTER BUTTON -->
       <div class="menu-search-section">
         <div class="search-input-wrap">
           <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -2787,7 +2869,16 @@
           <span>Filter</span>
           <span class="filter-count-badge" id="filterActiveCount" style="display: none;">0</span>
         </button>
+      </div>
 
+      <!-- TIER 2: MAIN CATEGORY TABS WITH MOBILE SCROLL HINT -->
+      <div class="menu-main-category-nav-wrap" id="mainCategoryNavWrap">
+        <nav class="menu-main-category-nav" aria-label="Main menu categories">
+          <div class="main-category-tabs-track" id="mainCategoryTrack"><!-- Rendered by prerender / JS --></div>
+        </nav>
+      </div>
+
+      <div class="menu-results-meta">
         <span class="search-results-divider" aria-hidden="true"></span>
         <div class="menu-results-count" id="resultsCount">Showing <strong>23</strong> categories</div>
       </div>
@@ -3415,12 +3506,32 @@
       return '#';
     }
 
+    function updateMainTabsScrollHint() {
+      const wrap = document.getElementById('mainCategoryNavWrap');
+      const nav = document.querySelector('.menu-main-category-nav');
+      if (!wrap || !nav) return;
+      const remaining = nav.scrollWidth - (nav.scrollLeft + nav.clientWidth);
+      wrap.classList.toggle('has-scroll-right', remaining > 4);
+    }
+
+    (function setupMainTabsScrollHintListeners() {
+      const nav = document.querySelector('.menu-main-category-nav');
+      if (nav && !nav.dataset.scrollHintBound) {
+        nav.dataset.scrollHintBound = '1';
+        nav.addEventListener('scroll', updateMainTabsScrollHint, { passive: true });
+        window.addEventListener('resize', updateMainTabsScrollHint, { passive: true });
+      }
+    })();
+
     function scrollActiveMainTabIntoView() {
       const nav = document.querySelector('.menu-main-category-nav');
       const track = document.getElementById('mainCategoryTrack');
       if (!nav || !track) return;
       const activeBtn = track.querySelector('.main-cat-btn.active');
-      if (!activeBtn) return;
+      if (!activeBtn) {
+        updateMainTabsScrollHint();
+        return;
+      }
       // Only adjust horizontal scroll inside the tab bar so vertical page position stays untouched
       if (nav.scrollWidth > nav.clientWidth + 2) {
         const targetLeft = Math.max(0, activeBtn.offsetLeft - (nav.clientWidth - activeBtn.offsetWidth) / 2);
@@ -3434,6 +3545,11 @@
           nav.scrollLeft = targetLeft;
         }
       }
+      updateMainTabsScrollHint();
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(updateMainTabsScrollHint);
+      }
+      setTimeout(updateMainTabsScrollHint, 280);
     }
 
     function renderMainCategoryTabs() {
