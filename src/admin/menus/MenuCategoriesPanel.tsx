@@ -1,6 +1,14 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Edit, GripVertical, Plus, Trash2 } from 'lucide-react';
+import {
+  CHINESE_SUBGROUP_CATEGORY_IDS,
+  MENU_TABS_CATALOG,
+  normalizeCategoryGroupId,
+} from '../../../menuTabs.config.js';
 import { useDragReorderList } from './useDragReorderList';
+
+const TAB_LABEL_MAP = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
+const CHINESE_ID_SET = new Set(CHINESE_SUBGROUP_CATEGORY_IDS);
 
 export const MenuCategoriesPanel: React.FC<{
   categories: any[];
@@ -32,7 +40,7 @@ export const MenuCategoriesPanel: React.FC<{
   );
 
   return (
-    <div style={{ maxWidth: '840px' }}>
+    <div style={{ maxWidth: '920px' }}>
       <div className="admin-card">
         <div className="admin-card-header">
           <div>
@@ -56,6 +64,7 @@ export const MenuCategoriesPanel: React.FC<{
             <thead>
               <tr>
                 <th>Category Name</th>
+                <th>Menu Tab</th>
                 <th>Dishes Count</th>
                 <th>Status</th>
                 <th style={{ textAlign: 'right' }}>Reorder & Actions</th>
@@ -64,6 +73,11 @@ export const MenuCategoriesPanel: React.FC<{
             <tbody>
               {categories.map((cat, idx) => {
                 const count = dishes.filter((d) => d.category_id === cat.id).length;
+                const groupId = normalizeCategoryGroupId(cat.group_id, cat.name || cat.id);
+                const tabLabel = TAB_LABEL_MAP.get(groupId) || 'Main Course';
+                const isChineseGroup =
+                  groupId === 'starters' &&
+                  (CHINESE_ID_SET.has(cat.id) || /\bchinese\b|\bnoodle/i.test(String(cat.name || '')));
                 const isDragging = draggingIndex === idx;
                 const isDragOver = dragOverIndex === idx && draggingIndex !== null && draggingIndex !== idx;
                 return (
@@ -85,20 +99,22 @@ export const MenuCategoriesPanel: React.FC<{
                             <GripVertical size={15} />
                           </span>
                         )}
-                        {cat.image_url && (
-                          <img
-                            src={cat.image_url}
-                            alt={cat.name}
-                            style={{
-                              width: '38px',
-                              height: '38px',
-                              borderRadius: '8px',
-                              objectFit: 'cover',
-                              border: '1px solid var(--admin-border)',
-                              flexShrink: 0,
-                            }}
-                          />
-                        )}
+                        <img
+                          src={cat.image_url || '/images/dish-placeholder.svg'}
+                          alt={cat.name}
+                          onError={(e) => {
+                            e.currentTarget.src = '/images/dish-placeholder.svg';
+                          }}
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '8px',
+                            objectFit: 'cover',
+                            border: '1px solid var(--admin-border)',
+                            flexShrink: 0,
+                            backgroundColor: '#F8EFE4',
+                          }}
+                        />
                         <div>
                           <div style={{ fontWeight: 500 }}>{cat.name}</div>
                           {cat.description && (
@@ -109,7 +125,19 @@ export const MenuCategoriesPanel: React.FC<{
                         </div>
                       </div>
                     </td>
-                    <td>{count} dishes</td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span className="admin-badge admin-badge-info" style={{ whiteSpace: 'nowrap' }}>
+                          {tabLabel}
+                        </span>
+                        {isChineseGroup && (
+                          <span className="admin-badge admin-badge-warning" style={{ fontSize: '10.5px', whiteSpace: 'nowrap' }}>
+                            Chinese
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td>{count} {count === 1 ? 'dish' : 'dishes'}</td>
                     <td>
                       <span
                         className={`admin-badge ${

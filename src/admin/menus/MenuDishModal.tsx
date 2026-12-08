@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { Trash2, Upload, X, Link as LinkIcon } from 'lucide-react';
 import { MasterIngredientItem, MasterTagItem, MenuIngredientsPicker } from './MenuIngredientsPicker';
+import {
+  ASSIGNABLE_MENU_TABS,
+  MENU_TABS_CATALOG,
+  normalizeCategoryGroupId,
+} from '../../../menuTabs.config.js';
+
+const DISH_CAT_GROUP_LABELS = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
 
 interface MenuDishModalProps {
   isOpen: boolean;
@@ -115,11 +122,21 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                 <option value="" disabled hidden>
                   Select category
                 </option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                {ASSIGNABLE_MENU_TABS.map((tabId) => {
+                  const tabCats = categories.filter(
+                    (c) => normalizeCategoryGroupId(c.group_id, c.name || c.id) === tabId
+                  );
+                  if (tabCats.length === 0) return null;
+                  return (
+                    <optgroup key={tabId} label={DISH_CAT_GROUP_LABELS.get(tabId) || tabId}>
+                      {tabCats.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
             </div>
 

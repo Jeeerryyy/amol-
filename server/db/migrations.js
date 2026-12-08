@@ -2,8 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, query, isPostgres } from './connection.js';
-import { DEFAULT_MENU_TABS_ORDER } from '../../menuTabs.config.js';
-import { DEFAULT_MASTER_INGREDIENTS } from '../data/ingredientsCatalog.js';
+import {
+  DEFAULT_MENU_TABS_ORDER,
+  normalizeCategoryGroupId,
+  normalizeMenuTabsOrder,
+} from '../../menuTabs.config.js';
+import { CATEGORY_V2_DEFINITIONS, DEFAULT_MASTER_INGREDIENTS } from '../data/ingredientsCatalog.js';
 import {
   DEFAULT_MASTER_TAGS,
   inferDishAttributes,
@@ -12,7 +16,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-07-v4';
+export const SCHEMA_VERSION = '2026-12-08-v5';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -56,6 +60,7 @@ export async function runMigrations() {
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       description TEXT,
+      group_id TEXT NOT NULL DEFAULT 'main_course',
       image_url TEXT,
       image_public_id TEXT,
       visible INTEGER NOT NULL DEFAULT 1,
@@ -379,12 +384,12 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on menu_tabs_order seed:', err.message);
   }
 
-  // Migration: Ensure categories.image_url and image_public_id exist on legacy DBs
+  // Migration: Ensure categories.image_url, image_public_id, and group_id exist on legacy DBs
   try {
     const catCols = isPostgres
       ? (
           await query(
-            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'categories' AND column_name IN ('image_url', 'image_public_id')"
+            "SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'categories' AND column_name IN ('image_url', 'image_public_id', 'group_id')"
           )
         ).map((c) => c.name)
       : (await query('PRAGMA table_info(categories)')).map((c) => c.name);
@@ -395,8 +400,11 @@ export async function runMigrations() {
     if (!catCols.includes('image_public_id')) {
       await query('ALTER TABLE categories ADD COLUMN image_public_id TEXT');
     }
+    if (!catCols.includes('group_id')) {
+      await query("ALTER TABLE categories ADD COLUMN group_id TEXT NOT NULL DEFAULT 'main_course'");
+    }
   } catch (err) {
-    console.warn('[Migrations] Note on categories image column migration:', err.message);
+    console.warn('[Migrations] Note on categories image/group column migration:', err.message);
   }
 
   // Migration: Seed master ingredients catalog idempotently
@@ -739,42 +747,252 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on menu_buttons color migration:', err.message);
   }
 
-  // Migration: Split Parathas (and non-papad salads/snacks) out of Masala Papad & Roti/Naan
+  // Migration v4: Reorganize categories, tab groups, alphabetical dish order & legacy v1/v2 cleanup
   try {
-    const existingCats = await query('SELECT id FROM categories');
-    if (existingCats.length > 0) {
+    const existingCats = await query('SELECT id, name, group_id, image_url, image_public_id FROM categories');
+    const reorgFlagRows = await query("SELECT value FROM settings WHERE key = 'menu_v4_reorg_done' LIMIT 1");
+    const alreadyReorged = reorgFlagRows?.[0]?.value === '1';
+
+    if (existingCats.length > 0 && !alreadyReorged) {
       const nowIso = new Date().toISOString();
-      const hasParathas = existingCats.some((c) => c.id === 'parathas');
-      if (!hasParathas) {
-        await query("UPDATE categories SET sort_order = 22 WHERE id = 'drinks' AND sort_order = 21");
-        await query("UPDATE categories SET sort_order = 23 WHERE id = 'boondi-raita' AND sort_order = 22");
+      const catMetaById = new Map(existingCats.map((c) => [c.id, c]));
+
+      // 1. Ensure all 23 canonical categories exist with accurate name & group_id (preserving admin custom images)
+      for (const catDef of CATEGORY_V2_DEFINITIONS) {
+        if (!catMetaById.has(catDef.id)) {
+          await query(
+            'INSERT INTO categories (id, name, description, group_id, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT DO NOTHING',
+            [
+              catDef.id,
+              catDef.name,
+              catDef.description || '',
+              catDef.group_id,
+              catDef.image_url,
+              catDef.image_public_id || null,
+              1,
+              catDef.sort_order,
+              nowIso,
+              nowIso,
+            ]
+          );
+        } else {
+          const existing = catMetaById.get(catDef.id);
+          const nextName =
+            catDef.id === 'raita' && existing.name === 'Boondi Raita' ? 'Raita' : existing.name || catDef.name;
+          const nextImg = existing.image_url || catDef.image_url;
+          const nextPub = existing.image_url ? (existing.image_public_id || null) : (catDef.image_public_id || null);
+          await query(
+            'UPDATE categories SET name = $1, group_id = $2, image_url = $3, image_public_id = $4, updated_at = $5 WHERE id = $6',
+            [nextName, catDef.group_id, nextImg, nextPub, nowIso, catDef.id]
+          );
+        }
+      }
+
+      // Normalize group_id for any custom admin-added categories
+      const canonicalIds = new Set(CATEGORY_V2_DEFINITIONS.map((c) => c.id));
+      for (const cat of existingCats) {
+        if (canonicalIds.has(cat.id)) continue;
+        const resolvedGroup = normalizeCategoryGroupId(cat.group_id, cat.name || cat.id);
+        await query('UPDATE categories SET group_id = $1, updated_at = $2 WHERE id = $3', [
+          resolvedGroup,
+          nowIso,
+          cat.id,
+        ]);
+      }
+
+      // Preserve legacy boondi-raita custom image on renamed raita category if admin uploaded one
+      const oldBoondiRaita = catMetaById.get('boondi-raita');
+      if (oldBoondiRaita?.image_url) {
         await query(
-          "INSERT INTO categories (id, name, description, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING",
-          ['parathas', 'Parathas', '', '/images/dish-placeholder.svg', null, 1, 21, nowIso, nowIso]
+          "UPDATE categories SET image_url = $1, image_public_id = $2, updated_at = $3 WHERE id = 'raita'",
+          [oldBoondiRaita.image_url, oldBoondiRaita.image_public_id || null, nowIso]
         );
       }
 
+      // 2. Move dishes cleanly across merged/new categories (handles both v1 and v2 schemas safely)
       await query(
-        `UPDATE dishes SET category_id = 'parathas', updated_at = $1
-         WHERE category_id IN ('masala-papad', 'roti-naan')
-           AND LOWER(name) IN ('aloo paratha', 'methi paratha', 'masala bhakri', 'masala kulcha', 'tava paratha', 'butter tava paratha', 'laccha paratha', 'butter laccha paratha')`,
+        "UPDATE dishes SET category_id = 'grill-sandwiches', updated_at = $1 WHERE category_id = 'grill-sandwich'",
         [nowIso]
       );
       await query(
-        `UPDATE dishes SET category_id = 'boondi-raita', updated_at = $1
-         WHERE category_id = 'masala-papad'
-           AND LOWER(name) IN ('green salad', 'tomato salad', 'kakdi salad')`,
+        "UPDATE dishes SET category_id = 'burgers', updated_at = $1 WHERE category_id = 'burger'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'soups', updated_at = $1 WHERE category_id = 'soup'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'chinese-starters', updated_at = $1 WHERE category_id = 'chinese'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'main-course', updated_at = $1 WHERE category_id = 'punjabi-dishes'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'amol-veg-special', updated_at = $1 WHERE category_id = 'amol-special-dishes'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'paneer-starters', updated_at = $1 WHERE category_id = 'tandoori-starters'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'beverages', updated_at = $1 WHERE category_id IN ('cold-coffee', 'milkshake', 'milk-shake', 'drinks')",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'beverages', updated_at = $1 WHERE category_id = 'ice-cream---cold-drinks' AND LOWER(name) LIKE '%drink%'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'ice-cream', updated_at = $1 WHERE category_id = 'ice-cream---cold-drinks'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'salads', updated_at = $1 WHERE LOWER(name) LIKE '%salad%'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'raita', updated_at = $1 WHERE category_id = 'boondi-raita' AND LOWER(name) NOT LIKE '%salad%'",
+        [nowIso]
+      );
+      await query(
+        `UPDATE dishes SET category_id = 'parathas', updated_at = $1
+         WHERE LOWER(name) IN (
+           'aloo paratha', 'methi paratha', 'masala bhakri', 'masala kulcha',
+           'tava paratha', 'butter tava paratha', 'laccha paratha', 'butter laccha paratha',
+           'paneer stuff paratha'
+         )`,
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'roti-naan', updated_at = $1 WHERE category_id IN ('bhartiya-roti', 'tandoori-roti---naan')",
         [nowIso]
       );
       await query(
         `UPDATE dishes SET category_id = 'paneer-starters', updated_at = $1
-         WHERE category_id = 'masala-papad'
-           AND LOWER(name) IN ('harabhara kabab', 'aloo tikki', 'methi aloo tikki')`,
+         WHERE category_id IN ('masala-papad', 'starters')
+           AND LOWER(name) IN ('harabhara kabab', 'aloo tikki', 'methi aloo tikki', 'paneer pakoda', 'cheese pakoda')`,
         [nowIso]
       );
+      await query(
+        "UPDATE dishes SET category_id = 'masala-papad', updated_at = $1 WHERE category_id = 'starters'",
+        [nowIso]
+      );
+      await query(
+        "UPDATE dishes SET category_id = 'biryani', updated_at = $1 WHERE category_id = 'rice' AND LOWER(name) LIKE '%biryani%'",
+        [nowIso]
+      );
+      await query(
+        `UPDATE dishes SET category_id = 'chinese-rice', updated_at = $1
+         WHERE category_id = 'rice'
+           AND (
+             LOWER(name) IN (
+               'amol special rice', 'veg fried rice', 'veg triple rice',
+               'shezwan fried rice', 'shezwan triple rice', 'mushroom fried rice',
+               'babycorn fried rice', 'paneer fried rice', 'hongkong fried rice',
+               'singapuri fried rice', 'onion chilly fried rice', 'garlic fried rice',
+               'combination fried rice'
+             )
+             OR LOWER(name) LIKE '%fried rice%'
+             OR LOWER(name) LIKE '%triple rice%'
+             OR LOWER(name) LIKE '%schezwan%'
+             OR LOWER(name) LIKE '%shezwan%'
+             OR LOWER(name) LIKE '%hongkong%'
+             OR LOWER(name) LIKE '%singapuri%'
+           )`,
+        [nowIso]
+      );
+
+      // Update Indian Rice placeholder if it still holds the fried-rice illustration (moved to chinese-rice)
+      await query(
+        `UPDATE categories SET image_url = '/images/dish-placeholder.svg', image_public_id = NULL, updated_at = $1
+         WHERE id = 'rice' AND image_url LIKE '%amol-v2-fried-rice%'`,
+        [nowIso]
+      );
+
+      // Remove empty legacy categories replaced by v2/v4 canonical structure
+      await query(
+        `DELETE FROM categories
+         WHERE id IN (
+           'cold-coffee', 'milkshake', 'milk-shake', 'drinks', 'boondi-raita',
+           'grill-sandwich', 'burger', 'soup', 'starters', 'tandoori-starters',
+           'chinese', 'punjabi-dishes', 'amol-special-dishes', 'bhartiya-roti',
+           'tandoori-roti---naan', 'ice-cream---cold-drinks'
+         )
+           AND NOT EXISTS (SELECT 1 FROM dishes WHERE dishes.category_id = categories.id AND dishes.deleted_at IS NULL)`
+      );
+
+      // 3. Upgrade untouched default menu_tabs_order to Main Course -> Starter -> Fast Food -> All
+      const [tabsCustomRow] = await query("SELECT value FROM settings WHERE key = 'menu_tabs_custom_order_saved' LIMIT 1");
+      if (tabsCustomRow?.value !== '1') {
+        const [tabsOrderRow] = await query("SELECT value FROM settings WHERE key = 'menu_tabs_order' LIMIT 1");
+        const curTabs = normalizeMenuTabsOrder(tabsOrderRow?.value);
+        const isLegacyDefault =
+          !tabsOrderRow?.value ||
+          JSON.stringify(curTabs) === JSON.stringify(['all', 'fast_food', 'starters', 'main_course']);
+        if (isLegacyDefault) {
+          await query(
+            "INSERT INTO settings (key, value, updated_at) VALUES ('menu_tabs_order', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+            [JSON.stringify(DEFAULT_MENU_TABS_ORDER), nowIso]
+          );
+        }
+      }
+
+      // 4. Apply logical sort_order to categories unless admin already saved a custom category order
+      const [customCatRow] = await query("SELECT value FROM settings WHERE key = 'category_custom_order_saved' LIMIT 1");
+      if (customCatRow?.value !== '1') {
+        for (const catDef of CATEGORY_V2_DEFINITIONS) {
+          await query('UPDATE categories SET sort_order = $1, updated_at = $2 WHERE id = $3', [
+            catDef.sort_order,
+            nowIso,
+            catDef.id,
+          ]);
+        }
+      }
+
+      // 5. Sort dishes alphabetically per category unless admin already saved a custom dish order
+      const [customDishRow] = await query("SELECT value FROM settings WHERE key = 'dish_custom_order_saved' LIMIT 1");
+      if (customDishRow?.value !== '1') {
+        const orderedCats = await query('SELECT id FROM categories ORDER BY sort_order ASC');
+        const allDishRows = await query('SELECT id, name, category_id FROM dishes WHERE deleted_at IS NULL');
+        const byCat = new Map();
+        for (const row of allDishRows) {
+          const cid = row.category_id || '';
+          if (!byCat.has(cid)) byCat.set(cid, []);
+          byCat.get(cid).push(row);
+        }
+        let seq = 1;
+        for (const catRow of orderedCats) {
+          const rows = byCat.get(catRow.id) || [];
+          rows.sort((a, b) =>
+            String(a.name || '').localeCompare(String(b.name || ''), 'en', { sensitivity: 'base' })
+          );
+          for (const r of rows) {
+            await query('UPDATE dishes SET sort_order = $1 WHERE id = $2', [seq++, r.id]);
+          }
+          byCat.delete(catRow.id);
+        }
+        for (const rows of byCat.values()) {
+          rows.sort((a, b) =>
+            String(a.name || '').localeCompare(String(b.name || ''), 'en', { sensitivity: 'base' })
+          );
+          for (const r of rows) {
+            await query('UPDATE dishes SET sort_order = $1 WHERE id = $2', [seq++, r.id]);
+          }
+        }
+      }
+
+      await query(
+        "INSERT INTO settings (key, value, updated_at) VALUES ('menu_v4_reorg_done', '1', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+        [nowIso]
+      );
+      console.log('[Migrations] Applied menu v4 category, tab group & alphabetical dish reorganization.');
     }
   } catch (err) {
-    console.warn('[Migrations] Note on Parathas split migration:', err.message);
+    console.warn('[Migrations] Note on menu v4 reorg migration:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');

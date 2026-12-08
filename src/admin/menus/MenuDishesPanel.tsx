@@ -12,6 +12,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { optimizeImageUrl } from '../../utils/network';
+import {
+  ASSIGNABLE_MENU_TABS,
+  MENU_TABS_CATALOG,
+  normalizeCategoryGroupId,
+} from '../../../menuTabs.config.js';
+
+const GROUP_LABELS = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
 
 interface MenuDishesPanelProps {
   isMobileView: boolean;
@@ -199,11 +206,21 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
         style={{ flex: '1 1 170px', minWidth: '160px', minHeight: '38px', fontSize: '13px' }}
       >
         <option value="">All Categories</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
+        {ASSIGNABLE_MENU_TABS.map((tabId) => {
+          const tabCats = categories.filter(
+            (c) => normalizeCategoryGroupId(c.group_id, c.name || c.id) === tabId
+          );
+          if (tabCats.length === 0) return null;
+          return (
+            <optgroup key={tabId} label={GROUP_LABELS.get(tabId) || tabId}>
+              {tabCats.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </optgroup>
+          );
+        })}
       </select>
 
       <select

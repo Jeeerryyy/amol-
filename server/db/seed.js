@@ -7,6 +7,7 @@ import { runMigrations } from './migrations.js';
 import { env } from '../config/env.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
+import { normalizeCategoryGroupId } from '../../menuTabs.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -295,13 +296,14 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
           const catId = (typeof cat === 'object' && cat?.id)
             ? cat.id
             : (matchedDish?.category_id || String(catName).toLowerCase().replace(/[^a-z0-9]/g, '-') || `cat_${catOrder}`);
+          const catGroupId = normalizeCategoryGroupId(typeof cat === 'object' ? cat?.group_id : null, catId || catName);
           const catImgUrl = typeof cat === 'object' && cat !== null ? (cat.image_url || cat.image || null) : null;
           const catImgPubId = typeof cat === 'object' && cat !== null ? (cat.image_public_id || null) : null;
-          catRows.push([catId, catName, '', catImgUrl, catImgPubId, 1, catOrder++, now, now]);
+          catRows.push([catId, catName, '', catGroupId, catImgUrl, catImgPubId, 1, catOrder++, now, now]);
         }
         await batchInsert(
           'categories',
-          ['id', 'name', 'description', 'image_url', 'image_public_id', 'visible', 'sort_order', 'created_at', 'updated_at'],
+          ['id', 'name', 'description', 'group_id', 'image_url', 'image_public_id', 'visible', 'sort_order', 'created_at', 'updated_at'],
           catRows,
           50
         );
@@ -315,6 +317,10 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
           const price = Number(d.price || d.base_price || 100);
           const markup = 10;
           const specialPrice = Math.round(price * (1 + markup / 100));
+
+          const dishSortOrder = Number.isFinite(Number(d.sort_order))
+            ? Number(d.sort_order)
+            : dishOrder;
 
           dishRows.push([
             dishId,
@@ -337,10 +343,11 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
             1,
             d.show_image ? 1 : 0,
             'both',
-            dishOrder++,
+            dishSortOrder,
             now,
             now,
           ]);
+          dishOrder++;
 
           const imgs = Array.isArray(d.images)
             ? d.images.filter(Boolean)

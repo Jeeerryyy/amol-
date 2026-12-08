@@ -367,8 +367,11 @@ export function HomePage() {
     () => readPublicCache<SignatureDish[]>('popular_dishes') || SIGNATURE_DISHES
   );
   const [kitchenCategories, setKitchenCategories] = useState<KitchenCategory[]>(() => {
-    const cached = readPublicCache<KitchenCategory[]>('kitchen_categories');
-    return Array.isArray(cached) && cached.length >= KITCHEN_CATEGORIES.length
+    try {
+      window.localStorage.removeItem('amol_swr_kitchen_categories');
+    } catch { }
+    const cached = readPublicCache<KitchenCategory[]>('kitchen_categories_v4');
+    return Array.isArray(cached) && cached.length > 0
       ? cached
       : KITCHEN_CATEGORIES;
   });
@@ -415,12 +418,12 @@ export function HomePage() {
                 id: String(c.id),
                 name: String(c.name),
                 countLabel: `${cnt} ${cnt === 1 ? 'Dish' : 'Dishes'}`,
-                imageSrc: c.image_url || fallback?.imageSrc || KITCHEN_CATEGORIES[0].imageSrc,
+                imageSrc: c.image_url || fallback?.imageSrc || '/images/dish-placeholder.svg',
                 alt: fallback?.alt || `${c.name} pure vegetarian dishes at Amol Veg Resto`,
               };
             });
             setKitchenCategories(mappedCats);
-            writePublicCache('kitchen_categories', mappedCats);
+            writePublicCache('kitchen_categories_v4', mappedCats);
           }
         }
 

@@ -13,13 +13,16 @@ const __dirname = path.dirname(__filename);
 const LEGACY_CATEGORY_FALLBACK = {
   'grill-sandwich': 'grill-sandwiches',
   'burger': 'burgers',
-  'milk-shake': 'milkshake',
+  'cold-coffee': 'beverages',
+  'milkshake': 'beverages',
+  'milk-shake': 'beverages',
+  'drinks': 'beverages',
   'soup': 'soups',
-  'raita': 'boondi-raita',
+  'boondi-raita': 'raita',
   'chinese': 'chinese-starters',
   'starters': 'masala-papad',
   'tandoori-starters': 'paneer-starters',
-  'chinese-rice': 'rice',
+  'chinese-rice': 'chinese-rice',
   'punjabi-dishes': 'main-course',
   'amol-special-dishes': 'amol-veg-special',
   'bhartiya-roti': 'roti-naan',
@@ -52,18 +55,18 @@ export async function migrateCatalogV2() {
       );
     }
 
-    // 2. Upsert all 22 v2 categories with verified Cloudinary URLs and sort_order
+    // 2. Upsert all 23 reorganized categories with verified Cloudinary URLs, group_id, and sort_order
     for (const cat of CATEGORY_V2_DEFINITIONS) {
       const existing = await query('SELECT id FROM categories WHERE id = $1', [cat.id]);
       if (existing.length > 0) {
         await query(
-          'UPDATE categories SET name = $1, image_url = $2, image_public_id = $3, visible = $4, sort_order = $5, updated_at = $6 WHERE id = $7',
-          [cat.name, cat.image_url, cat.image_public_id, 1, cat.sort_order, now, cat.id]
+          'UPDATE categories SET name = $1, group_id = $2, image_url = $3, image_public_id = $4, visible = $5, sort_order = $6, updated_at = $7 WHERE id = $8',
+          [cat.name, cat.group_id, cat.image_url, cat.image_public_id, 1, cat.sort_order, now, cat.id]
         );
       } else {
         await query(
-          'INSERT INTO categories (id, name, description, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-          [cat.id, cat.name, '', cat.image_url, cat.image_public_id, 1, cat.sort_order, now, now]
+          'INSERT INTO categories (id, name, description, group_id, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+          [cat.id, cat.name, '', cat.group_id, cat.image_url, cat.image_public_id, 1, cat.sort_order, now, now]
         );
       }
     }

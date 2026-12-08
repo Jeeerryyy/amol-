@@ -1,12 +1,30 @@
 import React from 'react';
 import { Upload } from 'lucide-react';
+import {
+  ASSIGNABLE_MENU_TABS,
+  AssignableMenuTabId,
+  MENU_TABS_CATALOG,
+} from '../../../menuTabs.config.js';
+
+const ASSIGNABLE_TAB_OPTIONS = ASSIGNABLE_MENU_TABS.map((id) => {
+  const item = MENU_TABS_CATALOG.find((t) => t.id === id);
+  return { id, label: item?.label || id };
+});
+
+type CategoryFormState = {
+  id?: string;
+  name: string;
+  description: string;
+  group_id: AssignableMenuTabId;
+  visible: boolean;
+  image_url?: string;
+  image_public_id?: string | null;
+};
 
 interface MenuCategoryModalsProps {
   isCatModalOpen: boolean;
-  catForm: { id?: string; name: string; description: string; visible: boolean; image_url?: string; image_public_id?: string | null };
-  setCatForm: React.Dispatch<
-    React.SetStateAction<{ id?: string; name: string; description: string; visible: boolean; image_url?: string; image_public_id?: string | null }>
-  >;
+  catForm: CategoryFormState;
+  setCatForm: React.Dispatch<React.SetStateAction<CategoryFormState>>;
   isSaving?: boolean;
   uploadingCatImage?: boolean;
   onCatImageFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -56,6 +74,26 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
           </div>
 
           <div className="admin-form-group">
+            <label className="admin-label" htmlFor="admin-category-tab-select">
+              Main Menu Tab *
+            </label>
+            <select
+              id="admin-category-tab-select"
+              className="admin-select"
+              value={catForm.group_id || 'main_course'}
+              onChange={(e) =>
+                setCatForm({ ...catForm, group_id: e.target.value as AssignableMenuTabId })
+              }
+            >
+              {ASSIGNABLE_TAB_OPTIONS.map((tab) => (
+                <option key={tab.id} value={tab.id}>
+                  {tab.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="admin-form-group">
             <label className="admin-label">Description (Optional)</label>
             <input
               type="text"
@@ -69,26 +107,28 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
           <div className="admin-form-group">
             <label className="admin-label">Category Image (Cloudinary / URL)</label>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
-              {catForm.image_url && (
-                <img
-                  src={catForm.image_url}
-                  alt={catForm.name || 'Category preview'}
-                  style={{
-                    width: '56px',
-                    height: '56px',
-                    borderRadius: '10px',
-                    objectFit: 'cover',
-                    border: '1px solid var(--admin-border)',
-                    flexShrink: 0,
-                  }}
-                />
-              )}
+              <img
+                src={catForm.image_url || '/images/dish-placeholder.svg'}
+                alt={catForm.name || 'Category preview'}
+                onError={(e) => {
+                  e.currentTarget.src = '/images/dish-placeholder.svg';
+                }}
+                style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '10px',
+                  objectFit: 'cover',
+                  border: '1px solid var(--admin-border)',
+                  flexShrink: 0,
+                  backgroundColor: '#F8EFE4',
+                }}
+              />
               <input
                 type="text"
                 className="admin-input"
                 value={catForm.image_url || ''}
                 onChange={(e) => setCatForm({ ...catForm, image_url: e.target.value, image_public_id: null })}
-                placeholder="https://res.cloudinary.com/..."
+                placeholder="/images/dish-placeholder.svg or https://res.cloudinary.com/..."
                 style={{ flex: 1 }}
               />
               {onCatImageFileChange && (

@@ -1286,14 +1286,37 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(menuDataRaw.dishes.length, 280, 'Menu JSON must have 280 dishes');
     const jsonCatIds = new Set(menuDataRaw.categories.map((c) => c.id));
     const jsonDishIds = new Set(menuDataRaw.dishes.map((d) => d.id));
+    assert.equal(jsonCatIds.size, 23, 'Every category ID must be unique');
     assert.equal(jsonDishIds.size, 280, 'Every dish ID must be unique (no duplicates)');
     assert.ok(menuDataRaw.dishes.every((d) => jsonCatIds.has(d.category_id)), 'Every dish must belong to a valid category');
-    const masalaPapadDishes = menuDataRaw.dishes.filter((d) => d.category_id === 'masala-papad');
-    const parathasDishes = menuDataRaw.dishes.filter((d) => d.category_id === 'parathas');
+    for (const legacyId of ['cold-coffee', 'milkshake', 'drinks', 'boondi-raita']) {
+      assert.ok(!jsonCatIds.has(legacyId), `Legacy category ${legacyId} must be removed`);
+    }
+    const validTabGroups = new Set(['main_course', 'starters', 'fast_food']);
+    assert.ok(menuDataRaw.categories.every((c) => validTabGroups.has(c.group_id)), 'Every category must belong to exactly one main tab');
+
+    const countByCat = (catId) => menuDataRaw.dishes.filter((d) => d.category_id === catId);
+    const masalaPapadDishes = countByCat('masala-papad');
+    const parathasDishes = countByCat('parathas');
     assert.equal(masalaPapadDishes.length, 5, 'Masala Papad must only keep the 5 papad dishes');
     assert.ok(masalaPapadDishes.every((d) => /papad/i.test(d.name)), 'Every dish in Masala Papad must be a papad');
-    assert.equal(parathasDishes.length, 8, 'Parathas category must contain 8 paratha dishes');
-    assert.ok(menuDataRaw.categories.every((c) => (c.id === 'parathas' ? c.image_url === '/images/dish-placeholder.svg' : String(c.image_url || '').includes('cloudinary.com'))));
+    assert.equal(parathasDishes.length, 9, 'Parathas category must contain 9 paratha dishes');
+    assert.ok(parathasDishes.some((d) => /paneer\s+stuff\s+paratha/i.test(d.name)), 'Parathas must include Paneer Stuff Paratha');
+    assert.equal(countByCat('beverages').length, 13, 'Beverages category must combine Cold Coffee, Milkshake, and Drinks (13 dishes)');
+    assert.equal(countByCat('salads').length, 3, 'Salads category must contain 3 salad dishes');
+    assert.equal(countByCat('raita').length, 3, 'Raita category must contain 3 raita dishes');
+    assert.equal(countByCat('chinese-rice').length, 13, 'Chinese Rice category must contain 13 dishes');
+    assert.equal(countByCat('rice').length, 11, 'Plain Rice category must contain 11 dishes');
+    assert.equal(countByCat('paneer-starters').length, 29, 'Paneer Starters category must preserve all 29 dishes');
+
+    for (const cat of menuDataRaw.categories) {
+      const catNames = countByCat(cat.id).map((d) => d.name);
+      const sortedNames = [...catNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+      assert.deepEqual(catNames, sortedNames, `Dishes in ${cat.name} must be sorted alphabetically`);
+    }
+
+    const placeholderCats = new Set(['beverages', 'salads', 'rice', 'parathas']);
+    assert.ok(menuDataRaw.categories.every((c) => (placeholderCats.has(c.id) ? c.image_url === '/images/dish-placeholder.svg' : String(c.image_url || '').includes('cloudinary.com'))));
     assert.ok(menuDataRaw.dishes.every((d) => Array.isArray(d.ingredients) && d.ingredients.length > 0));
     assert.ok(menuDataRaw.dishes.every((d) => typeof d.gravy_type === 'string' && typeof d.main_ingredient === 'string' && d.main_ingredient.length > 0));
 
@@ -1303,15 +1326,64 @@ describe('Security, Database & API Integrity Suite', () => {
     const cleanPubMenu = await cleanPubRes.json();
     assert.equal(cleanPubMenu.categories.length, 23, 'Seeded public menu API must return 23 categories');
     assert.equal(cleanPubMenu.dishes.length, 280, 'Seeded public menu API must return 280 dishes');
-    assert.ok(cleanPubMenu.categories.some((c) => c.id === 'parathas' && c.name === 'Parathas'), 'Parathas category must appear in public menu API');
+    assert.equal(cleanPubMenu.dish_custom_order_saved, false, 'Default dish ordering must start in alphabetical mode');
+    assert.ok(cleanPubMenu.categories.every((c) => validTabGroups.has(c.group_id)), 'Every public API category must include a valid group_id');
+    assert.equal(cleanPubMenu.categories.find((c) => c.id === 'beverages')?.group_id, 'fast_food');
+    assert.equal(cleanPubMenu.categories.find((c) => c.id === 'salads')?.group_id, 'starters');
+    assert.equal(cleanPubMenu.categories.find((c) => c.id === 'raita')?.group_id, 'main_course');
+    assert.equal(cleanPubMenu.categories.find((c) => c.id === 'chinese-rice')?.group_id, 'starters');
+    assert.equal(cleanPubMenu.categories.find((c) => c.id === 'rice')?.group_id, 'main_course');
+    assert.equal(cleanPubMenu.categories.find((c) => c.id === 'parathas')?.group_id, 'main_course');
     const dbMasalaPapads = cleanPubMenu.dishes.filter((d) => d.category_id === 'masala-papad');
     assert.equal(dbMasalaPapads.length, 5);
     assert.ok(dbMasalaPapads.every((d) => /papad/i.test(d.name)));
+    const dbBeveragesNames = cleanPubMenu.dishes.filter((d) => d.category_id === 'beverages').map((d) => d.name);
+    assert.deepEqual(
+      dbBeveragesNames,
+      [...dbBeveragesNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
+      'Public API must return dishes sorted alphabetically when custom dish order is not saved'
+    );
     assert.deepEqual(
       cleanPubMenu.menu_tabs_order,
-      ['all', 'fast_food', 'starters', 'main_course'],
-      'Default menu_tabs_order must preserve All -> Fast Food -> Starter -> Main Course'
+      ['main_course', 'starters', 'fast_food', 'all'],
+      'Default menu_tabs_order must preserve Main Course -> Starter -> Fast Food -> All'
     );
+
+    // Reject invalid group_id and verify group_id persistence in admin category CRUD
+    const invalidGroupRes = await fetch(`${baseUrl}/api/admin/categories`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: 'Bad Group Cat', group_id: 'invalid_tab' }),
+    });
+    assert.equal(invalidGroupRes.status, 400, 'Invalid category group_id must fail validation');
+
+    const createGroupCatRes = await fetch(`${baseUrl}/api/admin/categories`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ name: 'Test Tab Group Cat', group_id: 'fast_food' }),
+    });
+    assert.equal(createGroupCatRes.status, 200);
+    const createdGroupCat = await createGroupCatRes.json();
+    assert.equal(createdGroupCat.group_id, 'fast_food');
+
+    const updateGroupCatRes = await fetch(`${baseUrl}/api/admin/categories/${createdGroupCat.id}`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ group_id: 'starters' }),
+    });
+    assert.equal(updateGroupCatRes.status, 200);
+    const updatedGroupCat = await updateGroupCatRes.json();
+    assert.equal(updatedGroupCat.success, true);
+
+    const adminCatsAfterUpdate = await (await fetch(`${baseUrl}/api/admin/categories`, { headers: authHeaders })).json();
+    const persistedCat = adminCatsAfterUpdate.find((c) => c.id === createdGroupCat.id);
+    assert.equal(persistedCat?.group_id, 'starters');
+
+    const delGroupCatRes = await fetch(`${baseUrl}/api/admin/categories/${createdGroupCat.id}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delGroupCatRes.status, 200);
 
     // Reject duplicate, missing, or unknown tab IDs
     for (const invalidOrder of [
@@ -1327,8 +1399,8 @@ describe('Security, Database & API Integrity Suite', () => {
       assert.equal(invalidTabRes.status, 400, `Invalid menu_tabs_order ${JSON.stringify(invalidOrder)} must fail validation`);
     }
 
-    // Reorder tabs (moving All to last) -> immediately reflected in both /main and /special public endpoints
-    const customTabOrder = ['main_course', 'starters', 'fast_food', 'all'];
+    // Reorder tabs -> immediately reflected in both /main and /special public endpoints
+    const customTabOrder = ['all', 'fast_food', 'starters', 'main_course'];
     const saveTabOrderRes = await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'PUT',
       headers: authHeaders,
@@ -1344,17 +1416,22 @@ describe('Security, Database & API Integrity Suite', () => {
     const resetTabRes = await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'PUT',
       headers: authHeaders,
-      body: JSON.stringify({ menu_tabs_order: ['all', 'fast_food', 'starters', 'main_course'] }),
+      body: JSON.stringify({ menu_tabs_order: ['main_course', 'starters', 'fast_food', 'all'] }),
     });
     assert.equal(resetTabRes.status, 200);
     const mainReset = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
-    assert.deepEqual(mainReset.menu_tabs_order, ['all', 'fast_food', 'starters', 'main_course']);
+    assert.deepEqual(mainReset.menu_tabs_order, ['main_course', 'starters', 'fast_food', 'all']);
 
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(prerenderedHtml.includes('--ds-primary: #3A2118;'), 'Menu page must use Maroon-Brown primary token');
     assert.ok(prerenderedHtml.includes('--ds-accent: #F58220;'), 'Menu page must use Logo Orange accent token');
     assert.ok(prerenderedHtml.includes('id="filterToggleBtn"') && prerenderedHtml.includes('id="menuFilterPanel"'), 'Menu page must include filter trigger and multi-group filter panel');
     assert.ok(prerenderedHtml.includes('id="cat-group-parathas"'), 'Prerendered menu must include Parathas section');
+    assert.ok(prerenderedHtml.includes('id="cat-group-beverages"'), 'Prerendered menu must include Beverages section');
+    assert.ok(prerenderedHtml.includes('id="cat-group-salads"'), 'Prerendered menu must include Salads section');
+    assert.ok(prerenderedHtml.includes('id="cat-group-raita"'), 'Prerendered menu must include Raita section');
+    assert.ok(prerenderedHtml.includes('id="cat-group-chinese-rice"'), 'Prerendered menu must include Chinese Rice section');
+    assert.ok(prerenderedHtml.includes('id="starter-chinese-group"'), 'Prerendered menu must include Chinese subgroup heading under Starter');
     assert.ok(prerenderedHtml.includes('id="modalIngredientsBox"'));
     assert.ok(!prerenderedHtml.includes('id="modalIngredientsCount"'), 'Ingredients count pill must not be rendered');
     assert.ok(prerenderedHtml.includes("let dishImagesMode = 'off'"), 'Default dish image mode must be off');

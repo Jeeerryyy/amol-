@@ -20,7 +20,11 @@ import {
 } from '../lib/publicCache.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
-import { DEFAULT_MENU_TABS_ORDER, normalizeMenuTabsOrder } from '../../menuTabs.config.js';
+import {
+  DEFAULT_MENU_TABS_ORDER,
+  normalizeCategoryGroupId,
+  normalizeMenuTabsOrder,
+} from '../../menuTabs.config.js';
 import { DEFAULT_MASTER_TAGS } from '../data/tagsCatalog.js';
 import { contactInquirySchema, reviewEventSchema } from '../validation/schemas.js';
 
@@ -504,7 +508,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
         query('SELECT * FROM categories WHERE visible = 1 ORDER BY sort_order ASC'),
         query('SELECT * FROM seo_pages WHERE id = $1', [menuId === 'special' ? 'special-menu' : 'menu']),
         query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC'),
-        query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order')"),
+        query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order', 'dish_custom_order_saved')"),
         query('SELECT id, name, hint, is_custom, sort_order FROM master_tags ORDER BY is_custom ASC, sort_order ASC, name ASC'),
       ]);
 
@@ -512,6 +516,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
     const rawDishImagesMode = String(menuSettingMap.get('dish_images_mode') || 'off').trim();
     const dishImagesMode = ['off', 'selected', 'all'].includes(rawDishImagesMode) ? rawDishImagesMode : 'off';
     const menuTabsOrder = normalizeMenuTabsOrder(menuSettingMap.get('menu_tabs_order'));
+    const dishCustomOrderSaved = menuSettingMap.get('dish_custom_order_saved') === '1';
 
     const menuDetails = menuRows?.[0];
     const seo = seoRows?.[0];
@@ -544,7 +549,22 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       d.spice_level = d.spice_level || 'none';
     }
 
-    const categories = allCategories.filter((cat) => categoryIdsWithDishes.has(cat.id));
+    const categories = allCategories
+      .filter((cat) => categoryIdsWithDishes.has(cat.id))
+      .map((cat) => ({
+        ...cat,
+        group_id: normalizeCategoryGroupId(cat.group_id, cat.name || cat.id),
+      }));
+
+    if (!dishCustomOrderSaved) {
+      const catOrderById = new Map(categories.map((c, idx) => [c.id, Number.isFinite(Number(c.sort_order)) ? Number(c.sort_order) : idx + 1]));
+      dishes.sort((a, b) => {
+        const orderA = catOrderById.get(a.category_id) ?? 9999;
+        const orderB = catOrderById.get(b.category_id) ?? 9999;
+        if (orderA !== orderB) return orderA - orderB;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'en', { sensitivity: 'base' });
+      });
+    }
 
     const payload = {
       menu: menuDetails || {
@@ -559,6 +579,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       master_tags: Array.isArray(masterTags) && masterTags.length > 0 ? masterTags : DEFAULT_MASTER_TAGS,
       dish_images_mode: dishImagesMode,
       menu_tabs_order: menuTabsOrder,
+      dish_custom_order_saved: dishCustomOrderSaved,
       buttons: buttons || [],
       menu_disclaimer: LEGAL_CONFIG.MENU_DISCLAIMER,
       seo: seo || {
@@ -584,11 +605,15 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
             video_url: '/hero-video.mp4',
             poster_url: '',
           },
-          categories: raw.categories || [],
+          categories: (raw.categories || []).map((c) => ({
+            ...c,
+            group_id: normalizeCategoryGroupId(c.group_id, c.name || c.id),
+          })),
           dishes: raw.dishes || [],
           master_tags: DEFAULT_MASTER_TAGS,
           dish_images_mode: ['off', 'selected', 'all'].includes(raw.dish_images_mode) ? raw.dish_images_mode : 'off',
           menu_tabs_order: [...DEFAULT_MENU_TABS_ORDER],
+          dish_custom_order_saved: false,
           buttons: [
             { id: 'btn_whatsapp', type: 'whatsapp', label: 'Order via WhatsApp', phone: '+91 72496 64983', bg_color: '#3A2118', hover_color: '#F58220', is_enabled: 1, sort_order: 1 },
             { id: 'btn_waiter', type: 'call_waiter', label: 'Call Waiter', bg_color: '#2A1710', hover_color: '#F58220', is_enabled: 1, sort_order: 2 }

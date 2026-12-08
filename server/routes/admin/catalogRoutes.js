@@ -23,6 +23,7 @@ import {
   slugifyTagId,
 } from '../../data/tagsCatalog.js';
 import { ingredientSchema, tagSchema } from '../../validation/schemas.js';
+import { isValidCategoryGroupId, normalizeCategoryGroupId } from '../../../menuTabs.config.js';
 
 const router = express.Router();
 
@@ -208,7 +209,12 @@ router.delete('/ingredients/:id', async (req, res, next) => {
 router.get('/categories', async (req, res, next) => {
   try {
     const categories = await query('SELECT * FROM categories ORDER BY sort_order ASC');
-    return res.json(categories);
+    return res.json(
+      categories.map((cat) => ({
+        ...cat,
+        group_id: normalizeCategoryGroupId(cat.group_id, cat.name || cat.id),
+      }))
+    );
   } catch (err) {
     next(err);
   }
@@ -216,35 +222,46 @@ router.get('/categories', async (req, res, next) => {
 
 router.post('/categories', async (req, res, next) => {
   try {
-    const { name, description, visible, sort_order, image_url, image_public_id } = req.body || {};
+    const { name, description, group_id, visible, sort_order, image_url, image_public_id } = req.body || {};
     if (!name || !String(name).trim()) {
       return res.status(400).json({ error: 'Category name is required' });
+    }
+    if (group_id !== undefined && group_id !== null && group_id !== '' && !isValidCategoryGroupId(group_id)) {
+      return res.status(400).json({ error: 'Invalid category tab group.' });
     }
     const cleanImgUrl = image_url !== undefined && image_url !== null ? String(image_url).trim() : '';
     if (cleanImgUrl && !isSafeMediaUrl(cleanImgUrl)) {
       return res.status(400).json({ error: 'Invalid category image URL protocol.' });
     }
 
+    const resolvedGroupId = normalizeCategoryGroupId(group_id, String(name).trim());
+    let nextSortOrder = Number(sort_order);
+    if (sort_order === undefined || sort_order === null || sort_order === '' || Number.isNaN(nextSortOrder)) {
+      const [maxRow] = await query('SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM categories');
+      nextSortOrder = Number(maxRow?.max_sort || 0) + 1;
+    }
+
     const id = `cat_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
     const now = new Date().toISOString();
 
     await query(
-      'INSERT INTO categories (id, name, description, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+      'INSERT INTO categories (id, name, description, group_id, image_url, image_public_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
       [
         id,
         String(name).trim(),
         description || '',
+        resolvedGroupId,
         cleanImgUrl || null,
         cleanImgUrl ? (image_public_id || null) : null,
         visible !== undefined ? (visible ? 1 : 0) : 1,
-        Number(sort_order) || 0,
+        nextSortOrder,
         now,
         now,
       ]
     );
     clearPublicCache('menu');
 
-    return res.json({ success: true, id });
+    return res.json({ success: true, id, group_id: resolvedGroupId });
   } catch (err) {
     next(err);
   }
@@ -254,6 +271,7 @@ router.put('/categories/reorder/batch', async (req, res, next) => {
   try {
     const { items } = req.body || {};
     if (Array.isArray(items) && items.length > 0) {
+      const nowIso = new Date().toISOString();
       await withTransaction(async () => {
         for (const item of items) {
           if (!item?.id) continue;
@@ -262,6 +280,10 @@ router.put('/categories/reorder/batch', async (req, res, next) => {
             item.id,
           ]);
         }
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('category_custom_order_saved', '1', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [nowIso]
+        );
       });
       clearPublicCache('menu');
     }
@@ -273,15 +295,23 @@ router.put('/categories/reorder/batch', async (req, res, next) => {
 
 router.put('/categories/:id', async (req, res, next) => {
   try {
-    const { name, description, visible, sort_order, image_url, image_public_id } = req.body || {};
+    const { name, description, group_id, visible, sort_order, image_url, image_public_id } = req.body || {};
     const { id } = req.params;
     if (name !== undefined && !String(name).trim()) {
       return res.status(400).json({ error: 'Category name cannot be empty' });
+    }
+    if (group_id !== undefined && group_id !== null && group_id !== '' && !isValidCategoryGroupId(group_id)) {
+      return res.status(400).json({ error: 'Invalid category tab group.' });
     }
     const existing = await query('SELECT * FROM categories WHERE id = $1', [id]);
     if (existing.length === 0) return res.status(404).json({ error: 'Category not found' });
 
     const prev = existing[0];
+    const nextName = name !== undefined ? String(name).trim() : prev.name;
+    const nextGroupId =
+      group_id !== undefined && group_id !== null && group_id !== ''
+        ? group_id
+        : normalizeCategoryGroupId(prev.group_id, nextName);
     let nextImgUrl = prev.image_url || null;
     let nextImgPubId = prev.image_public_id || null;
     if (image_url !== undefined) {
@@ -295,10 +325,11 @@ router.put('/categories/:id', async (req, res, next) => {
 
     const now = new Date().toISOString();
     await query(
-      'UPDATE categories SET name = $1, description = $2, image_url = $3, image_public_id = $4, visible = $5, sort_order = $6, updated_at = $7 WHERE id = $8',
+      'UPDATE categories SET name = $1, description = $2, group_id = $3, image_url = $4, image_public_id = $5, visible = $6, sort_order = $7, updated_at = $8 WHERE id = $9',
       [
-        name !== undefined ? String(name).trim() : prev.name,
+        nextName,
         description !== undefined ? description : prev.description,
+        nextGroupId,
         nextImgUrl,
         nextImgPubId,
         visible !== undefined ? (visible ? 1 : 0) : prev.visible,
@@ -423,9 +454,11 @@ router.get('/dishes', async (req, res, next) => {
     sql += ' ORDER BY sort_order ASC, created_at DESC';
 
     if (isSummary) {
-      const [rows, allImages] = await Promise.all([
+      const [rows, allImages, settingRows, catRows] = await Promise.all([
         query(sql, params),
         query('SELECT dish_id, url FROM dish_images ORDER BY sort_order ASC'),
+        query("SELECT value FROM settings WHERE key = 'dish_custom_order_saved' LIMIT 1"),
+        query('SELECT id, sort_order FROM categories ORDER BY sort_order ASC'),
       ]);
       const firstImageByDish = new Map();
       for (const img of allImages) {
@@ -441,16 +474,37 @@ router.get('/dishes', async (req, res, next) => {
         dish.spice_level = dish.spice_level || 'none';
         dish.main_ingredient = dish.main_ingredient || '';
       }
+      if (settingRows?.[0]?.value !== '1') {
+        const catOrderMap = new Map(catRows.map((c, i) => [c.id, Number.isFinite(Number(c.sort_order)) ? Number(c.sort_order) : i + 1]));
+        rows.sort((a, b) => {
+          const oa = catOrderMap.get(a.category_id) ?? 9999;
+          const ob = catOrderMap.get(b.category_id) ?? 9999;
+          if (oa !== ob) return oa - ob;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'en', { sensitivity: 'base' });
+        });
+      }
       return res.json(rows);
     }
 
-    const [dishRows, allImages, allVariants] = await Promise.all([
+    const [dishRows, allImages, allVariants, settingRows, catRows] = await Promise.all([
       query(sql, params),
       query('SELECT * FROM dish_images ORDER BY sort_order ASC'),
       query('SELECT * FROM dish_variants ORDER BY sort_order ASC'),
+      query("SELECT value FROM settings WHERE key = 'dish_custom_order_saved' LIMIT 1"),
+      query('SELECT id, sort_order FROM categories ORDER BY sort_order ASC'),
     ]);
 
-    return res.json(mapDishRelations(dishRows, allImages, allVariants));
+    const mappedDishes = mapDishRelations(dishRows, allImages, allVariants);
+    if (settingRows?.[0]?.value !== '1') {
+      const catOrderMap = new Map(catRows.map((c, i) => [c.id, Number.isFinite(Number(c.sort_order)) ? Number(c.sort_order) : i + 1]));
+      mappedDishes.sort((a, b) => {
+        const oa = catOrderMap.get(a.category_id) ?? 9999;
+        const ob = catOrderMap.get(b.category_id) ?? 9999;
+        if (oa !== ob) return oa - ob;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'en', { sensitivity: 'base' });
+      });
+    }
+    return res.json(mappedDishes);
   } catch (err) {
     next(err);
   }
@@ -597,9 +651,10 @@ router.post('/dishes/import', async (req, res) => {
         let categoryId = catById.has(catRaw) ? catRaw : catByName.get(catRaw.toLowerCase());
         if (!categoryId) {
           categoryId = `cat_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+          const inferredGroup = normalizeCategoryGroupId(raw.group_id, catRaw);
           await query(
-            'INSERT INTO categories (id, name, description, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-            [categoryId, catRaw, '', 1, existingCats.length + catByName.size + 1, now, now]
+            'INSERT INTO categories (id, name, description, group_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+            [categoryId, catRaw, '', inferredGroup, 1, existingCats.length + catByName.size + 1, now, now]
           );
           catByName.set(catRaw.toLowerCase(), categoryId);
           catById.add(categoryId);
@@ -720,7 +775,7 @@ router.post('/dishes', async (req, res) => {
       scope = 'both',
       order_url = '',
       video_url = '',
-      sort_order = 0,
+      sort_order,
     } = req.body || {};
 
     const cleanOrderUrl = String(order_url || '').trim();
@@ -800,6 +855,15 @@ router.post('/dishes', async (req, res) => {
       { syncSpicyFromSpice: true }
     );
 
+    let nextDishSortOrder = Number(sort_order);
+    if (sort_order === undefined || sort_order === null || sort_order === '' || Number.isNaN(nextDishSortOrder)) {
+      const [maxDishRow] = await query(
+        'SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM dishes WHERE category_id = $1 AND deleted_at IS NULL',
+        [category_id]
+      );
+      nextDishSortOrder = Number(maxDishRow?.max_sort || 0) + 1;
+    }
+
     await withTransaction(async () => {
       await query(
         `INSERT INTO dishes (
@@ -830,7 +894,7 @@ router.post('/dishes', async (req, res) => {
           scope,
           cleanOrderUrl || null,
           cleanVideoUrl || null,
-          Number(sort_order) || 0,
+          nextDishSortOrder,
           now,
           now,
         ]
@@ -905,6 +969,7 @@ router.put('/dishes/reorder/batch', async (req, res, next) => {
   try {
     const { items } = req.body || {};
     if (Array.isArray(items) && items.length > 0) {
+      const nowIso = new Date().toISOString();
       await withTransaction(async () => {
         for (const item of items) {
           if (!item?.id) continue;
@@ -913,6 +978,10 @@ router.put('/dishes/reorder/batch', async (req, res, next) => {
             item.id,
           ]);
         }
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('dish_custom_order_saved', '1', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [nowIso]
+        );
       });
       clearPublicCache('menu');
     }
@@ -1144,7 +1213,7 @@ router.put('/dishes/:id', async (req, res) => {
           scope,
           cleanOrderUrl || null,
           cleanVideoUrl || null,
-          Number(sort_order) || 0,
+          nextDishSortOrder,
           now,
           id,
         ]

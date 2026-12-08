@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MENU_TAB_IDS, isValidMenuTabsOrder } from '../../menuTabs.config.js';
+import { ASSIGNABLE_MENU_TABS, MENU_TAB_IDS, isValidMenuTabsOrder } from '../../menuTabs.config.js';
 
 const safeMediaUrlSchema = z
   .string()
@@ -46,6 +46,7 @@ export const contactInquirySchema = z.object({
 export const categorySchema = z.object({
   name: z.string().trim().min(1, 'Category name is required').max(100),
   description: z.string().trim().max(500).optional().nullable(),
+  group_id: z.enum(ASSIGNABLE_MENU_TABS).optional(),
   image_url: safeMediaUrlSchema.optional().nullable(),
   image_public_id: z.string().trim().max(255).optional().nullable(),
   is_active: z.union([z.boolean(), z.number()]).optional(),

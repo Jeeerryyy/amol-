@@ -14,8 +14,10 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  AssignableMenuTabId,
   DEFAULT_MENU_TABS_ORDER,
   MenuTabId,
+  normalizeCategoryGroupId,
   normalizeMenuTabsOrder,
 } from '../../menuTabs.config.js';
 import { MenuDishesPanel } from './menus/MenuDishesPanel';
@@ -172,12 +174,14 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     id?: string;
     name: string;
     description: string;
+    group_id: AssignableMenuTabId;
     visible: boolean;
     image_url?: string;
     image_public_id?: string | null;
   }>({
     name: '',
     description: '',
+    group_id: 'main_course',
     visible: true,
     image_url: '',
     image_public_id: null,
@@ -195,6 +199,10 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     try {
       window.localStorage.removeItem('amol_menu_swr_main');
       window.localStorage.removeItem('amol_menu_swr_special');
+      window.localStorage.removeItem('amol_menu_swr_v4_main');
+      window.localStorage.removeItem('amol_menu_swr_v4_special');
+      window.localStorage.removeItem('amol_swr_kitchen_categories');
+      window.localStorage.removeItem('amol_swr_kitchen_categories_v4');
     } catch {
       // Ignore storage access errors
     }
@@ -616,6 +624,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         showToast(`Created dish "${dishForm.name}"`);
       }
       setIsDishDrawerOpen(false);
+      clearLocalMenuSwrCache();
       await refreshDishesOnly();
     } catch (err: any) {
       showToast(err.message || 'Failed to save dish', 'error');
@@ -631,6 +640,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     try {
       await adminFetch(`/api/admin/dishes/${dishId}/duplicate`, { method: 'POST' });
       showToast('Dish duplicated successfully');
+      clearLocalMenuSwrCache();
       await refreshDishesOnly();
     } catch (err: any) {
       showToast(err.message || 'Duplicate failed', 'error');
@@ -651,6 +661,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     try {
       await adminFetch(`/api/admin/dishes/${dishId}`, { method: 'DELETE' });
       showToast(`Deleted "${name}"`);
+      clearLocalMenuSwrCache();
       if (removed) {
         setTrashedDishes((curr) => [{ ...removed, deleted_at: new Date().toISOString() }, ...curr]);
       } else {
@@ -675,6 +686,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         method: 'PUT',
         body: JSON.stringify({ ...dish, is_available: updated }),
       });
+      clearLocalMenuSwrCache();
       showToast(`Marked "${dish.name}" ${updated ? 'Available' : 'Sold Out'}`);
     } catch (err: any) {
       setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, is_available: dish.is_available } : d)));
@@ -695,6 +707,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         method: 'PUT',
         body: JSON.stringify({ ...dish, is_visible: updated }),
       });
+      clearLocalMenuSwrCache();
       showToast(`Marked "${dish.name}" ${updated ? 'Visible' : 'Hidden'}`);
     } catch (err: any) {
       setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, is_visible: dish.is_visible } : d)));
@@ -715,6 +728,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         method: 'PUT',
         body: JSON.stringify({ ...dish, show_image: updated }),
       });
+      clearLocalMenuSwrCache();
       showToast(`Photo ${updated ? 'enabled' : 'disabled'} for "${dish.name}"`);
     } catch (err: any) {
       setDishes((curr) => curr.map((d) => (d.id === dish.id ? { ...d, show_image: dish.show_image } : d)));
@@ -783,7 +797,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
   const handleResetMenuTabsOrder = async () => {
     await persistMenuTabsOrder(
       [...DEFAULT_MENU_TABS_ORDER],
-      'Menu tab order reset to default (All first).'
+      'Menu tab order reset to default (Main Course first).'
     );
   };
 
@@ -868,6 +882,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     try {
       await adminFetch(`/api/admin/dishes/${dish.id}/restore`, { method: 'POST' });
       showToast(`Restored "${dish.name}"`);
+      clearLocalMenuSwrCache();
       setTrashedDishes((curr) => curr.filter((d) => d.id !== dish.id));
       refreshDishesOnly();
     } catch (err: any) {
@@ -904,6 +919,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         body: JSON.stringify({ action, dishIds: selectedDishIds, value }),
       });
       showToast(`Bulk action applied to ${selectedDishIds.length} items`);
+      clearLocalMenuSwrCache();
       setSelectedDishIds([]);
       loadAll();
     } catch (err: any) {
@@ -939,6 +955,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
           items: normalized.map((d) => ({ id: d.id, sort_order: d.sort_order })),
         }),
       });
+      clearLocalMenuSwrCache();
     } catch (err: any) {
       setDishes(prevDishes);
       showToast(err.message || 'Failed to reorder dishes', 'error');
@@ -969,6 +986,18 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     }
   };
 
+  const handleOpenAddCategory = () => {
+    setCatForm({
+      name: '',
+      description: '',
+      group_id: 'main_course',
+      visible: true,
+      image_url: '',
+      image_public_id: null,
+    });
+    setIsCatModalOpen(true);
+  };
+
   // Categories CRUD
   const handleSaveCategory = async () => {
     if (isSavingCategory) return;
@@ -989,6 +1018,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         showToast(`Added category "${catForm.name}"`);
       }
       setIsCatModalOpen(false);
+      clearLocalMenuSwrCache();
       await refreshCategoriesOnly();
     } catch (err: any) {
       showToast(err.message || 'Failed to save category', 'error');
@@ -1002,6 +1032,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       const res = await adminFetch(`/api/admin/categories/${cat.id}`, { method: 'DELETE' });
       if (res.success) {
         showToast(`Category "${cat.name}" deleted.`);
+        clearLocalMenuSwrCache();
         loadAll();
       }
     } catch (err: any) {
@@ -1027,6 +1058,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       await adminFetch(url, { method: 'DELETE' });
       showToast('Category and dishes processed.');
       setDeleteCatChoice(null);
+      clearLocalMenuSwrCache();
       loadAll();
     } catch (err: any) {
       showToast(err.message || 'Failed to delete category', 'error');
@@ -1210,10 +1242,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
             <button
               type="button"
               className="admin-btn admin-btn-primary"
-              onClick={() => {
-                setCatForm({ name: '', description: '', visible: true });
-                setIsCatModalOpen(true);
-              }}
+              onClick={handleOpenAddCategory}
             >
               <Plus size={16} />
               <span>Add Category</span>
@@ -1345,15 +1374,13 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         <MenuCategoriesPanel
           categories={categories}
           dishes={dishes}
-          onOpenAdd={() => {
-            setCatForm({ name: '', description: '', visible: true, image_url: '', image_public_id: null });
-            setIsCatModalOpen(true);
-          }}
+          onOpenAdd={handleOpenAddCategory}
           onOpenEdit={(cat) => {
             setCatForm({
               id: cat.id,
               name: cat.name,
               description: cat.description || '',
+              group_id: normalizeCategoryGroupId(cat.group_id, cat.name || cat.id),
               visible: Boolean(cat.visible),
               image_url: cat.image_url || '',
               image_public_id: cat.image_public_id || null,
@@ -1429,6 +1456,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         categories={categories}
         onImported={(msg) => {
           showToast(msg);
+          clearLocalMenuSwrCache();
           loadAll();
         }}
         onError={(msg) => showToast(msg, 'error')}

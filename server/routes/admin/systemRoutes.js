@@ -7,7 +7,7 @@ import {
 import { exportContentBackup, exportScansCsv, exportReviewsCsv } from '../../services/exportService.js';
 import { settingsUpdateSchema } from '../../validation/schemas.js';
 import { clearPublicCache } from '../../lib/publicCache.js';
-import { normalizeMenuTabsOrder } from '../../../menuTabs.config.js';
+import { DEFAULT_MENU_TABS_ORDER, normalizeMenuTabsOrder } from '../../../menuTabs.config.js';
 import { parseSchemaBody } from './shared.js';
 
 const router = express.Router();
@@ -19,7 +19,7 @@ router.get('/settings', async (req, res, next) => {
   try {
     const [{ markup, rounding }, settingRows] = await Promise.all([
       getPricingSettings(),
-      query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order')"),
+      query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order', 'dish_custom_order_saved', 'category_custom_order_saved')"),
     ]);
     const rowMap = new Map(settingRows.map((r) => [r.key, r.value]));
     const rawMode = String(rowMap.get('dish_images_mode') || 'off').trim();
@@ -30,6 +30,8 @@ router.get('/settings', async (req, res, next) => {
       rounding_step: rounding,
       dish_images_mode: dishImagesMode,
       menu_tabs_order: menuTabsOrder,
+      dish_custom_order_saved: rowMap.get('dish_custom_order_saved') === '1',
+      category_custom_order_saved: rowMap.get('category_custom_order_saved') === '1',
     });
   } catch (err) {
     next(err);
@@ -73,9 +75,14 @@ router.put('/settings', async (req, res, next) => {
       }
 
       if (normalizedTabsOrder !== undefined) {
+        const isDefaultTabs = JSON.stringify(normalizedTabsOrder) === JSON.stringify(DEFAULT_MENU_TABS_ORDER);
         await query(
           "INSERT INTO settings (key, value, updated_at) VALUES ('menu_tabs_order', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
           [JSON.stringify(normalizedTabsOrder), now]
+        );
+        await query(
+          "INSERT INTO settings (key, value, updated_at) VALUES ('menu_tabs_custom_order_saved', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+          [isDefaultTabs ? '0' : '1', now]
         );
       }
 

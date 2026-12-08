@@ -88,10 +88,12 @@ export function inferDishAttributes(dish) {
     gravy_type = 'gravy';
   } else if (['pizza', 'grill-sandwiches', 'french-fries', 'burgers', 'biryani', 'noodles'].includes(catId)) {
     gravy_type = 'dry';
-  } else if (catId === 'rice') {
+  } else if (catId === 'rice' || catId === 'chinese-rice') {
     gravy_type = /triple/.test(n) ? 'gravy' : 'dry';
   } else if (catId === 'paneer-starters' || catId === 'chinese-starters') {
     gravy_type = /\b(gravy|sauce)\b/.test(n) ? 'gravy' : 'dry';
+  } else if (catId === 'salads' || catId === 'raita' || catId === 'boondi-raita') {
+    gravy_type = 'none';
   } else if (catId === 'masala-papad') {
     if (/salad/.test(n)) {
       gravy_type = 'none';
@@ -108,7 +110,7 @@ export function inferDishAttributes(dish) {
   let spice_level = normalizeSpiceLevel(dish?.spice_level);
 
   const isSweetOrPlain =
-    ['cold-coffee', 'milkshake', 'brownie', 'ice-cream', 'drinks', 'boondi-raita', 'roti-naan'].includes(catId) ||
+    ['cold-coffee', 'milkshake', 'brownie', 'ice-cream', 'drinks', 'beverages', 'salads', 'raita', 'boondi-raita', 'roti-naan', 'parathas'].includes(catId) ||
     /^(roasted papad|green salad|tomato salad|kakdi salad|salted french fries|half plain rice|basmati plain rice|basmati ghee rice|curd rice)$/i.test(name);
 
   if (isSweetOrPlain) {
@@ -161,21 +163,23 @@ export function inferDishAttributes(dish) {
     main_ingredient = 'Sweet Corn';
   } else if (/\bcheese\b/.test(n) || catId === 'pizza' || /cheese/.test(ingText)) {
     main_ingredient = 'Cheese';
-  } else if (catId === 'cold-coffee') {
+  } else if (catId === 'cold-coffee' || /\bcold coffee\b/.test(n)) {
     main_ingredient = 'Coffee';
   } else if (catId === 'brownie' || /\bchocolate|brownie|oreo|kit kat\b/.test(n)) {
     main_ingredient = 'Chocolate';
-  } else if (catId === 'ice-cream' || catId === 'milkshake') {
+  } else if (catId === 'ice-cream' || catId === 'milkshake' || /\b(milk\s*shake|ice\s*cream)\b/.test(n)) {
     main_ingredient = 'Milk & Cream';
-  } else if (catId === 'boondi-raita' || /\braita|curd\b/.test(n)) {
+  } else if (catId === 'salads' || /\bsalad\b/.test(n)) {
+    main_ingredient = 'Fresh Salad Veg';
+  } else if (catId === 'raita' || catId === 'boondi-raita' || /\braita|curd\b/.test(n)) {
     main_ingredient = 'Curd';
   } else if (/\bpapad\b/.test(n)) {
     main_ingredient = 'Papad';
   } else if (catId === 'noodles' || /\bnoodle\b/.test(n)) {
     main_ingredient = 'Noodles';
-  } else if (catId === 'rice' || catId === 'biryani' || /\brice|biryani|pulav|khichadi\b/.test(n)) {
+  } else if (catId === 'rice' || catId === 'chinese-rice' || catId === 'biryani' || /\brice|biryani|pulav|khichadi\b/.test(n)) {
     main_ingredient = 'Rice';
-  } else if (catId === 'drinks') {
+  } else if (catId === 'drinks' || catId === 'beverages' || /\bcold drink\b/.test(n)) {
     main_ingredient = 'Beverage';
   } else if (/\btomato\b/.test(n)) {
     main_ingredient = 'Tomato';
@@ -185,7 +189,7 @@ export function inferDishAttributes(dish) {
   const normalized = normalizeDishTagsAndSpice(existingTags, spice_level, { syncSpicyFromSpice: true });
   const tagSet = new Map(normalized.tags.map((t) => [t.toLowerCase(), t]));
 
-  if (['cold-coffee', 'milkshake', 'brownie', 'ice-cream', 'drinks'].includes(catId)) {
+  if (['cold-coffee', 'milkshake', 'brownie', 'ice-cream', 'drinks', 'beverages'].includes(catId)) {
     tagSet.set('sweet', 'Sweet');
   }
   if (/\b(crunch|crispy|fries|papad|kadak)\b/.test(n) && !tagSet.has('crunchy')) {
