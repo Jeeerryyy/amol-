@@ -2,17 +2,18 @@ import React from 'react';
 import { ArrowDown, ArrowUp, Edit, GripVertical, Plus, Trash2 } from 'lucide-react';
 import {
   CHINESE_SUBGROUP_CATEGORY_IDS,
-  MENU_TABS_CATALOG,
+  DEFAULT_MENU_TABS,
+  MenuTabCatalogItem,
   normalizeCategoryGroupId,
 } from '../../../menuTabs.config.js';
 import { useDragReorderList } from './useDragReorderList';
 
-const TAB_LABEL_MAP = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
 const CHINESE_ID_SET = new Set(CHINESE_SUBGROUP_CATEGORY_IDS);
 
 export const MenuCategoriesPanel: React.FC<{
   categories: any[];
   dishes: any[];
+  menuTabs?: MenuTabCatalogItem[];
   onOpenAdd: () => void;
   onOpenEdit: (cat: any) => void;
   onMoveOrder: (index: number, direction: 'up' | 'down') => void;
@@ -21,12 +22,17 @@ export const MenuCategoriesPanel: React.FC<{
 }> = ({
   categories,
   dishes,
+  menuTabs = DEFAULT_MENU_TABS,
   onOpenAdd,
   onOpenEdit,
   onMoveOrder,
   onReorderList,
   onDelete,
 }) => {
+  const tabLabelMap = new Map(menuTabs.map((item) => [item.id, item.label]));
+  const assignableTabIds = menuTabs
+    .filter((t) => t.kind !== 'all' && t.id !== 'all')
+    .map((t) => t.id);
   const handleReorder = (nextCats: any[]) => {
     if (onReorderList) {
       onReorderList(nextCats);
@@ -73,8 +79,12 @@ export const MenuCategoriesPanel: React.FC<{
             <tbody>
               {categories.map((cat, idx) => {
                 const count = dishes.filter((d) => d.category_id === cat.id).length;
-                const groupId = normalizeCategoryGroupId(cat.group_id, cat.name || cat.id);
-                const tabLabel = TAB_LABEL_MAP.get(groupId) || 'Main Course';
+                const groupId = normalizeCategoryGroupId(
+                  cat.group_id,
+                  cat.name || cat.id,
+                  assignableTabIds
+                );
+                const tabLabel = tabLabelMap.get(groupId) || groupId;
                 const isChineseGroup =
                   groupId === 'starters' &&
                   (CHINESE_ID_SET.has(cat.id) || /\bchinese\b|\bnoodle/i.test(String(cat.name || '')));

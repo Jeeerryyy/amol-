@@ -23,7 +23,24 @@ import {
   slugifyTagId,
 } from '../../data/tagsCatalog.js';
 import { ingredientSchema, tagSchema } from '../../validation/schemas.js';
-import { isValidCategoryGroupId, normalizeCategoryGroupId } from '../../../menuTabs.config.js';
+import {
+  ASSIGNABLE_MENU_TABS,
+  DEFAULT_MENU_TABS,
+  DEFAULT_MENU_TABS_ORDER,
+  isValidCategoryGroupId,
+  normalizeCategoryGroupId,
+  slugifyMenuTabId,
+} from '../../../menuTabs.config.js';
+import {
+  applyMenuTabsOrder,
+  getAssignableTabIds,
+  getMenuTabs,
+  normalizeCategoryWithTabs,
+  sanitizeTabIcon,
+  syncMenuTabsOrderSetting,
+} from '../../services/menuTabsService.js';
+import { menuTabCreateSchema, menuTabUpdateSchema } from '../../validation/schemas.js';
+import { parseSchemaBody } from './shared.js';
 
 const router = express.Router();
 
@@ -204,17 +221,378 @@ router.delete('/ingredients/:id', async (req, res, next) => {
 });
 
 // ============================================================================
+// MENU CATEGORY TABS CRUD & ORDER
+// ============================================================================
+router.get('/menu-tabs', async (_req, res, next) => {
+  try {
+    const [tabs, counts] = await Promise.all([
+      getMenuTabs(),
+      query('SELECT group_id, COUNT(*) AS count FROM categories GROUP BY group_id'),
+    ]);
+    const countByGroup = new Map(counts.map((c) => [c.group_id, Number(c.count || 0)]));
+    const totalCats = counts.reduce((sum, c) => sum + Number(c.count || 0), 0);
+    const enriched = tabs.map((t) => ({
+      ...t,
+      categoryCount: t.kind === 'all' ? totalCats : (countByGroup.get(t.id) || 0),
+    }));
+    return res.json({
+      tabs: enriched,
+      menu_tabs_order: enriched.map((t) => t.id),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/menu-tabs', async (req, res, next) => {
+  try {
+    const parsed = parseSchemaBody(menuTabCreateSchema, req.body);
+    if (!parsed.ok) {
+      return res.status(400).json({ error: parsed.error });
+    }
+
+    const { label, description, icon, kind, category_ids } = parsed.data;
+    const existingTabs = await getMenuTabs();
+
+    if (existingTabs.some((t) => t.label.trim().toLowerCase() === label.toLowerCase())) {
+      return res.status(400).json({ error: `A menu tab named "${label}" already exists.` });
+    }
+    if (kind === 'all' && existingTabs.some((t) => t.kind === 'all' || t.id === 'all')) {
+      return res.status(400).json({ error: 'An "All" menu tab already exists.' });
+    }
+
+    const id =
+      kind === 'all'
+        ? 'all'
+        : slugifyMenuTabId(
+            label,
+            existingTabs.map((t) => t.id)
+          );
+    const cleanIcon = sanitizeTabIcon(icon, kind === 'all' ? 'grid' : 'utensils');
+    const cleanDesc =
+      typeof description === 'string' && description.trim()
+        ? description.trim()
+        : kind === 'all'
+          ? 'Shows every visible category across the entire menu.'
+          : '';
+    const now = new Date().toISOString();
+
+    let nextOrderedIds = existingTabs.map((t) => t.id);
+    if (
+      kind === 'group' &&
+      nextOrderedIds.length > 0 &&
+      nextOrderedIds[nextOrderedIds.length - 1] === 'all'
+    ) {
+      nextOrderedIds.splice(nextOrderedIds.length - 1, 0, id);
+    } else {
+      nextOrderedIds.push(id);
+    }
+
+    const validCatIds =
+      kind === 'group' && Array.isArray(category_ids) && category_ids.length > 0
+        ? new Set((await query('SELECT id FROM categories')).map((c) => c.id))
+        : new Set();
+
+    await withTransaction(async () => {
+      await query(
+        'INSERT INTO menu_tabs (id, label, description, icon, kind, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+        [id, label, cleanDesc, cleanIcon, kind, nextOrderedIds.indexOf(id) + 1, now, now]
+      );
+
+      for (let i = 0; i < nextOrderedIds.length; i++) {
+        await query('UPDATE menu_tabs SET sort_order = $1 WHERE id = $2', [
+          i + 1,
+          nextOrderedIds[i],
+        ]);
+      }
+
+      if (kind === 'group' && Array.isArray(category_ids) && category_ids.length > 0) {
+        for (const catId of category_ids) {
+          if (validCatIds.has(catId)) {
+            await query('UPDATE categories SET group_id = $1, updated_at = $2 WHERE id = $3', [
+              id,
+              now,
+              catId,
+            ]);
+          }
+        }
+      }
+
+      await syncMenuTabsOrderSetting(nextOrderedIds, now);
+    });
+
+    clearPublicCache();
+    const tabs = await getMenuTabs();
+    const createdTab = tabs.find((t) => t.id === id) || null;
+    return res.status(201).json({
+      success: true,
+      tab: createdTab,
+      tabs,
+      menu_tabs_order: tabs.map((t) => t.id),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/menu-tabs/reorder/batch', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    let orderIds = null;
+    if (Array.isArray(body.order)) {
+      orderIds = body.order.map((id) => String(id));
+    } else if (Array.isArray(body.items)) {
+      orderIds = [...body.items]
+        .sort((a, b) => Number(a?.sort_order || 0) - Number(b?.sort_order || 0))
+        .map((i) => String(i?.id || ''))
+        .filter(Boolean);
+    }
+
+    if (!orderIds || orderIds.length === 0) {
+      return res.status(400).json({ error: 'Tab order array is required.' });
+    }
+
+    const tabs = await applyMenuTabsOrder(orderIds);
+    clearPublicCache();
+    return res.json({
+      success: true,
+      tabs,
+      menu_tabs_order: tabs.map((t) => t.id),
+    });
+  } catch (err) {
+    if (err.statusCode === 400) {
+      return res.status(400).json({ error: err.message });
+    }
+    next(err);
+  }
+});
+
+router.post('/menu-tabs/reset', async (_req, res, next) => {
+  try {
+    const now = new Date().toISOString();
+    const allCats = await query('SELECT id, name, group_id FROM categories');
+
+    await withTransaction(async () => {
+      await query('DELETE FROM menu_tabs');
+      for (let i = 0; i < DEFAULT_MENU_TABS.length; i++) {
+        const tab = DEFAULT_MENU_TABS[i];
+        await query(
+          'INSERT INTO menu_tabs (id, label, description, icon, kind, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+          [
+            tab.id,
+            tab.label,
+            tab.description || '',
+            tab.icon || 'utensils',
+            tab.kind || 'group',
+            i + 1,
+            now,
+            now,
+          ]
+        );
+      }
+
+      const defaultAssignableSet = new Set(ASSIGNABLE_MENU_TABS);
+      for (const cat of allCats) {
+        if (!defaultAssignableSet.has(cat.group_id)) {
+          const fallbackGroup = normalizeCategoryGroupId(
+            null,
+            cat.name || cat.id,
+            ASSIGNABLE_MENU_TABS
+          );
+          await query('UPDATE categories SET group_id = $1, updated_at = $2 WHERE id = $3', [
+            fallbackGroup,
+            now,
+            cat.id,
+          ]);
+        }
+      }
+
+      await syncMenuTabsOrderSetting(DEFAULT_MENU_TABS_ORDER, now);
+    });
+
+    clearPublicCache();
+    const tabs = await getMenuTabs();
+    return res.json({
+      success: true,
+      tabs,
+      menu_tabs_order: tabs.map((t) => t.id),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/menu-tabs/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const parsed = parseSchemaBody(menuTabUpdateSchema, req.body);
+    if (!parsed.ok) {
+      return res.status(400).json({ error: parsed.error });
+    }
+
+    const tabs = await getMenuTabs();
+    const existing = tabs.find((t) => t.id === id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Menu tab not found.' });
+    }
+
+    const nextLabel = parsed.data.label !== undefined ? parsed.data.label : existing.label;
+    if (
+      tabs.some(
+        (t) => t.id !== id && t.label.trim().toLowerCase() === nextLabel.toLowerCase()
+      )
+    ) {
+      return res.status(400).json({ error: `A menu tab named "${nextLabel}" already exists.` });
+    }
+
+    const nextIcon =
+      parsed.data.icon !== undefined ? sanitizeTabIcon(parsed.data.icon, existing.icon) : existing.icon;
+    const nextDesc =
+      parsed.data.description !== undefined
+        ? String(parsed.data.description || '').trim()
+        : existing.description || '';
+
+    const hasCatSelection = existing.kind !== 'all' && Array.isArray(parsed.data.category_ids);
+    const allCats = hasCatSelection ? await query('SELECT id, name, group_id FROM categories') : [];
+    const otherGroupIds = hasCatSelection
+      ? tabs.filter((t) => t.id !== id && t.kind !== 'all').map((t) => t.id)
+      : [];
+    const checkedCatSet = hasCatSelection ? new Set(parsed.data.category_ids) : new Set();
+
+    if (hasCatSelection && otherGroupIds.length === 0) {
+      const wouldUnassign = allCats.some((c) => c.group_id === id && !checkedCatSet.has(c.id));
+      if (wouldUnassign) {
+        return res.status(400).json({
+          error: 'At least one category tab must keep existing categories. Add another tab before removing categories here.',
+        });
+      }
+    }
+
+    const now = new Date().toISOString();
+    await withTransaction(async () => {
+      await query(
+        'UPDATE menu_tabs SET label = $1, description = $2, icon = $3, updated_at = $4 WHERE id = $5',
+        [nextLabel, nextDesc, nextIcon, now, id]
+      );
+
+      if (hasCatSelection) {
+        for (const cat of allCats) {
+          if (checkedCatSet.has(cat.id) && cat.group_id !== id) {
+            await query('UPDATE categories SET group_id = $1, updated_at = $2 WHERE id = $3', [
+              id,
+              now,
+              cat.id,
+            ]);
+          } else if (!checkedCatSet.has(cat.id) && cat.group_id === id && otherGroupIds.length > 0) {
+            const targetGroup = normalizeCategoryGroupId(null, cat.name || cat.id, otherGroupIds);
+            await query('UPDATE categories SET group_id = $1, updated_at = $2 WHERE id = $3', [
+              targetGroup,
+              now,
+              cat.id,
+            ]);
+          }
+        }
+      }
+    });
+
+    clearPublicCache();
+    const updatedTabs = await getMenuTabs();
+    return res.json({
+      success: true,
+      tab: updatedTabs.find((t) => t.id === id) || null,
+      tabs: updatedTabs,
+      menu_tabs_order: updatedTabs.map((t) => t.id),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/menu-tabs/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const tabs = await getMenuTabs();
+    const existing = tabs.find((t) => t.id === id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Menu tab not found.' });
+    }
+    if (tabs.length <= 1) {
+      return res.status(400).json({ error: 'At least one menu tab must remain on the menu.' });
+    }
+
+    const ownedCats =
+      existing.kind === 'all'
+        ? []
+        : await query('SELECT id, name FROM categories WHERE group_id = $1 ORDER BY sort_order ASC', [
+            id,
+          ]);
+    const otherGroupTabs = tabs.filter((t) => t.id !== id && t.kind !== 'all');
+    const reassignToTabId = req.query.reassignToTabId ? String(req.query.reassignToTabId).trim() : '';
+
+    if (ownedCats.length > 0) {
+      if (otherGroupTabs.length === 0) {
+        return res.status(400).json({
+          error:
+            'Cannot remove this tab while categories are assigned to it because no other category tab exists. Add another tab first.',
+        });
+      }
+      if (!reassignToTabId || !otherGroupTabs.some((t) => t.id === reassignToTabId)) {
+        return res.status(400).json({
+          error: `This tab contains ${ownedCats.length} category(ies). Reassign them to another tab before removing.`,
+          requiresChoice: true,
+          categoryCount: ownedCats.length,
+          categoryNames: ownedCats.map((c) => c.name),
+        });
+      }
+    }
+
+    const now = new Date().toISOString();
+    const remainingTabs = tabs.filter((t) => t.id !== id);
+    await withTransaction(async () => {
+      if (ownedCats.length > 0 && reassignToTabId) {
+        await query('UPDATE categories SET group_id = $1, updated_at = $2 WHERE group_id = $3', [
+          reassignToTabId,
+          now,
+          id,
+        ]);
+      }
+      await query('DELETE FROM menu_tabs WHERE id = $1', [id]);
+      for (let i = 0; i < remainingTabs.length; i++) {
+        await query('UPDATE menu_tabs SET sort_order = $1, updated_at = $2 WHERE id = $3', [
+          i + 1,
+          now,
+          remainingTabs[i].id,
+        ]);
+      }
+      await syncMenuTabsOrderSetting(
+        remainingTabs.map((t) => t.id),
+        now
+      );
+    });
+
+    clearPublicCache();
+    const updatedTabs = await getMenuTabs();
+    return res.json({
+      success: true,
+      tabs: updatedTabs,
+      menu_tabs_order: updatedTabs.map((t) => t.id),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================================
 // CATEGORIES CRUD
 // ============================================================================
 router.get('/categories', async (req, res, next) => {
   try {
-    const categories = await query('SELECT * FROM categories ORDER BY sort_order ASC');
-    return res.json(
-      categories.map((cat) => ({
-        ...cat,
-        group_id: normalizeCategoryGroupId(cat.group_id, cat.name || cat.id),
-      }))
-    );
+    const [categories, menuTabs] = await Promise.all([
+      query('SELECT * FROM categories ORDER BY sort_order ASC'),
+      getMenuTabs(),
+    ]);
+    const assignableIds = getAssignableTabIds(menuTabs);
+    return res.json(categories.map((cat) => normalizeCategoryWithTabs(cat, assignableIds)));
   } catch (err) {
     next(err);
   }
@@ -226,7 +604,14 @@ router.post('/categories', async (req, res, next) => {
     if (!name || !String(name).trim()) {
       return res.status(400).json({ error: 'Category name is required' });
     }
-    if (group_id !== undefined && group_id !== null && group_id !== '' && !isValidCategoryGroupId(group_id)) {
+    const menuTabs = await getMenuTabs();
+    const assignableIds = getAssignableTabIds(menuTabs);
+    if (
+      group_id !== undefined &&
+      group_id !== null &&
+      group_id !== '' &&
+      !isValidCategoryGroupId(group_id, assignableIds)
+    ) {
       return res.status(400).json({ error: 'Invalid category tab group.' });
     }
     const cleanImgUrl = image_url !== undefined && image_url !== null ? String(image_url).trim() : '';
@@ -234,7 +619,7 @@ router.post('/categories', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid category image URL protocol.' });
     }
 
-    const resolvedGroupId = normalizeCategoryGroupId(group_id, String(name).trim());
+    const resolvedGroupId = normalizeCategoryGroupId(group_id, String(name).trim(), assignableIds);
     let nextSortOrder = Number(sort_order);
     if (sort_order === undefined || sort_order === null || sort_order === '' || Number.isNaN(nextSortOrder)) {
       const [maxRow] = await query('SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM categories');
@@ -300,10 +685,19 @@ router.put('/categories/:id', async (req, res, next) => {
     if (name !== undefined && !String(name).trim()) {
       return res.status(400).json({ error: 'Category name cannot be empty' });
     }
-    if (group_id !== undefined && group_id !== null && group_id !== '' && !isValidCategoryGroupId(group_id)) {
+    const [menuTabs, existing] = await Promise.all([
+      getMenuTabs(),
+      query('SELECT * FROM categories WHERE id = $1', [id]),
+    ]);
+    const assignableIds = getAssignableTabIds(menuTabs);
+    if (
+      group_id !== undefined &&
+      group_id !== null &&
+      group_id !== '' &&
+      !isValidCategoryGroupId(group_id, assignableIds)
+    ) {
       return res.status(400).json({ error: 'Invalid category tab group.' });
     }
-    const existing = await query('SELECT * FROM categories WHERE id = $1', [id]);
     if (existing.length === 0) return res.status(404).json({ error: 'Category not found' });
 
     const prev = existing[0];
@@ -311,7 +705,7 @@ router.put('/categories/:id', async (req, res, next) => {
     const nextGroupId =
       group_id !== undefined && group_id !== null && group_id !== ''
         ? group_id
-        : normalizeCategoryGroupId(prev.group_id, nextName);
+        : normalizeCategoryGroupId(prev.group_id, nextName, assignableIds);
     let nextImgUrl = prev.image_url || null;
     let nextImgPubId = prev.image_public_id || null;
     if (image_url !== undefined) {
@@ -622,8 +1016,12 @@ router.post('/dishes/import', async (req, res) => {
     }
 
     const { markup, rounding } = await getPricingSettings();
-    const existingCats = await query('SELECT * FROM categories ORDER BY sort_order ASC');
-    const existingDishes = await query('SELECT name, category_id FROM dishes WHERE deleted_at IS NULL');
+    const [existingCats, existingDishes, activeMenuTabs] = await Promise.all([
+      query('SELECT * FROM categories ORDER BY sort_order ASC'),
+      query('SELECT name, category_id FROM dishes WHERE deleted_at IS NULL'),
+      getMenuTabs(),
+    ]);
+    const assignableIds = getAssignableTabIds(activeMenuTabs);
 
     const catByName = new Map(existingCats.map((c) => [String(c.name || '').trim().toLowerCase(), c.id]));
     const catById = new Set(existingCats.map((c) => c.id));
@@ -651,7 +1049,7 @@ router.post('/dishes/import', async (req, res) => {
         let categoryId = catById.has(catRaw) ? catRaw : catByName.get(catRaw.toLowerCase());
         if (!categoryId) {
           categoryId = `cat_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-          const inferredGroup = normalizeCategoryGroupId(raw.group_id, catRaw);
+          const inferredGroup = normalizeCategoryGroupId(raw.group_id, catRaw, assignableIds);
           await query(
             'INSERT INTO categories (id, name, description, group_id, visible, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
             [categoryId, catRaw, '', inferredGroup, 1, existingCats.length + catByName.size + 1, now, now]
@@ -1213,7 +1611,7 @@ router.put('/dishes/:id', async (req, res) => {
           scope,
           cleanOrderUrl || null,
           cleanVideoUrl || null,
-          nextDishSortOrder,
+          sort_order,
           now,
           id,
         ]

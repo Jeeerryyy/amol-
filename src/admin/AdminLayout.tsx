@@ -113,6 +113,7 @@ const QUICK_JUMP_TARGETS: QuickJumpTarget[] = [
   })),
   { id: 'sub-menus-dishes', label: 'Dishes List', sectionLabel: 'Menus', section: 'menus', subTab: 'dishes' },
   { id: 'sub-menus-cats', label: 'Shared Categories', sectionLabel: 'Menus', section: 'menus', subTab: 'categories' },
+  { id: 'sub-menus-tabs', label: 'Menu Category Tabs', sectionLabel: 'Menus', section: 'menus', subTab: 'tabs' },
   { id: 'sub-menus-video', label: 'Menu Video & Headers', sectionLabel: 'Menus', section: 'menus', subTab: 'video' },
   { id: 'sub-menus-btns', label: 'Menu Action Buttons', sectionLabel: 'Menus', section: 'menus', subTab: 'buttons' },
   { id: 'sub-menus-trash', label: 'Deleted Dishes (Trash)', sectionLabel: 'Menus', section: 'menus', subTab: 'trash' },

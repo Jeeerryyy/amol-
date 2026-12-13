@@ -21,10 +21,15 @@ import {
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
 import {
+  DEFAULT_MENU_TABS,
   DEFAULT_MENU_TABS_ORDER,
   normalizeCategoryGroupId,
-  normalizeMenuTabsOrder,
 } from '../../menuTabs.config.js';
+import {
+  getAssignableTabIds,
+  getMenuTabs,
+  normalizeCategoryWithTabs,
+} from '../services/menuTabsService.js';
 import { DEFAULT_MASTER_TAGS } from '../data/tagsCatalog.js';
 import { contactInquirySchema, reviewEventSchema } from '../validation/schemas.js';
 
@@ -499,7 +504,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       ORDER BY sort_order ASC
     `;
 
-    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, menuSettingRows, masterTags] =
+    const [menuRows, dishes, allImages, allVariants, allCategories, seoRows, buttons, menuSettingRows, masterTags, menuTabs] =
       await Promise.all([
         query('SELECT * FROM menus WHERE id = $1', [menuId]),
         query(dishSql),
@@ -510,12 +515,14 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
         query('SELECT * FROM menu_buttons WHERE is_enabled = 1 ORDER BY sort_order ASC'),
         query("SELECT key, value FROM settings WHERE key IN ('dish_images_mode', 'menu_tabs_order', 'dish_custom_order_saved')"),
         query('SELECT id, name, hint, is_custom, sort_order FROM master_tags ORDER BY is_custom ASC, sort_order ASC, name ASC'),
+        getMenuTabs(),
       ]);
 
     const menuSettingMap = new Map(menuSettingRows.map((r) => [r.key, r.value]));
     const rawDishImagesMode = String(menuSettingMap.get('dish_images_mode') || 'off').trim();
     const dishImagesMode = ['off', 'selected', 'all'].includes(rawDishImagesMode) ? rawDishImagesMode : 'off';
-    const menuTabsOrder = normalizeMenuTabsOrder(menuSettingMap.get('menu_tabs_order'));
+    const menuTabsOrder = menuTabs.map((t) => t.id);
+    const assignableTabIds = getAssignableTabIds(menuTabs);
     const dishCustomOrderSaved = menuSettingMap.get('dish_custom_order_saved') === '1';
 
     const menuDetails = menuRows?.[0];
@@ -551,10 +558,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
 
     const categories = allCategories
       .filter((cat) => categoryIdsWithDishes.has(cat.id))
-      .map((cat) => ({
-        ...cat,
-        group_id: normalizeCategoryGroupId(cat.group_id, cat.name || cat.id),
-      }));
+      .map((cat) => normalizeCategoryWithTabs(cat, assignableTabIds));
 
     if (!dishCustomOrderSaved) {
       const catOrderById = new Map(categories.map((c, idx) => [c.id, Number.isFinite(Number(c.sort_order)) ? Number(c.sort_order) : idx + 1]));
@@ -578,6 +582,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
       dishes,
       master_tags: Array.isArray(masterTags) && masterTags.length > 0 ? masterTags : DEFAULT_MASTER_TAGS,
       dish_images_mode: dishImagesMode,
+      menu_tabs: menuTabs,
       menu_tabs_order: menuTabsOrder,
       dish_custom_order_saved: dishCustomOrderSaved,
       buttons: buttons || [],
@@ -612,6 +617,7 @@ router.get('/api/public/menu/:menuId', async (req, res, next) => {
           dishes: raw.dishes || [],
           master_tags: DEFAULT_MASTER_TAGS,
           dish_images_mode: ['off', 'selected', 'all'].includes(raw.dish_images_mode) ? raw.dish_images_mode : 'off',
+          menu_tabs: DEFAULT_MENU_TABS,
           menu_tabs_order: [...DEFAULT_MENU_TABS_ORDER],
           dish_custom_order_saved: false,
           buttons: [

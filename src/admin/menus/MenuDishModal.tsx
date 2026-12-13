@@ -2,12 +2,10 @@ import React, { useState } from 'react';
 import { Trash2, Upload, X, Link as LinkIcon } from 'lucide-react';
 import { MasterIngredientItem, MasterTagItem, MenuIngredientsPicker } from './MenuIngredientsPicker';
 import {
-  ASSIGNABLE_MENU_TABS,
-  MENU_TABS_CATALOG,
+  DEFAULT_MENU_TABS,
+  MenuTabCatalogItem,
   normalizeCategoryGroupId,
 } from '../../../menuTabs.config.js';
-
-const DISH_CAT_GROUP_LABELS = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
 
 interface MenuDishModalProps {
   isOpen: boolean;
@@ -15,6 +13,7 @@ interface MenuDishModalProps {
   dishForm: any;
   setDishForm: React.Dispatch<React.SetStateAction<any>>;
   categories: any[];
+  menuTabs?: MenuTabCatalogItem[];
   masterIngredients?: MasterIngredientItem[];
   onCreateCustomIngredient?: (name: string, groupName: string) => Promise<MasterIngredientItem | null>;
   masterTags?: MasterTagItem[];
@@ -41,6 +40,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
   dishForm,
   setDishForm,
   categories,
+  menuTabs = DEFAULT_MENU_TABS,
   masterIngredients = [],
   onCreateCustomIngredient,
   masterTags = [],
@@ -122,21 +122,27 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                 <option value="" disabled hidden>
                   Select category
                 </option>
-                {ASSIGNABLE_MENU_TABS.map((tabId) => {
-                  const tabCats = categories.filter(
-                    (c) => normalizeCategoryGroupId(c.group_id, c.name || c.id) === tabId
-                  );
-                  if (tabCats.length === 0) return null;
-                  return (
-                    <optgroup key={tabId} label={DISH_CAT_GROUP_LABELS.get(tabId) || tabId}>
-                      {tabCats.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
+                {(() => {
+                  const assignableTabs = menuTabs.filter((t) => t.kind !== 'all' && t.id !== 'all');
+                  const assignableIds = assignableTabs.map((t) => t.id);
+                  return assignableTabs.map((tab) => {
+                    const tabCats = categories.filter(
+                      (c) =>
+                        normalizeCategoryGroupId(c.group_id, c.name || c.id, assignableIds) ===
+                        tab.id
+                    );
+                    if (tabCats.length === 0) return null;
+                    return (
+                      <optgroup key={tab.id} label={tab.label}>
+                        {tabCats.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  });
+                })()}
               </select>
             </div>
 

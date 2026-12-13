@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ASSIGNABLE_MENU_TABS, MENU_TAB_IDS, isValidMenuTabsOrder } from '../../menuTabs.config.js';
+import { MENU_TAB_ICON_KEYS } from '../../menuTabs.config.js';
 
 const safeMediaUrlSchema = z
   .string()
@@ -46,13 +46,41 @@ export const contactInquirySchema = z.object({
 export const categorySchema = z.object({
   name: z.string().trim().min(1, 'Category name is required').max(100),
   description: z.string().trim().max(500).optional().nullable(),
-  group_id: z.enum(ASSIGNABLE_MENU_TABS).optional(),
+  group_id: z.string().trim().min(1).max(64).optional(),
   image_url: safeMediaUrlSchema.optional().nullable(),
   image_public_id: z.string().trim().max(255).optional().nullable(),
   is_active: z.union([z.boolean(), z.number()]).optional(),
   visible: z.union([z.boolean(), z.number()]).optional(),
   sort_order: z.coerce.number().int().optional(),
 });
+
+const tabIconSchema = z.string().trim().refine((v) => MENU_TAB_ICON_KEYS.includes(v), {
+  message: 'Invalid menu tab icon selection',
+});
+
+export const menuTabCreateSchema = z.object({
+  label: z.string().trim().min(1, 'Tab name is required').max(40, 'Tab name must be at most 40 characters'),
+  description: z.string().trim().max(200, 'Description must be at most 200 characters').optional().nullable(),
+  icon: tabIconSchema.optional(),
+  kind: z.enum(['group', 'all']).optional().default('group'),
+  category_ids: z.array(z.string().trim().min(1).max(120)).max(250).optional(),
+});
+
+export const menuTabUpdateSchema = z
+  .object({
+    label: z.string().trim().min(1, 'Tab name cannot be empty').max(40, 'Tab name must be at most 40 characters').optional(),
+    description: z.string().trim().max(200, 'Description must be at most 200 characters').optional().nullable(),
+    icon: tabIconSchema.optional(),
+    category_ids: z.array(z.string().trim().min(1).max(120)).max(250).optional(),
+  })
+  .refine(
+    (d) =>
+      d.label !== undefined ||
+      d.description !== undefined ||
+      d.icon !== undefined ||
+      d.category_ids !== undefined,
+    'At least one tab field must be provided'
+  );
 
 export const ingredientSchema = z.object({
   name: z.string().trim().min(1, 'Ingredient name is required').max(80),
@@ -140,10 +168,9 @@ export const settingsUpdateSchema = z
     rounding_step: z.coerce.number().int().min(1).max(100).optional(),
     dish_images_mode: z.enum(['off', 'selected', 'all']).optional(),
     menu_tabs_order: z
-      .array(z.string().trim())
-      .refine((arr) => isValidMenuTabsOrder(arr), {
-        message: `menu_tabs_order must include all ${MENU_TAB_IDS.length} menu tabs (${MENU_TAB_IDS.join(', ')}) exactly once`,
-      })
+      .array(z.string().trim().min(1))
+      .min(1, 'At least one menu tab is required')
+      .max(50)
       .optional(),
     currency_symbol: z.string().trim().max(5).optional(),
     restaurant_name: z.string().trim().max(100).optional(),

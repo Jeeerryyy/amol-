@@ -7,7 +7,7 @@ import { runMigrations } from './migrations.js';
 import { env } from '../config/env.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
-import { normalizeCategoryGroupId } from '../../menuTabs.config.js';
+import { DEFAULT_MENU_TABS, normalizeCategoryGroupId } from '../../menuTabs.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -272,6 +272,18 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       await query(
         'INSERT INTO seo_pages (id, title, meta_description, og_image_url, noindex, updated_at) VALUES ($1, $2, $3, $4, $5, $6)',
         [s.id, s.title, s.meta_description, s.og_image_url, s.noindex, now]
+      );
+    }
+  }
+
+  // 6B. SEED MENU TABS IF EMPTY
+  const tabCountRows = await query('SELECT COUNT(*) as count FROM menu_tabs');
+  if (Number(tabCountRows?.[0]?.count || 0) === 0 && DEFAULT_MENU_TABS.length > 0) {
+    for (let i = 0; i < DEFAULT_MENU_TABS.length; i++) {
+      const tab = DEFAULT_MENU_TABS[i];
+      await query(
+        'INSERT INTO menu_tabs (id, label, description, icon, kind, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (id) DO NOTHING',
+        [tab.id, tab.label, tab.description || '', tab.icon || 'utensils', tab.kind || 'group', i + 1, now, now]
       );
     }
   }

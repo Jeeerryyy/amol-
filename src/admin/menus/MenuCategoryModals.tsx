@@ -1,15 +1,10 @@
 import React from 'react';
 import { Upload } from 'lucide-react';
 import {
-  ASSIGNABLE_MENU_TABS,
+  DEFAULT_MENU_TABS,
   AssignableMenuTabId,
-  MENU_TABS_CATALOG,
+  MenuTabCatalogItem,
 } from '../../../menuTabs.config.js';
-
-const ASSIGNABLE_TAB_OPTIONS = ASSIGNABLE_MENU_TABS.map((id) => {
-  const item = MENU_TABS_CATALOG.find((t) => t.id === id);
-  return { id, label: item?.label || id };
-});
 
 type CategoryFormState = {
   id?: string;
@@ -32,6 +27,7 @@ interface MenuCategoryModalsProps {
   onSaveCategory: () => void;
   deleteCatChoice: { catId: string; dishCount: number } | null;
   categories: any[];
+  menuTabs?: MenuTabCatalogItem[];
   reassignTargetCat: string;
   setReassignTargetCat: (val: string) => void;
   onConfirmCategoryChoice: (deleteDishesToo: boolean) => void;
@@ -49,11 +45,18 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
   onSaveCategory,
   deleteCatChoice,
   categories,
+  menuTabs = DEFAULT_MENU_TABS,
   reassignTargetCat,
   setReassignTargetCat,
   onConfirmCategoryChoice,
   onCancelDeleteChoice,
-}) => (
+}) => {
+  const assignableTabOptions = menuTabs
+    .filter((t) => t.kind !== 'all' && t.id !== 'all')
+    .map((t) => ({ id: t.id, label: t.label }));
+  const fallbackTabId = assignableTabOptions[0]?.id || 'main_course';
+
+  return (
   <>
     {isCatModalOpen && (
       <div className="admin-modal-backdrop" onClick={onCloseCatModal}>
@@ -80,12 +83,16 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
             <select
               id="admin-category-tab-select"
               className="admin-select"
-              value={catForm.group_id || 'main_course'}
+              value={
+                assignableTabOptions.some((t) => t.id === catForm.group_id)
+                  ? catForm.group_id
+                  : fallbackTabId
+              }
               onChange={(e) =>
                 setCatForm({ ...catForm, group_id: e.target.value as AssignableMenuTabId })
               }
             >
-              {ASSIGNABLE_TAB_OPTIONS.map((tab) => (
+              {assignableTabOptions.map((tab) => (
                 <option key={tab.id} value={tab.id}>
                   {tab.label}
                 </option>
@@ -232,4 +239,5 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
       </div>
     )}
   </>
-);
+  );
+};

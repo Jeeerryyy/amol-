@@ -15,14 +15,18 @@ import {
 } from 'lucide-react';
 import {
   AssignableMenuTabId,
+  DEFAULT_MENU_TABS,
   DEFAULT_MENU_TABS_ORDER,
+  MenuTabCatalogItem,
   MenuTabId,
   normalizeCategoryGroupId,
+  normalizeMenuTabsList,
   normalizeMenuTabsOrder,
 } from '../../menuTabs.config.js';
 import { MenuDishesPanel } from './menus/MenuDishesPanel';
 import { MenuCategoriesPanel } from './menus/MenuCategoriesPanel';
 import { MenuTabsPanel } from './menus/MenuTabsPanel';
+import { DeleteTabState, MenuTabModal, MenuTabSavePayload } from './menus/MenuTabModal';
 import { MenuTrashPanel } from './menus/MenuTrashPanel';
 import { MenuVideoPanel } from './menus/MenuVideoPanel';
 import { MenuButtonsPanel } from './menus/MenuButtonsPanel';
@@ -40,8 +44,13 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     special_markup_percent: number;
     rounding_step: number;
     dish_images_mode?: 'off' | 'selected' | 'all';
+    menu_tabs?: MenuTabCatalogItem[];
     menu_tabs_order?: MenuTabId[];
   }>('/settings');
+  const cachedTabs = adminApi.getCached<{
+    tabs?: MenuTabCatalogItem[];
+    menu_tabs_order?: MenuTabId[];
+  }>('/menu-tabs');
   const cachedMenus = adminApi.getCached<any[]>('/menus');
   const cachedButtons = adminApi.getCached<any[]>('/menu-buttons');
   const hasWarmCache = Boolean(Array.isArray(cachedDishes) && Array.isArray(cachedCategories));
@@ -89,11 +98,21 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     cachedSettings?.dish_images_mode || 'off'
   );
   const [savingImagesMode, setSavingImagesMode] = useState<boolean>(false);
-  const [menuTabsOrder, setMenuTabsOrder] = useState<MenuTabId[]>(() =>
-    normalizeMenuTabsOrder(cachedSettings?.menu_tabs_order)
+  const [menuTabs, setMenuTabs] = useState<MenuTabCatalogItem[]>(() =>
+    normalizeMenuTabsList(
+      cachedSettings?.menu_tabs || cachedTabs?.tabs || DEFAULT_MENU_TABS,
+      cachedSettings?.menu_tabs_order || cachedTabs?.menu_tabs_order || DEFAULT_MENU_TABS_ORDER
+    )
   );
   const [savingMenuTabs, setSavingMenuTabs] = useState<boolean>(false);
-  const [menuTabsStatusMsg, setMenuTabsStatusMsg] = useState<string | null>(null);
+  const [menuTabsStatusMsg, setMenuTabsStatusMsg] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [isTabModalOpen, setIsTabModalOpen] = useState<boolean>(false);
+  const [editingTab, setEditingTab] = useState<MenuTabCatalogItem | null>(null);
+  const [deleteTabState, setDeleteTabState] = useState<DeleteTabState | null>(null);
+  const [reassignTabTargetId, setReassignTabTargetId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(!hasWarmCache);
   const [refreshing, setRefreshing] = useState<boolean>(hasWarmCache);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -203,6 +222,12 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       window.localStorage.removeItem('amol_menu_swr_v4_special');
       window.localStorage.removeItem('amol_swr_kitchen_categories');
       window.localStorage.removeItem('amol_swr_kitchen_categories_v4');
+      window.localStorage.setItem('amol_menu_live_bump', String(Date.now()));
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel('amol_menu_live');
+        ch.postMessage({ type: 'menu_updated', at: Date.now() });
+        ch.close();
+      }
     } catch {
       // Ignore storage access errors
     }
@@ -246,8 +271,13 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
       ) {
         setDishImagesMode(pSettings.dish_images_mode);
       }
-      if (Array.isArray(pSettings?.menu_tabs_order)) {
-        setMenuTabsOrder(normalizeMenuTabsOrder(pSettings.menu_tabs_order));
+      if (Array.isArray(pSettings?.menu_tabs) || Array.isArray(pSettings?.menu_tabs_order)) {
+        setMenuTabs(
+          normalizeMenuTabsList(
+            pSettings?.menu_tabs || DEFAULT_MENU_TABS,
+            pSettings?.menu_tabs_order
+          )
+        );
       }
       setMenuData(menus);
       setButtons(btnList || []);
@@ -764,41 +794,160 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     }
   };
 
-  const persistMenuTabsOrder = async (nextOrder: MenuTabId[], successText: string) => {
+  const assignableTabIds = useMemo(
+    () => menuTabs.filter((t) => t.kind !== 'all' && t.id !== 'all').map((t) => t.id),
+    [menuTabs]
+  );
+
+  const applyMenuTabsResult = (res: any, successText?: string) => {
+    const rawList = res?.tabs || res?.menu_tabs;
+    const rawOrder = res?.menu_tabs_order;
+    if (Array.isArray(rawList) || Array.isArray(rawOrder)) {
+      setMenuTabs(
+        normalizeMenuTabsList(
+          rawList || menuTabs,
+          Array.isArray(rawOrder) ? rawOrder : menuTabs.map((t) => t.id)
+        )
+      );
+    }
+    clearLocalMenuSwrCache();
+    if (successText) {
+      setMenuTabsStatusMsg({ type: 'success', text: successText });
+      showToast(successText);
+    }
+  };
+
+  const handleSaveMenuTabsOrder = async (nextOrder: MenuTabId[]) => {
     if (savingMenuTabs) return;
-    const normalized = normalizeMenuTabsOrder(nextOrder);
-    const prevOrder = menuTabsOrder;
+    const activeIds = menuTabs.map((t) => t.id);
+    const normalized = normalizeMenuTabsOrder(nextOrder, activeIds);
+    const prevTabs = menuTabs;
+    const tabById = new Map(menuTabs.map((t) => [t.id, t]));
     setSavingMenuTabs(true);
     setMenuTabsStatusMsg(null);
-    setMenuTabsOrder(normalized);
+    const optimisticTabs: MenuTabCatalogItem[] = [];
+    normalized.forEach((id, idx) => {
+      const item = tabById.get(id);
+      if (item) optimisticTabs.push({ ...item, sort_order: idx + 1 });
+    });
+    setMenuTabs(optimisticTabs);
     try {
-      await adminFetch('/api/admin/settings', {
+      const res = await adminFetch('/api/admin/settings', {
         method: 'PUT',
         body: JSON.stringify({ menu_tabs_order: normalized }),
       });
-      clearLocalMenuSwrCache();
-      setMenuTabsStatusMsg(successText);
-      showToast(successText);
+      applyMenuTabsResult(res, 'Menu tab order saved and applied to live menu.');
     } catch (err: any) {
-      setMenuTabsOrder(prevOrder);
-      showToast(err.message || 'Failed to save menu tab order', 'error');
+      setMenuTabs(prevTabs);
+      const errMsg = err.message || 'Failed to save menu tab order';
+      setMenuTabsStatusMsg({ type: 'error', text: errMsg });
+      showToast(errMsg, 'error');
     } finally {
       setSavingMenuTabs(false);
     }
   };
 
-  const handleSaveMenuTabsOrder = async (nextOrder: MenuTabId[]) => {
-    await persistMenuTabsOrder(
-      nextOrder,
-      'Menu tab order saved and applied to live menu.'
-    );
+  const handleResetMenuTabsDefault = async () => {
+    if (savingMenuTabs) return;
+    setSavingMenuTabs(true);
+    setMenuTabsStatusMsg(null);
+    try {
+      const res = await adminFetch('/api/admin/menu-tabs/reset', { method: 'POST' });
+      applyMenuTabsResult(res, 'Menu tabs restored to defaults (Main Course first).');
+      await refreshCategoriesOnly();
+    } catch (err: any) {
+      const errMsg = err.message || 'Failed to reset menu tabs';
+      setMenuTabsStatusMsg({ type: 'error', text: errMsg });
+      showToast(errMsg, 'error');
+    } finally {
+      setSavingMenuTabs(false);
+    }
   };
 
-  const handleResetMenuTabsOrder = async () => {
-    await persistMenuTabsOrder(
-      [...DEFAULT_MENU_TABS_ORDER],
-      'Menu tab order reset to default (Main Course first).'
+  const handleOpenAddTab = () => {
+    setEditingTab(null);
+    setIsTabModalOpen(true);
+  };
+
+  const handleOpenEditTab = (tab: MenuTabCatalogItem) => {
+    setEditingTab(tab);
+    setIsTabModalOpen(true);
+  };
+
+  const handleSaveMenuTab = async (payload: MenuTabSavePayload) => {
+    if (savingMenuTabs) return;
+    setSavingMenuTabs(true);
+    setMenuTabsStatusMsg(null);
+    try {
+      const res = editingTab
+        ? await adminFetch(`/api/admin/menu-tabs/${encodeURIComponent(editingTab.id)}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          })
+        : await adminFetch('/api/admin/menu-tabs', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+      setIsTabModalOpen(false);
+      setEditingTab(null);
+      applyMenuTabsResult(
+        res,
+        editingTab
+          ? `Updated menu tab "${payload.label}".`
+          : `Added menu tab "${payload.label}" to live menu.`
+      );
+      if (payload.category_ids !== undefined) {
+        await refreshCategoriesOnly();
+      }
+    } catch (err: any) {
+      const errMsg = err.message || 'Failed to save menu tab';
+      setMenuTabsStatusMsg({ type: 'error', text: errMsg });
+      showToast(errMsg, 'error');
+    } finally {
+      setSavingMenuTabs(false);
+    }
+  };
+
+  const handleRequestDeleteTab = (tab: MenuTabCatalogItem) => {
+    const isAllTab = tab.kind === 'all' || tab.id === 'all';
+    const assignedCategories = isAllTab
+      ? []
+      : categories.filter(
+          (c) =>
+            normalizeCategoryGroupId(c.group_id, c.name || c.id, assignableTabIds) === tab.id
+        );
+    const firstFallbackGroup = menuTabs.find(
+      (t) => t.id !== tab.id && t.kind !== 'all' && t.id !== 'all'
     );
+    setReassignTabTargetId(firstFallbackGroup?.id || '');
+    setDeleteTabState({ tab, assignedCategories });
+  };
+
+  const handleConfirmDeleteTab = async () => {
+    if (!deleteTabState || savingMenuTabs) return;
+    const { tab, assignedCategories } = deleteTabState;
+    setSavingMenuTabs(true);
+    setMenuTabsStatusMsg(null);
+    try {
+      const query =
+        assignedCategories.length > 0 && reassignTabTargetId
+          ? `?reassignToTabId=${encodeURIComponent(reassignTabTargetId)}`
+          : '';
+      const res = await adminFetch(`/api/admin/menu-tabs/${encodeURIComponent(tab.id)}${query}`, {
+        method: 'DELETE',
+      });
+      setDeleteTabState(null);
+      applyMenuTabsResult(res, `Removed menu tab "${tab.label}" from live menu.`);
+      if (assignedCategories.length > 0) {
+        await refreshCategoriesOnly();
+      }
+    } catch (err: any) {
+      const errMsg = err.message || 'Failed to remove menu tab';
+      setMenuTabsStatusMsg({ type: 'error', text: errMsg });
+      showToast(errMsg, 'error');
+    } finally {
+      setSavingMenuTabs(false);
+    }
   };
 
   // Dish Image Upload via Cloudinary
@@ -990,7 +1139,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
     setCatForm({
       name: '',
       description: '',
-      group_id: 'main_course',
+      group_id: (assignableTabIds[0] || 'main_course') as AssignableMenuTabId,
       visible: true,
       image_url: '',
       image_public_id: null,
@@ -1304,7 +1453,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
           onClick={() => setActiveMenuTab('tabs')}
         >
           <LayoutGrid size={16} />
-          <span>Menu Tabs ({menuTabsOrder.length})</span>
+          <span>Menu Tabs ({menuTabs.length})</span>
         </button>
         <button
           type="button"
@@ -1337,6 +1486,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         <MenuDishesPanel
           isMobileView={isMobileView}
           categories={categories}
+          menuTabs={menuTabs}
           filteredDishes={filteredDishes}
           visibleDishes={visibleDishes}
           visibleLimit={visibleLimit}
@@ -1374,13 +1524,18 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         <MenuCategoriesPanel
           categories={categories}
           dishes={dishes}
+          menuTabs={menuTabs}
           onOpenAdd={handleOpenAddCategory}
           onOpenEdit={(cat) => {
             setCatForm({
               id: cat.id,
               name: cat.name,
               description: cat.description || '',
-              group_id: normalizeCategoryGroupId(cat.group_id, cat.name || cat.id),
+              group_id: normalizeCategoryGroupId(
+                cat.group_id,
+                cat.name || cat.id,
+                assignableTabIds
+              ),
               visible: Boolean(cat.visible),
               image_url: cat.image_url || '',
               image_public_id: cat.image_public_id || null,
@@ -1393,14 +1548,18 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         />
       )}
 
-      {/* TAB 2B: MENU TABS REORDER */}
+      {/* TAB 2B: MENU TABS CUSTOMIZATION & REORDER */}
       {activeMenuTab === 'tabs' && (
         <MenuTabsPanel
-          savedOrder={menuTabsOrder}
+          tabs={menuTabs}
+          categories={categories}
           isSaving={savingMenuTabs}
           statusMessage={menuTabsStatusMsg}
           onSaveOrder={handleSaveMenuTabsOrder}
-          onResetDefault={handleResetMenuTabsOrder}
+          onResetDefault={handleResetMenuTabsDefault}
+          onOpenAdd={handleOpenAddTab}
+          onOpenEdit={handleOpenEditTab}
+          onRequestDelete={handleRequestDeleteTab}
         />
       )}
 
@@ -1469,6 +1628,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         dishForm={dishForm}
         setDishForm={setDishForm}
         categories={categories}
+        menuTabs={menuTabs}
         masterIngredients={masterIngredients}
         onCreateCustomIngredient={handleCreateCustomIngredient}
         masterTags={masterTags}
@@ -1501,6 +1661,7 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         onSaveCategory={handleSaveCategory}
         deleteCatChoice={deleteCatChoice}
         categories={categories}
+        menuTabs={menuTabs}
         reassignTargetCat={reassignTargetCat}
         setReassignTargetCat={setReassignTargetCat}
         onConfirmCategoryChoice={handleConfirmCategoryChoice}
@@ -1517,6 +1678,28 @@ export const AdminMenus: React.FC<{ requestedTab?: string }> = ({ requestedTab }
         onTypeChange={handleButtonTypeChange}
         onClose={() => !isSavingButton && setIsButtonModalOpen(false)}
         onSave={handleSaveButton}
+      />
+
+      {/* MENU TAB ADD / EDIT / DELETE MODAL */}
+      <MenuTabModal
+        isOpen={isTabModalOpen}
+        editingTab={editingTab}
+        existingTabs={menuTabs}
+        categories={categories}
+        dishes={dishes}
+        isSaving={savingMenuTabs}
+        onClose={() => {
+          if (!savingMenuTabs) {
+            setIsTabModalOpen(false);
+            setEditingTab(null);
+          }
+        }}
+        onSave={handleSaveMenuTab}
+        deleteState={deleteTabState}
+        reassignToTabId={reassignTabTargetId}
+        setReassignToTabId={setReassignTabTargetId}
+        onConfirmDelete={handleConfirmDeleteTab}
+        onCancelDelete={() => !savingMenuTabs && setDeleteTabState(null)}
       />
     </div>
   );

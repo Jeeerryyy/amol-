@@ -34,11 +34,18 @@ export function invalidateAdminPrefix(prefix: string): void {
 export function invalidateAdminOnMutation(endpoint: string): void {
   const key = normalizeAdminCacheKey(endpoint);
   // Broad but clean domain invalidation so switching back shows fresh counts/state
-  if (key.includes('/dishes') || key.includes('/categories') || key.includes('/menu') || key.includes('/settings')) {
+  if (
+    key.includes('/dishes') ||
+    key.includes('/categories') ||
+    key.includes('/menu') ||
+    key.includes('/menu-tabs') ||
+    key.includes('/settings')
+  ) {
     invalidateAdminPrefix('/dishes');
     invalidateAdminPrefix('/categories');
     invalidateAdminPrefix('/dashboard');
     invalidateAdminPrefix('/menu');
+    invalidateAdminPrefix('/menu-tabs');
     invalidateAdminPrefix('/settings');
     invalidateAdminPrefix('/popular-dishes');
     return;

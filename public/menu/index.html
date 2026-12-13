@@ -12655,6 +12655,52 @@
     let dishImagesMode = 'off';
     let dishCustomOrderSaved = false;
     const DEFAULT_MAIN_TAB_ORDER = ['main_course', 'starters', 'fast_food', 'all'];
+    const MENU_TAB_ICON_SVGS = {
+      cloche: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`,
+      fries: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`,
+      burger: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`,
+      grid: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2.5"/><rect x="18" y="5" width="9" height="9" rx="2.5"/><rect x="5" y="18" width="9" height="9" rx="2.5"/><rect x="18" y="18" width="9" height="9" rx="2.5"/></svg>`,
+      utensils: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
+      pizza: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 11h.01"/><path d="M11 15h.01"/><path d="M16 16h.01"/><path d="m2 16 20 6-6-20A20 20 0 0 0 2 16"/><path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/></svg>`,
+      coffee: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>`,
+      icecream: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11"/><path d="M17 7A5 5 0 0 0 7 7"/><path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/></svg>`,
+      soup: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21h10"/><path d="M19.5 12 22 6"/><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62"/></svg>`,
+      flame: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+      leaf: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+      platter: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M3 12h2"/><path d="M19 12h2"/></svg>`,
+      sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>`
+    };
+    const DEFAULT_MAIN_TABS = [
+      {
+        id: 'main_course',
+        label: 'Main Course',
+        kind: 'group',
+        icon: 'cloche',
+        subCategories: ['Amol Veg Special', 'Paneer Main Course', 'Main Course', 'Kaju Special', 'Rice', 'Biryani', 'Roti & Naan', 'Parathas', 'Raita']
+      },
+      {
+        id: 'starters',
+        label: 'Starter',
+        kind: 'group',
+        icon: 'fries',
+        subCategories: ['Soups', 'Masala Papad', 'Salads', 'Paneer Starters', 'Chinese Starters', 'Noodles', 'Chinese Rice']
+      },
+      {
+        id: 'fast_food',
+        label: 'Fast Food',
+        kind: 'group',
+        icon: 'burger',
+        subCategories: ['Pizza', 'Grill Sandwiches', 'Burgers', 'French Fries', 'Beverages', 'Ice Cream', 'Brownie']
+      },
+      {
+        id: 'all',
+        label: 'All',
+        kind: 'all',
+        icon: 'grid',
+        subCategories: []
+      }
+    ];
+    let mainTabs = DEFAULT_MAIN_TABS.map(t => Object.assign({}, t));
     let mainTabOrder = [...DEFAULT_MAIN_TAB_ORDER];
     let hasUserSelectedTab = false;
     let currentMainGroup = mainTabOrder[0];
@@ -12669,32 +12715,134 @@
       { id: 'btn_swiggy', type: 'swiggy', label: 'Order on Swiggy', url: 'https://www.swiggy.com/restaurants', bg_color: '#F58220', hover_color: '#D96B0D', is_enabled: 1, sort_order: 4 }
     ];
 
-    const MAIN_CATEGORY_DEFS = [
-      {
-        id: 'main_course',
-        label: 'Main Course',
-        subCategories: ['Amol Veg Special', 'Paneer Main Course', 'Main Course', 'Kaju Special', 'Rice', 'Biryani', 'Roti & Naan', 'Parathas', 'Raita'],
-        icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="8.2" r="1.7"/><path d="M5.5 22C5.5 15.1 10 10.2 16 10.2C22 10.2 26.5 15.1 26.5 22"/><path d="M19.2 13.4C21.5 14.5 23 16.6 23.4 19.2"/><rect x="3.8" y="22" width="24.4" height="3.2" rx="1.6"/></svg>`
-      },
-      {
-        id: 'starters',
-        label: 'Starter',
-        subCategories: ['Soups', 'Masala Papad', 'Salads', 'Paneer Starters', 'Chinese Starters', 'Noodles', 'Chinese Rice'],
-        icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 12.8L11 26.5H21L23.2 12.8"/><path d="M8.8 12.8Q16 15.1 23.2 12.8"/><path d="M9.6 12.8L8.4 7.8L10.8 7.3L12.1 13.2"/><path d="M12.4 13.3L12.1 6.2L14.5 6.1L14.7 13.6"/><path d="M15.1 13.6V5.5H17.5V13.6"/><path d="M17.9 13.6L18.1 6.1L20.5 6.3L20.2 13.2"/><path d="M20.5 13.1L21.7 7.4L23.9 7.9L22.6 12.8"/></svg>`
-      },
-      {
-        id: 'fast_food',
-        label: 'Fast Food',
-        subCategories: ['Pizza', 'Grill Sandwiches', 'Burgers', 'French Fries', 'Beverages', 'Ice Cream', 'Brownie'],
-        icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 13C5.5 8.1 9.8 5.2 16 5.2C22.2 5.2 26.5 8.1 26.5 13H5.5Z"/><circle cx="12" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><circle cx="16" cy="8.1" r="0.7" fill="currentColor" stroke="none"/><circle cx="20" cy="9.2" r="0.7" fill="currentColor" stroke="none"/><path d="M4.8 16Q7.3 14.2 9.8 16T14.8 16T19.8 16T24.8 16T27.2 16"/><rect x="5" y="18.6" width="22" height="3" rx="1.5"/><path d="M6.2 21.8H25.8V23.8C25.8 25.8 24.2 26.8 22.2 26.8H9.8C7.8 26.8 6.2 25.8 6.2 23.8V21.8Z"/></svg>`
-      },
-      {
-        id: 'all',
-        label: 'All',
-        subCategories: [],
-        icon: `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2.5"/><rect x="18" y="5" width="9" height="9" rx="2.5"/><rect x="5" y="18" width="9" height="9" rx="2.5"/><rect x="18" y="18" width="9" height="9" rx="2.5"/></svg>`
+    const DEFAULT_SUBCATS_BY_ID = new Map(DEFAULT_MAIN_TABS.map(t => [t.id, t.subCategories]));
+
+    function getMenuTabIconSvg(iconKey) {
+      if (typeof iconKey === 'string' && MENU_TAB_ICON_SVGS[iconKey]) {
+        return MENU_TAB_ICON_SVGS[iconKey];
       }
-    ];
+      return MENU_TAB_ICON_SVGS.utensils;
+    }
+
+    function normalizeMainTabOrder(raw, activeIds) {
+      const targetIds = Array.isArray(activeIds) && activeIds.length > 0 ? activeIds : DEFAULT_MAIN_TAB_ORDER;
+      if (!Array.isArray(raw) || raw.length !== targetIds.length) {
+        return [...targetIds];
+      }
+      const validSet = new Set(targetIds);
+      const seen = new Set();
+      for (const id of raw) {
+        if (typeof id !== 'string' || !validSet.has(id) || seen.has(id)) {
+          return [...targetIds];
+        }
+        seen.add(id);
+      }
+      return [...raw];
+    }
+
+    function normalizeMainTabsPayload(rawTabs, rawOrder) {
+      if (Array.isArray(rawTabs) && rawTabs.length > 0) {
+        const cleaned = [];
+        const seen = new Set();
+        for (const item of rawTabs) {
+          if (!item || typeof item !== 'object') continue;
+          const id = String(item.id || '').trim();
+          const label = String(item.label || '').trim();
+          if (!id || !label || seen.has(id)) continue;
+          seen.add(id);
+          const kind = (item.kind === 'all' || id === 'all') ? 'all' : 'group';
+          const defaultIcon = kind === 'all' ? 'grid' : (id === 'main_course' ? 'cloche' : id === 'starters' ? 'fries' : id === 'fast_food' ? 'burger' : 'utensils');
+          const icon = MENU_TAB_ICON_SVGS[item.icon] ? item.icon : defaultIcon;
+          cleaned.push({
+            id,
+            label,
+            kind,
+            icon,
+            description: String(item.description || '').trim(),
+            subCategories: DEFAULT_SUBCATS_BY_ID.get(id) || []
+          });
+        }
+        if (cleaned.length > 0) {
+          if (Array.isArray(rawOrder) && rawOrder.length === cleaned.length) {
+            const byId = new Map(cleaned.map(t => [t.id, t]));
+            const orderedIds = normalizeMainTabOrder(rawOrder, cleaned.map(t => t.id));
+            return orderedIds.map(id => byId.get(id)).filter(Boolean);
+          }
+          return cleaned;
+        }
+      }
+      const defMap = new Map(DEFAULT_MAIN_TABS.map(t => [t.id, Object.assign({}, t)]));
+      const order = normalizeMainTabOrder(rawOrder, DEFAULT_MAIN_TAB_ORDER);
+      return order.map(id => defMap.get(id)).filter(Boolean);
+    }
+
+    function getTabById(tabId) {
+      return mainTabs.find(t => t.id === tabId) || null;
+    }
+
+    function isAllGroupId(groupId) {
+      const tab = getTabById(groupId);
+      if (tab) return tab.kind === 'all' || tab.id === 'all';
+      return groupId === 'all';
+    }
+
+    function getAssignableGroupIds() {
+      return mainTabs.filter(t => t.kind !== 'all' && t.id !== 'all').map(t => t.id);
+    }
+
+    function getOrderedMainCategoryDefs() {
+      return mainTabs.map(t => ({
+        id: t.id,
+        label: t.label,
+        kind: (t.kind === 'all' || t.id === 'all') ? 'all' : 'group',
+        subCategories: t.subCategories || [],
+        icon: getMenuTabIconSvg(t.icon)
+      }));
+    }
+
+    function getDefaultMainGroupId() {
+      return (mainTabs[0] && mainTabs[0].id) || mainTabOrder[0] || 'all';
+    }
+
+    function slugifyCat(str) {
+      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '-');
+    }
+
+    function normCatKey(str) {
+      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function isValidAssignableGroup(val) {
+      return typeof val === 'string' && getAssignableGroupIds().includes(val);
+    }
+
+    function resolveMainGroup(catOrName) {
+      const assignableIds = getAssignableGroupIds();
+      const fallbackGroup = assignableIds[0] || getDefaultMainGroupId();
+      if (catOrName && typeof catOrName === 'object') {
+        if (isValidAssignableGroup(catOrName.group_id)) return catOrName.group_id;
+        catOrName = catOrName.name || catOrName.label || catOrName.id || '';
+      }
+      const lower = String(catOrName || '').trim().toLowerCase();
+      const norm = normCatKey(lower);
+      for (const c of categories || []) {
+        if (!c || typeof c !== 'object') continue;
+        const cName = String(c.name || c.label || '').trim().toLowerCase();
+        const cId = String(c.id || '').trim().toLowerCase();
+        if ((cId === lower || cName === lower || normCatKey(cName) === norm) && isValidAssignableGroup(c.group_id)) {
+          return c.group_id;
+        }
+      }
+      for (const def of DEFAULT_MAIN_TABS) {
+        if (def.kind !== 'all' && assignableIds.includes(def.id) && def.subCategories.some(sc => sc.toLowerCase() === lower || normCatKey(sc) === norm)) {
+          return def.id;
+        }
+      }
+      if (/sandwich|pizza|fries|burger|fast|beverage|coffee|shake|brownie|ice cream|drink|dessert/.test(lower) && assignableIds.includes('fast_food')) return 'fast_food';
+      if (/masala papad|salad|starter|soup|tikka\s*snack|kabab|chinese|noodle/.test(lower) && assignableIds.includes('starters')) return 'starters';
+      if (assignableIds.includes('main_course')) return 'main_course';
+      return fallbackGroup;
+    }
 
     const CHINESE_SUBGROUP_IDS = new Set(['chinese-starters', 'noodles', 'chinese-rice']);
 
@@ -12724,67 +12872,6 @@
       'bhartiya-roti': 'roti-naan',
       'tandoori-roti-naan': 'roti-naan'
     };
-
-    function normalizeMainTabOrder(raw) {
-      if (!Array.isArray(raw) || raw.length !== DEFAULT_MAIN_TAB_ORDER.length) {
-        return [...DEFAULT_MAIN_TAB_ORDER];
-      }
-      const validSet = new Set(DEFAULT_MAIN_TAB_ORDER);
-      const seen = new Set();
-      for (const id of raw) {
-        if (typeof id !== 'string' || !validSet.has(id) || seen.has(id)) {
-          return [...DEFAULT_MAIN_TAB_ORDER];
-        }
-        seen.add(id);
-      }
-      return [...raw];
-    }
-
-    function getOrderedMainCategoryDefs() {
-      const defMap = new Map(MAIN_CATEGORY_DEFS.map(def => [def.id, def]));
-      return mainTabOrder.map(id => defMap.get(id)).filter(Boolean);
-    }
-
-    function getDefaultMainGroupId() {
-      return mainTabOrder[0] || 'all';
-    }
-
-    function slugifyCat(str) {
-      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '-');
-    }
-
-    function normCatKey(str) {
-      return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    }
-
-    function isValidAssignableGroup(val) {
-      return val === 'main_course' || val === 'starters' || val === 'fast_food';
-    }
-
-    function resolveMainGroup(catOrName) {
-      if (catOrName && typeof catOrName === 'object') {
-        if (isValidAssignableGroup(catOrName.group_id)) return catOrName.group_id;
-        catOrName = catOrName.name || catOrName.label || catOrName.id || '';
-      }
-      const lower = String(catOrName || '').trim().toLowerCase();
-      const norm = normCatKey(lower);
-      for (const c of categories || []) {
-        if (!c || typeof c !== 'object') continue;
-        const cName = String(c.name || c.label || '').trim().toLowerCase();
-        const cId = String(c.id || '').trim().toLowerCase();
-        if ((cId === lower || cName === lower || normCatKey(cName) === norm) && isValidAssignableGroup(c.group_id)) {
-          return c.group_id;
-        }
-      }
-      for (const def of MAIN_CATEGORY_DEFS) {
-        if (def.id !== 'all' && def.subCategories.some(sc => sc.toLowerCase() === lower || normCatKey(sc) === norm)) {
-          return def.id;
-        }
-      }
-      if (/sandwich|pizza|fries|burger|fast|beverage|coffee|shake|brownie|ice cream|drink|dessert/.test(lower)) return 'fast_food';
-      if (/masala papad|salad|starter|soup|tikka\s*snack|kabab|chinese|noodle/.test(lower)) return 'starters';
-      return 'main_course';
-    }
 
     function isChineseSubgroupCategory(catMeta) {
       if (!catMeta) return false;
@@ -12878,7 +12965,7 @@
 
     function getCategoriesForGroup(groupId) {
       const allMeta = getCategoryMetaList().filter(meta => getDishesForCategory(meta.label).length > 0);
-      if (groupId === 'all') return allMeta;
+      if (isAllGroupId(groupId)) return allMeta;
       return allMeta.filter(meta => meta.groupId === groupId);
     }
 
@@ -13257,7 +13344,7 @@
       if (!track) return;
       const filtering = Boolean(currentSearch) || getActiveFilterCount() > 0;
       track.innerHTML = getOrderedMainCategoryDefs().map(def => {
-        const isActive = def.id === currentMainGroup && (!filtering || def.id !== 'all' || getActiveFilterCount() > 0);
+        const isActive = def.id === currentMainGroup && (!filtering || def.kind !== 'all' || getActiveFilterCount() > 0);
         const safeId = escapeHtml(escapeJsSingleQuoted(def.id));
         const safeLabel = escapeHtml(def.label);
         return `
@@ -13537,8 +13624,11 @@
     }
 
     function dishMatchesFilters(d) {
-      if (currentMainGroup !== 'all') {
-        const dGroup = resolveMainGroup(getDishCategoryName(d));
+      if (!isAllGroupId(currentMainGroup)) {
+        const dishCatObj = (categories || []).find(
+          (c) => c && (c.id === d.category_id || normCatKey(c.name) === normCatKey(getDishCategoryName(d)))
+        );
+        const dGroup = resolveMainGroup(dishCatObj || d.category_id || getDishCategoryName(d));
         if (dGroup !== currentMainGroup) return false;
       }
       if (activeFilters.gravy.length > 0) {
@@ -13878,8 +13968,8 @@
         const cat = currentSelectedCategory;
         const catDishes = getDishesForCategory(cat);
         const safeCat = escapeHtml(cat);
-        const groupDef = MAIN_CATEGORY_DEFS.find(g => g.id === currentMainGroup);
-        const backLabel = groupDef && groupDef.id !== 'all' ? `${groupDef.label} Categories` : 'All Categories';
+        const groupDef = getTabById(currentMainGroup);
+        const backLabel = groupDef && !isAllGroupId(groupDef.id) ? `${groupDef.label} Categories` : 'All Categories';
 
         if (countEl) {
           countEl.innerHTML = `Showing <strong>${catDishes.length}</strong> ${catDishes.length === 1 ? 'item' : 'items'}`;
@@ -13929,8 +14019,8 @@
 
       // Mode C: Default / Main Group Tab -> Show all categories in the grid
       const visibleCats = getCategoriesForGroup(currentMainGroup);
-      const groupDef = MAIN_CATEGORY_DEFS.find(g => g.id === currentMainGroup);
-      const headingLabel = !groupDef || groupDef.id === 'all' ? 'All Categories' : `${groupDef.label} Categories`;
+      const groupDef = getTabById(currentMainGroup);
+      const headingLabel = !groupDef || isAllGroupId(groupDef.id) ? 'All Categories' : `${groupDef.label} Categories`;
 
       if (countEl) {
         countEl.innerHTML = `Showing <strong>${visibleCats.length}</strong> ${visibleCats.length === 1 ? 'category' : 'categories'}`;
@@ -13949,12 +14039,13 @@
       if (currentMainGroup === 'starters') {
         const generalStarterCats = visibleCats.filter(catMeta => !isChineseSubgroupCategory(catMeta));
         const chineseCats = visibleCats.filter(catMeta => isChineseSubgroupCategory(catMeta));
+        const starterHeading = groupDef ? `${groupDef.label} Categories` : 'Starter Categories';
         let startersHtml = '';
         if (generalStarterCats.length > 0) {
           startersHtml += `
-            <section class="category-group-block ${viewFadeClass}" aria-label="Starter Categories">
+            <section class="category-group-block ${viewFadeClass}" aria-label="${escapeHtml(starterHeading)}">
               <div class="category-group-header">
-                <h2 class="category-group-heading">Starter Categories</h2>
+                <h2 class="category-group-heading">${escapeHtml(starterHeading)}</h2>
                 <span class="category-count-pill">${generalStarterCats.length} ${generalStarterCats.length === 1 ? 'category' : 'categories'}</span>
               </div>
               <div class="dishes-cards-grid">
@@ -14525,8 +14616,9 @@
       if (didHandleInitialQuery) return;
       if (initialTabParam && !initialCategoryParam && !hasUserSelectedTab) {
         const normTab = String(initialTabParam).trim().toLowerCase();
-        if (DEFAULT_MAIN_TAB_ORDER.includes(normTab)) {
-          currentMainGroup = normTab;
+        const matchedTab = mainTabs.find(t => t.id.toLowerCase() === normTab || t.label.toLowerCase() === normTab);
+        if (matchedTab) {
+          currentMainGroup = matchedTab.id;
           didHandleInitialQuery = true;
           return;
         }
@@ -14570,12 +14662,13 @@
       const nextImgMode = ['off', 'selected', 'all'].includes(data.dish_images_mode)
         ? data.dish_images_mode
         : 'off';
-      const nextTabOrder = normalizeMainTabOrder(data.menu_tabs_order);
+      const nextTabs = normalizeMainTabsPayload(data.menu_tabs, data.menu_tabs_order);
+      const nextTabOrder = nextTabs.map(t => t.id);
       const nextDishCustomOrderSaved = Boolean(data.dish_custom_order_saved);
 
       const digest = JSON.stringify({
         imgMode: nextImgMode,
-        tabs: nextTabOrder,
+        tabs: nextTabs.map(t => [t.id, t.label, t.icon, t.kind]),
         customDishOrder: nextDishCustomOrderSaved,
         cats: (data.categories || []).map(c => [c.id, c.name, c.group_id || '', c.image_url || '']),
         tags: (data.master_tags || []).map(t => (t && t.name ? t.name : t)),
@@ -14584,9 +14677,12 @@
         menu: data.menu ? [data.menu.title, data.menu.subtitle, data.menu.video_url] : null,
       });
 
+      mainTabs = nextTabs;
       mainTabOrder = nextTabOrder;
       dishCustomOrderSaved = nextDishCustomOrderSaved;
-      if (!hasUserSelectedTab && !currentSelectedCategory) {
+      const currentTabStillExists = mainTabs.some(t => t.id === currentMainGroup);
+      if ((!hasUserSelectedTab && !currentSelectedCategory) || !currentTabStillExists) {
+        if (!currentTabStillExists) hasUserSelectedTab = false;
         currentMainGroup = getDefaultMainGroupId();
       }
       dishImagesMode = nextImgMode;
@@ -14727,32 +14823,67 @@
     }
 
     // Load live API menu data with network-aware timeout + static JSON fallback
-    const menuFetchTimeout = getMenuNetworkProfile().isSlow ? 10000 : 7000;
-    const menuAbortController = typeof AbortController === 'function' ? new AbortController() : null;
-    const menuTimer = menuAbortController ? setTimeout(() => menuAbortController.abort(), menuFetchTimeout) : null;
+    let lastLiveMenuRefreshAt = 0;
+    let isLiveMenuFetching = false;
+    function fetchLatestMenuData({ allowFallbackJson = false, force = false } = {}) {
+      if (isLiveMenuFetching && !force) return;
+      isLiveMenuFetching = true;
+      lastLiveMenuRefreshAt = Date.now();
+      const menuFetchTimeout = getMenuNetworkProfile().isSlow ? 10000 : 7000;
+      const menuAbortController = typeof AbortController === 'function' ? new AbortController() : null;
+      const menuTimer = menuAbortController ? setTimeout(() => menuAbortController.abort(), menuFetchTimeout) : null;
 
-    const menuFetchOpts = { cache: 'no-cache' };
-    if (menuAbortController) menuFetchOpts.signal = menuAbortController.signal;
-    fetch(`/api/public/menu/${menuType}`, menuFetchOpts)
-      .then(r => {
-        if (!r.ok) throw new Error('API unavailable');
-        return r.json();
-      })
-      .then(data => {
-        if (menuTimer) clearTimeout(menuTimer);
-        applyMenuPayload(data, { persistCache: true });
-      })
-      .catch(err => {
-        if (menuTimer) clearTimeout(menuTimer);
-        console.warn('[Menu] API fallback to local JSON', err);
-        if (allDishes.length > 0 && !isSpecial) return;
-        fetch('/menu/restaurant_menu_data.json')
-          .then(r => r.json())
-          .then(data => applyMenuPayload(data, { fromFallbackJson: true }));
-      });
+      const menuFetchOpts = { cache: force ? 'no-store' : 'no-cache' };
+      if (menuAbortController) menuFetchOpts.signal = menuAbortController.signal;
+      fetch(`/api/public/menu/${menuType}`, menuFetchOpts)
+        .then(r => {
+          if (!r.ok) throw new Error('API unavailable');
+          return r.json();
+        })
+        .then(data => {
+          if (menuTimer) clearTimeout(menuTimer);
+          isLiveMenuFetching = false;
+          applyMenuPayload(data, { persistCache: true });
+        })
+        .catch(err => {
+          if (menuTimer) clearTimeout(menuTimer);
+          isLiveMenuFetching = false;
+          if (!allowFallbackJson) return;
+          console.warn('[Menu] API fallback to local JSON', err);
+          if (allDishes.length > 0 && !isSpecial) return;
+          fetch('/menu/restaurant_menu_data.json')
+            .then(r => r.json())
+            .then(data => applyMenuPayload(data, { fromFallbackJson: true }));
+        });
+    }
+
+    fetchLatestMenuData({ allowFallbackJson: true, force: false });
 
     syncMenuButtons();
-    window.addEventListener('focus', syncMenuButtons);
+    window.addEventListener('focus', () => {
+      syncMenuButtons();
+      if (Date.now() - lastLiveMenuRefreshAt > 4000) {
+        fetchLatestMenuData({ allowFallbackJson: false, force: true });
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - lastLiveMenuRefreshAt > 4000) {
+        fetchLatestMenuData({ allowFallbackJson: false, force: true });
+      }
+    });
+    window.addEventListener('storage', (e) => {
+      if (e && e.key === 'amol_menu_live_bump') {
+        fetchLatestMenuData({ allowFallbackJson: false, force: true });
+      }
+    });
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        const liveChannel = new BroadcastChannel('amol_menu_live');
+        liveChannel.addEventListener('message', () => {
+          fetchLatestMenuData({ allowFallbackJson: false, force: true });
+        });
+      } catch { }
+    }
 
     if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) {
       window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };

@@ -13,16 +13,15 @@ import {
 } from 'lucide-react';
 import { optimizeImageUrl } from '../../utils/network';
 import {
-  ASSIGNABLE_MENU_TABS,
-  MENU_TABS_CATALOG,
+  DEFAULT_MENU_TABS,
+  MenuTabCatalogItem,
   normalizeCategoryGroupId,
 } from '../../../menuTabs.config.js';
-
-const GROUP_LABELS = new Map(MENU_TABS_CATALOG.map((item) => [item.id, item.label]));
 
 interface MenuDishesPanelProps {
   isMobileView: boolean;
   categories: any[];
+  menuTabs?: MenuTabCatalogItem[];
   filteredDishes: any[];
   visibleDishes: any[];
   visibleLimit: number;
@@ -57,6 +56,7 @@ interface MenuDishesPanelProps {
 export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
   isMobileView,
   categories,
+  menuTabs = DEFAULT_MENU_TABS,
   filteredDishes,
   visibleDishes,
   visibleLimit,
@@ -206,21 +206,25 @@ export const MenuDishesPanel: React.FC<MenuDishesPanelProps> = ({
         style={{ flex: '1 1 170px', minWidth: '160px', minHeight: '38px', fontSize: '13px' }}
       >
         <option value="">All Categories</option>
-        {ASSIGNABLE_MENU_TABS.map((tabId) => {
-          const tabCats = categories.filter(
-            (c) => normalizeCategoryGroupId(c.group_id, c.name || c.id) === tabId
-          );
-          if (tabCats.length === 0) return null;
-          return (
-            <optgroup key={tabId} label={GROUP_LABELS.get(tabId) || tabId}>
-              {tabCats.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </optgroup>
-          );
-        })}
+        {(() => {
+          const assignableTabs = menuTabs.filter((t) => t.kind !== 'all' && t.id !== 'all');
+          const assignableIds = assignableTabs.map((t) => t.id);
+          return assignableTabs.map((tab) => {
+            const tabCats = categories.filter(
+              (c) => normalizeCategoryGroupId(c.group_id, c.name || c.id, assignableIds) === tab.id
+            );
+            if (tabCats.length === 0) return null;
+            return (
+              <optgroup key={tab.id} label={tab.label}>
+                {tabCats.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          });
+        })()}
       </select>
 
       <select

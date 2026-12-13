@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, query, isPostgres } from './connection.js';
 import {
+  DEFAULT_MENU_TABS,
   DEFAULT_MENU_TABS_ORDER,
   normalizeCategoryGroupId,
   normalizeMenuTabsOrder,
@@ -16,7 +17,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-08-v5';
+export const SCHEMA_VERSION = '2026-12-13-v6';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -53,6 +54,17 @@ export async function runMigrations() {
     CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS menu_tabs (
+      id TEXT PRIMARY KEY,
+      label TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      icon TEXT NOT NULL DEFAULT 'utensils',
+      kind TEXT NOT NULL DEFAULT 'group',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
 
@@ -993,6 +1005,33 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on menu v4 reorg migration:', err.message);
+  }
+
+  // Migration: Ensure menu_tabs table is populated from active order/catalog if empty
+  try {
+    const tabCountRows = await query('SELECT COUNT(*) AS count FROM menu_tabs');
+    if (Number(tabCountRows?.[0]?.count || 0) === 0 && DEFAULT_MENU_TABS.length > 0) {
+      const [tabsOrderRow] = await query("SELECT value FROM settings WHERE key = 'menu_tabs_order' LIMIT 1");
+      const targetOrder = normalizeMenuTabsOrder(tabsOrderRow?.value);
+      const rankById = new Map(targetOrder.map((id, idx) => [id, idx + 1]));
+      const orderedDefaults = [...DEFAULT_MENU_TABS].sort(
+        (a, b) => (rankById.get(a.id) ?? 99) - (rankById.get(b.id) ?? 99)
+      );
+      const nowIso = new Date().toISOString();
+      for (let i = 0; i < orderedDefaults.length; i++) {
+        const tab = orderedDefaults[i];
+        await query(
+          'INSERT INTO menu_tabs (id, label, description, icon, kind, sort_order, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING',
+          [tab.id, tab.label, tab.description || '', tab.icon || 'utensils', tab.kind || 'group', i + 1, nowIso, nowIso]
+        );
+      }
+      await query(
+        "INSERT INTO settings (key, value, updated_at) VALUES ('menu_tabs_order', $1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at",
+        [JSON.stringify(orderedDefaults.map((t) => t.id)), nowIso]
+      );
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on menu_tabs table seed:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');

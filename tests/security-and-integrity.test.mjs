@@ -1422,6 +1422,154 @@ describe('Security, Database & API Integrity Suite', () => {
     const mainReset = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
     assert.deepEqual(mainReset.menu_tabs_order, ['main_course', 'starters', 'fast_food', 'all']);
 
+    // Dynamic Custom Menu Tabs CRUD: Create -> Assign Categories -> Edit -> Reorder -> Delete w/ Reassign -> Remove/Re-add All -> Reset
+    const adminTabsInit = await (await fetch(`${baseUrl}/api/admin/menu-tabs`, { headers: authHeaders })).json();
+    assert.equal(adminTabsInit.tabs.length, 4);
+
+    const createTabRes = await fetch(`${baseUrl}/api/admin/menu-tabs`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        label: 'Desserts & Drinks',
+        description: 'Cold beverages, shakes and ice cream',
+        icon: 'icecream',
+        kind: 'group',
+        category_ids: ['beverages', 'ice-cream'],
+      }),
+    });
+    assert.equal(createTabRes.status, 201, 'POST /api/admin/menu-tabs must create a new custom tab');
+    const createdTabBody = await createTabRes.json();
+    const customTabId = createdTabBody.tab.id;
+    assert.equal(customTabId, 'desserts_drinks');
+    assert.equal(createdTabBody.tabs.length, 5);
+
+    // Public endpoints reflect new custom tab + reassigned categories immediately
+    const pubAfterCreate = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    const specialAfterCreate = await (await fetch(`${baseUrl}/api/public/menu/special`)).json();
+    assert.ok(pubAfterCreate.menu_tabs.some((t) => t.id === customTabId && t.label === 'Desserts & Drinks' && t.icon === 'icecream'));
+    assert.ok(specialAfterCreate.menu_tabs.some((t) => t.id === customTabId));
+    assert.equal(pubAfterCreate.categories.find((c) => c.id === 'beverages')?.group_id, customTabId);
+    assert.equal(pubAfterCreate.categories.find((c) => c.id === 'ice-cream')?.group_id, customTabId);
+
+    // Reject duplicate tab label
+    const dupTabRes = await fetch(`${baseUrl}/api/admin/menu-tabs`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ label: 'desserts & drinks', icon: 'coffee', kind: 'group' }),
+    });
+    assert.equal(dupTabRes.status, 400);
+
+    // Edit tab label, icon, and category assignment
+    const editTabRes = await fetch(`${baseUrl}/api/admin/menu-tabs/${customTabId}`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({
+        label: 'Desserts',
+        icon: 'sparkles',
+        category_ids: ['beverages', 'ice-cream', 'brownie'],
+      }),
+    });
+    assert.equal(editTabRes.status, 200);
+    const pubAfterEdit = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    const editedPubTab = pubAfterEdit.menu_tabs.find((t) => t.id === customTabId);
+    assert.equal(editedPubTab?.label, 'Desserts');
+    assert.equal(editedPubTab?.icon, 'sparkles');
+    assert.equal(pubAfterEdit.categories.find((c) => c.id === 'brownie')?.group_id, customTabId);
+
+    // Reorder including custom tab #1
+    const fiveTabOrder = [customTabId, 'main_course', 'starters', 'fast_food', 'all'];
+    const reorderFiveRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({ menu_tabs_order: fiveTabOrder }),
+    });
+    assert.equal(reorderFiveRes.status, 200);
+    const pubAfterReorder = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    assert.deepEqual(pubAfterReorder.menu_tabs_order, fiveTabOrder);
+    assert.equal(pubAfterReorder.menu_tabs[0]?.id, customTabId);
+
+    // Deleting tab with categories requires reassignToTabId
+    const delNoReassignRes = await fetch(`${baseUrl}/api/admin/menu-tabs/${customTabId}`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delNoReassignRes.status, 400);
+    const delNoReassignJson = await delNoReassignRes.json();
+    assert.equal(delNoReassignJson.requiresChoice, true);
+    assert.equal(delNoReassignJson.categoryCount, 3);
+
+    // Deleting tab with reassignToTabId=fast_food moves categories back and removes tab live
+    const delWithReassignRes = await fetch(
+      `${baseUrl}/api/admin/menu-tabs/${customTabId}?reassignToTabId=fast_food`,
+      { method: 'DELETE', headers: authHeaders }
+    );
+    assert.equal(delWithReassignRes.status, 200);
+    const pubAfterDel = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    assert.ok(!pubAfterDel.menu_tabs.some((t) => t.id === customTabId));
+    assert.equal(pubAfterDel.categories.find((c) => c.id === 'beverages')?.group_id, 'fast_food');
+    assert.equal(pubAfterDel.categories.find((c) => c.id === 'brownie')?.group_id, 'fast_food');
+
+    // Removing and re-adding the "All" tab works seamlessly
+    const delAllRes = await fetch(`${baseUrl}/api/admin/menu-tabs/all`, {
+      method: 'DELETE',
+      headers: authHeaders,
+    });
+    assert.equal(delAllRes.status, 200);
+    const pubWithoutAll = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    assert.ok(!pubWithoutAll.menu_tabs.some((t) => t.id === 'all' || t.kind === 'all'));
+
+    const addAllBackRes = await fetch(`${baseUrl}/api/admin/menu-tabs`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ label: 'All Menu', icon: 'grid', kind: 'all' }),
+    });
+    assert.equal(addAllBackRes.status, 201);
+
+    // Reset tabs to factory default
+    const factoryResetRes = await fetch(`${baseUrl}/api/admin/menu-tabs/reset`, {
+      method: 'POST',
+      headers: authHeaders,
+    });
+    assert.equal(factoryResetRes.status, 200);
+    const pubFactoryReset = await (await fetch(`${baseUrl}/api/public/menu/main`)).json();
+    assert.deepEqual(pubFactoryReset.menu_tabs_order, ['main_course', 'starters', 'fast_food', 'all']);
+
+    // Verify PUT /api/admin/dishes/:id happy path updates dish cleanly without ReferenceError
+    const tempDishRes = await fetch(`${baseUrl}/api/admin/dishes`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        name: 'Temp Dish Put Verify',
+        category_id: 'main-course',
+        price_type: 'single',
+        base_price: 150,
+        scope: 'both',
+        is_available: 1,
+      }),
+    });
+    assert.equal(tempDishRes.status, 200);
+    const tempDishJson = await tempDishRes.json();
+    const putDishRes = await fetch(`${baseUrl}/api/admin/dishes/${tempDishJson.id}`, {
+      method: 'PUT',
+      headers: authHeaders,
+      body: JSON.stringify({
+        name: 'Temp Dish Put Updated',
+        category_id: 'main-course',
+        price_type: 'single',
+        base_price: 175,
+        scope: 'both',
+        is_available: 0,
+      }),
+    });
+    assert.equal(putDishRes.status, 200);
+    const adminDishesAfterPut = await (await fetch(`${baseUrl}/api/admin/dishes`, { headers: authHeaders })).json();
+    const updatedDishRow = adminDishesAfterPut.find((d) => d.id === tempDishJson.id);
+    assert.equal(updatedDishRow?.name, 'Temp Dish Put Updated');
+    assert.equal(updatedDishRow?.base_price, 175);
+    assert.equal(updatedDishRow?.is_available, 0);
+    await fetch(`${baseUrl}/api/admin/dishes/${tempDishJson.id}`, { method: 'DELETE', headers: authHeaders });
+    await fetch(`${baseUrl}/api/admin/dishes/${tempDishJson.id}/permanent`, { method: 'DELETE', headers: authHeaders });
+
     const prerenderedHtml = fs.readFileSync(path.resolve('public/menu/index.html'), 'utf8');
     assert.ok(prerenderedHtml.includes('--ds-primary: #3A2118;'), 'Menu page must use Maroon-Brown primary token');
     assert.ok(prerenderedHtml.includes('--ds-accent: #F58220;'), 'Menu page must use Logo Orange accent token');
