@@ -29,9 +29,9 @@ const assignableTabIds = activeMenuTabs
   .map((t) => t.id);
 
 const LEGACY_SUBCATEGORIES_BY_TAB = {
-  main_course: ['Amol Veg Special', 'Paneer Main Course', 'Main Course', 'Kaju Special', 'Rice', 'Biryani', 'Roti & Naan', 'Parathas', 'Raita'],
-  starters: ['Soups', 'Masala Papad', 'Salads', 'Paneer Starters', 'Chinese Starters', 'Noodles', 'Chinese Rice'],
-  fast_food: ['Pizza', 'Grill Sandwiches', 'Burgers', 'French Fries', 'Beverages', 'Ice Cream', 'Brownie'],
+  main_course: ['Main Course', 'Panjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti'],
+  starters: ['Starter', 'Paneer Starter', 'Chinese', 'Tandoori', 'Soup', 'Chinese Rice', 'Noodles'],
+  fast_food: ['Grill Sandwich', 'French Fries', 'Cold Coffee', 'Brownie', 'Pizza', 'Burger', 'Milk Shake', 'Ice Cream'],
 };
 
 function resolveMainGroup(catOrName) {
@@ -436,4 +436,4 @@ html = html.replace(
 );
 
 fs.writeFileSync(menuIndexPath, html, 'utf8');
-console.log('Successfully prerendered public/menu/index.html with all 280 dishes and JSON-LD schema! Size: ' + (fs.statSync(menuIndexPath).size / 1024).toFixed(1) + ' KB');
+console.log(`Successfully prerendered public/menu/index.html with all ${dishes.length} dishes and JSON-LD schema! Size: ` + (fs.statSync(menuIndexPath).size / 1024).toFixed(1) + ' KB');

@@ -2912,7 +2912,7 @@
 
     <!-- DISHES CONTAINER -->
     <div class="dishes-container" id="dishesGrid"></div>
-    <p class="menu-disclaimer" id="menuDisclaimer">All prices are in INR; applicable taxes extra as per government
+    <p class="menu-disclaimer" id="menuDisclaimer">A/C 10% extra charge. All items made in refined oil. All prices are in INR; applicable taxes extra as per government
       norms. Menu items, portions, and rates are subject to daily kitchen availability. Please inform our staff in
       advance regarding Jain preparation or food allergen requirements.</p>
   </div>
@@ -3075,21 +3075,21 @@
         label: 'Main Course',
         kind: 'group',
         icon: 'cloche',
-        subCategories: ['Amol Veg Special', 'Paneer Main Course', 'Main Course', 'Kaju Special', 'Rice', 'Biryani', 'Roti & Naan', 'Parathas', 'Raita']
+        subCategories: ['Main Course', 'Panjabi Dishes', 'Paneer Main Course', 'Kaju Special', 'Amol Special Dishes', 'Rice', 'Raita', 'Bhartiya Roti', 'Tandoori Roti']
       },
       {
         id: 'starters',
         label: 'Starter',
         kind: 'group',
         icon: 'fries',
-        subCategories: ['Soups', 'Masala Papad', 'Salads', 'Paneer Starters', 'Chinese Starters', 'Noodles', 'Chinese Rice']
+        subCategories: ['Starter', 'Paneer Starter', 'Chinese', 'Tandoori', 'Soup', 'Chinese Rice', 'Noodles']
       },
       {
         id: 'fast_food',
         label: 'Fast Food',
         kind: 'group',
         icon: 'burger',
-        subCategories: ['Pizza', 'Grill Sandwiches', 'Burgers', 'French Fries', 'Beverages', 'Ice Cream', 'Brownie']
+        subCategories: ['Grill Sandwich', 'French Fries', 'Cold Coffee', 'Brownie', 'Pizza', 'Burger', 'Milk Shake', 'Ice Cream']
       },
       {
         id: 'all',
@@ -3243,33 +3243,36 @@
       return fallbackGroup;
     }
 
-    const CHINESE_SUBGROUP_IDS = new Set(['chinese-starters', 'noodles', 'chinese-rice']);
+    const CHINESE_SUBGROUP_IDS = new Set(['chinese', 'chinese-starters', 'noodles', 'chinese-rice']);
 
     const LEGACY_CATEGORY_ALIASES = {
-      'cold-coffee': 'beverages',
-      'milkshake': 'beverages',
-      'milk-shake': 'beverages',
-      'milkshakes': 'beverages',
-      'drinks': 'beverages',
-      'cold-drinks': 'beverages',
+      'beverages': 'cold-coffee',
+      'milkshake': 'milk-shake',
+      'milkshakes': 'milk-shake',
+      'drinks': 'ice-cream',
+      'cold-drinks': 'ice-cream',
       'ice-cream-cold-drinks': 'ice-cream',
       'boondi-raita': 'raita',
-      'salad': 'salads',
-      'green-salad': 'salads',
-      'tomato-salad': 'salads',
-      'kakdi-salad': 'salads',
-      'chinese': 'chinese-starters',
-      'chinese-group': 'chinese-starters',
-      'soup': 'soups',
-      'grill-sandwich': 'grill-sandwiches',
-      'burger': 'burgers',
-      'starters': 'masala-papad',
-      'starter': 'masala-papad',
-      'tandoori-starters': 'paneer-starters',
-      'punjabi-dishes': 'main-course',
-      'amol-special-dishes': 'amol-veg-special',
-      'bhartiya-roti': 'roti-naan',
-      'tandoori-roti-naan': 'roti-naan'
+      'salads': 'starter',
+      'salad': 'starter',
+      'green-salad': 'starter',
+      'tomato-salad': 'starter',
+      'kakdi-salad': 'starter',
+      'masala-papad': 'starter',
+      'parathas': 'starter',
+      'starters': 'starter',
+      'chinese-starters': 'chinese',
+      'chinese-group': 'chinese',
+      'soups': 'soup',
+      'grill-sandwiches': 'grill-sandwich',
+      'burgers': 'burger',
+      'paneer-starters': 'paneer-starter',
+      'tandoori-starters': 'tandoori',
+      'punjabi-dishes': 'panjabi-dishes',
+      'amol-veg-special': 'amol-special-dishes',
+      'biryani': 'rice',
+      'roti-naan': 'tandoori-roti',
+      'tandoori-roti-naan': 'tandoori-roti'
     };
 
     function isChineseSubgroupCategory(catMeta) {
@@ -3822,25 +3825,176 @@
       renderDishes();
     }
 
-    function clearDeepLinkQueryParams() {
-      if (!window.history || typeof window.history.replaceState !== 'function') return;
+    if (window.history && 'scrollRestoration' in window.history) {
+      try { window.history.scrollRestoration = 'manual'; } catch { }
+    }
+    let nextMenuHistoryEntrySeq = 1;
+    let currentMenuHistoryEntryId = '';
+    const scrollYByHistoryEntryId = new Map();
+    let suppressScrollTrackingUntil = 0;
+
+    function suppressProgrammaticScrollTracking(ms = 250) {
+      suppressScrollTrackingUntil = Math.max(suppressScrollTrackingUntil, Date.now() + ms);
+    }
+
+    function ensureMenuHistoryEntryId(state) {
+      if (state && typeof state.entryId === 'string' && state.entryId) {
+        return state.entryId;
+      }
+      return `mnav_${Date.now()}_${nextMenuHistoryEntrySeq++}`;
+    }
+
+    function restoreScrollPosition(targetY) {
+      const y = Math.max(0, Math.round(Number(targetY) || 0));
+      suppressProgrammaticScrollTracking(250);
+      const apply = () => {
+        try {
+          window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        } catch {
+          window.scrollTo(0, y);
+        }
+      };
+      apply();
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(apply);
+      }
+    }
+
+    function parseMenuLocationParams(loc) {
+      const targetLoc = loc || window.location;
+      const sp = new URLSearchParams(targetLoc.search || '');
+      const rawHash = String(targetLoc.hash || '').replace(/^#/, '').trim();
+      let hashCategory = '';
+      if (rawHash) {
+        if (rawHash.startsWith('cat-group-')) {
+          hashCategory = rawHash.slice('cat-group-'.length);
+        } else if (rawHash.startsWith('category=')) {
+          try { hashCategory = decodeURIComponent(rawHash.slice('category='.length)); } catch { hashCategory = rawHash.slice('category='.length); }
+        } else if (rawHash !== 'main' && rawHash !== 'menuFilterPanel') {
+          try { hashCategory = decodeURIComponent(rawHash); } catch { hashCategory = rawHash; }
+        }
+      }
+      return {
+        categoryParam: sp.get('category') || sp.get('cat') || hashCategory,
+        tabParam: sp.get('tab') || sp.get('group') || '',
+        rawHash,
+        hadCatAliasParam: sp.has('cat'),
+      };
+    }
+
+    function resolveCategoryMetaByParam(rawParam) {
+      const raw = String(rawParam || '').trim();
+      if (!raw) return null;
+      const rawNorm = normCatKey(raw);
+      const aliasedId = LEGACY_CATEGORY_ALIASES[rawNorm] || '';
+      const targetNorm = aliasedId || rawNorm;
+      const targetSlug = slugifyCat(raw);
+      const lower = raw.toLowerCase();
+      const metaList = getCategoryMetaList();
+      return (
+        metaList.find(m =>
+          (aliasedId && (m.id === aliasedId || m.normKey === aliasedId)) ||
+          m.id.toLowerCase() === targetNorm ||
+          m.normKey === targetNorm ||
+          m.slug === targetSlug ||
+          m.label.toLowerCase() === lower
+        ) || null
+      );
+    }
+
+    function resolveTabIdByParam(rawTab) {
+      const normTab = String(rawTab || '').trim().toLowerCase();
+      if (!normTab) return '';
+      const matched = mainTabs.find(t => t.id.toLowerCase() === normTab || t.label.toLowerCase() === normTab);
+      return matched ? matched.id : '';
+    }
+
+    function buildMenuHistoryUrl(tabId, categoryMeta) {
       try {
         const nextUrl = new URL(window.location.href);
-        let changed = false;
-        for (const k of ['category', 'cat', 'tab', 'group']) {
-          if (nextUrl.searchParams.has(k)) {
-            nextUrl.searchParams.delete(k);
-            changed = true;
+        nextUrl.searchParams.delete('cat');
+        nextUrl.searchParams.delete('group');
+        nextUrl.hash = '';
+        if (categoryMeta) {
+          nextUrl.searchParams.delete('tab');
+          nextUrl.searchParams.set('category', categoryMeta.normKey || normCatKey(categoryMeta.label));
+        } else {
+          nextUrl.searchParams.delete('category');
+          if (tabId && tabId !== getDefaultMainGroupId()) {
+            nextUrl.searchParams.set('tab', tabId);
+          } else {
+            nextUrl.searchParams.delete('tab');
           }
         }
-        if (nextUrl.hash && nextUrl.hash.startsWith('#cat-group-')) {
-          nextUrl.hash = '';
-          changed = true;
-        }
-        if (changed) {
-          window.history.replaceState(null, '', nextUrl.pathname + nextUrl.search + nextUrl.hash);
+        return nextUrl.pathname + nextUrl.search + nextUrl.hash;
+      } catch {
+        return window.location.pathname + window.location.search;
+      }
+    }
+
+    function saveCurrentHistoryScrollPosition() {
+      const y = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+      if (!currentMenuHistoryEntryId) {
+        currentMenuHistoryEntryId = ensureMenuHistoryEntryId(window.history && window.history.state);
+      }
+      scrollYByHistoryEntryId.set(currentMenuHistoryEntryId, y);
+      if (window.history && typeof window.history.replaceState === 'function') {
+        try {
+          const existing = (window.history.state && typeof window.history.state === 'object') ? window.history.state : {};
+          const catMeta = currentSelectedCategory ? resolveCategoryMetaByParam(currentSelectedCategory) : null;
+          window.history.replaceState(
+            Object.assign({}, existing, {
+              menuNav: true,
+              entryId: currentMenuHistoryEntryId,
+              tab: currentMainGroup,
+              category: currentSelectedCategory || null,
+              categoryKey: catMeta ? catMeta.normKey : (existing.categoryKey || null),
+              scrollY: y,
+            }),
+            '',
+            window.location.href
+          );
+        } catch { }
+      }
+      return y;
+    }
+
+    function commitMenuHistoryEntry(mode, tabId, categoryMeta, { urlOverride = null, scrollY = 0 } = {}) {
+      if (!window.history) return;
+      const targetUrl = urlOverride !== null ? urlOverride : buildMenuHistoryUrl(tabId, categoryMeta);
+      const entryId = mode === 'push'
+        ? ensureMenuHistoryEntryId(null)
+        : ensureMenuHistoryEntryId(currentMenuHistoryEntryId ? { entryId: currentMenuHistoryEntryId } : window.history.state);
+      currentMenuHistoryEntryId = entryId;
+      scrollYByHistoryEntryId.set(entryId, Math.max(0, Math.round(Number(scrollY) || 0)));
+      const payload = {
+        menuNav: true,
+        entryId,
+        tab: tabId,
+        category: categoryMeta ? categoryMeta.label : null,
+        categoryKey: categoryMeta ? (categoryMeta.normKey || normCatKey(categoryMeta.label)) : null,
+        scrollY: Math.max(0, Math.round(Number(scrollY) || 0)),
+      };
+      try {
+        if (mode === 'push' && typeof window.history.pushState === 'function') {
+          window.history.pushState(payload, '', targetUrl);
+        } else if (typeof window.history.replaceState === 'function') {
+          window.history.replaceState(payload, '', targetUrl);
         }
       } catch { }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!currentMenuHistoryEntryId || Date.now() < suppressScrollTrackingUntil) return;
+      const y = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+      scrollYByHistoryEntryId.set(currentMenuHistoryEntryId, y);
+    }, { passive: true });
+
+    function clearDeepLinkQueryParams() {
+      commitMenuHistoryEntry('replace', currentMainGroup, null, {
+        urlOverride: buildMenuHistoryUrl(currentMainGroup, null),
+        scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+      });
     }
 
     function clearAllMenuFilters() {
@@ -4054,53 +4208,102 @@
       return true;
     }
 
-    function selectMainCategory(groupId) {
-      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
-        window.AmolHaptics.select();
-      }
-      hasUserSelectedTab = true;
-      currentMainGroup = groupId;
-      currentSelectedCategory = null;
-      clearDeepLinkQueryParams();
-      currentSearch = '';
-      const input = document.getElementById('searchInput');
-      if (input) input.value = '';
-      const clearBtn = document.getElementById('searchClearBtn');
-      if (clearBtn) clearBtn.style.display = 'none';
-
-      renderMainCategoryTabs();
-      renderDishes();
-    }
-
-    function selectCategory(catName) {
-      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
-        window.AmolHaptics.select();
-      }
-      currentSelectedCategory = catName;
-      currentSearch = '';
-      const input = document.getElementById('searchInput');
-      if (input) input.value = '';
-      const clearBtn = document.getElementById('searchClearBtn');
-      if (clearBtn) clearBtn.style.display = 'none';
-
-      renderMainCategoryTabs();
-      renderDishes();
-
+    function scrollGridIntoViewIfClipped() {
       const gridEl = document.getElementById('dishesGrid');
       const stickyBar = document.querySelector('.menu-sticky-control-bar');
       if (gridEl && stickyBar) {
         const barBottom = stickyBar.getBoundingClientRect().height || 0;
         const rect = gridEl.getBoundingClientRect();
         if (rect.top < barBottom + 4) {
-          window.scrollBy({ top: rect.top - barBottom - 10, behavior: 'smooth' });
+          const targetY = Math.max(0, Math.round((window.scrollY || window.pageYOffset || 0) + rect.top - barBottom - 10));
+          restoreScrollPosition(targetY);
         }
       }
     }
 
-    function clearSelectedCategory() {
+    function selectMainCategory(groupId) {
+      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
+        window.AmolHaptics.select();
+      }
+      const prevTab = currentMainGroup;
+      const prevCategory = currentSelectedCategory;
+      const changedView = prevTab !== groupId || Boolean(prevCategory);
+      if (changedView) {
+        saveCurrentHistoryScrollPosition();
+        suppressProgrammaticScrollTracking(250);
+      }
+
+      hasUserSelectedTab = true;
+      currentMainGroup = groupId;
       currentSelectedCategory = null;
-      clearDeepLinkQueryParams();
+      currentSearch = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('searchClearBtn');
+      if (clearBtn) clearBtn.style.display = 'none';
+
+      renderMainCategoryTabs();
       renderDishes();
+
+      if (changedView) {
+        if (prevCategory) {
+          scrollGridIntoViewIfClipped();
+        }
+        const newScrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+        commitMenuHistoryEntry('push', groupId, null, { scrollY: newScrollY });
+      }
+    }
+
+    function selectCategory(catName) {
+      if (window.AmolHaptics && typeof window.AmolHaptics.select === 'function') {
+        window.AmolHaptics.select();
+      }
+      const matchedMeta = resolveCategoryMetaByParam(catName);
+      const nextLabel = matchedMeta ? matchedMeta.label : String(catName || '').trim();
+      if (!nextLabel) return;
+
+      const changedCategory = currentSelectedCategory !== nextLabel;
+      if (changedCategory) {
+        saveCurrentHistoryScrollPosition();
+        suppressProgrammaticScrollTracking(250);
+      }
+
+      currentSelectedCategory = nextLabel;
+      currentSearch = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('searchClearBtn');
+      if (clearBtn) clearBtn.style.display = 'none';
+
+      renderMainCategoryTabs();
+      renderDishes();
+
+      scrollGridIntoViewIfClipped();
+
+      if (changedCategory) {
+        const afterScrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+        commitMenuHistoryEntry(
+          'push',
+          currentMainGroup,
+          matchedMeta || { label: nextLabel, normKey: normCatKey(nextLabel) },
+          { scrollY: afterScrollY }
+        );
+      }
+    }
+
+    function clearSelectedCategory() {
+      const hadCategory = Boolean(currentSelectedCategory);
+      if (hadCategory) {
+        saveCurrentHistoryScrollPosition();
+        suppressProgrammaticScrollTracking(250);
+      }
+      currentSelectedCategory = null;
+      renderDishes();
+      if (hadCategory) {
+        scrollGridIntoViewIfClipped();
+        const afterScrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+        commitMenuHistoryEntry('push', currentMainGroup, null, { scrollY: afterScrollY });
+      }
     }
 
     let searchDebounceTimer = null;
@@ -4967,18 +5170,11 @@
       `;
     }
 
+    const initialParsedLoc = parseMenuLocationParams(window.location);
     const searchParams = new URLSearchParams(window.location.search);
-    const rawHashCategory = (() => {
-      const h = String(window.location.hash || '').replace(/^#/, '').trim();
-      if (!h) return '';
-      if (h.startsWith('cat-group-')) return h.slice('cat-group-'.length);
-      if (h.startsWith('category=')) {
-        try { return decodeURIComponent(h.slice('category='.length)); } catch { return h.slice('category='.length); }
-      }
-      return '';
-    })();
-    const initialCategoryParam = searchParams.get('category') || searchParams.get('cat') || rawHashCategory;
-    const initialTabParam = searchParams.get('tab') || searchParams.get('group');
+    const rawHashCategory = initialParsedLoc.rawHash;
+    const initialCategoryParam = initialParsedLoc.categoryParam;
+    const initialTabParam = initialParsedLoc.tabParam;
     const isSpecial = window.location.pathname.includes('special') || searchParams.get('menu') === 'special' || searchParams.has('special');
     const menuType = isSpecial ? 'special' : 'main';
     const MENU_CACHE_KEY = `amol_menu_swr_v4_${menuType}`;
@@ -5013,47 +5209,132 @@
     let didHandleInitialQuery = false;
     function selectInitialCategoryFromQuery() {
       if (didHandleInitialQuery) return;
-      if (initialTabParam && !initialCategoryParam && !hasUserSelectedTab) {
-        const normTab = String(initialTabParam).trim().toLowerCase();
-        const matchedTab = mainTabs.find(t => t.id.toLowerCase() === normTab || t.label.toLowerCase() === normTab);
-        if (matchedTab) {
-          currentMainGroup = matchedTab.id;
+      const existingHistoryState = (window.history && window.history.state && typeof window.history.state === 'object') ? window.history.state : null;
+      if (existingHistoryState && existingHistoryState.menuNav && existingHistoryState.entryId) {
+        currentMenuHistoryEntryId = existingHistoryState.entryId;
+        const resolvedTab = resolveTabIdByParam(existingHistoryState.tab);
+        if (resolvedTab) {
+          currentMainGroup = resolvedTab;
+          hasUserSelectedTab = resolvedTab !== getDefaultMainGroupId();
+        }
+        if (existingHistoryState.category || existingHistoryState.categoryKey) {
+          const restoredCat = resolveCategoryMetaByParam(existingHistoryState.category || existingHistoryState.categoryKey);
+          if (restoredCat) {
+            currentSelectedCategory = restoredCat.label;
+            didHandleInitialQuery = true;
+          }
+        } else {
           didHandleInitialQuery = true;
+        }
+        return;
+      }
+
+      if (initialTabParam && !initialCategoryParam && !hasUserSelectedTab) {
+        const matchedTabId = resolveTabIdByParam(initialTabParam);
+        if (matchedTabId) {
+          currentMainGroup = matchedTabId;
+          hasUserSelectedTab = true;
+          didHandleInitialQuery = true;
+          commitMenuHistoryEntry('replace', currentMainGroup, null, {
+            urlOverride: window.location.pathname + window.location.search + window.location.hash,
+            scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+          });
           return;
         }
       }
       if (initialCategoryParam && allDishes.length > 0 && !currentSelectedCategory) {
-        const rawNorm = normCatKey(initialCategoryParam);
-        const aliasedId = LEGACY_CATEGORY_ALIASES[rawNorm] || '';
-        const targetNorm = aliasedId || rawNorm;
-        const targetSlug = slugifyCat(initialCategoryParam);
-        const metaList = getCategoryMetaList();
-        const matchedMeta = metaList.find(m =>
-          (aliasedId && (m.id === aliasedId || m.normKey === aliasedId)) ||
-          m.normKey === targetNorm ||
-          m.slug === targetSlug ||
-          m.label.toLowerCase() === initialCategoryParam.toLowerCase()
-        );
+        const matchedMeta = resolveCategoryMetaByParam(initialCategoryParam);
         if (matchedMeta) {
           didHandleInitialQuery = true;
           currentSelectedCategory = matchedMeta.label;
-          if (!hasUserSelectedTab && matchedMeta.groupId) {
-            currentMainGroup = matchedMeta.groupId;
+          if (!hasUserSelectedTab) {
+            const explicitTabId = resolveTabIdByParam(initialTabParam);
+            if (explicitTabId) {
+              currentMainGroup = explicitTabId;
+            } else if (matchedMeta.groupId) {
+              currentMainGroup = matchedMeta.groupId;
+            }
           }
-          // Canonicalize legacy category URLs / hashes in place without reload
-          const needsCanonicalize = Boolean(aliasedId || rawHashCategory || searchParams.has('cat'));
-          if (needsCanonicalize && window.history && typeof window.history.replaceState === 'function') {
-            try {
-              const nextUrl = new URL(window.location.href);
-              nextUrl.searchParams.delete('cat');
-              nextUrl.searchParams.set('category', matchedMeta.label);
-              if (rawHashCategory) nextUrl.hash = '';
-              window.history.replaceState(null, '', nextUrl.pathname + nextUrl.search + nextUrl.hash);
-            } catch { }
-          }
+          const needsCanonicalize = Boolean(searchParams.has('cat'));
+          const nextUrl = needsCanonicalize
+            ? buildMenuHistoryUrl(currentMainGroup, matchedMeta)
+            : (window.location.pathname + window.location.search + window.location.hash);
+          commitMenuHistoryEntry('replace', currentMainGroup, matchedMeta, {
+            urlOverride: nextUrl,
+            scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+          });
+          return;
         }
       }
+      if (!currentMenuHistoryEntryId && allDishes.length > 0) {
+        didHandleInitialQuery = true;
+        commitMenuHistoryEntry('replace', currentMainGroup, null, {
+          urlOverride: window.location.pathname + window.location.search + window.location.hash,
+          scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+        });
+      }
     }
+
+    function applyHistoryNavigationState(state) {
+      const modalEl = document.getElementById('dishModal');
+      if (modalEl && modalEl.classList.contains('open') && typeof closeModal === 'function') {
+        closeModal();
+      }
+      const fsEl = document.getElementById('fullscreenImgViewer');
+      if (fsEl && fsEl.classList.contains('open') && typeof closeFullscreenImage === 'function') {
+        closeFullscreenImage();
+      }
+
+      const locParams = parseMenuLocationParams(window.location);
+      const st = state && typeof state === 'object' ? state : null;
+      let nextTab = st && st.tab ? resolveTabIdByParam(st.tab) : '';
+      let nextCatMeta = null;
+
+      if (st && st.menuNav) {
+        if (st.category || st.categoryKey) {
+          nextCatMeta = resolveCategoryMetaByParam(st.category || st.categoryKey);
+        }
+        if (!nextTab) {
+          nextTab = (nextCatMeta && nextCatMeta.groupId) || getDefaultMainGroupId();
+        }
+      } else {
+        if (locParams.categoryParam) {
+          nextCatMeta = resolveCategoryMetaByParam(locParams.categoryParam);
+        }
+        nextTab = resolveTabIdByParam(locParams.tabParam) || (nextCatMeta && nextCatMeta.groupId) || getDefaultMainGroupId();
+      }
+
+      didHandleInitialQuery = true;
+      currentMainGroup = nextTab || getDefaultMainGroupId();
+      currentSelectedCategory = nextCatMeta ? nextCatMeta.label : null;
+      hasUserSelectedTab = Boolean(currentSelectedCategory || currentMainGroup !== getDefaultMainGroupId());
+      currentMenuHistoryEntryId = ensureMenuHistoryEntryId(st);
+
+      let targetScrollY = 0;
+      if (st && st.entryId && scrollYByHistoryEntryId.has(st.entryId)) {
+        targetScrollY = scrollYByHistoryEntryId.get(st.entryId);
+      } else if (st && typeof st.scrollY === 'number') {
+        targetScrollY = st.scrollY;
+      }
+      scrollYByHistoryEntryId.set(currentMenuHistoryEntryId, targetScrollY);
+
+      if (!st || !st.menuNav) {
+        commitMenuHistoryEntry('replace', currentMainGroup, nextCatMeta, {
+          urlOverride: window.location.pathname + window.location.search + window.location.hash,
+          scrollY: targetScrollY,
+        });
+      }
+
+      suppressProgrammaticScrollTracking(250);
+      renderMainCategoryTabs();
+      renderDishes();
+      hydrateLoadedImages(document);
+      restoreScrollPosition(targetScrollY);
+    }
+
+    window.addEventListener('popstate', (event) => {
+      applyHistoryNavigationState(event ? event.state : null);
+    });
 
     let lastAppliedDigest = '';
     function applyMenuPayload(data, { fromFallbackJson = false, persistCache = false } = {}) {
@@ -5186,11 +5467,15 @@
 
       selectInitialCategoryFromQuery();
       if (digest !== lastAppliedDigest) {
+        const scrollBeforeRefresh = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
         lastAppliedDigest = digest;
         renderMainCategoryTabs();
         renderFilterControls();
         renderDishes();
         hydrateLoadedImages(document);
+        if (scrollBeforeRefresh > 0) {
+          restoreScrollPosition(scrollBeforeRefresh);
+        }
       }
     }
 

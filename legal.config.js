@@ -23,7 +23,7 @@ export const LEGAL_CONFIG = {
   },
 
   MENU_DISCLAIMER:
-    'All prices are in INR; applicable taxes extra as per government norms. Menu items, portions, and rates are subject to daily kitchen availability. Please inform our staff in advance regarding Jain preparation or food allergen requirements.',
+    'A/C 10% extra charge. All items made in refined oil. All prices are in INR; applicable taxes extra as per government norms. Menu items, portions, and rates are subject to daily kitchen availability. Please inform our staff in advance regarding Jain preparation or food allergen requirements.',
 
   ANALYTICS: {
     enabled: true,

@@ -412,6 +412,12 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
           variantRows,
           80
         );
+        for (const flagKey of ['menu_v4_reorg_done', 'menu_v7_catalog_sync_done']) {
+          await query(
+            'INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at',
+            [flagKey, '1', now]
+          );
+        }
         console.log(`[Seed] Ingestion completed with ${dishList.length} menu items.`);
       } catch (e) {
         console.error('[Seed Error] Failed to parse menu json:', e);

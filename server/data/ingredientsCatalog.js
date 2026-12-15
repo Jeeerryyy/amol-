@@ -3,81 +3,201 @@
 
 export const CATEGORY_V2_DEFINITIONS = [
   {
-    "id": "amol-veg-special",
-    "name": "Amol Veg Special",
+    "id": "grill-sandwich",
+    "name": "Grill Sandwich",
     "description": "",
     "visible": 1,
     "sort_order": 1,
-    "group_id": "main_course",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617475/amol-veg-resto/categories/amol-v2-amol-special.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-amol-special"
+    "group_id": "fast_food",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617521/amol-veg-resto/categories/amol-v2-sandwich.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-sandwich"
   },
   {
-    "id": "paneer-main-course",
-    "name": "Paneer Main Course",
+    "id": "french-fries",
+    "name": "French Fries",
     "description": "",
     "visible": 1,
     "sort_order": 2,
-    "group_id": "main_course",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617513/amol-veg-resto/categories/amol-v2-paneer-butter-masala.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-paneer-butter-masala"
+    "group_id": "fast_food",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617491/amol-veg-resto/categories/amol-v2-french-fries.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-french-fries"
+  },
+  {
+    "id": "cold-coffee",
+    "name": "Cold Coffee",
+    "description": "",
+    "visible": 1,
+    "sort_order": 3,
+    "group_id": "fast_food",
+    "image_url": "/images/dish-placeholder.svg",
+    "image_public_id": null
+  },
+  {
+    "id": "brownie",
+    "name": "Brownie",
+    "description": "",
+    "visible": 1,
+    "sort_order": 4,
+    "group_id": "fast_food",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617478/amol-veg-resto/categories/amol-v2-brownie.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-brownie"
+  },
+  {
+    "id": "pizza",
+    "name": "Pizza",
+    "description": "",
+    "visible": 1,
+    "sort_order": 5,
+    "group_id": "fast_food",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617517/amol-veg-resto/categories/amol-v2-pizza.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-pizza"
+  },
+  {
+    "id": "burger",
+    "name": "Burger",
+    "description": "",
+    "visible": 1,
+    "sort_order": 6,
+    "group_id": "fast_food",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617480/amol-veg-resto/categories/amol-v2-burger.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-burger"
+  },
+  {
+    "id": "milk-shake",
+    "name": "Milk Shake",
+    "description": "",
+    "visible": 1,
+    "sort_order": 7,
+    "group_id": "fast_food",
+    "image_url": "/images/dish-placeholder.svg",
+    "image_public_id": null
+  },
+  {
+    "id": "starter",
+    "name": "Starter",
+    "description": "",
+    "visible": 1,
+    "sort_order": 8,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617509/amol-veg-resto/categories/amol-v2-masala-papad.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-masala-papad"
+  },
+  {
+    "id": "paneer-starter",
+    "name": "Paneer Starter",
+    "description": "",
+    "visible": 1,
+    "sort_order": 9,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617515/amol-veg-resto/categories/amol-v2-paneer-tikka.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-paneer-tikka"
+  },
+  {
+    "id": "chinese",
+    "name": "Chinese",
+    "description": "",
+    "visible": 1,
+    "sort_order": 10,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617536/amol-veg-resto/categories/amol-v2-veg-manchurian.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-veg-manchurian"
+  },
+  {
+    "id": "tandoori",
+    "name": "Tandoori",
+    "description": "",
+    "visible": 1,
+    "sort_order": 11,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617515/amol-veg-resto/categories/amol-v2-paneer-tikka.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-paneer-tikka"
+  },
+  {
+    "id": "soup",
+    "name": "Soup",
+    "description": "",
+    "visible": 1,
+    "sort_order": 12,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617525/amol-veg-resto/categories/amol-v2-tomato-soup.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-tomato-soup"
+  },
+  {
+    "id": "chinese-rice",
+    "name": "Chinese Rice",
+    "description": "",
+    "visible": 1,
+    "sort_order": 13,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617494/amol-veg-resto/categories/amol-v2-fried-rice.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-fried-rice"
+  },
+  {
+    "id": "noodles",
+    "name": "Noodles",
+    "description": "",
+    "visible": 1,
+    "sort_order": 14,
+    "group_id": "starters",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617498/amol-veg-resto/categories/amol-v2-hakka-noodles.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-hakka-noodles"
   },
   {
     "id": "main-course",
     "name": "Main Course",
     "description": "",
     "visible": 1,
-    "sort_order": 3,
+    "sort_order": 15,
     "group_id": "main_course",
     "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617532/amol-veg-resto/categories/amol-v2-veg-kolhapuri.png",
     "image_public_id": "amol-veg-resto/categories/amol-v2-veg-kolhapuri"
+  },
+  {
+    "id": "panjabi-dishes",
+    "name": "Panjabi Dishes",
+    "description": "",
+    "visible": 1,
+    "sort_order": 16,
+    "group_id": "main_course",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617532/amol-veg-resto/categories/amol-v2-veg-kolhapuri.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-veg-kolhapuri"
+  },
+  {
+    "id": "paneer-main-course",
+    "name": "Paneer Main Course",
+    "description": "",
+    "visible": 1,
+    "sort_order": 17,
+    "group_id": "main_course",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617513/amol-veg-resto/categories/amol-v2-paneer-butter-masala.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-paneer-butter-masala"
   },
   {
     "id": "kaju-special",
     "name": "Kaju Special",
     "description": "",
     "visible": 1,
-    "sort_order": 4,
+    "sort_order": 18,
     "group_id": "main_course",
     "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617505/amol-veg-resto/categories/amol-v2-kaju-curry.png",
     "image_public_id": "amol-veg-resto/categories/amol-v2-kaju-curry"
+  },
+  {
+    "id": "amol-special-dishes",
+    "name": "Amol Special Dishes",
+    "description": "",
+    "visible": 1,
+    "sort_order": 19,
+    "group_id": "main_course",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617475/amol-veg-resto/categories/amol-v2-amol-special.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-amol-special"
   },
   {
     "id": "rice",
     "name": "Rice",
     "description": "",
     "visible": 1,
-    "sort_order": 5,
-    "group_id": "main_course",
-    "image_url": "/images/dish-placeholder.svg",
-    "image_public_id": null
-  },
-  {
-    "id": "biryani",
-    "name": "Biryani",
-    "description": "",
-    "visible": 1,
-    "sort_order": 6,
-    "group_id": "main_course",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617529/amol-veg-resto/categories/amol-v2-veg-biryani.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-veg-biryani"
-  },
-  {
-    "id": "roti-naan",
-    "name": "Roti & Naan",
-    "description": "",
-    "visible": 1,
-    "sort_order": 7,
-    "group_id": "main_course",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617519/amol-veg-resto/categories/amol-v2-roti-naan.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-roti-naan"
-  },
-  {
-    "id": "parathas",
-    "name": "Parathas",
-    "description": "",
-    "visible": 1,
-    "sort_order": 8,
+    "sort_order": 20,
     "group_id": "main_course",
     "image_url": "/images/dish-placeholder.svg",
     "image_public_id": null
@@ -87,150 +207,40 @@ export const CATEGORY_V2_DEFINITIONS = [
     "name": "Raita",
     "description": "",
     "visible": 1,
-    "sort_order": 9,
+    "sort_order": 21,
     "group_id": "main_course",
     "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617476/amol-veg-resto/categories/amol-v2-boondi-raita.png",
     "image_public_id": "amol-veg-resto/categories/amol-v2-boondi-raita"
   },
   {
-    "id": "soups",
-    "name": "Soups",
+    "id": "bhartiya-roti",
+    "name": "Bhartiya Roti",
     "description": "",
     "visible": 1,
-    "sort_order": 10,
-    "group_id": "starters",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617525/amol-veg-resto/categories/amol-v2-tomato-soup.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-tomato-soup"
-  },
-  {
-    "id": "masala-papad",
-    "name": "Masala Papad",
-    "description": "",
-    "visible": 1,
-    "sort_order": 11,
-    "group_id": "starters",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617509/amol-veg-resto/categories/amol-v2-masala-papad.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-masala-papad"
-  },
-  {
-    "id": "salads",
-    "name": "Salads",
-    "description": "",
-    "visible": 1,
-    "sort_order": 12,
-    "group_id": "starters",
+    "sort_order": 22,
+    "group_id": "main_course",
     "image_url": "/images/dish-placeholder.svg",
     "image_public_id": null
   },
   {
-    "id": "paneer-starters",
-    "name": "Paneer Starters",
+    "id": "tandoori-roti",
+    "name": "Tandoori Roti",
     "description": "",
     "visible": 1,
-    "sort_order": 13,
-    "group_id": "starters",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617515/amol-veg-resto/categories/amol-v2-paneer-tikka.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-paneer-tikka"
-  },
-  {
-    "id": "chinese-starters",
-    "name": "Chinese Starters",
-    "description": "",
-    "visible": 1,
-    "sort_order": 14,
-    "group_id": "starters",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617536/amol-veg-resto/categories/amol-v2-veg-manchurian.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-veg-manchurian"
-  },
-  {
-    "id": "noodles",
-    "name": "Noodles",
-    "description": "",
-    "visible": 1,
-    "sort_order": 15,
-    "group_id": "starters",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617498/amol-veg-resto/categories/amol-v2-hakka-noodles.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-hakka-noodles"
-  },
-  {
-    "id": "chinese-rice",
-    "name": "Chinese Rice",
-    "description": "",
-    "visible": 1,
-    "sort_order": 16,
-    "group_id": "starters",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617494/amol-veg-resto/categories/amol-v2-fried-rice.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-fried-rice"
-  },
-  {
-    "id": "pizza",
-    "name": "Pizza",
-    "description": "",
-    "visible": 1,
-    "sort_order": 17,
-    "group_id": "fast_food",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617517/amol-veg-resto/categories/amol-v2-pizza.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-pizza"
-  },
-  {
-    "id": "grill-sandwiches",
-    "name": "Grill Sandwiches",
-    "description": "",
-    "visible": 1,
-    "sort_order": 18,
-    "group_id": "fast_food",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617521/amol-veg-resto/categories/amol-v2-sandwich.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-sandwich"
-  },
-  {
-    "id": "burgers",
-    "name": "Burgers",
-    "description": "",
-    "visible": 1,
-    "sort_order": 19,
-    "group_id": "fast_food",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617480/amol-veg-resto/categories/amol-v2-burger.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-burger"
-  },
-  {
-    "id": "french-fries",
-    "name": "French Fries",
-    "description": "",
-    "visible": 1,
-    "sort_order": 20,
-    "group_id": "fast_food",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617491/amol-veg-resto/categories/amol-v2-french-fries.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-french-fries"
-  },
-  {
-    "id": "beverages",
-    "name": "Beverages",
-    "description": "",
-    "visible": 1,
-    "sort_order": 21,
-    "group_id": "fast_food",
-    "image_url": "/images/dish-placeholder.svg",
-    "image_public_id": null
+    "sort_order": 23,
+    "group_id": "main_course",
+    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617519/amol-veg-resto/categories/amol-v2-roti-naan.png",
+    "image_public_id": "amol-veg-resto/categories/amol-v2-roti-naan"
   },
   {
     "id": "ice-cream",
     "name": "Ice Cream",
     "description": "",
     "visible": 1,
-    "sort_order": 22,
+    "sort_order": 24,
     "group_id": "fast_food",
     "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617502/amol-veg-resto/categories/amol-v2-ice-cream-sundae.png",
     "image_public_id": "amol-veg-resto/categories/amol-v2-ice-cream-sundae"
-  },
-  {
-    "id": "brownie",
-    "name": "Brownie",
-    "description": "",
-    "visible": 1,
-    "sort_order": 23,
-    "group_id": "fast_food",
-    "image_url": "https://res.cloudinary.com/dl7ysqefj/image/upload/v1796617478/amol-veg-resto/categories/amol-v2-brownie.png",
-    "image_public_id": "amol-veg-resto/categories/amol-v2-brownie"
   }
 ];
 

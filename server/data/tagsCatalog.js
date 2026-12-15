@@ -84,23 +84,23 @@ export function inferDishAttributes(dish) {
 
   // 1. gravy_type
   let gravy_type = 'none';
-  if (catId === 'soups') {
+  if (catId === 'soup' || catId === 'soups') {
     gravy_type = 'gravy';
-  } else if (['pizza', 'grill-sandwiches', 'french-fries', 'burgers', 'biryani', 'noodles'].includes(catId)) {
+  } else if (['pizza', 'grill-sandwich', 'grill-sandwiches', 'french-fries', 'burger', 'burgers', 'biryani', 'noodles', 'bhartiya-roti', 'tandoori-roti', 'roti-naan', 'parathas', 'tandoori'].includes(catId)) {
     gravy_type = 'dry';
   } else if (catId === 'rice' || catId === 'chinese-rice') {
     gravy_type = /triple/.test(n) ? 'gravy' : 'dry';
-  } else if (catId === 'paneer-starters' || catId === 'chinese-starters') {
+  } else if (['paneer-starter', 'paneer-starters', 'chinese', 'chinese-starters'].includes(catId)) {
     gravy_type = /\b(gravy|sauce)\b/.test(n) ? 'gravy' : 'dry';
   } else if (catId === 'salads' || catId === 'raita' || catId === 'boondi-raita') {
     gravy_type = 'none';
-  } else if (catId === 'masala-papad') {
+  } else if (catId === 'starter' || catId === 'masala-papad') {
     if (/salad/.test(n)) {
       gravy_type = 'none';
     } else {
       gravy_type = 'dry';
     }
-  } else if (['main-course', 'paneer-main-course', 'kaju-special', 'amol-veg-special'].includes(catId)) {
+  } else if (['main-course', 'panjabi-dishes', 'punjabi-dishes', 'paneer-main-course', 'kaju-special', 'amol-special-dishes', 'amol-veg-special'].includes(catId)) {
     gravy_type = /\b(jeera|fry|burji|bhurji|tikka snacks|kabab|platter|dry)\b/.test(n) ? 'dry' : 'gravy';
   }
 
@@ -110,8 +110,8 @@ export function inferDishAttributes(dish) {
   let spice_level = normalizeSpiceLevel(dish?.spice_level);
 
   const isSweetOrPlain =
-    ['cold-coffee', 'milkshake', 'brownie', 'ice-cream', 'drinks', 'beverages', 'salads', 'raita', 'boondi-raita', 'roti-naan', 'parathas'].includes(catId) ||
-    /^(roasted papad|green salad|tomato salad|kakdi salad|salted french fries|half plain rice|basmati plain rice|basmati ghee rice|curd rice)$/i.test(name);
+    ['cold-coffee', 'milk-shake', 'milkshake', 'brownie', 'ice-cream', 'drinks', 'beverages', 'salads', 'raita', 'boondi-raita', 'bhartiya-roti', 'tandoori-roti', 'roti-naan', 'parathas'].includes(catId) ||
+    /^(roasted papad|green salad|tomato salad|kakdi salad|salted french fries|half plain rice|basmati plain rice|basmati ghee rice|curd rice|cold drinks)/i.test(name);
 
   if (isSweetOrPlain) {
     spice_level = 'none';
@@ -119,12 +119,14 @@ export function inferDishAttributes(dish) {
     spice_level === 'spicy' ||
     spice_level === 'extra_spicy' ||
     hasExistingSpicyTag ||
-    /\b(spicy|kolhapuri|schezwan|shezwan|chilly|chilli|manchurian|65|peri peri|hot & sour|hot and sour|kadai|jalfrezi|bhuna|tava bhaji|triple|achari|achar|pepper|hot garlic|hot pan|ghati|hyderabadi|hydrabadi)\b/.test(n)
+    /\b(spicy|kolhapuri|schezwan|shezwan|chilly|chilli|manchurian|65|peri peri|hot & sour|hot and sour|kadai|jalfrezi|jal frezi|bhuna|tava bhaji|triple|achari|achar|pepper|paper fry|hot garlic|hot pan|ghati|hyderabadi|hydrabadi)\b/.test(n)
   ) {
     spice_level = spice_level === 'extra_spicy' ? 'extra_spicy' : 'spicy';
   } else if (
     catId === 'pizza' ||
+    catId === 'grill-sandwich' ||
     catId === 'grill-sandwiches' ||
+    catId === 'burger' ||
     catId === 'burgers' ||
     /cream of|lemon coriander|noodle soup|makhani|makhanwala|butter masala|shahi|kurma|korma|malai|creamy|kaju curry|sweetcorn|margherita|farm house|cheese loaded|crowded house|jeera rice|fried rice|hakka noodles|noodles|pulav|khichadi|cheese tomato|cheese anguri|mushroom/.test(n)
   ) {
@@ -135,9 +137,9 @@ export function inferDishAttributes(dish) {
 
   // 3. main_ingredient
   let main_ingredient = 'Mixed Veg';
-  if (catId === 'roti-naan' || /\b(roti|naan|paratha|chapati|bhakari|kulcha)\b/.test(n)) {
+  if (catId === 'bhartiya-roti' || catId === 'tandoori-roti' || catId === 'roti-naan' || /\b(roti|naan|paratha|chapati|bhakari|kulcha)\b/.test(n)) {
     main_ingredient = /\baloo\b/.test(n) ? 'Potato' : /\bpaneer\b/.test(n) ? 'Paneer' : 'Wheat & Flour';
-  } else if (/\b(paneer|panner|cottage cheese)\b/.test(n) || catId === 'paneer-main-course' || catId === 'paneer-starters') {
+  } else if (/\b(paneer|panner|cottage cheese)\b/.test(n) || catId === 'paneer-main-course' || catId === 'paneer-starter' || catId === 'paneer-starters') {
     main_ingredient = /\baloo\b/.test(n) ? 'Potato' : /\bbaby corn\b/.test(n) ? 'Babycorn' : /\bmushroom\b/.test(n) ? 'Mushroom' : 'Paneer';
   } else if (/\b(kaju|cashew)\b/.test(n) || catId === 'kaju-special') {
     main_ingredient = 'Cashew (Kaju)';
@@ -167,7 +169,9 @@ export function inferDishAttributes(dish) {
     main_ingredient = 'Coffee';
   } else if (catId === 'brownie' || /\bchocolate|brownie|oreo|kit kat\b/.test(n)) {
     main_ingredient = 'Chocolate';
-  } else if (catId === 'ice-cream' || catId === 'milkshake' || /\b(milk\s*shake|ice\s*cream)\b/.test(n)) {
+  } else if (catId === 'drinks' || catId === 'beverages' || /\bcold drink\b/.test(n)) {
+    main_ingredient = 'Beverage';
+  } else if (catId === 'ice-cream' || catId === 'milk-shake' || catId === 'milkshake' || /\b(milk\s*shake|ice\s*cream)\b/.test(n)) {
     main_ingredient = 'Milk & Cream';
   } else if (catId === 'salads' || /\bsalad\b/.test(n)) {
     main_ingredient = 'Fresh Salad Veg';
@@ -179,8 +183,6 @@ export function inferDishAttributes(dish) {
     main_ingredient = 'Noodles';
   } else if (catId === 'rice' || catId === 'chinese-rice' || catId === 'biryani' || /\brice|biryani|pulav|khichadi\b/.test(n)) {
     main_ingredient = 'Rice';
-  } else if (catId === 'drinks' || catId === 'beverages' || /\bcold drink\b/.test(n)) {
-    main_ingredient = 'Beverage';
   } else if (/\btomato\b/.test(n)) {
     main_ingredient = 'Tomato';
   }
@@ -189,13 +191,13 @@ export function inferDishAttributes(dish) {
   const normalized = normalizeDishTagsAndSpice(existingTags, spice_level, { syncSpicyFromSpice: true });
   const tagSet = new Map(normalized.tags.map((t) => [t.toLowerCase(), t]));
 
-  if (['cold-coffee', 'milkshake', 'brownie', 'ice-cream', 'drinks', 'beverages'].includes(catId)) {
+  if (['cold-coffee', 'milk-shake', 'milkshake', 'brownie', 'drinks', 'beverages'].includes(catId) || (catId === 'ice-cream' && !/\bcold drink\b/i.test(n))) {
     tagSet.set('sweet', 'Sweet');
   }
   if (/\b(crunch|crispy|fries|papad|kadak)\b/.test(n) && !tagSet.has('crunchy')) {
     tagSet.set('crunchy', 'Crunchy');
   }
-  if (/\b(palak|hariyali|harabhara|green)\b/.test(n) && ['main-course', 'paneer-main-course', 'kaju-special', 'amol-veg-special', 'biryani'].includes(catId)) {
+  if (/\b(palak|hariyali|harabhara|green)\b/.test(n) && ['main-course', 'panjabi-dishes', 'punjabi-dishes', 'paneer-main-course', 'kaju-special', 'amol-special-dishes', 'amol-veg-special', 'biryani'].includes(catId)) {
     if (!tagSet.has('red & green gravy')) {
       tagSet.set('green gravy', 'Green Gravy');
     }

@@ -17,7 +17,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-13-v6';
+export const SCHEMA_VERSION = '2026-12-15-v7';
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -759,11 +759,15 @@ export async function runMigrations() {
     console.warn('[Migrations] Note on menu_buttons color migration:', err.message);
   }
 
-  // Migration v4: Reorganize categories, tab groups, alphabetical dish order & legacy v1/v2 cleanup
+  // Migration v4: Reorganize categories, tab groups, alphabetical dish order & legacy v1/v2 cleanup (skipped once v7 sync is active)
   try {
     const existingCats = await query('SELECT id, name, group_id, image_url, image_public_id FROM categories');
     const reorgFlagRows = await query("SELECT value FROM settings WHERE key = 'menu_v4_reorg_done' LIMIT 1");
-    const alreadyReorged = reorgFlagRows?.[0]?.value === '1';
+    const v7FlagRows = await query("SELECT value FROM settings WHERE key = 'menu_v7_catalog_sync_done' LIMIT 1");
+    const alreadyReorged =
+      reorgFlagRows?.[0]?.value === '1' ||
+      v7FlagRows?.[0]?.value === '1' ||
+      existingCats.some((c) => c.id === 'panjabi-dishes' || c.id === 'grill-sandwich');
 
     if (existingCats.length > 0 && !alreadyReorged) {
       const nowIso = new Date().toISOString();
@@ -1032,6 +1036,254 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on menu_tabs table seed:', err.message);
+  }
+
+  // Migration v7: Sync menu sections (exact 24-section order), dish names, renames & updated rates from restaurant_menu_data.json
+  try {
+    const existingCats = await query('SELECT id, name, group_id, image_url, image_public_id FROM categories');
+    const v7DoneRows = await query("SELECT value FROM settings WHERE key = 'menu_v7_catalog_sync_done' LIMIT 1");
+    if (existingCats.length > 0 && v7DoneRows?.[0]?.value !== '1') {
+      const menuDataFile = path.resolve(__dirname, '../../public/menu/restaurant_menu_data.json');
+      if (fs.existsSync(menuDataFile)) {
+        const rawJson = JSON.parse(fs.readFileSync(menuDataFile, 'utf8'));
+        const nowIso = new Date().toISOString();
+
+        const [markupRow] = await query("SELECT value FROM settings WHERE key = 'special_markup_percent' LIMIT 1");
+        const [stepRow] = await query("SELECT value FROM settings WHERE key = 'rounding_step' LIMIT 1");
+        const markupPct = Number(markupRow?.value ?? 10);
+        const roundingStep = Math.max(1, Number(stepRow?.value ?? 1));
+        const calcSpecialPrice = (baseVal) =>
+          Math.round((Number(baseVal) * (1 + markupPct / 100)) / roundingStep) * roundingStep;
+
+        const tabRows = await query('SELECT id, kind FROM menu_tabs');
+        const activeGroupIds = tabRows.filter((t) => t.kind !== 'all' && t.id !== 'all').map((t) => t.id);
+        const activeGroupSet = new Set(activeGroupIds);
+        const existingCatById = new Map(existingCats.map((c) => [c.id, c]));
+
+        for (const cat of rawJson.categories || []) {
+          const prevCat = existingCatById.get(cat.id);
+          const groupId =
+            prevCat && activeGroupSet.has(prevCat.group_id)
+              ? prevCat.group_id
+              : activeGroupIds.length > 0
+                ? normalizeCategoryGroupId(cat.group_id, cat.name || cat.id, activeGroupIds)
+                : cat.group_id || 'main_course';
+          const imgUrl =
+            prevCat?.image_url && !String(prevCat.image_url).includes('placeholder') && !String(prevCat.image_url).startsWith('/images/dishes/')
+              ? prevCat.image_url
+              : (cat.image_url || '/images/dish-placeholder.svg');
+          const imgPubId =
+            prevCat?.image_url && !String(prevCat.image_url).includes('placeholder')
+              ? (prevCat.image_public_id || null)
+              : (cat.image_public_id || null);
+
+          await query(
+            `INSERT INTO categories (id, name, description, group_id, image_url, image_public_id, visible, sort_order, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, 1, $7, $8, $9)
+             ON CONFLICT (id) DO UPDATE SET
+               name = EXCLUDED.name,
+               group_id = EXCLUDED.group_id,
+               image_url = EXCLUDED.image_url,
+               image_public_id = EXCLUDED.image_public_id,
+               visible = 1,
+               sort_order = EXCLUDED.sort_order,
+               updated_at = EXCLUDED.updated_at`,
+            [cat.id, cat.name, '', groupId, imgUrl, imgPubId, cat.sort_order, nowIso, nowIso]
+          );
+        }
+
+        const LEGACY_DISH_RENAME_TO_NEW = new Map([
+          ['veg cheese sandwich', 'veg cheese'],
+          ['aloo tikki', 'aloo tikka'],
+          ['methi aloo tikki', 'methi aloo tikka'],
+          ['paneer pepper fry', 'paneer paper fry'],
+          ['paneer steak schezwan sauce', 'paneer steak shezwan sauce'],
+          ['thai panner', 'thai paneer'],
+          ['veg schezwan finger', 'veg shezwan finger'],
+          ['honey chilli potato', 'honey chilly potato'],
+          ['panner pahadi tikka', 'paneer pahadi tikka'],
+          ['tandoori aloo tikha', 'tandoori aloo tikka'],
+          ['garlic corn noodles', 'garlic noodles'],
+          ['veg makhanwala', 'veg makhanwala (sweet)'],
+          ['veg shahi kurma', 'veg shahi kurma (sweet)'],
+          ['veg khema', 'veg kheme'],
+          ['malai kofta', 'malai kofta (sweet)'],
+          ['methi malai', 'methi malai (sweet)'],
+          ['methi malai mutter', 'methi malai muttor (sweet)'],
+          ['paneer butter masala', 'paneer butter masala (sweet)'],
+          ['shahi panner', 'shahi paneer (sweet)'],
+          ['mutter paneer', 'muttor paneer'],
+          ['paneer makhanwala', 'paneer makhanwala (sweet)'],
+          ['paneer kaju kurma', 'paneer kaju kurma (sweet)'],
+          ['matar kaju kurma', 'matar kaju kurma (sweet)'],
+          ['veg kaju kurma', 'veg kaju kurma (sweet)'],
+          ['amol veg garden', 'amol veg gardan'],
+          ['amol veg patiala', 'amol veg patiyala'],
+          ['amol veg jalfrezi', 'amol veg jal frezi'],
+          ['boondi raita', 'bundi raita'],
+          ['vanilla ice cream', 'vanilla'],
+          ['butterscotch ice cream', 'butterscotch'],
+          ['chocolate ice cream', 'chocolate'],
+          ['cold drinks (250 ml)', 'cold drinks (250ml)'],
+        ]);
+
+        const jsonByDishId = new Map();
+        const jsonByLowerName = new Map();
+        for (const item of rawJson.dishes || []) {
+          const idKey = typeof item.id === 'number' ? `dish_${item.id}` : String(item.id || '');
+          if (idKey) jsonByDishId.set(idKey, item);
+          if (item.name) jsonByLowerName.set(String(item.name).trim().toLowerCase(), item);
+        }
+
+        const existingDishes = await query(
+          'SELECT id, name, category_id, special_price_override, is_available, is_visible, show_image, scope, order_url, video_url, description, serving_note, ingredient_note FROM dishes WHERE deleted_at IS NULL'
+        );
+        const existingById = new Map(existingDishes.map((d) => [d.id, d]));
+        const existingByLower = new Map(existingDishes.map((d) => [String(d.name || '').trim().toLowerCase(), d]));
+
+        const matchedJsonIds = new Set();
+        const keptDbDishIds = new Set();
+
+        for (const d of existingDishes) {
+          const lowerName = String(d.name || '').trim().toLowerCase();
+          const aliasedTarget = LEGACY_DISH_RENAME_TO_NEW.get(lowerName);
+          const target =
+            jsonByDishId.get(d.id) ||
+            jsonByLowerName.get(lowerName) ||
+            (aliasedTarget ? jsonByLowerName.get(aliasedTarget) : null);
+
+          if (!target) continue;
+          const targetId = typeof target.id === 'number' ? `dish_${target.id}` : String(target.id);
+          if (matchedJsonIds.has(targetId)) continue;
+
+          matchedJsonIds.add(targetId);
+          keptDbDishIds.add(d.id);
+
+          const basePrice = Number(target.price || 0);
+          const specialPrice = calcSpecialPrice(basePrice);
+          await query(
+            `UPDATE dishes SET
+              name = $1,
+              category_id = $2,
+              price_type = 'single',
+              base_price = $3,
+              special_price = $4,
+              ingredients = $5,
+              gravy_type = $6,
+              main_ingredient = $7,
+              tags = $8,
+              spice_level = $9,
+              sort_order = $10,
+              deleted_at = NULL,
+              updated_at = $11
+             WHERE id = $12`,
+            [
+              target.name,
+              target.category_id,
+              basePrice,
+              specialPrice,
+              JSON.stringify(Array.isArray(target.ingredients) ? target.ingredients : []),
+              target.gravy_type || 'none',
+              target.main_ingredient || '',
+              JSON.stringify(Array.isArray(target.tags) ? target.tags : []),
+              target.spice_level || 'none',
+              Number(target.sort_order || 0),
+              nowIso,
+              d.id,
+            ]
+          );
+        }
+
+        for (const target of rawJson.dishes || []) {
+          const targetId = typeof target.id === 'number' ? `dish_${target.id}` : String(target.id);
+          if (matchedJsonIds.has(targetId)) continue;
+
+          const basePrice = Number(target.price || 0);
+          const specialPrice = calcSpecialPrice(basePrice);
+          await query(
+            `INSERT INTO dishes (
+              id, name, description, category_id, serving_note, ingredient_note, ingredients, gravy_type, main_ingredient,
+              price_type, base_price, special_price, special_price_override, tags, spice_level, badges,
+              is_available, is_visible, show_image, scope, sort_order, created_at, updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'single', $10, $11, NULL, $12, $13, $14, $15, 1, $16, 'both', $17, $18, $19)
+            ON CONFLICT (id) DO UPDATE SET
+              name = EXCLUDED.name,
+              category_id = EXCLUDED.category_id,
+              price_type = 'single',
+              base_price = EXCLUDED.base_price,
+              special_price = EXCLUDED.special_price,
+              ingredients = EXCLUDED.ingredients,
+              gravy_type = EXCLUDED.gravy_type,
+              main_ingredient = EXCLUDED.main_ingredient,
+              tags = EXCLUDED.tags,
+              spice_level = EXCLUDED.spice_level,
+              sort_order = EXCLUDED.sort_order,
+              deleted_at = NULL,
+              updated_at = EXCLUDED.updated_at`,
+            [
+              targetId,
+              target.name,
+              target.description || '',
+              target.category_id,
+              target.serving_note || '',
+              target.ingredient_note || '',
+              JSON.stringify(Array.isArray(target.ingredients) ? target.ingredients : []),
+              target.gravy_type || 'none',
+              target.main_ingredient || '',
+              basePrice,
+              specialPrice,
+              JSON.stringify(Array.isArray(target.tags) ? target.tags : []),
+              target.spice_level || 'none',
+              JSON.stringify(Array.isArray(target.badges) ? target.badges : []),
+              target.is_available !== undefined ? (target.is_available ? 1 : 0) : 1,
+              target.show_image ? 1 : 0,
+              Number(target.sort_order || 0),
+              nowIso,
+              nowIso,
+            ]
+          );
+          keptDbDishIds.add(targetId);
+
+          const imgs = Array.isArray(target.images) ? target.images.filter(Boolean) : [];
+          for (let i = 0; i < imgs.length; i++) {
+            const imgUrl = imgs[i];
+            const pubId = target.image_public_id && i === 0 ? target.image_public_id : extractCloudinaryPublicId(imgUrl);
+            await query(
+              'INSERT INTO dish_images (id, dish_id, public_id, url, sort_order, is_cover, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING',
+              [`${targetId}_img_${i}`, targetId, pubId, imgUrl, i, i === 0 ? 1 : 0, nowIso]
+            );
+          }
+        }
+
+        // Remove deprecated dishes no longer present in the new menu
+        for (const d of existingDishes) {
+          if (keptDbDishIds.has(d.id)) continue;
+          await query('DELETE FROM dish_images WHERE dish_id = $1', [d.id]);
+          await query('DELETE FROM dish_variants WHERE dish_id = $1', [d.id]);
+          await query('DELETE FROM dishes WHERE id = $1', [d.id]);
+        }
+
+        // Remove stale empty categories outside the canonical 24 sections
+        const canonCatIdSet = new Set((rawJson.categories || []).map((c) => c.id));
+        for (const prevCat of existingCats) {
+          if (canonCatIdSet.has(prevCat.id)) continue;
+          await query(
+            'DELETE FROM categories WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM dishes WHERE dishes.category_id = categories.id AND dishes.deleted_at IS NULL)',
+            [prevCat.id]
+          );
+        }
+
+        for (const flagKey of ['menu_v4_reorg_done', 'menu_v7_catalog_sync_done']) {
+          await query(
+            'INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at',
+            [flagKey, '1', nowIso]
+          );
+        }
+        console.log(`[Migrations] Synced v7 menu catalog (${rawJson.categories.length} sections, ${rawJson.dishes.length} dishes).`);
+      }
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on v7 menu catalog sync:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');
