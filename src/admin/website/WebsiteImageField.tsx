@@ -95,7 +95,7 @@ export const WebsiteImageField: React.FC<WebsiteImageFieldProps> = ({
             src={previewBroken ? fallbackUrl : previewUrl}
             alt={label}
             onError={() => setPreviewBroken(true)}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
           />
           {!value.trim() && fallbackUrl && (
             <span

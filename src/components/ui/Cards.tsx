@@ -97,15 +97,15 @@ export function PhotoCard({
         className
       )}
     >
-      <div className="aspect-[4/4.2] w-full overflow-hidden border-b border-latte bg-sand">
+      <div className="w-full overflow-hidden border-b border-latte bg-sand">
         <SmartImage
           src={photo.src}
           fallbackSrc="/images/hero-dish-card.jpg"
           alt={photo.alt}
           loading="lazy"
-          optimizeWidth={560}
-          containerClassName="size-full"
-          className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] hov:scale-[1.03]"
+          optimizeWidth={null}
+          containerClassName="w-full"
+          className="block h-auto w-full object-contain transition-transform duration-[200ms] ease-[var(--ease-out)] hov:scale-[1.02]"
         />
       </div>
       <figcaption className="px-4 py-3.5 text-center text-[14px] font-medium text-roast">

@@ -652,6 +652,26 @@ describe('Security, Database & API Integrity Suite', () => {
       toWebSafeCloudinaryUrl('https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/shot.heif?v=1'),
       'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/shot.webp?v=1'
     );
+
+    const netBundle = await esbuild.build({
+      entryPoints: [path.resolve('src/utils/network.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+    });
+    const netUrl = `data:text/javascript;base64,${Buffer.from(netBundle.outputFiles[0].text).toString('base64')}`;
+    const { optimizeImageUrl } = await import(netUrl);
+
+    assert.equal(
+      optimizeImageUrl('https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/hero.webp', null),
+      'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/hero.webp',
+      'Passing null optimizeWidth must keep full original Cloudinary resolution'
+    );
+    assert.equal(
+      optimizeImageUrl('https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/hero.heic', null),
+      'https://res.cloudinary.com/dl7ysqefj/image/upload/f_auto,q_auto:best/v1796/amol-veg-resto/website/hero.heic',
+      'Raw HEIC URL with null optimizeWidth still adds f_auto without width downscaling'
+    );
   });
 
   it('counts genuine QR scans only and ignores admin tests, HEAD requests, prefetches, and bots/previewers', async () => {

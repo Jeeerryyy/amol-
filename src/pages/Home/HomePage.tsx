@@ -274,8 +274,8 @@ export function HomePage() {
                   itemClassName="w-[260px] shrink-0"
                   getKey={(photo) => photo.id}
                   renderItem={(photo, _idx, isClone) => (
-                    <div aria-hidden={isClone || undefined} className="h-full">
-                      <PhotoCard photo={photo} className="flex h-full flex-col" />
+                    <div aria-hidden={isClone || undefined} className="flex items-center">
+                      <PhotoCard photo={photo} className="flex w-full flex-col" />
                     </div>
                   )}
                 />
@@ -297,7 +297,7 @@ export function HomePage() {
                 <GalleryFeatureCard showcase={homeShowcase} reduced={reduced} />
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
                 {showcasePhotos.map((photo) => (
                   <PhotoCard key={photo.id} photo={photo} className="flex flex-col" />
                 ))}
@@ -465,9 +465,9 @@ export function HomePage() {
             fallbackAlt="Steaming rich Paneer Butter Masala curry served in a hammered copper handi at Amol Veg Resto"
             ariaLabel={`${pureVegBanner.headingLine1} showcase`}
             intervalMs={3200}
-            optimizeWidth={900}
+            optimizeWidth={null}
             loading="lazy"
-            aspectClassName="aspect-[4/3.35] w-full"
+            aspectClassName="w-full"
             className="rounded-[var(--radius-xl)] border border-latte shadow-[var(--shadow-hover)]"
             reduced={reduced}
           />

@@ -5,7 +5,7 @@ import { optimizeImageUrl } from '../../utils/network';
 interface SmartImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src?: string | null;
   fallbackSrc?: string;
-  optimizeWidth?: number;
+  optimizeWidth?: number | null;
   containerClassName?: string;
   aspectRatio?: string;
 }
@@ -41,9 +41,15 @@ export const SmartImage: React.FC<SmartImageProps> = ({
     }
   }, [activeSrc]);
 
+  const hasFixedAspect = Boolean(aspectRatio || (containerClassName && /\baspect-/.test(containerClassName)));
+
   return (
     <div
-      className={cx('relative overflow-hidden bg-sand', containerClassName)}
+      className={cx(
+        'relative overflow-hidden bg-sand',
+        !loaded && !hasFixedAspect && 'min-h-[120px]',
+        containerClassName
+      )}
       style={aspectRatio ? { aspectRatio } : undefined}
     >
       {!loaded && (

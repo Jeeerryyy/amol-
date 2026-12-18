@@ -22,8 +22,10 @@ export function getNetworkProfile(): NetworkProfile {
 /**
  * Automatically apply Cloudinary responsive auto-format/auto-quality delivery transforms
  * when rendering raw res.cloudinary.com upload URLs on low-network or mobile screens.
+ * Passing `width = null` preserves the original uploaded resolution (only adding `f_auto`
+ * if a raw `.heic`/`.heif` image needs cross-browser format negotiation).
  */
-export function optimizeImageUrl(rawUrl: string | undefined | null, width = 640): string {
+export function optimizeImageUrl(rawUrl: string | undefined | null, width: number | null = 640): string {
   const url = String(rawUrl || '').trim();
   if (!url) return '';
   if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(url)) {
@@ -36,6 +38,12 @@ export function optimizeImageUrl(rawUrl: string | undefined | null, width = 640)
   const after = url.slice(idx + marker.length);
   const firstSeg = after.split('/')[0] || '';
   if (/^(?:[a-z]{1,3}_[^,/]+,?)+$/i.test(firstSeg) && !/^v\d+$/i.test(firstSeg)) {
+    return url;
+  }
+  if (!width || width <= 0) {
+    if (/\.(heic|heif)(\?.*)?$/i.test(url)) {
+      return `${url.slice(0, idx + marker.length)}f_auto,q_auto:best/${after}`;
+    }
     return url;
   }
   const quality = getNetworkProfile().isSlow ? 'q_auto:eco' : 'q_auto:good';

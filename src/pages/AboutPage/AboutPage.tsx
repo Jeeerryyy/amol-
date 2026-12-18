@@ -81,9 +81,9 @@ export function AboutPage() {
             intervalMs={aboutHero.intervalMs}
             showCaption
             ariaLabel="Amol Veg Resto branch gallery"
-            optimizeWidth={1280}
+            optimizeWidth={null}
             loading="eager"
-            aspectClassName="aspect-[16/9] max-h-[520px] w-full"
+            aspectClassName="w-full"
             className="rounded-[var(--radius-md)] shadow-none"
           />
         </div>
@@ -103,10 +103,10 @@ export function AboutPage() {
               src={aboutStory.image_url || aboutStory.fallbackImageUrl}
               fallbackSrc={aboutStory.fallbackImageUrl || '/images/hero-dish-card.jpg'}
               alt={aboutStory.alt_text || aboutPage.space.secondaryImage.alt}
-              optimizeWidth={640}
+              optimizeWidth={null}
               loading="lazy"
-              containerClassName="aspect-[4/4] w-full rounded-[var(--radius-md)]"
-              className="size-full object-cover"
+              containerClassName="w-full rounded-[var(--radius-md)]"
+              className="block h-auto w-full object-contain"
             />
           </div>
 
