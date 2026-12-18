@@ -1,5 +1,6 @@
 import React from 'react';
 import { Upload } from 'lucide-react';
+import { ADMIN_IMAGE_ACCEPT } from '../adminApi';
 import {
   DEFAULT_MENU_TABS,
   AssignableMenuTabId,
@@ -144,7 +145,7 @@ export const MenuCategoryModals: React.FC<MenuCategoryModalsProps> = ({
                   <span>{uploadingCatImage ? 'Uploading...' : 'Upload'}</span>
                   <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                    accept={ADMIN_IMAGE_ACCEPT}
                     style={{ display: 'none' }}
                     disabled={uploadingCatImage}
                     onChange={onCatImageFileChange}

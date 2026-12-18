@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Trash2, Upload, X, Link as LinkIcon } from 'lucide-react';
+import { ADMIN_IMAGE_ACCEPT } from '../adminApi';
 import { MasterIngredientItem, MasterTagItem, MenuIngredientsPicker } from './MenuIngredientsPicker';
 import {
   DEFAULT_MENU_TABS,
@@ -602,7 +603,7 @@ export const MenuDishModal: React.FC<MenuDishModalProps> = ({
                   <span>{uploadingImage ? `${uploadProgress}%` : 'Upload'}</span>
                   <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                    accept={ADMIN_IMAGE_ACCEPT}
                     style={{ display: 'none' }}
                     onChange={onImageFileChange}
                   />

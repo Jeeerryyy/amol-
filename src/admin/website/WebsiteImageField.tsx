@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Upload, Trash2, AlertCircle } from 'lucide-react';
-import { adminApi, CloudinaryUploadResult } from '../adminApi';
+import { ADMIN_IMAGE_ACCEPT, adminApi, CloudinaryUploadResult } from '../adminApi';
 import { optimizeImageUrl } from '../../utils/network';
 
 interface WebsiteImageFieldProps {
@@ -122,7 +122,7 @@ export const WebsiteImageField: React.FC<WebsiteImageFieldProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              accept={ADMIN_IMAGE_ACCEPT}
               onChange={handleFileChange}
               style={{ display: 'none' }}
             />

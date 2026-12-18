@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { adminApi, CloudinaryUploadResult } from './adminApi';
+import { ADMIN_IMAGE_ACCEPT, adminApi, CloudinaryUploadResult } from './adminApi';
 import { AdminGallerySkeleton } from './AdminSkeleton';
 import { optimizeImageUrl } from '../utils/network';
 import {
@@ -823,7 +823,7 @@ export const AdminGallery: React.FC<{ embedded?: boolean }> = ({ embedded = fals
                     <span>Upload File</span>
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                      accept={ADMIN_IMAGE_ACCEPT}
                       style={{ display: 'none' }}
                       onChange={handleFileUpload}
                     />

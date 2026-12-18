@@ -619,7 +619,12 @@ describe('Security, Database & API Integrity Suite', () => {
       format: 'esm',
     });
     const modUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`;
-    const { extractErrorMessage } = await import(modUrl);
+    const {
+      extractErrorMessage,
+      ADMIN_IMAGE_ACCEPT,
+      isAllowedAdminImageFile,
+      toWebSafeCloudinaryUrl,
+    } = await import(modUrl);
 
     assert.equal(
       extractErrorMessage({ error: { code: 'FUNCTION_INVOCATION_FAILED', message: 'A server error has occurred' } }),
@@ -628,6 +633,25 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(extractErrorMessage({ error: 'Invalid email or password.' }), 'Invalid email or password.');
     assert.equal(extractErrorMessage({ message: 'Gateway timeout' }), 'Gateway timeout');
     assert.ok(!extractErrorMessage({ error: { code: 'ERR' } }).includes('[object Object]'));
+
+    // HEIC / HEIF support across accept filter, MIME quirks, and web-safe delivery URL normalization
+    assert.ok(ADMIN_IMAGE_ACCEPT.includes('image/heic') && ADMIN_IMAGE_ACCEPT.includes('.heic'));
+    assert.ok(ADMIN_IMAGE_ACCEPT.includes('image/heif') && ADMIN_IMAGE_ACCEPT.includes('.heif'));
+    assert.equal(isAllowedAdminImageFile({ name: 'IMG_001.HEIC', type: 'image/heic' }), true);
+    assert.equal(isAllowedAdminImageFile({ name: 'IMG_002.heif', type: 'image/heif' }), true);
+    assert.equal(isAllowedAdminImageFile({ name: 'IMG_003.heic', type: '' }), true);
+    assert.equal(isAllowedAdminImageFile({ name: 'IMG_004.heic', type: 'application/octet-stream' }), true);
+    assert.equal(isAllowedAdminImageFile({ name: 'notes.txt', type: 'text/plain' }), false);
+    assert.equal(isAllowedAdminImageFile({ name: 'doc.pdf', type: 'application/pdf' }), false);
+
+    assert.equal(
+      toWebSafeCloudinaryUrl('https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/shot.HEIC'),
+      'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/shot.webp'
+    );
+    assert.equal(
+      toWebSafeCloudinaryUrl('https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/shot.heif?v=1'),
+      'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796/amol-veg-resto/website/shot.webp?v=1'
+    );
   });
 
   it('counts genuine QR scans only and ignores admin tests, HEAD requests, prefetches, and bots/previewers', async () => {

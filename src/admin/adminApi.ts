@@ -185,6 +185,46 @@ export async function adminFetch(endpoint: string, options: RequestInit = {}): P
   return executeRequest();
 }
 
+export const ADMIN_IMAGE_ACCEPT =
+  'image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif,.heic,.heif';
+
+const ALLOWED_IMAGE_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+  'image/heic',
+  'image/heif',
+  'image/heic-sequence',
+  'image/heif-sequence',
+]);
+
+const ALLOWED_IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'heic', 'heif']);
+
+export function isAllowedAdminImageFile(file: { name: string; type?: string }): boolean {
+  const mime = (file.type || '').trim().toLowerCase();
+  const ext = (file.name.split('.').pop() || '').trim().toLowerCase();
+  if (mime && mime !== 'application/octet-stream') {
+    return ALLOWED_IMAGE_MIMES.has(mime) || (ALLOWED_IMAGE_EXTS.has(ext) && mime.startsWith('image/'));
+  }
+  return ALLOWED_IMAGE_EXTS.has(ext);
+}
+
+/**
+ * Convert uploaded Cloudinary HEIC/HEIF delivery URLs to .webp so all desktop
+ * and mobile browsers (including Chrome/Edge/Android) render thumbnails cleanly.
+ */
+export function toWebSafeCloudinaryUrl(rawUrl: string): string {
+  const url = (rawUrl || '').trim();
+  if (!url) return '';
+  if (/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(url)) {
+    return url.replace(/\.(heic|heif)(\?.*)?$/i, '.webp$2');
+  }
+  return url;
+}
+
 /**
  * Direct Browser Upload to Cloudinary with Signature & Progress
  */
@@ -214,15 +254,14 @@ export async function uploadToCloudinary(
   } else {
     file = fileOrOptions;
   }
+
   // Validate media file format & size before requesting signed upload
-  const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
   const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
   const ext = (file.name.split('.').pop() || '').toLowerCase();
 
   if (resourceType === 'image') {
-    const validImageMime = file.type ? ALLOWED_IMAGE_MIMES.has(file.type.toLowerCase()) : ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'].includes(ext);
-    if (!validImageMime) {
-      throw new Error('Invalid image format. Allowed formats: JPG, PNG, WebP, GIF, AVIF.');
+    if (!isAllowedAdminImageFile(file)) {
+      throw new Error('Invalid image format. Allowed formats: JPG, PNG, WebP, GIF, AVIF, HEIC.');
     }
     if (file.size > 8 * 1024 * 1024) {
       throw new Error('Image size exceeds 8 MB limit.');
@@ -275,9 +314,13 @@ export async function uploadToCloudinary(
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
           const res = JSON.parse(xhr.responseText);
+          const safeUrl =
+            resourceType === 'image'
+              ? toWebSafeCloudinaryUrl(res.secure_url || res.url)
+              : res.secure_url || res.url;
           resolve({
-            url: res.secure_url || res.url,
-            secure_url: res.secure_url || res.url,
+            url: safeUrl,
+            secure_url: safeUrl,
             public_id: res.public_id,
             width: res.width,
             height: res.height,

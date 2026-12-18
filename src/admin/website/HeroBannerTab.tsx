@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Edit2, Plus, Trash2, Upload, X } from 'lucide-react';
-import { adminApi } from '../adminApi';
+import { ADMIN_IMAGE_ACCEPT, adminApi } from '../adminApi';
 import { optimizeImageUrl } from '../../utils/network';
 import { BannerSlideImage, PureVegBannerContent } from './websiteTypes';
 import { isValidMediaInput, WebsiteImageField } from './WebsiteImageField';
@@ -349,7 +349,7 @@ export const HeroBannerTab: React.FC<HeroBannerTabProps> = ({
               ref={replaceSetInputRef}
               type="file"
               multiple
-              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              accept={ADMIN_IMAGE_ACCEPT}
               onChange={handleReplaceTotalSet}
               style={{ display: 'none' }}
             />

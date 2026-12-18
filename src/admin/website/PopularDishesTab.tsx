@@ -1,5 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { ADMIN_IMAGE_ACCEPT } from '../adminApi';
 import { optimizeImageUrl } from '../../utils/network';
 import { PopularDish, PopularHeader } from './websiteTypes';
 
@@ -433,7 +434,7 @@ export const PopularDishesTab: React.FC<{
               ) : null}
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept={ADMIN_IMAGE_ACCEPT}
                 onChange={onPopularDishUpload}
                 style={{ fontSize: '13px' }}
               />
