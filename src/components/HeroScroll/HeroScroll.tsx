@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronsDown } from 'lucide-react';
+import { ArrowRight, ChevronsDown, Phone } from 'lucide-react';
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
-import { Link } from 'react-router-dom';
 import { useMediaQuery, useReducedMotion } from '../../lib/hooks';
+import { siteConfig } from '../../siteConfig';
 import { getNetworkProfile } from '../../utils/network';
 
 const TOTAL_FRAMES = 153;
@@ -275,8 +275,12 @@ function drawHeroFrame(
   ctx.drawImage(img, sx, 0, sw, ih, 0, dy, drawW, drawH);
 }
 
-export function HeroScroll() {
+export function HeroScroll({ contactPhone }: { contactPhone?: string }) {
   const reduced = useReducedMotion();
+  const resolvedPhone = (contactPhone || '').trim() || siteConfig.navbar.callAction.phone;
+  const callTelHref = resolvedPhone
+    ? `tel:${resolvedPhone.replace(/\s+/g, '')}`
+    : siteConfig.navbar.callAction.tel;
   const isMobileViewport = useMediaQuery('(max-width: 639px)');
   const containerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -533,12 +537,14 @@ export function HeroScroll() {
               <ArrowRight className="size-4" aria-hidden />
             </a>
 
-            <Link
-              to="/contact"
-              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center rounded-full border border-latte/80 bg-cream/92 px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-roast uppercase shadow-[0_8px_20px_rgba(36,21,15,0.22)] backdrop-blur-sm transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-white"
+            <a
+              href={callTelHref}
+              aria-label={`${siteConfig.navbar.callAction.label} (${resolvedPhone})`}
+              className="round inline-flex h-[48px] w-full shrink-0 items-center justify-center gap-2.5 rounded-full border border-latte/80 bg-cream/92 px-7 font-sans text-[13.5px] font-medium tracking-[0.08em] text-roast uppercase shadow-[0_8px_20px_rgba(36,21,15,0.22)] backdrop-blur-sm transition-[transform,background-color] duration-200 active:translate-y-0.5 sm:h-12 sm:w-auto sm:min-w-[200px] sm:px-7 sm:text-[14px] hov:-translate-y-0.5 hov:bg-white"
             >
-              Reserve a Table
-            </Link>
+              <Phone className="size-4" aria-hidden />
+              <span>{siteConfig.navbar.callAction.label}</span>
+            </a>
           </div>
 
           {!reduced && (

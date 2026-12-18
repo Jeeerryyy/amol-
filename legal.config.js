@@ -2,13 +2,23 @@
  * Centralized Legal, Compliance, FSSAI, Menu Disclaimer & Analytics Configuration.
  * Single source of truth shared across frontend pages, footer, digital menu, and backend seeds/fallbacks.
  */
+export const RESTAURANT_PRIMARY_PHONE = '+91 72496 64983';
+export const RESTAURANT_PRIMARY_PHONE_TEL = `tel:${RESTAURANT_PRIMARY_PHONE.replace(/\s+/g, '')}`;
+export const RESTAURANT_SECONDARY_PHONE = '+91 81491 73027';
+export const RESTAURANT_SECONDARY_PHONE_TEL = `tel:${RESTAURANT_SECONDARY_PHONE.replace(/\s+/g, '')}`;
+export const RESTAURANT_PRIMARY_WHATSAPP = `https://wa.me/${RESTAURANT_PRIMARY_PHONE.replace(/\D/g, '')}`;
+
 export const LEGAL_CONFIG = {
   BUSINESS: {
     legalName: 'Amol Veg Resto',
     address:
-      'Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Sakhar Peth, Solapur, Maharashtra - 413006',
+      'Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Solapur, Maharashtra - 413006',
     contactEmail: 'owner@amolvegresto.in',
-    phone: '+91 72496 64983',
+    phone: RESTAURANT_PRIMARY_PHONE,
+    phoneTel: RESTAURANT_PRIMARY_PHONE_TEL,
+    secondaryPhone: RESTAURANT_SECONDARY_PHONE,
+    secondaryPhoneTel: RESTAURANT_SECONDARY_PHONE_TEL,
+    whatsappUrl: RESTAURANT_PRIMARY_WHATSAPP,
     jurisdiction: 'Solapur, Maharashtra, India',
   },
 
@@ -46,15 +56,15 @@ export const LEGAL_CONFIG = {
       contentHtml: `
         <h2>Privacy Policy</h2>
         <p><strong>Last updated:</strong> December 2026</p>
-        <p>Amol Veg Resto respects your privacy. This short policy explains what limited information is processed when you browse our website, view our digital menu, or submit an inquiry.</p>
-        <h3>1. Information You Provide</h3>
-        <p>If you submit a reservation, takeaway, or general inquiry through our contact form, we collect your name, phone number, email address (optional), and message solely to respond to your request.</p>
+        <p>Amol Veg Resto respects your privacy. This short policy explains what limited information is processed when you browse our website or view our digital menu.</p>
+        <h3>1. Information &amp; Communication</h3>
+        <p>Guests can reach us directly by telephone (${RESTAURANT_PRIMARY_PHONE}), WhatsApp, or in person at the restaurant for table bookings and takeaway orders.</p>
         <h3>2. Digital Menu &amp; QR Usage</h3>
         <p>Public browsing and QR menu scans do not store your name or payment details. Anonymous aggregate device categories and one-way hashed request metrics may be recorded internally to measure table QR reliability and kitchen demand.</p>
         <h3>3. Cookies &amp; External Links</h3>
         <p>We do not run third-party advertising cookies on visitor pages. Essential session cookies apply only to the private restaurant admin portal, and optional performance telemetry loads only if you click Accept in the cookie notice. When you choose to submit a Google Review, you leave our site and are governed by Google's privacy policy.</p>
         <h3>4. Contact</h3>
-        <p>Questions about this policy may be sent to owner@amolvegresto.in or by calling +91 72496 64983.</p>
+        <p>Questions about this policy may be sent to owner@amolvegresto.in or by calling ${RESTAURANT_PRIMARY_PHONE}.</p>
       `.trim(),
     },
     'terms-and-conditions': {

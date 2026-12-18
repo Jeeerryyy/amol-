@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { RESTAURANT_PRIMARY_PHONE } from '../../../legal.config.js';
 import './FAQ.css';
 
 export interface FAQItem {
@@ -44,7 +45,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'general',
     question: 'Where is Amol Veg Resto located in Solapur?',
     answer:
-      'Our restaurant is located at Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, near Uphar Bakery and Ashok Chowk, Sakhar Peth, Solapur, Maharashtra 413006.',
+      'Our restaurant is located at Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, near Uphar Bakery and Ashok Chowk, Solapur, Maharashtra 413006.',
   },
   {
     id: 'gen-4',
@@ -67,7 +68,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'timings',
     question: 'What time does the kitchen stop accepting takeaway parcel orders?',
     answer:
-      'Our dedicated takeaway parcel counter accepts orders until 11:15 PM every night. You can call +91 72496 64983 in advance to have your parcel packed and ready upon arrival.',
+      `Our dedicated takeaway parcel counter accepts orders until 11:15 PM every night. You can call ${RESTAURANT_PRIMARY_PHONE} in advance to have your parcel packed and ready upon arrival.`,
   },
   {
     id: 'time-3',
@@ -81,9 +82,9 @@ export const FAQ_DATA: FAQItem[] = [
   {
     id: 'loc-1',
     category: 'location',
-    question: 'What are the easiest landmarks to find Amol Veg Resto in Sakhar Peth?',
+    question: 'What are the easiest landmarks to find Amol Veg Resto in Solapur?',
     answer:
-      'We are situated along Karnik Nagar Road right near Uphar Bakery and Ashok Chowk in Sakhar Peth, approximately 10 minutes from Solapur Railway Station and Old Pune Naka.',
+      'We are situated along Karnik Nagar Road right near Uphar Bakery and Ashok Chowk in Solapur, approximately 10 minutes from Solapur Railway Station and Old Pune Naka.',
   },
   {
     id: 'loc-2',
@@ -97,7 +98,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'location',
     question: 'Can I get direct navigation directions via Google Maps?',
     answer:
-      'Yes! Click the "Get Directions" button below or search "Amol Veg Resto Sakhar Peth Solapur" on Google Maps for turn-by-turn navigation.',
+      'Yes! Click the "Get Directions" button below or search "Amol Veg Resto Solapur" on Google Maps for turn-by-turn navigation.',
   },
 
   // Menu & Cuisines
@@ -129,14 +130,14 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'delivery',
     question: 'Do you offer parcel and takeaway service in Solapur?',
     answer:
-      'Yes! We have a sanitized, dedicated takeaway counter with leak-proof food packaging. Call +91 72496 64983 or message us on WhatsApp to place a pickup order.',
+      `Yes! We have a sanitized, dedicated takeaway counter with leak-proof food packaging. Call ${RESTAURANT_PRIMARY_PHONE} or message us on WhatsApp to place a pickup order.`,
   },
   {
     id: 'del-2',
     category: 'delivery',
     question: 'Can I place bulk food parcel orders for family functions or office lunch?',
     answer:
-      'Yes, we prepare bulk family parcel orders and office lunch boxes with prior notice. Call our manager directly at +91 72496 64983 for special arrangements.',
+      `Yes, we prepare bulk family parcel orders and office lunch boxes with prior notice. Call our manager directly at ${RESTAURANT_PRIMARY_PHONE} for special arrangements.`,
   },
   {
     id: 'del-3',
@@ -159,7 +160,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'dining',
     question: 'Can we reserve seating for family birthdays or small get-togethers?',
     answer:
-      'Yes, we accommodate table reservations for birthdays, anniversaries, and family celebrations. Please call +91 72496 64983 a few hours in advance to reserve your spot.',
+      `Yes, we accommodate table reservations for birthdays, anniversaries, and family celebrations. Please call ${RESTAURANT_PRIMARY_PHONE} a few hours in advance to reserve your spot.`,
   },
   {
     id: 'din-3',

@@ -2,10 +2,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Menu as MenuIcon, Phone, Star, UtensilsCrossed, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { normalizeNavExplore } from '../../../websiteContent.config.js';
 import { siteConfig } from '../../siteConfig';
 import { cx, useFocusTrap, useReducedMotion } from '../../lib/hooks';
+import { PublicSitePayload, usePublicSiteData } from '../../lib/publicSite';
 import { IconButton } from '../ui/Button';
 import { Logo, PureVegBadge } from '../ui/Display';
+import { SmartImage } from '../ui/SmartImage';
 
 interface NavbarProps {
   activePage?: 'home' | 'about' | 'contact' | 'gallery' | 'faq' | 'review';
@@ -17,7 +20,7 @@ const OVERLAY_LINKS: Array<{ to: string; label: string; external: boolean; newTa
   { to: '/menu/', label: 'Full Menu (280+)', external: true },
   { to: '/about', label: 'About Us', external: false },
   { to: '/gallery', label: 'Gallery', external: false },
-  { to: '/contact', label: 'Contact & Reserve', external: false },
+  { to: '/contact', label: 'Contact & Call', external: false },
   { to: '/review', label: 'Write a Review', external: true, newTab: true },
   { to: '/faq', label: 'FAQ', external: false },
 ];
@@ -33,6 +36,7 @@ const DESKTOP_NAV_LINKS = [
 export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
   const current = isAboutPage ? 'about' : activePage;
   const [menuOpen, setMenuOpen] = useState(false);
+  const sitePayload = usePublicSiteData();
 
   return (
     <>
@@ -112,7 +116,12 @@ export function Navbar({ activePage = 'home', isAboutPage }: NavbarProps) {
         </div>
       </header>
 
-      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} activePage={current} />
+      <MenuOverlay
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        activePage={current}
+        sitePayload={sitePayload}
+      />
     </>
   );
 }
@@ -121,14 +130,23 @@ function MenuOverlay({
   open,
   onClose,
   activePage,
+  sitePayload,
 }: {
   open: boolean;
   onClose: () => void;
   activePage: string;
+  sitePayload: PublicSitePayload | null;
 }) {
   const reduced = useReducedMotion();
   const overlayRef = useRef<HTMLDivElement>(null);
   useFocusTrap(overlayRef, open, onClose);
+  const navExplore = normalizeNavExplore(sitePayload?.content?.nav_explore);
+  const telDigits = navExplore.phone.replace(/[^\d+]/g, '');
+  const telHref = telDigits ? `tel:${telDigits}` : siteConfig.navbar.callAction.tel;
+  const buttonLink = (navExplore.buttonLink || '/menu/').trim();
+  const isSpaRoute =
+    buttonLink.startsWith('/') && !buttonLink.startsWith('//') && !buttonLink.startsWith('/menu');
+  const openingHours = sitePayload?.content?.footer?.opening_hours?.trim();
 
   return (
     <AnimatePresence>
@@ -204,52 +222,80 @@ function MenuOverlay({
             </nav>
 
             {/* Right Card: 100% Pure Veg Kitchen Spotlight */}
-            <div className="rounded-[var(--radius-lg)] border border-latte/25 bg-cream p-5 text-roast shadow-[var(--shadow-float)] sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <PureVegBadge label="100% Pure Vegetarian · Since 1990" />
-                <span className="eyebrow inline-flex items-center gap-1.5 text-maroon">
-                  <Star className="size-3.5 fill-maroon text-maroon" aria-hidden />
-                  Solapur Favourite
-                </span>
-              </div>
+            <div
+              id="nav-explore-spotlight"
+              className="rounded-[var(--radius-lg)] border border-latte/25 bg-cream p-5 text-roast shadow-[var(--shadow-float)] sm:p-7"
+            >
+              {(navExplore.badgeLeft.trim() || navExplore.badgeRight.trim()) && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {navExplore.badgeLeft.trim() && (
+                    <PureVegBadge label={navExplore.badgeLeft.trim()} />
+                  )}
+                  {navExplore.badgeRight.trim() && (
+                    <span className="eyebrow inline-flex items-center gap-1.5 text-maroon">
+                      <Star className="size-3.5 fill-maroon text-maroon" aria-hidden />
+                      {navExplore.badgeRight.trim()}
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className="mt-4 overflow-hidden rounded-[var(--radius-md)] border border-latte bg-sand">
-                <img
-                  src="/images/hero-dish-card.jpg"
-                  alt="Steaming Pure Vegetarian Paneer Gravy and Tandoor Roti at Amol Veg Resto"
-                  decoding="async"
-                  className="aspect-[16/10] w-full object-cover"
+                <SmartImage
+                  src={navExplore.image_url || navExplore.fallbackImageUrl}
+                  fallbackSrc={navExplore.fallbackImageUrl || '/images/hero-dish-card.jpg'}
+                  alt={navExplore.alt_text || navExplore.heading || 'Amol Veg Resto'}
+                  loading="eager"
+                  optimizeWidth={720}
+                  containerClassName="aspect-[16/10] w-full"
+                  className="size-full object-cover"
                 />
               </div>
 
               <h3 className="display mt-4 text-[26px] text-roast sm:text-[28px]">
-                Sakhar Peth&apos;s Family Table
+                {navExplore.heading}
               </h3>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
-                {siteConfig.footer.visitUs.address}
-              </p>
+              {navExplore.address.trim() && (
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
+                  {navExplore.address}
+                </p>
+              )}
 
               <div className="mt-5 flex flex-wrap gap-3">
-                <a
-                  href="/menu/"
-                  className="on-ink round inline-flex h-11 items-center gap-2 rounded-full border border-maroon bg-maroon px-5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-maroon-hover prs:scale-[0.97] prs:duration-[80ms]"
-                >
-                  <span>Explore 280+ Menu</span>
-                  <ArrowRight className="size-4" aria-hidden />
-                </a>
-                <a
-                  href={siteConfig.navbar.callAction.tel}
-                  className="round inline-flex h-11 items-center gap-2 rounded-full border border-latte bg-white px-5 text-[14px] font-medium text-roast transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-sand prs:scale-[0.97] prs:duration-[80ms]"
-                >
-                  <Phone className="size-4 text-maroon" aria-hidden />
-                  <span>{siteConfig.navbar.callAction.phone}</span>
-                </a>
+                {isSpaRoute ? (
+                  <Link
+                    to={buttonLink}
+                    onClick={onClose}
+                    className="on-ink round inline-flex h-11 items-center gap-2 rounded-full border border-maroon bg-maroon px-5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-maroon-hover prs:scale-[0.97] prs:duration-[80ms]"
+                  >
+                    <span>{navExplore.buttonText}</span>
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                ) : (
+                  <a
+                    href={buttonLink}
+                    onClick={onClose}
+                    className="on-ink round inline-flex h-11 items-center gap-2 rounded-full border border-maroon bg-maroon px-5 text-[14px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-maroon-hover prs:scale-[0.97] prs:duration-[80ms]"
+                  >
+                    <span>{navExplore.buttonText}</span>
+                    <ArrowRight className="size-4" aria-hidden />
+                  </a>
+                )}
+                {navExplore.phone.trim() && (
+                  <a
+                    href={telHref}
+                    className="round inline-flex h-11 items-center gap-2 rounded-full border border-latte bg-white px-5 text-[14px] font-medium text-roast transition-[transform,background-color] duration-[120ms] ease-[var(--ease-out)] hov:bg-sand prs:scale-[0.97] prs:duration-[80ms]"
+                  >
+                    <Phone className="size-4 text-maroon" aria-hidden />
+                    <span>{navExplore.phone}</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
 
           <div className="container-page relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-cream/15 py-4 text-[12.5px] font-medium text-on-ink-muted">
-            <span>Open Daily: 11:00 AM – 11:30 PM</span>
+            <span>{openingHours ? `Open Daily: ${openingHours}` : 'Open Daily: 11:00 AM – 11:30 PM'}</span>
             <span>Amol Veg Resto · Solapur, Maharashtra</span>
           </div>
         </motion.div>

@@ -5,12 +5,22 @@ declare module '*/legal.config.js' {
     contentHtml: string;
   }
 
+  export const RESTAURANT_PRIMARY_PHONE: string;
+  export const RESTAURANT_PRIMARY_PHONE_TEL: string;
+  export const RESTAURANT_SECONDARY_PHONE: string;
+  export const RESTAURANT_SECONDARY_PHONE_TEL: string;
+  export const RESTAURANT_PRIMARY_WHATSAPP: string;
+
   export const LEGAL_CONFIG: {
     BUSINESS: {
       legalName: string;
       address: string;
       contactEmail: string;
       phone: string;
+      phoneTel: string;
+      secondaryPhone: string;
+      secondaryPhoneTel: string;
+      whatsappUrl: string;
       jurisdiction: string;
     };
     FSSAI: {

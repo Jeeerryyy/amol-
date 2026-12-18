@@ -2,11 +2,58 @@ import express from 'express';
 import crypto from 'crypto';
 import sanitizeHtml from 'sanitize-html';
 import { query, withTransaction } from '../../db/connection.js';
-import { deleteUnreferencedAssets } from '../../services/mediaService.js';
+import { collectPublicIdsFromJson, deleteUnreferencedAssets } from '../../services/mediaService.js';
 import { clearPublicCache } from '../../lib/publicCache.js';
-import { isSafeActionUrl, isSafeMediaUrl, SEO_PAGE_NAMES } from './shared.js';
+import { isSafeActionUrl, isSafeMediaUrl, parseSchemaBody, SEO_PAGE_NAMES } from './shared.js';
+import {
+  homeShowcaseContentSchema,
+  pureVegBannerContentSchema,
+  aboutHeroContentSchema,
+  aboutStoryContentSchema,
+  navExploreContentSchema,
+} from '../../validation/schemas.js';
+import {
+  DEFAULT_HOME_SHOWCASE,
+  DEFAULT_PURE_VEG_BANNER,
+  DEFAULT_ABOUT_HERO,
+  DEFAULT_ABOUT_STORY,
+  DEFAULT_NAV_EXPLORE,
+  normalizeHomeShowcase,
+  normalizePureVegBanner,
+  normalizeAboutHero,
+  normalizeAboutStory,
+  normalizeNavExplore,
+} from '../../../websiteContent.config.js';
 
 const router = express.Router();
+
+const EDITABLE_SECTION_CONFIG = {
+  home_showcase: {
+    schema: homeShowcaseContentSchema,
+    normalize: normalizeHomeShowcase,
+    defaults: DEFAULT_HOME_SHOWCASE,
+  },
+  pure_veg_banner: {
+    schema: pureVegBannerContentSchema,
+    normalize: normalizePureVegBanner,
+    defaults: DEFAULT_PURE_VEG_BANNER,
+  },
+  about_hero: {
+    schema: aboutHeroContentSchema,
+    normalize: normalizeAboutHero,
+    defaults: DEFAULT_ABOUT_HERO,
+  },
+  about_story: {
+    schema: aboutStoryContentSchema,
+    normalize: normalizeAboutStory,
+    defaults: DEFAULT_ABOUT_STORY,
+  },
+  nav_explore: {
+    schema: navExploreContentSchema,
+    normalize: normalizeNavExplore,
+    defaults: DEFAULT_NAV_EXPLORE,
+  },
+};
 
 function normalizeGalleryCategory(cat) {
   const raw = String(cat || 'food').trim().toLowerCase();
@@ -22,6 +69,7 @@ function validateSiteContentUrls(node, pathKey = '') {
       lowerKey === 'url' ||
       lowerKey.endsWith('_url') ||
       lowerKey.endsWith('url') ||
+      lowerKey.endsWith('link') ||
       lowerKey === 'maps_url';
     if (isUrlField && node.trim() && !isSafeActionUrl(node)) {
       return `Invalid URL protocol for field "${pathKey}".`;
@@ -357,6 +405,9 @@ router.get('/site-content', async (req, res, next) => {
         result[row.key] = row.data;
       }
     }
+    for (const [sectionKey, cfg] of Object.entries(EDITABLE_SECTION_CONFIG)) {
+      result[sectionKey] = result[sectionKey] ? cfg.normalize(result[sectionKey]) : cfg.defaults;
+    }
     return res.json(result);
   } catch (err) {
     next(err);
@@ -372,15 +423,35 @@ router.put('/site-content/:key', async (req, res, next) => {
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
       return res.status(400).json({ error: 'Site content payload must be a JSON object.' });
     }
-    const urlError = validateSiteContentUrls(req.body);
-    if (urlError) {
-      return res.status(400).json({ error: urlError });
+
+    let payloadToSave = req.body;
+    const sectionConfig = EDITABLE_SECTION_CONFIG[key];
+    if (sectionConfig) {
+      const parsed = parseSchemaBody(sectionConfig.schema, req.body);
+      if (!parsed.ok) {
+        return res.status(400).json({ error: parsed.error });
+      }
+      payloadToSave = sectionConfig.normalize(parsed.data);
+    } else {
+      const urlError = validateSiteContentUrls(req.body);
+      if (urlError) {
+        return res.status(400).json({ error: urlError });
+      }
     }
 
     const now = new Date().toISOString();
-    const serialized = JSON.stringify(req.body);
+    const serialized = JSON.stringify(payloadToSave);
 
-    const existing = await query('SELECT key FROM site_content WHERE key = $1', [key]);
+    const existing = await query('SELECT key, data FROM site_content WHERE key = $1', [key]);
+    const prevPublicIds = new Set();
+    if (existing.length > 0 && existing[0].data) {
+      try {
+        collectPublicIdsFromJson(JSON.parse(existing[0].data), prevPublicIds);
+      } catch {
+        // Ignore unparseable prior JSON
+      }
+    }
+
     if (existing.length === 0) {
       await query('INSERT INTO site_content (key, data, updated_at) VALUES ($1, $2, $3)', [
         key,
@@ -394,9 +465,16 @@ router.put('/site-content/:key', async (req, res, next) => {
         key,
       ]);
     }
+
+    const nextPublicIds = collectPublicIdsFromJson(payloadToSave);
+    const removedPublicIds = [...prevPublicIds].filter((id) => !nextPublicIds.has(id));
+    if (removedPublicIds.length > 0) {
+      await deleteUnreferencedAssets(removedPublicIds);
+    }
+
     clearPublicCache('site');
 
-    return res.json({ success: true });
+    return res.json({ success: true, data: payloadToSave });
   } catch (err) {
     next(err);
   }

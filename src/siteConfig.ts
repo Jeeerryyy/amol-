@@ -2,7 +2,13 @@
  * AMOL VEG RESTO - Central Website Data & Configuration
  * Single source of truth for all editable content, navigation, contact details, and prices.
  */
-import { LEGAL_CONFIG } from '../legal.config.js';
+import {
+  LEGAL_CONFIG,
+  RESTAURANT_PRIMARY_PHONE,
+  RESTAURANT_PRIMARY_PHONE_TEL,
+  RESTAURANT_PRIMARY_WHATSAPP,
+  RESTAURANT_SECONDARY_PHONE,
+} from '../legal.config.js';
 
 export interface NavLink {
   label: string;
@@ -64,9 +70,9 @@ export const siteConfig = {
       { label: "FAQ", href: "/faq", isActive: false },
     ] as NavLink[],
     callAction: {
-      label: "Call Now",
-      phone: "+91 72496 64983",
-      tel: "tel:+917249664983",
+      label: "Call to Reserve",
+      phone: RESTAURANT_PRIMARY_PHONE,
+      tel: RESTAURANT_PRIMARY_PHONE_TEL,
     },
   },
 
@@ -134,13 +140,13 @@ export const siteConfig = {
       highlight: "Story",
     },
     paragraph:
-      "Amol Veg Resto is a pure vegetarian restaurant in Sakhar Peth, Solapur. We serve fresh, tasty food in a clean, comfortable space, whether you dine in or take it home. Even on our busiest days, we keep the quality high and the service quick.",
+      "Amol Veg Resto is a pure vegetarian restaurant in Solapur. We serve fresh, tasty food in a clean, comfortable space, whether you dine in or take it home. Even on our busiest days, we keep the quality high and the service quick.",
     button: {
       text: "Read More →",
       href: "/about",
     },
     image: {
-      label: "Amol Veg Resto storefront in Sakhar Peth, Solapur",
+      label: "Amol Veg Resto storefront in Solapur",
       src: "/images/hero-storefront.jpg",
       alt: "Amol Veg Resto storefront signage and entrance",
     },
@@ -154,9 +160,9 @@ export const siteConfig = {
         highlight: "Veg Resto",
       },
       description:
-        "A pure vegetarian restaurant in Sakhar Peth, Solapur, serving fresh and tasty food in a clean and comfortable space.",
+        "A pure vegetarian restaurant in Solapur, serving fresh and tasty food in a clean and comfortable space.",
       sketchSrc: "/images/hero-storefront.jpg",
-      sketchAlt: "Amol Veg Resto storefront in Sakhar Peth, Solapur",
+      sketchAlt: "Amol Veg Resto storefront in Solapur",
     },
     stats: [
       {
@@ -186,9 +192,9 @@ export const siteConfig = {
         "The idea behind Amol Veg Resto has always been simple — to serve pure vegetarian food that is fresh, tasty and made with care.",
       author: "Amol",
       narrative:
-        "Starting as a dedicated family eatery in Sakhar Peth, our mission has remained steadfast: welcoming every guest with heartfelt warmth and preparing meals that bring the pure comfort of home-cooked goodness.",
+        "Starting as a dedicated family eatery in Solapur, our mission has remained steadfast: welcoming every guest with heartfelt warmth and preparing meals that bring the pure comfort of home-cooked goodness.",
       image: {
-        label: "Amol Veg Resto storefront in Sakhar Peth, Solapur",
+        label: "Amol Veg Resto storefront in Solapur",
         src: "/images/hero-storefront.jpg",
         alt: "Amol Veg Resto storefront signage and entrance",
       },
@@ -248,7 +254,7 @@ export const siteConfig = {
     visitCta: {
       heading: "Experience the Taste of Solapur",
       description:
-        "Visit us at Karnik Nagar Road, Sakhar Peth or explore our selection of freshly prepared vegetarian dishes.",
+        "Visit us on Karnik Nagar Road, Solapur or explore our selection of freshly prepared vegetarian dishes.",
       menuBtnText: "Explore Our Menu",
       menuBtnHref: "/menu/",
       contactBtnText: "Find Location & Contact",
@@ -280,7 +286,7 @@ export const siteConfig = {
       highlight: "Amol Veg Resto",
     },
     subtitle:
-      "Explore our pure vegetarian delicacies, welcoming family dining atmosphere, and traditional kitchen craft in Sakhar Peth, Solapur.",
+      "Explore our pure vegetarian delicacies, welcoming family dining atmosphere, and traditional kitchen craft in Solapur.",
     categories: [
       { id: "all", label: "All", icon: "grid" },
       { id: "food", label: "Dishes & Food", icon: "utensils" },
@@ -302,7 +308,7 @@ export const siteConfig = {
         id: "gal-2",
         title: "Amol Veg Resto Storefront",
         category: "ambience",
-        caption: "Our pure vegetarian restaurant in Sakhar Peth, Solapur.",
+        caption: "Our pure vegetarian restaurant in Solapur.",
         aspect: "wide",
         imageSrc: "/images/hero-storefront.jpg",
       },
@@ -423,16 +429,16 @@ export const siteConfig = {
       { label: "Contact", href: "/contact" },
     ],
     visitUs: {
-      address: "Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Sakhar Peth, Solapur, Maharashtra - 413006",
+      address: LEGAL_CONFIG.BUSINESS.address,
       hours: "11:00 AM – 11:30 PM",
-      phone: "+91 72496 64983",
-      tel: "tel:+917249664983",
+      phone: RESTAURANT_PRIMARY_PHONE,
+      tel: RESTAURANT_PRIMARY_PHONE_TEL,
       directionsUrl: "https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76",
     },
     socials: [
       { platform: "Instagram", url: "#" },
       { platform: "Facebook", url: "#" },
-      { platform: "WhatsApp", url: "https://wa.me/917249664983" },
+      { platform: "WhatsApp", url: RESTAURANT_PRIMARY_WHATSAPP },
       { platform: "YouTube", url: "#" },
     ] as SocialLink[],
     legal: [
@@ -452,36 +458,28 @@ export const siteConfig = {
       prefix: "Get in",
       highlight: "Touch",
     },
-    subtitle: "Have a question, feedback or a reservation request? We're here to help.",
+    subtitle: "Have a question or want to book a family table? Call us directly and we'll be glad to help.",
     info: {
       location: {
         title: "Location",
-        detail: "Gala No 2, Plot 16/1, Karnik Nagar Rd,\nSakhar Peth, Solapur – 413006",
+        detail: "Gala No 2, Plot 16/1, Karnik Nagar Rd,\nSolapur – 413006",
       },
       call: {
         title: "Call Us",
-        detail: "+91 72496 64983 / +91 81491 73027",
-        tel: "tel:+917249664983",
+        detail: `${RESTAURANT_PRIMARY_PHONE} / ${RESTAURANT_SECONDARY_PHONE}`,
+        tel: RESTAURANT_PRIMARY_PHONE_TEL,
       },
       hours: {
         title: "Open Hours",
         detail: "11:00 AM – 11:30 PM (All Days)",
       },
     },
-    form: {
-      heading: {
-        prefix: "Send us a",
-        highlight: "Message",
-      },
-      ratingLabel: "Rate Your Experience",
-      buttonText: "Submit",
-    },
   },
   seo: {
     canonicalBase: "https://amolvegresto.in",
     siteName: "Amol Veg Resto",
     homeTitle: "Amol Veg Resto | Best Pure Veg Restaurant in Solapur",
-    homeDescription: "Looking for authentic pure veg food in Solapur? Amol Veg Resto in Sakhar Peth serves fresh South Indian, Punjabi, Chinese & Thalis. Call +91 72496 64983.",
+    homeDescription: `Looking for authentic pure veg food in Solapur? Amol Veg Resto serves fresh South Indian, Punjabi, Chinese & Thalis. Call ${RESTAURANT_PRIMARY_PHONE}.`,
     menuTitle: "Digital Menu & Prices | Amol Veg Resto Solapur",
     menuDescription: "Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.",
     coordinates: {
@@ -491,8 +489,8 @@ export const siteConfig = {
     geoRegion: "IN-MH",
     geoPlacename: "Solapur",
     postalCode: "413006",
-    streetAddress: "Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk, Sakhar Peth",
-    locality: "Sakhar Peth",
+    streetAddress: "Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk",
+    locality: "Solapur",
     city: "Solapur",
     state: "Maharashtra",
     country: "India",
@@ -511,7 +509,7 @@ export const siteConfig = {
       "Maharashtrian",
       "Thali"
     ],
-    primaryPhone: "+91 72496 64983",
-    secondaryPhone: "+91 81491 73027",
+    primaryPhone: RESTAURANT_PRIMARY_PHONE,
+    secondaryPhone: RESTAURANT_SECONDARY_PHONE,
   },
 };

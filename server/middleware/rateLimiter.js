@@ -8,7 +8,6 @@ const MAX_TRACKED_KEYS = 5000;
 const memoryLoginFailures = new Map();
 const memoryAiHits = new Map();
 const memoryQrHits = new Map();
-const memoryContactHits = new Map();
 const memoryDownloadHits = new Map();
 const memoryReviewEvents = new Map();
 
@@ -216,24 +215,6 @@ export function checkQrRateLimit(ip) {
 
   hits.push(now);
   boundedSet(memoryQrHits, ip, hits);
-  return true;
-}
-
-/**
- * Rate limiter for public contact form submissions (max 5 per 10 minutes per IP)
- */
-export function checkContactRateLimit(ip) {
-  const now = Date.now();
-  const windowMs = 10 * 60 * 1000;
-  let hits = memoryContactHits.get(ip) || [];
-  hits = hits.filter((t) => now - t < windowMs);
-
-  if (hits.length >= 5) {
-    return false;
-  }
-
-  hits.push(now);
-  boundedSet(memoryContactHits, ip, hits);
   return true;
 }
 

@@ -32,7 +32,7 @@ export const PHRASE_BANK = {
     closers: [
       "Definitely planning to visit again soon.",
       "Would gladly recommend this place to others.",
-      "A great spot in Sakhar Peth that we will revisit.",
+      "A great spot in Solapur that we will revisit.",
       "Will certainly be returning with family.",
       "Overall, very happy with the experience.",
       "Truly appreciated the meal and the service.",

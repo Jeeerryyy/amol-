@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { RESTAURANT_PRIMARY_PHONE, RESTAURANT_PRIMARY_PHONE_TEL } from '../legal.config.js';
 
 const indexPath = path.resolve('index.html');
 
@@ -23,7 +24,7 @@ const homeJsonLd = {
         "https://amolvegresto.in/images/footer-illustration.jpg",
         "https://amolvegresto.in/images/hero-storefront.jpg"
       ],
-      "telephone": "+917249664983",
+      "telephone": RESTAURANT_PRIMARY_PHONE.replace(/\s+/g, ''),
       "priceRange": "₹₹",
       "servesCuisine": [
         "Pure Vegetarian",
@@ -40,8 +41,8 @@ const homeJsonLd = {
       "paymentAccepted": "Cash, UPI, Credit Card, Debit Card",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk, Sakhar Peth",
-        "addressLocality": "Sakhar Peth",
+        "streetAddress": "Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk",
+        "addressLocality": "Solapur",
         "addressRegion": "Maharashtra",
         "postalCode": "413006",
         "addressCountry": "IN"
@@ -102,10 +103,10 @@ const homeJsonLd = {
 const prerenderedShell = `
   <div style="padding: 32px 24px; text-align: center; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background-color: #FAF5EE; color: #24150F;">
     <h1 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 600; margin-bottom: 12px;">Amol Veg Resto — Pure Vegetarian Restaurant in Solapur</h1>
-    <p style="font-size: 16px; margin-bottom: 20px; color: #6A5247;">Authentic South Indian, Punjabi, Chinese & Maharashtrian Thalis in Sakhar Peth since 1990.</p>
+    <p style="font-size: 16px; margin-bottom: 20px; color: #6A5247;">Authentic South Indian, Punjabi, Chinese & Maharashtrian Thalis in Solapur since 1990.</p>
     <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
       <a href="/menu/" style="background: #3A2118; color: #FFF8F0; border: 1px solid #3A2118; padding: 11px 22px; border-radius: 9999px; text-decoration: none; font-size: 14px; font-weight: 600;">Explore Menu</a>
-      <a href="tel:+917249664983" style="background: #FFFFFF; color: #24150F; border: 1px solid #E5D8C7; padding: 11px 22px; border-radius: 9999px; text-decoration: none; font-size: 14px; font-weight: 600;">Call: +91 72496 64983</a>
+      <a href="${RESTAURANT_PRIMARY_PHONE_TEL}" style="background: #FFFFFF; color: #24150F; border: 1px solid #E5D8C7; padding: 11px 22px; border-radius: 9999px; text-decoration: none; font-size: 14px; font-weight: 600;">Call: ${RESTAURANT_PRIMARY_PHONE}</a>
     </div>
   </div>
 `;
@@ -116,7 +117,7 @@ const updatedHtml = `<!DOCTYPE html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Amol Veg Resto | Best Pure Veg Restaurant in Solapur</title>
-    <meta name="description" content="Looking for authentic pure veg food in Solapur? Amol Veg Resto in Sakhar Peth serves fresh South Indian, Punjabi, Chinese & Thalis. Call +91 72496 64983." />
+    <meta name="description" content="Looking for authentic pure veg food in Solapur? Amol Veg Resto serves fresh South Indian, Punjabi, Chinese & Thalis. Call ${RESTAURANT_PRIMARY_PHONE}." />
     <link rel="canonical" href="https://amolvegresto.in/" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#3A2118" />
@@ -125,7 +126,7 @@ const updatedHtml = `<!DOCTYPE html>
     <!-- Open Graph -->
     <meta property="og:type" content="restaurant.restaurant" />
     <meta property="og:title" content="Amol Veg Resto | Best Pure Veg Restaurant in Solapur" />
-    <meta property="og:description" content="Authentic pure vegetarian restaurant in Sakhar Peth, Solapur. South Indian breakfast, Maharashtrian & Punjabi thalis, Chinese, paneer specials & filter coffee." />
+    <meta property="og:description" content="Authentic pure vegetarian restaurant in Solapur. South Indian breakfast, Maharashtrian & Punjabi thalis, Chinese, paneer specials & filter coffee." />
     <meta property="og:url" content="https://amolvegresto.in/" />
     <meta property="og:site_name" content="Amol Veg Resto" />
     <meta property="og:image" content="https://amolvegresto.in/images/hero-dish-card.jpg" />
@@ -137,7 +138,7 @@ const updatedHtml = `<!DOCTYPE html>
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Amol Veg Resto | Best Pure Veg Restaurant in Solapur" />
-    <meta name="twitter:description" content="Authentic pure vegetarian restaurant in Sakhar Peth, Solapur. Fresh South Indian, Punjabi, Chinese & Thalis. Call +91 72496 64983." />
+    <meta name="twitter:description" content="Authentic pure vegetarian restaurant in Solapur. Fresh South Indian, Punjabi, Chinese & Thalis. Call ${RESTAURANT_PRIMARY_PHONE}." />
     <meta name="twitter:image" content="https://amolvegresto.in/images/hero-dish-card.jpg" />
 
     <!-- Geo Tags -->

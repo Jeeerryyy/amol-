@@ -8,6 +8,13 @@ import { env } from '../config/env.js';
 import { REVIEW_CONFIG } from '../../review.config.js';
 import { LEGAL_CONFIG } from '../../legal.config.js';
 import { DEFAULT_MENU_TABS, normalizeCategoryGroupId } from '../../menuTabs.config.js';
+import {
+  DEFAULT_HOME_SHOWCASE,
+  DEFAULT_PURE_VEG_BANNER,
+  DEFAULT_ABOUT_HERO,
+  DEFAULT_ABOUT_STORY,
+  DEFAULT_NAV_EXPLORE,
+} from '../../websiteContent.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -197,7 +204,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
     {
       id: 'home',
       title: 'Amol Veg Resto | Best Pure Veg Restaurant in Solapur',
-      meta_description: 'Authentic 100% pure vegetarian dining in Sakhar Peth, Solapur. South Indian dosas, rich North Indian curries, Chinese, Punjabi thalis & mocktails.',
+      meta_description: 'Authentic 100% pure vegetarian dining in Solapur. South Indian dosas, rich North Indian curries, Chinese, Punjabi thalis & mocktails.',
       og_image_url: '/images/hero-storefront.jpg',
       noindex: 0,
     },
@@ -218,21 +225,21 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
     {
       id: 'about',
       title: 'About Us | Amol Veg Resto Solapur',
-      meta_description: 'A pure vegetarian restaurant in Sakhar Peth, Solapur since 1990 serving fresh South Indian, North Indian, Chinese & Thalis.',
+      meta_description: 'A pure vegetarian restaurant in Solapur since 1990 serving fresh South Indian, North Indian, Chinese & Thalis.',
       og_image_url: '/images/hero-storefront.jpg',
       noindex: 0,
     },
     {
       id: 'gallery',
       title: 'Photo Gallery | Amol Veg Resto Solapur',
-      meta_description: 'Moments from our kitchen, pure vegetarian dishes, and clean air-conditioned family dining hall in Sakhar Peth, Solapur.',
+      meta_description: 'Moments from our kitchen, pure vegetarian dishes, and clean air-conditioned family dining hall in Solapur.',
       og_image_url: '/images/hero-dish-card.jpg',
       noindex: 0,
     },
     {
       id: 'contact',
-      title: 'Contact & Table Reservations | Amol Veg Resto Solapur',
-      meta_description: 'Visit Amol Veg Resto in Sakhar Peth, Solapur, call +91 72496 64983, or book a family table & takeaway parcel.',
+      title: 'Contact & Location | Amol Veg Resto Solapur',
+      meta_description: `Visit Amol Veg Resto in Solapur, call ${LEGAL_CONFIG.BUSINESS.phone}, or book a family table & takeaway parcel.`,
       og_image_url: '/images/solapur-map.jpg',
       noindex: 0,
     },
@@ -445,7 +452,7 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
         url: '/images/hero-storefront.jpg',
         public_id: null,
         alt_text: 'Amol Veg Resto Storefront',
-        caption: 'Our pure vegetarian restaurant in Sakhar Peth, Solapur.',
+        caption: 'Our pure vegetarian restaurant in Solapur.',
         category: 'ambience',
         aspect: 'wide',
         sort_order: 2,
@@ -623,14 +630,14 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
   // 10. SEED SITE CONTENT DEFAULTS IF MISSING
   const defaultSiteContent = {
     contact: {
-      phone: '+91 72496 64983',
-      alternate_phone: '+91 81491 73027',
-      email: 'owner@amolvegresto.in',
-      address: 'Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Sakhar Peth, Solapur, Maharashtra - 413006',
+      phone: LEGAL_CONFIG.BUSINESS.phone,
+      alternate_phone: LEGAL_CONFIG.BUSINESS.secondaryPhone,
+      email: LEGAL_CONFIG.BUSINESS.contactEmail,
+      address: LEGAL_CONFIG.BUSINESS.address,
       maps_url: 'https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76',
       instagram: '',
       facebook: '',
-      whatsapp: '+91 72496 64983',
+      whatsapp: LEGAL_CONFIG.BUSINESS.phone,
     },
     footer: {
       fssai_license: '',
@@ -643,6 +650,11 @@ export async function seedDatabase({ skipMigrations = false } = {}) {
       highlight: 'Popular Dishes',
       subtitle: 'SIMPLE INGREDIENTS, MEMORABLE FLAVOURS.',
     },
+    home_showcase: DEFAULT_HOME_SHOWCASE,
+    pure_veg_banner: DEFAULT_PURE_VEG_BANNER,
+    about_hero: DEFAULT_ABOUT_HERO,
+    about_story: DEFAULT_ABOUT_STORY,
+    nav_explore: DEFAULT_NAV_EXPLORE,
   };
   for (const [key, dataObj] of Object.entries(defaultSiteContent)) {
     const existing = await query('SELECT key FROM site_content WHERE key = $1', [key]);

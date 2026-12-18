@@ -12,6 +12,7 @@ export const CLOUDINARY_ALLOWED_FOLDERS = [
   'amol-veg-resto/gallery',
   'amol-veg-resto/popular',
   'amol-veg-resto/seo',
+  'amol-veg-resto/website',
   'restaurant/menu',
   'restaurant/dishes',
   'restaurant/gallery',

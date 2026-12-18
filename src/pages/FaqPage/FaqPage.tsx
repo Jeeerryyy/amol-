@@ -93,14 +93,14 @@ export function FaqPage() {
               <div>
                 <h3 className="font-serif text-[22px] font-semibold text-roast">Still Need Quick Help?</h3>
                 <p className="text-[14px] font-normal text-muted">
-                  Call us on {livePhone} or drop a table/parcel inquiry.
+                  Call us on {livePhone} for table bookings or takeaway parcels.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2.5">
               <ButtonLink to="/contact" variant="primary" size="sm" iconRight={<ArrowRight aria-hidden />}>
-                Contact / Reserve
+                Contact &amp; Call
               </ButtonLink>
               <ButtonAnchor href={liveMapsUrl} target="_blank" rel="noopener noreferrer" variant="cream" size="sm">
                 Directions

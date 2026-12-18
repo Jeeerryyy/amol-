@@ -5,9 +5,34 @@ import { cloudinaryService } from './cloudinaryService.js';
  * Checks all media-owning tables for active references to each public_id.
  * Must be called AFTER the deleting/updating DB mutation has committed.
  */
+export function collectPublicIdsFromJson(value, out = new Set()) {
+  if (!value || typeof value !== 'object') return out;
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectPublicIdsFromJson(item, out);
+    }
+    return out;
+  }
+  for (const key of ['public_id', 'image_public_id', 'fallbackPublicId', 'video_public_id', 'poster_public_id']) {
+    const id = value[key];
+    if (typeof id === 'string' && id.trim()) {
+      out.add(id.trim());
+    }
+  }
+  for (const nested of Object.values(value)) {
+    if (nested && typeof nested === 'object') {
+      collectPublicIdsFromJson(nested, out);
+    }
+  }
+  return out;
+}
+
 export async function getReferencedPublicIds(publicIds) {
   const unique = [...new Set((publicIds || []).filter((id) => typeof id === 'string' && id.trim()))];
   const referenced = new Set();
+  if (unique.length === 0) return referenced;
+
+  let siteContentPublicIds = null;
 
   for (const id of unique) {
     const rows = await query(
@@ -21,6 +46,23 @@ export async function getReferencedPublicIds(publicIds) {
       [id]
     );
     if (Number(rows?.[0]?.count || 0) > 0) {
+      referenced.add(id);
+      continue;
+    }
+
+    if (siteContentPublicIds === null) {
+      siteContentPublicIds = new Set();
+      const siteRows = await query('SELECT data FROM site_content');
+      for (const row of siteRows || []) {
+        try {
+          const parsed = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+          collectPublicIdsFromJson(parsed, siteContentPublicIds);
+        } catch {
+          // Ignore malformed JSON blobs while scanning references
+        }
+      }
+    }
+    if (siteContentPublicIds.has(id)) {
       referenced.add(id);
     }
   }

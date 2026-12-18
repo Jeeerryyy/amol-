@@ -13,15 +13,16 @@ import type { ReviewItem } from '../../siteConfig';
 import type { SignatureDish, ShowcasePhoto } from '../../data/amolData';
 import { cx, useReducedMotion } from '../../lib/hooks';
 import { PureVegBadge } from './Display';
-import { Button } from './Button';
 import { SmartImage } from './SmartImage';
 
 export function DishCard({
   dish,
   onSelect,
+  isClone = false,
 }: {
   dish: SignatureDish;
   onSelect: (dish: SignatureDish) => void;
+  isClone?: boolean;
 }) {
   const reduced = useReducedMotion();
 
@@ -33,6 +34,7 @@ export function DishCard({
     >
       <button
         type="button"
+        tabIndex={isClone ? -1 : undefined}
         onClick={() => onSelect(dish)}
         className="flex flex-1 flex-col text-left focus-visible:outline-none"
       >
@@ -71,15 +73,20 @@ export function DishCard({
   );
 }
 
+export type PhotoCardItem = Omit<ShowcasePhoto, 'tilt'> & { tilt?: number; title?: string };
+
 export function PhotoCard({
   photo,
   className,
 }: {
-  photo: ShowcasePhoto;
+  photo: PhotoCardItem;
   className?: string;
   stacked?: boolean;
 }) {
   const reduced = useReducedMotion();
+  const titleText = photo.title?.trim() || '';
+  const captionText = photo.caption?.trim() || '';
+  const showDual = Boolean(titleText && captionText && titleText !== captionText);
 
   return (
     <motion.figure
@@ -93,6 +100,7 @@ export function PhotoCard({
       <div className="aspect-[4/4.2] w-full overflow-hidden border-b border-latte bg-sand">
         <SmartImage
           src={photo.src}
+          fallbackSrc="/images/hero-dish-card.jpg"
           alt={photo.alt}
           loading="lazy"
           optimizeWidth={560}
@@ -101,7 +109,14 @@ export function PhotoCard({
         />
       </div>
       <figcaption className="px-4 py-3.5 text-center text-[14px] font-medium text-roast">
-        {photo.caption}
+        {showDual ? (
+          <>
+            <div>{titleText}</div>
+            <div className="mt-0.5 text-[12px] font-normal text-muted">{captionText}</div>
+          </>
+        ) : (
+          titleText || captionText || 'Amol Veg Resto'
+        )}
       </figcaption>
     </motion.figure>
   );
@@ -264,32 +279,13 @@ export function StackedCardCarousel<T>({
   );
 }
 
-export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
-  const [index, setIndex] = useState(0);
-  const reduced = useReducedMotion();
-  const safeReviews = reviews.length ? reviews : [];
-  if (!safeReviews.length) return null;
-
-  const activeIndex = index % safeReviews.length;
-  const active = safeReviews[activeIndex];
-  const nextCard = safeReviews[(index + 1) % safeReviews.length];
-  const next = () => setIndex((i) => (i + 1) % safeReviews.length);
-
+export function ReviewCard({ review }: { review: ReviewItem }) {
   return (
-    <div id="reviews-stack-card" className="relative mx-auto w-full max-w-[480px] pb-3">
-      {/* Subtle grounded back deck card for depth */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-3 top-2 bottom-0 rounded-[var(--radius-lg)] border border-latte bg-cream/70 p-6 opacity-80 shadow-[var(--shadow-card)]"
-      >
-        <p className="eyebrow text-muted/60">{nextCard?.attribution}</p>
-      </div>
-
-      {/* Front active interactive card */}
-      <div
-        data-review-card
-        className="relative rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-hover)] sm:p-8"
-      >
+    <article
+      data-review-card
+      className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-latte bg-white p-6 shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-stone hov:shadow-[var(--shadow-hover)]"
+    >
+      <div>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1" aria-label="Rated 5 stars">
             {Array.from({ length: 5 }, (_, i) => (
@@ -301,59 +297,22 @@ export function ReviewStack({ reviews }: { reviews: ReviewItem[] }) {
               />
             ))}
           </div>
-          <span className="round rounded-full border border-latte bg-cream px-3 py-0.5 text-[12px] font-medium text-muted">
-            {activeIndex + 1} / {safeReviews.length}
+          <span className="round rounded-full border border-latte bg-cream px-2.5 py-0.5 text-[11px] font-medium text-muted">
+            Verified Guest
           </span>
         </div>
 
-        {/* Fixed-height CSS Grid sizer prevents card height from jumping between reviews */}
-        <div className="mt-5 grid items-start">
-          {safeReviews.map((rev) => (
-            <p
-              key={`quote-sizer-${rev.id}`}
-              aria-hidden="true"
-              className="invisible pointer-events-none col-start-1 row-start-1 font-serif text-[19px] leading-relaxed font-medium text-roast select-none sm:text-[22px]"
-            >
-              “{rev.quote}”
-            </p>
-          ))}
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.blockquote
-              key={active.id || activeIndex}
-              initial={reduced ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="col-start-1 row-start-1 font-serif text-[19px] leading-relaxed font-medium text-roast sm:text-[22px]"
-            >
-              “{active.quote}”
-            </motion.blockquote>
-          </AnimatePresence>
-        </div>
-
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-latte pt-4">
-          <div className="grid min-w-0 items-center">
-            {safeReviews.map((rev) => (
-              <span
-                key={`attr-sizer-${rev.id}`}
-                aria-hidden="true"
-                className="eyebrow invisible pointer-events-none col-start-1 row-start-1 text-brand-orange-ink not-italic select-none"
-              >
-                — {rev.attribution}
-              </span>
-            ))}
-            <cite className="eyebrow col-start-1 row-start-1 text-brand-orange-ink not-italic">
-              — {active.attribution}
-            </cite>
-          </div>
-
-          <Button size="sm" variant="primary" onClick={next} className="shrink-0">
-            Next review
-          </Button>
-        </div>
+        <blockquote className="mt-4 font-serif text-[18px] leading-relaxed font-medium text-roast sm:text-[19px]">
+          “{review.quote}”
+        </blockquote>
       </div>
-    </div>
+
+      <footer className="mt-5 border-t border-latte pt-3.5">
+        <cite className="eyebrow block text-brand-orange-ink not-italic">
+          — {review.attribution}
+        </cite>
+      </footer>
+    </article>
   );
 }
 

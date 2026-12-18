@@ -3,6 +3,14 @@ import { apiUrl } from '../utils/api';
 import { fetchWithTimeout } from '../utils/network';
 import { readPublicCache, writePublicCache } from './swrCache';
 
+import type {
+  AboutHeroContent,
+  AboutStoryContent,
+  HomeShowcaseContent,
+  NavExploreContent,
+  PureVegBannerContent,
+} from '../../websiteContent.config.js';
+
 export interface PublicSeoRecord {
   id: string;
   title?: string;
@@ -16,6 +24,11 @@ export interface PublicSitePayload {
     contact?: Record<string, string>;
     footer?: Record<string, string>;
     popular_header?: { prefix?: string; highlight?: string; subtitle?: string };
+    home_showcase?: HomeShowcaseContent;
+    pure_veg_banner?: PureVegBannerContent;
+    about_hero?: AboutHeroContent;
+    about_story?: AboutStoryContent;
+    nav_explore?: NavExploreContent;
   };
   seo: Record<string, PublicSeoRecord>;
 }
@@ -27,12 +40,13 @@ export async function fetchPublicSite(forceFresh = false): Promise<PublicSitePay
     return inFlightPromise;
   }
 
-  const req = fetchWithTimeout(apiUrl('/api/public/site'))
+  const req = fetchWithTimeout(apiUrl('/api/public/site'), { cache: 'no-cache' })
     .then(async (res) => {
       if (!res.ok) return null;
       const json = (await res.json()) as PublicSitePayload;
       if (json && typeof json === 'object') {
         writePublicCache('site', json);
+        window.dispatchEvent(new CustomEvent('amol_public_site_updated', { detail: json }));
       }
       return json;
     })
@@ -43,6 +57,30 @@ export async function fetchPublicSite(forceFresh = false): Promise<PublicSitePay
 
   inFlightPromise = req;
   return req;
+}
+
+export function usePublicSiteData(): PublicSitePayload | null {
+  const [sitePayload, setSitePayload] = useState<PublicSitePayload | null>(() =>
+    readPublicCache<PublicSitePayload>('site')
+  );
+
+  useEffect(() => {
+    let active = true;
+    const onSiteUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<PublicSitePayload>).detail;
+      if (active && detail) setSitePayload(detail);
+    };
+    window.addEventListener('amol_public_site_updated', onSiteUpdate);
+    fetchPublicSite(false).then((payload) => {
+      if (active && payload) setSitePayload(payload);
+    });
+    return () => {
+      active = false;
+      window.removeEventListener('amol_public_site_updated', onSiteUpdate);
+    };
+  }, []);
+
+  return sitePayload;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {

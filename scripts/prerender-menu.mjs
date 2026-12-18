@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { LEGAL_CONFIG } from '../legal.config.js';
+import { LEGAL_CONFIG, RESTAURANT_PRIMARY_PHONE } from '../legal.config.js';
 import {
   DEFAULT_MENU_TABS,
   DEFAULT_MENU_TABS_ORDER,
@@ -265,7 +265,7 @@ const menuJsonLd = {
       "name": "Amol Veg Resto",
       "alternateName": ["Amol Veg", "Amol Veg Solapur", "AMOL VEG RESTO"],
       "url": "https://amolvegresto.in/",
-      "telephone": "+917249664983",
+      "telephone": RESTAURANT_PRIMARY_PHONE.replace(/\s+/g, ''),
       "priceRange": "₹₹",
       "servesCuisine": [
         "Pure Vegetarian",
@@ -279,8 +279,8 @@ const menuJsonLd = {
       ],
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk, Sakhar Peth",
-        "addressLocality": "Sakhar Peth",
+        "streetAddress": "Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk",
+        "addressLocality": "Solapur",
         "addressRegion": "Maharashtra",
         "postalCode": "413006",
         "addressCountry": "IN"

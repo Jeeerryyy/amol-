@@ -1,11 +1,16 @@
 import { useEffect } from 'react';
 import { ArrowRight, MapPin, ShoppingBag, Sparkles, Users, Wind } from 'lucide-react';
 import { AMOL_VALUES } from '../../data/amolData';
+import {
+  normalizeAboutHero,
+  normalizeAboutStory,
+} from '../../../websiteContent.config.js';
 import { siteConfig } from '../../siteConfig';
 import { usePublicSite } from '../../lib/publicSite';
 import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
 import { StatPlaque } from '../../components/ui/Cards';
 import { Kicker, PageHero } from '../../components/ui/Display';
+import { ImageCrossfadeSlider } from '../../components/ui/ImageSlider';
 import { SmartImage } from '../../components/ui/SmartImage';
 
 const AMENITIES = [
@@ -36,8 +41,10 @@ const AMENITIES = [
 ];
 
 export function AboutPage() {
-  usePublicSite('about', 'About Us');
+  const sitePayload = usePublicSite('about', 'About Us');
   const { aboutPage } = siteConfig;
+  const aboutHero = normalizeAboutHero(sitePayload?.content?.about_hero);
+  const aboutStory = normalizeAboutStory(sitePayload?.content?.about_story);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -58,23 +65,26 @@ export function AboutPage() {
               variant="outline-light"
               size="md"
             >
-              Reserve a Table
+              Contact &amp; Call
             </ButtonLink>
           </>
         }
       />
 
-      {/* Storefront Showcase + Stats */}
-      <section className="container-page pt-16 pb-12">
+      {/* Branch Hero Slider + Stats */}
+      <section className="container-page pt-16 pb-12" id="about-hero-slider">
         <div className="overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-white p-2 shadow-[var(--shadow-card)] sm:p-3">
-          <SmartImage
-            src={aboutPage.hero.sketchSrc}
-            fallbackSrc="/images/hero-storefront.jpg"
-            alt={aboutPage.hero.sketchAlt}
+          <ImageCrossfadeSlider
+            slides={aboutHero.slides}
+            fallbackUrl={aboutHero.fallbackImageUrl}
+            fallbackAlt={aboutPage.hero.sketchAlt}
+            intervalMs={aboutHero.intervalMs}
+            showCaption
+            ariaLabel="Amol Veg Resto branch gallery"
             optimizeWidth={1280}
             loading="eager"
-            containerClassName="aspect-[16/9] max-h-[520px] w-full rounded-[var(--radius-md)]"
-            className="size-full object-cover"
+            aspectClassName="aspect-[16/9] max-h-[520px] w-full"
+            className="rounded-[var(--radius-md)] shadow-none"
           />
         </div>
 
@@ -86,13 +96,13 @@ export function AboutPage() {
       </section>
 
       {/* Owner Quote & Story */}
-      <section className="container-page py-14">
+      <section className="container-page py-14" id="about-our-story">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-latte bg-white p-2.5 shadow-[var(--shadow-hover)]">
             <SmartImage
-              src={aboutPage.space.secondaryImage.src}
-              fallbackSrc="/images/hero-dish-card.jpg"
-              alt={aboutPage.space.secondaryImage.alt}
+              src={aboutStory.image_url || aboutStory.fallbackImageUrl}
+              fallbackSrc={aboutStory.fallbackImageUrl || '/images/hero-dish-card.jpg'}
+              alt={aboutStory.alt_text || aboutPage.space.secondaryImage.alt}
               optimizeWidth={640}
               loading="lazy"
               containerClassName="aspect-[4/4] w-full rounded-[var(--radius-md)]"
@@ -101,23 +111,29 @@ export function AboutPage() {
           </div>
 
           <div className="flex flex-col gap-5">
-            <Kicker>From Our Kitchen Table</Kicker>
+            {aboutStory.eyebrow.trim() && <Kicker>{aboutStory.eyebrow}</Kicker>}
             <h2 className="display text-[clamp(36px,4.8vw,54px)] text-roast">
-              {aboutPage.owner.heading.prefix}{' '}
-              <span className="text-brand-orange-ink">{aboutPage.owner.heading.highlight}</span>
+              {aboutStory.headingPrefix}{' '}
+              {aboutStory.headingHighlight.trim() && (
+                <span className="text-brand-orange-ink">{aboutStory.headingHighlight}</span>
+              )}
             </h2>
             <p className="text-[16px] leading-relaxed font-normal text-muted">
-              {aboutPage.owner.narrative}
+              {aboutStory.narrative}
             </p>
 
-            <blockquote className="rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]">
-              <p className="font-serif text-[20px] leading-relaxed font-medium text-roast sm:text-[22px]">
-                “{aboutPage.owner.quote}”
-              </p>
-              <footer className="eyebrow mt-3 text-brand-orange-ink">
-                — {aboutPage.owner.author}, Founder · Amol Veg Resto
-              </footer>
-            </blockquote>
+            {aboutStory.quote.trim() && (
+              <blockquote className="rounded-[var(--radius-card)] border border-latte bg-white p-6 shadow-[var(--shadow-card)]">
+                <p className="font-serif text-[20px] leading-relaxed font-medium text-roast sm:text-[22px]">
+                  “{aboutStory.quote}”
+                </p>
+                {(aboutStory.author.trim() || aboutStory.authorRole.trim()) && (
+                  <footer className="eyebrow mt-3 text-brand-orange-ink">
+                    — {[aboutStory.author.trim(), aboutStory.authorRole.trim()].filter(Boolean).join(', ')}
+                  </footer>
+                )}
+              </blockquote>
+            )}
           </div>
         </div>
       </section>

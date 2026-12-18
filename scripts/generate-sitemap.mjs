@@ -46,8 +46,8 @@ const routes = [
     images: [
       {
         loc: `${baseUrl}/images/hero-storefront.jpg`,
-        title: 'Amol Veg Resto Storefront in Sakhar Peth',
-        caption: 'Our culinary journey in Sakhar Peth Solapur since 1990'
+        title: 'Amol Veg Resto Storefront in Solapur',
+        caption: 'Our culinary journey in Solapur since 1990'
       }
     ]
   },

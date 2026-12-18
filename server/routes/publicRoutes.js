@@ -2,13 +2,11 @@ import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import sanitizeHtml from 'sanitize-html';
 import { query } from '../db/connection.js';
 import { env } from '../config/env.js';
 import { parseJsonArray } from '../lib/json.js';
 import {
   checkQrRateLimit,
-  checkContactRateLimit,
   checkReviewEventsRateLimit,
 } from '../middleware/rateLimiter.js';
 import {
@@ -26,12 +24,24 @@ import {
   normalizeCategoryGroupId,
 } from '../../menuTabs.config.js';
 import {
+  DEFAULT_HOME_SHOWCASE,
+  DEFAULT_PURE_VEG_BANNER,
+  DEFAULT_ABOUT_HERO,
+  DEFAULT_ABOUT_STORY,
+  DEFAULT_NAV_EXPLORE,
+  normalizeHomeShowcase,
+  normalizePureVegBanner,
+  normalizeAboutHero,
+  normalizeAboutStory,
+  normalizeNavExplore,
+} from '../../websiteContent.config.js';
+import {
   getAssignableTabIds,
   getMenuTabs,
   normalizeCategoryWithTabs,
 } from '../services/menuTabsService.js';
 import { DEFAULT_MASTER_TAGS } from '../data/tagsCatalog.js';
-import { contactInquirySchema, reviewEventSchema } from '../validation/schemas.js';
+import { reviewEventSchema } from '../validation/schemas.js';
 
 const router = express.Router();
 
@@ -398,6 +408,21 @@ router.get('/api/public/site', async (req, res, next) => {
         siteData[r.key] = r.data;
       }
     }
+    siteData.home_showcase = siteData.home_showcase
+      ? normalizeHomeShowcase(siteData.home_showcase)
+      : DEFAULT_HOME_SHOWCASE;
+    siteData.pure_veg_banner = siteData.pure_veg_banner
+      ? normalizePureVegBanner(siteData.pure_veg_banner)
+      : DEFAULT_PURE_VEG_BANNER;
+    siteData.about_hero = siteData.about_hero
+      ? normalizeAboutHero(siteData.about_hero)
+      : DEFAULT_ABOUT_HERO;
+    siteData.about_story = siteData.about_story
+      ? normalizeAboutStory(siteData.about_story)
+      : DEFAULT_ABOUT_STORY;
+    siteData.nav_explore = siteData.nav_explore
+      ? normalizeNavExplore(siteData.nav_explore)
+      : DEFAULT_NAV_EXPLORE;
 
     const seoData = {};
     for (const s of seoRows) {
@@ -416,14 +441,19 @@ router.get('/api/public/site', async (req, res, next) => {
     return res.json({
       content: {
         contact: {
-          phone: "+91 72496 64983",
-          alternate_phone: "+91 81491 73027",
-          email: "owner@amolvegresto.in",
-          address: "Gala No 2, Plot 16/1, Karnik Nagar Rd, Sakhar Peth, Solapur, Maharashtra 413006",
+          phone: LEGAL_CONFIG.BUSINESS.phone,
+          alternate_phone: LEGAL_CONFIG.BUSINESS.secondaryPhone,
+          email: LEGAL_CONFIG.BUSINESS.contactEmail,
+          address: LEGAL_CONFIG.BUSINESS.address,
           hours: "11:00 AM – 11:30 PM",
-          whatsapp: "+91 72496 64983",
-          maps_url: "https://maps.app.goo.gl/zp7RDvhrkJNiTKri9"
-        }
+          whatsapp: LEGAL_CONFIG.BUSINESS.phone,
+          maps_url: "https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76"
+        },
+        home_showcase: DEFAULT_HOME_SHOWCASE,
+        pure_veg_banner: DEFAULT_PURE_VEG_BANNER,
+        about_hero: DEFAULT_ABOUT_HERO,
+        about_story: DEFAULT_ABOUT_STORY,
+        nav_explore: DEFAULT_NAV_EXPLORE,
       },
       seo: {}
     });
@@ -765,49 +795,6 @@ router.get('/api/public/legal/:id', async (req, res, next) => {
         fallback?.contentHtml ||
         `<p>Welcome to ${LEGAL_CONFIG.BUSINESS.legalName}. For policy inquiries contact ${LEGAL_CONFIG.BUSINESS.contactEmail}.</p>`,
     }, 300);
-  }
-});
-
-// ============================================================================
-// 9. PUBLIC CONTACT INQUIRY SUBMISSION (/api/public/contact)
-// ============================================================================
-router.post('/api/public/contact', async (req, res) => {
-  try {
-    const clientIp = req.ip || req.connection?.remoteAddress || '127.0.0.1';
-    if (!checkContactRateLimit(clientIp)) {
-      return res.status(429).json({ error: 'Too many inquiries submitted. Please call +91 72496 64983 or try again in a few minutes.' });
-    }
-
-    const parsed = contactInquirySchema.safeParse(req.body || {});
-    if (!parsed.success) {
-      return res.status(400).json({ error: parsed.error.issues?.[0]?.message || 'Please complete all required inquiry fields.' });
-    }
-
-    const cleanName = sanitizeHtml(parsed.data.name, { allowedTags: [], allowedAttributes: {} }).trim();
-    const cleanPhone = sanitizeHtml(parsed.data.phone, { allowedTags: [], allowedAttributes: {} }).trim();
-    const cleanEmail = sanitizeHtml(parsed.data.email || '', { allowedTags: [], allowedAttributes: {} }).trim();
-    const cleanMessage = sanitizeHtml(parsed.data.message, { allowedTags: [], allowedAttributes: {} }).trim();
-
-    if (!cleanName || !cleanMessage) {
-      return res.status(400).json({ error: 'Please enter valid text for your name and message.' });
-    }
-
-    const id = `inq_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
-    const now = new Date().toISOString();
-
-    await query(
-      'INSERT INTO contact_inquiries (id, name, phone, email, message, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-      [id, cleanName, cleanPhone, cleanEmail || null, cleanMessage, 'new', now]
-    );
-
-    return res.status(201).json({
-      success: true,
-      id,
-      message: 'Thank you! Your inquiry has been received by our restaurant team.',
-    });
-  } catch (err) {
-    console.error('[Public API] Failed to save contact inquiry:', err);
-    return res.status(500).json({ error: 'Unable to submit inquiry right now. Please call +91 72496 64983.' });
   }
 });
 

@@ -18,7 +18,7 @@ export const AMOL_MARQUEE: string[] = [
   '100% Pure Vegetarian',
   'Serving Solapur Since 1990',
   '280+ Freshly Prepared Dishes',
-  'Sakhar Peth Family Favourite',
+  'Solapur Family Favourite',
   'Live Tandoor & Chinese Wok',
   'Piping Hot Takeaway Parcels',
 ];
@@ -50,7 +50,7 @@ export const SIGNATURE_DISHES: SignatureDish[] = [
     id: 'pop-3',
     title: 'Solapuri Shev Bhaji',
     description:
-      'Signature spicy kala masala red curry crafted the authentic Sakhar Peth way, finished with crisp golden sev.',
+      'Signature spicy kala masala red curry crafted the authentic Solapur way, finished with crisp golden sev.',
     price: '₹130',
     category: 'Solapuri Special',
     badge: 'Local Classic',
@@ -81,8 +81,8 @@ export const PHOTO_STRIP_ITEMS: ShowcasePhoto[] = [
   {
     id: 'strip-2',
     src: '/images/hero-storefront.jpg',
-    alt: 'Amol Veg Resto storefront facade in Sakhar Peth, Solapur',
-    caption: 'Sakhar Peth Landmark',
+    alt: 'Amol Veg Resto storefront facade in Solapur',
+    caption: 'Solapur Landmark',
     tilt: 2.1,
   },
   {
@@ -291,7 +291,7 @@ export const DEFAULT_REVIEWS: ReviewItem[] = [
 
 export const HOME_TICKER_TOP = [
   '100% Pure Vegetarian',
-  'Sakhar Peth, Solapur',
+  'Solapur, Maharashtra',
   'Est. 1990',
   'No Artificial Shortcuts',
   'Open Daily 11AM – 11:30PM',
@@ -315,7 +315,7 @@ export const AMOL_VALUES = [
   },
   {
     num: '02',
-    title: 'Sakhar Peth Flavor',
+    title: 'Solapur Flavor',
     body: 'Whether you crave authentic Solapuri Shev Bhaji, crisp South Indian dosas, or sizzling Indo-Chinese noodles, every masala is ground fresh daily.',
   },
   {

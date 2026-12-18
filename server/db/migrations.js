@@ -13,11 +13,38 @@ import {
   DEFAULT_MASTER_TAGS,
   inferDishAttributes,
 } from '../data/tagsCatalog.js';
+import { LEGAL_CONFIG } from '../../legal.config.js';
+import {
+  DEFAULT_HOME_SHOWCASE,
+  DEFAULT_PURE_VEG_BANNER,
+  DEFAULT_ABOUT_HERO,
+  DEFAULT_ABOUT_STORY,
+  DEFAULT_NAV_EXPLORE,
+} from '../../websiteContent.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const SCHEMA_VERSION = '2026-12-15-v7';
+export const SCHEMA_VERSION = '2026-12-18-v10';
+
+function stripSakharPethLocation(text) {
+  if (typeof text !== 'string' || !text) return text;
+  return text
+    .replace(/sakhar[\s-]*peth\s*\/\s*new paccha peth/gi, 'New Paccha Peth')
+    .replace(/\bnear\s+ashok\s+chowk\s+in\s+sakhar[\s-]*peth\b/gi, 'near Ashok Chowk in Solapur')
+    .replace(/\bin\s+sakhar[\s-]*peth\s*,\s*solapur\b/gi, 'in Solapur')
+    .replace(/\bin\s+sakhar[\s-]*peth\b/gi, 'in Solapur')
+    .replace(/\bsakhar[\s-]*peth\s*,\s*solapur\b/gi, 'Solapur')
+    .replace(/,\s*sakhar[\s-]*peth\b/gi, '')
+    .replace(/\bsakhar[\s-]*peth\s*,/gi, '')
+    .replace(/\bsakhar[\s-]*peth(?:'s|’s)?\s*&amp;\s*/gi, '')
+    .replace(/\bsakhar[\s-]*peth(?:'s|’s)?\s*/gi, '')
+    .replace(/\s+,/g, ',')
+    .replace(/,\s*,+/g, ',')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+\./g, '.')
+    .trim();
+}
 
 function extractCloudinaryPublicId(url) {
   const match = String(url || '').match(/\/image\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i);
@@ -456,7 +483,7 @@ export async function runMigrations() {
   try {
     const seededGalleryPhotos = [
       ['gal-1', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/crispy-chilli-paneer.webp', 'Crispy Chilli Paneer', 'Fresh cottage cheese tossed with bell peppers and a spicy garlic sauce.'],
-      ['gal-2', '/images/hero-storefront.jpg', 'Amol Veg Resto Storefront', 'Our pure vegetarian restaurant in Sakhar Peth, Solapur.'],
+      ['gal-2', '/images/hero-storefront.jpg', 'Amol Veg Resto Storefront', 'Our pure vegetarian restaurant in Solapur.'],
       ['gal-3', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp', 'Paneer Butter Masala', 'Rich tomato, butter and cashew gravy finished with fresh cream.'],
       ['gal-4', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/solapuri-shev-bhaji.webp', 'Solapuri Shev Bhaji', 'Authentic Solapur spicy red gravy topped with crisp gram flour sev.'],
       ['gal-5', 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/special-veg-thali.webp', 'Special Veg Thali', 'A complete vegetarian feast with rotis, seasonal curries, dal and rice.'],
@@ -1284,6 +1311,98 @@ export async function runMigrations() {
     }
   } catch (err) {
     console.warn('[Migrations] Note on v7 menu catalog sync:', err.message);
+  }
+
+  // Migration v8: Remove "Sakhar Peth" variants from persisted site content, SEO meta, gallery captions & update privacy copy
+  try {
+    const v8DoneRows = await query("SELECT value FROM settings WHERE key = 'location_sakhar_peth_cleanup_v8' LIMIT 1");
+    if (v8DoneRows?.[0]?.value !== '1') {
+      const nowIso = new Date().toISOString();
+
+      const siteRows = await query("SELECT key, data FROM site_content WHERE key = 'contact'");
+      for (const row of siteRows) {
+        if (!row.data) continue;
+        try {
+          const parsed = typeof row.data === 'string' ? JSON.parse(row.data) : { ...row.data };
+          if (typeof parsed.address === 'string' && /sakhar[\s-]*peth/i.test(parsed.address)) {
+            parsed.address = stripSakharPethLocation(parsed.address);
+            await query(
+              'UPDATE site_content SET data = $1, updated_at = $2 WHERE key = $3',
+              [JSON.stringify(parsed), nowIso, row.key]
+            );
+          }
+        } catch { }
+      }
+
+      const seoRows = await query('SELECT id, title, meta_description FROM seo_pages');
+      for (const row of seoRows) {
+        const nextTitle = typeof row.title === 'string' && /sakhar[\s-]*peth/i.test(row.title)
+          ? stripSakharPethLocation(row.title)
+          : row.title;
+        const nextDesc = typeof row.meta_description === 'string' && /sakhar[\s-]*peth/i.test(row.meta_description)
+          ? stripSakharPethLocation(row.meta_description)
+          : row.meta_description;
+        if (nextTitle !== row.title || nextDesc !== row.meta_description) {
+          await query(
+            'UPDATE seo_pages SET title = $1, meta_description = $2, updated_at = $3 WHERE id = $4',
+            [nextTitle, nextDesc, nowIso, row.id]
+          );
+        }
+      }
+
+      const galleryRows = await query('SELECT id, alt_text, caption FROM gallery_items');
+      for (const row of galleryRows) {
+        const nextAlt = typeof row.alt_text === 'string' && /sakhar[\s-]*peth/i.test(row.alt_text)
+          ? stripSakharPethLocation(row.alt_text)
+          : row.alt_text;
+        const nextCap = typeof row.caption === 'string' && /sakhar[\s-]*peth/i.test(row.caption)
+          ? stripSakharPethLocation(row.caption)
+          : row.caption;
+        if (nextAlt !== row.alt_text || nextCap !== row.caption) {
+          await query(
+            'UPDATE gallery_items SET alt_text = $1, caption = $2, updated_at = $3 WHERE id = $4',
+            [nextAlt, nextCap, nowIso, row.id]
+          );
+        }
+      }
+
+      const privacyRows = await query("SELECT id, content_html FROM legal_pages WHERE id = 'privacy-policy' LIMIT 1");
+      const currentPrivacyHtml = String(privacyRows?.[0]?.content_html || '');
+      if (currentPrivacyHtml.includes('through our contact form')) {
+        await query(
+          'UPDATE legal_pages SET content_html = $1, updated_at = $2 WHERE id = $3',
+          [LEGAL_CONFIG.PAGES['privacy-policy'].contentHtml, nowIso, 'privacy-policy']
+        );
+      }
+
+      await query(
+        'INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at',
+        ['location_sakhar_peth_cleanup_v8', '1', nowIso]
+      );
+      console.log('[Migrations] Completed v8 Sakhar Peth location cleanup.');
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on v8 Sakhar Peth cleanup:', err.message);
+  }
+
+  // ── Seed default website showcase, hero banner & about page content (v9) ────
+  try {
+    const nowV9 = new Date().toISOString();
+    const v9Defaults = [
+      ['home_showcase', DEFAULT_HOME_SHOWCASE],
+      ['pure_veg_banner', DEFAULT_PURE_VEG_BANNER],
+      ['about_hero', DEFAULT_ABOUT_HERO],
+      ['about_story', DEFAULT_ABOUT_STORY],
+      ['nav_explore', DEFAULT_NAV_EXPLORE],
+    ];
+    for (const [sectionKey, defaultData] of v9Defaults) {
+      await query(
+        'INSERT INTO site_content (key, data, updated_at) VALUES ($1, $2, $3) ON CONFLICT (key) DO NOTHING',
+        [sectionKey, JSON.stringify(defaultData), nowV9]
+      );
+    }
+  } catch (err) {
+    console.warn('[Migrations] Note on v9 website content seed:', err.message);
   }
 
   console.log('[Migrations] Tables and indexes created successfully.');

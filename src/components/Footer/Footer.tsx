@@ -72,7 +72,7 @@ export function Footer() {
                 </span>
               </Link>
               <p className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-on-ink-muted">
-                {footer.tagline} Serving authentic Sakhar Peth &amp; Pure Vegetarian delicacies in Solapur since 1990.
+                {footer.tagline} Serving authentic Pure Vegetarian delicacies in Solapur since 1990.
               </p>
             </div>
 
@@ -130,7 +130,7 @@ export function Footer() {
             <div>
               <h3 className="eyebrow text-[#D8BE8E]">Dining &amp; Service</h3>
               <ul className="mt-3 flex flex-col gap-2.5 text-[14.5px]">
-                <li><Link to="/contact" className="text-on-ink-muted hover:text-cream">Table Reservations</Link></li>
+                <li><Link to="/contact" className="text-on-ink-muted hover:text-cream">Contact &amp; Call</Link></li>
                 <li><a href="/review" target="_blank" rel="noopener noreferrer" className="text-on-ink-muted hover:text-cream">Share Google Review</a></li>
                 <li><Link to="/faq" className="text-on-ink-muted hover:text-cream">Common Questions (FAQ)</Link></li>
                 <li>

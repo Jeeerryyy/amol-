@@ -33,16 +33,6 @@ export const changeCredentialsSchema = z.object({
   newPassword: z.string().min(8, 'New password must be at least 8 characters long').max(128).optional(),
 });
 
-export const contactInquirySchema = z.object({
-  name: z.string().trim().min(2, 'Please enter your name').max(100),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[+\d][\d\s()-]{6,18}$/, 'Please enter a valid phone number'),
-  email: z.string().trim().email('Please enter a valid email address').optional().or(z.literal('')),
-  message: z.string().trim().min(5, 'Please enter your message (at least 5 characters)').max(1500),
-});
-
 export const categorySchema = z.object({
   name: z.string().trim().min(1, 'Category name is required').max(100),
   description: z.string().trim().max(500).optional().nullable(),
@@ -238,4 +228,110 @@ export const reviewEventSchema = z.object({
   type: z.enum(['started', 'submitted']),
   stars: z.number().int().min(1).max(5).nullable().optional(),
   optionIds: z.array(z.string().trim().min(1).max(64)).max(15).optional(),
+});
+
+const safeActionUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine((val) => {
+    if (!val) return true;
+    if ((val.startsWith('/') && !val.startsWith('//')) || val.startsWith('#')) return true;
+    try {
+      const parsed = new URL(val);
+      return (
+        parsed.protocol === 'https:' ||
+        parsed.protocol === 'http:' ||
+        parsed.protocol === 'tel:' ||
+        parsed.protocol === 'mailto:'
+      );
+    } catch {
+      return false;
+    }
+  }, 'Link must be a relative path (/...), anchor (#...), https/http, tel:, or mailto: URL');
+
+export const homeShowcaseContentSchema = z.object({
+  badge: z.string().trim().max(80).optional().default(''),
+  heading: z.string().trim().min(1, 'Section heading is required').max(160),
+  subtext: z.string().trim().max(400).optional().default(''),
+  buttonText: z.string().trim().min(1, 'Button label is required').max(80),
+  buttonLink: safeActionUrlSchema.optional().default('/gallery'),
+  items: z
+    .array(
+      z.object({
+        id: z.string().trim().max(80).optional(),
+        title: z.string().trim().max(120).optional().default(''),
+        caption: z.string().trim().max(200).optional().default(''),
+        alt_text: z.string().trim().max(240).optional().nullable(),
+        image_url: safeMediaUrlSchema.refine((u) => u.length > 0, 'Image URL is required'),
+        public_id: z.string().trim().max(255).optional().nullable(),
+      })
+    )
+    .max(40),
+});
+
+export const pureVegBannerContentSchema = z.object({
+  eyebrow: z.string().trim().max(80).optional().default(''),
+  headingLine1: z.string().trim().min(1, 'Primary heading is required').max(120),
+  headingLine2Prefix: z.string().trim().max(40).optional().default(''),
+  headingHighlight: z.string().trim().max(80).optional().default(''),
+  description: z.string().trim().max(500).optional().default(''),
+  buttonText: z.string().trim().min(1, 'Button label is required').max(80),
+  buttonLink: safeActionUrlSchema.optional().default('/menu/'),
+  fallbackImageUrl: safeMediaUrlSchema.optional().default('/images/hero-dish-card.jpg'),
+  fallbackPublicId: z.string().trim().max(255).optional().nullable(),
+  images: z
+    .array(
+      z.object({
+        id: z.string().trim().max(80).optional(),
+        url: safeMediaUrlSchema.refine((u) => u.length > 0, 'Image URL is required'),
+        public_id: z.string().trim().max(255).optional().nullable(),
+        alt_text: z.string().trim().max(240).optional().nullable(),
+      })
+    )
+    .max(20),
+});
+
+export const aboutHeroContentSchema = z.object({
+  intervalMs: z.coerce.number().int().min(1000, 'Interval must be at least 1000ms').max(10000, 'Interval must be at most 10000ms').optional().default(1800),
+  fallbackImageUrl: safeMediaUrlSchema.optional().default('/images/hero-storefront.jpg'),
+  slides: z
+    .array(
+      z.object({
+        id: z.string().trim().max(80).optional(),
+        url: safeMediaUrlSchema.refine((u) => u.length > 0, 'Slide image URL is required'),
+        public_id: z.string().trim().max(255).optional().nullable(),
+        alt_text: z.string().trim().max(240).optional().nullable(),
+        caption: z.string().trim().max(120).optional().nullable(),
+      })
+    )
+    .max(20),
+});
+
+export const aboutStoryContentSchema = z.object({
+  eyebrow: z.string().trim().max(80).optional().default(''),
+  headingPrefix: z.string().trim().max(80).optional().default(''),
+  headingHighlight: z.string().trim().max(100).optional().default(''),
+  narrative: z.string().trim().min(1, 'Story narrative is required').max(2000),
+  quote: z.string().trim().max(1000).optional().default(''),
+  author: z.string().trim().max(100).optional().default(''),
+  authorRole: z.string().trim().max(120).optional().default(''),
+  image_url: safeMediaUrlSchema.optional().default(''),
+  image_public_id: z.string().trim().max(255).optional().nullable(),
+  alt_text: z.string().trim().max(240).optional().default(''),
+  fallbackImageUrl: safeMediaUrlSchema.optional().default('/images/hero-dish-card.jpg'),
+});
+
+export const navExploreContentSchema = z.object({
+  badgeLeft: z.string().trim().max(100).optional().default(''),
+  badgeRight: z.string().trim().max(80).optional().default(''),
+  image_url: safeMediaUrlSchema.optional().default(''),
+  image_public_id: z.string().trim().max(255).optional().nullable(),
+  alt_text: z.string().trim().max(240).optional().default(''),
+  fallbackImageUrl: safeMediaUrlSchema.optional().default('/images/hero-dish-card.jpg'),
+  heading: z.string().trim().min(1, 'Heading is required').max(120),
+  address: z.string().trim().max(300).optional().default(''),
+  buttonText: z.string().trim().min(1, 'Button label is required').max(80),
+  buttonLink: safeActionUrlSchema.optional().default('/menu/'),
+  phone: z.string().trim().max(32).optional().default(''),
 });

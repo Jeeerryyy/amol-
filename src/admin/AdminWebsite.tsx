@@ -3,32 +3,73 @@ import { AdminGallery } from './AdminGallery';
 import { adminApi, CloudinaryUploadResult } from './adminApi';
 import { AdminWebsiteSkeleton } from './AdminSkeleton';
 import {
+  AboutHeroContent,
+  AboutStoryContent,
   GalleryItem,
+  HomeShowcaseContent,
   LegalPage,
+  NavExploreContent,
   PopularDish,
   PopularHeader,
+  PureVegBannerContent,
   SeoPage,
   SiteContact,
   SiteFooter,
 } from './website/websiteTypes';
+import {
+  normalizeAboutHero,
+  normalizeAboutStory,
+  normalizeHomeShowcase,
+  normalizeNavExplore,
+  normalizePureVegBanner,
+} from '../../websiteContent.config.js';
 import { PopularDishesTab } from './website/PopularDishesTab';
+import { HomeShowcaseTab } from './website/HomeShowcaseTab';
+import { HeroBannerTab } from './website/HeroBannerTab';
+import { AboutPageTab } from './website/AboutPageTab';
+import { NavbarExploreTab } from './website/NavbarExploreTab';
 import { ContactTab, FooterTab } from './website/ContactFooterTab';
 import { LegalTab, SeoTab } from './website/LegalSeoTab';
+
+type WebsiteTabKey =
+  | 'popular'
+  | 'showcase'
+  | 'banner'
+  | 'about'
+  | 'nav_explore'
+  | 'gallery'
+  | 'contact'
+  | 'footer'
+  | 'legal'
+  | 'seo';
 
 export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab }) => {
   const cachedPops = adminApi.getCached<PopularDish[]>('/popular-dishes');
   const cachedGals = adminApi.getCached<GalleryItem[]>('/gallery');
-  const cachedSite = adminApi.getCached<{ contact?: SiteContact; footer?: SiteFooter; popular_header?: PopularHeader }>('/site-content');
+  const cachedSite = adminApi.getCached<{
+    contact?: SiteContact;
+    footer?: SiteFooter;
+    popular_header?: PopularHeader;
+    home_showcase?: HomeShowcaseContent;
+    pure_veg_banner?: PureVegBannerContent;
+    about_hero?: AboutHeroContent;
+    about_story?: AboutStoryContent;
+    nav_explore?: NavExploreContent;
+  }>('/site-content');
   const cachedLegals = adminApi.getCached<LegalPage[]>('/legal-pages');
   const cachedSeos = adminApi.getCached<SeoPage[]>('/seo-pages');
   const cachedDishes = adminApi.getCached<any[]>('/dishes?summary=1') || adminApi.getCached<any[]>('/dishes');
   const hasWarmCache = Boolean(cachedPops || cachedSite || cachedSeos);
 
-  const [activeTab, setActiveTab] = useState<'popular' | 'gallery' | 'contact' | 'footer' | 'legal' | 'seo'>('popular');
+  const [activeTab, setActiveTab] = useState<WebsiteTabKey>('popular');
 
   useEffect(() => {
     if (
       requestedTab === 'popular' ||
+      requestedTab === 'showcase' ||
+      requestedTab === 'banner' ||
+      requestedTab === 'about' ||
+      requestedTab === 'nav_explore' ||
       requestedTab === 'gallery' ||
       requestedTab === 'contact' ||
       requestedTab === 'footer' ||
@@ -52,6 +93,7 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
     };
   });
   const [savingPopularHeader, setSavingPopularHeader] = useState(false);
+  const [savingSectionKey, setSavingSectionKey] = useState<string | null>(null);
   const [savingPopDish, setSavingPopDish] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
   const [savingFooter, setSavingFooter] = useState(false);
@@ -88,6 +130,23 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
     }
   );
 
+  // Editable Homepage Showcase, Hero Banner & About Page sections
+  const [homeShowcase, setHomeShowcase] = useState<HomeShowcaseContent>(() =>
+    normalizeHomeShowcase(cachedSite?.home_showcase)
+  );
+  const [pureVegBanner, setPureVegBanner] = useState<PureVegBannerContent>(() =>
+    normalizePureVegBanner(cachedSite?.pure_veg_banner)
+  );
+  const [aboutHero, setAboutHero] = useState<AboutHeroContent>(() =>
+    normalizeAboutHero(cachedSite?.about_hero)
+  );
+  const [aboutStory, setAboutStory] = useState<AboutStoryContent>(() =>
+    normalizeAboutStory(cachedSite?.about_story)
+  );
+  const [navExplore, setNavExplore] = useState<NavExploreContent>(() =>
+    normalizeNavExplore(cachedSite?.nav_explore)
+  );
+
   // Legal Pages state
   const [legalPages, setLegalPages] = useState<LegalPage[]>(cachedLegals || []);
   const [selectedLegalPage, setSelectedLegalPage] = useState<LegalPage | null>(
@@ -116,7 +175,16 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
       const [pops, gals, site, legals, seos, dishes] = await Promise.all([
         adminApi.get<PopularDish[]>('/popular-dishes'),
         adminApi.get<GalleryItem[]>('/gallery'),
-        adminApi.get<{ contact?: SiteContact; footer?: SiteFooter; popular_header?: PopularHeader }>('/site-content'),
+        adminApi.get<{
+          contact?: SiteContact;
+          footer?: SiteFooter;
+          popular_header?: PopularHeader;
+          home_showcase?: HomeShowcaseContent;
+          pure_veg_banner?: PureVegBannerContent;
+          about_hero?: AboutHeroContent;
+          about_story?: AboutStoryContent;
+          nav_explore?: NavExploreContent;
+        }>('/site-content'),
         adminApi.get<LegalPage[]>('/legal-pages'),
         adminApi.get<SeoPage[]>('/seo-pages'),
         adminApi.get<any[]>('/dishes?summary=1'),
@@ -133,6 +201,11 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
           subtitle: site.popular_header.subtitle !== undefined ? site.popular_header.subtitle : 'SIMPLE INGREDIENTS, MEMORABLE FLAVOURS.',
         });
       }
+      if (site?.home_showcase) setHomeShowcase(normalizeHomeShowcase(site.home_showcase));
+      if (site?.pure_veg_banner) setPureVegBanner(normalizePureVegBanner(site.pure_veg_banner));
+      if (site?.about_hero) setAboutHero(normalizeAboutHero(site.about_hero));
+      if (site?.about_story) setAboutStory(normalizeAboutStory(site.about_story));
+      if (site?.nav_explore) setNavExplore(normalizeNavExplore(site.nav_explore));
       setLegalPages(legals || []);
       if (legals && legals.length > 0) setSelectedLegalPage(legals[0]);
       setSeoPages(seos || []);
@@ -290,6 +363,40 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
   // ==========================================================================
   // CONTACT & FOOTER HANDLERS
   // ==========================================================================
+  const handleSaveSiteSection = async <T,>(
+    sectionKey: 'home_showcase' | 'pure_veg_banner' | 'about_hero' | 'about_story' | 'nav_explore',
+    payload: T,
+    normalizeFn: (raw: unknown) => T,
+    setter: React.Dispatch<React.SetStateAction<T>>,
+    successMessage: string
+  ): Promise<boolean> => {
+    setSavingSectionKey(sectionKey);
+    try {
+      const res = await adminApi.put<{ success?: boolean; data?: T }>(`/site-content/${sectionKey}`, payload);
+      const next = normalizeFn(res?.data ?? payload);
+      setter(next);
+      showToast(successMessage);
+      return true;
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to save changes', 'error');
+      return false;
+    } finally {
+      setSavingSectionKey(null);
+    }
+  };
+
+  const requestSectionConfirm = (opts: { title: string; message: string; onConfirm: () => void }) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: opts.title,
+      message: opts.message,
+      onConfirm: () => {
+        setConfirmDialog(null);
+        opts.onConfirm();
+      },
+    });
+  };
+
   const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
     if (savingContact) return;
@@ -394,6 +501,30 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
           Popular Dishes ({popularDishes.length}/12)
         </button>
         <button
+          className={`admin-tab ${activeTab === 'showcase' ? 'active' : ''}`}
+          onClick={() => setActiveTab('showcase')}
+        >
+          Homepage Showcase ({homeShowcase.items.length})
+        </button>
+        <button
+          className={`admin-tab ${activeTab === 'banner' ? 'active' : ''}`}
+          onClick={() => setActiveTab('banner')}
+        >
+          Hero Banner ({pureVegBanner.images.length})
+        </button>
+        <button
+          className={`admin-tab ${activeTab === 'about' ? 'active' : ''}`}
+          onClick={() => setActiveTab('about')}
+        >
+          About Page ({aboutHero.slides.length})
+        </button>
+        <button
+          className={`admin-tab ${activeTab === 'nav_explore' ? 'active' : ''}`}
+          onClick={() => setActiveTab('nav_explore')}
+        >
+          Explore Menu Card
+        </button>
+        <button
           className={`admin-tab ${activeTab === 'gallery' ? 'active' : ''}`}
           onClick={() => setActiveTab('gallery')}
         >
@@ -445,6 +576,88 @@ export const AdminWebsite: React.FC<{ requestedTab?: string }> = ({ requestedTab
           onDeletePopularDish={handleDeletePopularDish}
           uploadProgress={uploadProgress}
           onPopularDishUpload={handlePopularDishUpload}
+        />
+      )}
+
+      {activeTab === 'showcase' && (
+        <HomeShowcaseTab
+          showcase={homeShowcase}
+          saving={savingSectionKey === 'home_showcase'}
+          onSaveShowcase={(next, msg) =>
+            handleSaveSiteSection(
+              'home_showcase',
+              next,
+              normalizeHomeShowcase,
+              setHomeShowcase,
+              msg || 'Homepage showcase saved'
+            )
+          }
+          onRequestConfirm={requestSectionConfirm}
+          onNotify={showToast}
+        />
+      )}
+
+      {activeTab === 'banner' && (
+        <HeroBannerTab
+          banner={pureVegBanner}
+          saving={savingSectionKey === 'pure_veg_banner'}
+          onSaveBanner={(next, msg) =>
+            handleSaveSiteSection(
+              'pure_veg_banner',
+              next,
+              normalizePureVegBanner,
+              setPureVegBanner,
+              msg || 'Pure Veg Hero Banner saved'
+            )
+          }
+          onRequestConfirm={requestSectionConfirm}
+          onNotify={showToast}
+        />
+      )}
+
+      {activeTab === 'about' && (
+        <AboutPageTab
+          aboutHero={aboutHero}
+          aboutStory={aboutStory}
+          savingHero={savingSectionKey === 'about_hero'}
+          savingStory={savingSectionKey === 'about_story'}
+          onSaveAboutHero={(next, msg) =>
+            handleSaveSiteSection(
+              'about_hero',
+              next,
+              normalizeAboutHero,
+              setAboutHero,
+              msg || 'About Hero slider saved'
+            )
+          }
+          onSaveAboutStory={(next, msg) =>
+            handleSaveSiteSection(
+              'about_story',
+              next,
+              normalizeAboutStory,
+              setAboutStory,
+              msg || 'Our Story saved'
+            )
+          }
+          onRequestConfirm={requestSectionConfirm}
+          onNotify={showToast}
+        />
+      )}
+
+      {activeTab === 'nav_explore' && (
+        <NavbarExploreTab
+          navExplore={navExplore}
+          saving={savingSectionKey === 'nav_explore'}
+          onSaveNavExplore={(next, msg) =>
+            handleSaveSiteSection(
+              'nav_explore',
+              next,
+              normalizeNavExplore,
+              setNavExplore,
+              msg || 'Navigation Explore card saved'
+            )
+          }
+          onNotify={showToast}
         />
       )}
 

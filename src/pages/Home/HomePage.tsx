@@ -1,26 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, ExternalLink, MapPin, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   DEFAULT_REVIEWS,
   KITCHEN_CATEGORIES,
-  PHOTO_STRIP_ITEMS,
   SIGNATURE_DISHES,
   type KitchenCategory,
-  type ShowcasePhoto,
   type SignatureDish,
 } from '../../data/amolData';
+import {
+  normalizeHomeShowcase,
+  normalizePureVegBanner,
+  type HomeShowcaseContent,
+} from '../../../websiteContent.config.js';
 import { useMediaQuery, useReducedMotion } from '../../lib/hooks';
 import { usePublicSite } from '../../lib/publicSite';
 import { readPublicCache, writePublicCache } from '../../lib/swrCache';
 import { siteConfig } from '../../siteConfig';
 import { apiUrl } from '../../utils/api';
 import { fetchWithTimeout } from '../../utils/network';
-import { SmartImage } from '../../components/ui/SmartImage';
 import { HeroScroll } from '../../components/HeroScroll/HeroScroll';
+import { SmartImage } from '../../components/ui/SmartImage';
 import { ButtonAnchor, ButtonLink } from '../../components/ui/Button';
-import { DishCard, PhotoCard, ReviewStack, StackedCardCarousel } from '../../components/ui/Cards';
+import { DishCard, PhotoCard, ReviewCard, type PhotoCardItem } from '../../components/ui/Cards';
+import { ContinuousMarquee } from '../../components/ui/ContinuousMarquee';
 import { DishModal } from '../../components/ui/DishModal';
+import { ImageCrossfadeSlider } from '../../components/ui/ImageSlider';
 import { Kicker, PureVegBadge, SectionHeading } from '../../components/ui/Display';
 
 const formatPrice = (value: unknown): string => {
@@ -33,37 +38,48 @@ const formatPrice = (value: unknown): string => {
   return '';
 };
 
-type StripDeckItem = { kind: 'photo'; photo: ShowcasePhoto } | { kind: 'gallery' };
+function isSpaRouteHref(href: string): boolean {
+  const clean = (href || '').trim();
+  return clean.startsWith('/') && !clean.startsWith('//') && !clean.startsWith('/menu');
+}
 
-const STRIP_DECK_ITEMS: StripDeckItem[] = [
-  ...PHOTO_STRIP_ITEMS.map((photo): StripDeckItem => ({ kind: 'photo', photo })),
-  { kind: 'gallery' },
-];
+function GalleryFeatureCard({
+  showcase,
+  reduced,
+}: {
+  showcase: HomeShowcaseContent;
+  reduced: boolean;
+}) {
+  const buttonLink = showcase.buttonLink || '/gallery';
+  const buttonLabel = showcase.buttonText || 'View Gallery';
 
-function GalleryFeatureCard({ stacked = false, reduced }: { stacked?: boolean; reduced: boolean }) {
   return (
     <motion.div
-      whileHover={stacked || reduced ? undefined : { y: -3 }}
+      whileHover={reduced ? undefined : { y: -3 }}
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className={
-        stacked
-          ? 'on-ink pattern-food-dark flex h-[385px] flex-col justify-between rounded-[var(--radius-card)] border border-maroon bg-maroon p-7 text-on-ink shadow-[var(--shadow-card)]'
-          : 'on-ink pattern-food-dark flex h-full min-h-[290px] flex-col justify-between rounded-[var(--radius-card)] border border-maroon bg-maroon p-7 text-on-ink shadow-[var(--shadow-card)] transition-shadow duration-200 hov:shadow-[var(--shadow-hover)]'
-      }
+      className="on-ink pattern-food-dark flex h-full min-h-[290px] flex-col justify-between rounded-[var(--radius-card)] border border-maroon bg-maroon p-7 text-on-ink shadow-[var(--shadow-card)] transition-shadow duration-200 hov:shadow-[var(--shadow-hover)]"
     >
       <div>
-        <PureVegBadge label="Dine-In & Gallery" />
+        {showcase.badge.trim() && <PureVegBadge label={showcase.badge.trim()} />}
         <h2 className="display mt-4 text-[32px] leading-[1.06] text-cream">
-          Inside Our Kitchen &amp; Hall
+          {showcase.heading}
         </h2>
-        <p className="mt-2.5 text-[14.5px] leading-relaxed font-normal text-on-ink-muted">
-          Real plates from Sakhar Peth, crisp tandoori spreads, and spotless AC dining.
-        </p>
+        {showcase.subtext.trim() && (
+          <p className="mt-2.5 text-[14.5px] leading-relaxed font-normal text-on-ink-muted">
+            {showcase.subtext}
+          </p>
+        )}
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        <ButtonLink to="/gallery" variant="cream" size="sm" iconRight={<ArrowRight aria-hidden />}>
-          View Gallery
-        </ButtonLink>
+        {isSpaRouteHref(buttonLink) ? (
+          <ButtonLink to={buttonLink} variant="cream" size="sm" iconRight={<ArrowRight aria-hidden />}>
+            {buttonLabel}
+          </ButtonLink>
+        ) : (
+          <ButtonAnchor href={buttonLink} variant="cream" size="sm" iconRight={<ArrowRight aria-hidden />}>
+            {buttonLabel}
+          </ButtonAnchor>
+        )}
       </div>
     </motion.div>
   );
@@ -81,7 +97,7 @@ function KitchenCategoryCard({
       href={`/menu/?category=${encodeURIComponent(cat.name)}`}
       tabIndex={isClone ? -1 : undefined}
       draggable={false}
-      className="kitchen-marquee-card group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
+      className="kitchen-marquee-card group flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:border-brand-orange/45 hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
     >
       <div className="aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
         <SmartImage
@@ -105,15 +121,6 @@ function KitchenCategoryCard({
   );
 }
 
-const CAROUSEL_RESUME_DELAY_MS = 2000;
-const CAROUSEL_LOOP_DURATION_S = 50;
-const CAROUSEL_DRAG_THRESHOLD_PX = 5;
-
-function wrapOffset(value: number, loopWidth: number): number {
-  if (loopWidth <= 0) return 0;
-  return ((value % loopWidth) + loopWidth) % loopWidth;
-}
-
 function KitchenCategoriesCarousel({
   categories,
   reduced,
@@ -121,241 +128,18 @@ function KitchenCategoriesCarousel({
   categories: KitchenCategory[];
   reduced: boolean;
 }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const primaryGroupRef = useRef<HTMLDivElement>(null);
-
-  const offsetRef = useRef<number>(0);
-  const loopWidthRef = useRef<number>(0);
-  const pauseStateRef = useRef({ hover: false, hold: false, focus: false, hidden: false });
-  const resumeAtRef = useRef<number>(0);
-  const suppressClickRef = useRef<boolean>(false);
-  const suppressResetTimerRef = useRef<number | null>(null);
-  const dragCleanupRef = useRef<(() => void) | null>(null);
-
-  const [isDragging, setIsDragging] = useState(false);
-
-  const applyTransform = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    track.style.transform = `translate3d(${-offsetRef.current.toFixed(2)}px, 0, 0)`;
-  }, []);
-
-  const scheduleSuppressClear = useCallback(() => {
-    if (suppressResetTimerRef.current !== null) {
-      window.clearTimeout(suppressResetTimerRef.current);
-    }
-    suppressResetTimerRef.current = window.setTimeout(() => {
-      suppressClickRef.current = false;
-      suppressResetTimerRef.current = null;
-    }, 140);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      dragCleanupRef.current?.();
-      if (suppressResetTimerRef.current !== null) {
-        window.clearTimeout(suppressResetTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const primary = primaryGroupRef.current;
-    const track = trackRef.current;
-    const viewport = viewportRef.current;
-    if (!primary || !track || !viewport) return;
-
-    if (reduced) {
-      offsetRef.current = 0;
-      loopWidthRef.current = 0;
-      track.style.transform = '';
-      return;
-    }
-
-    const updateMetrics = () => {
-      const w = primary.getBoundingClientRect().width;
-      if (w > 0) {
-        loopWidthRef.current = w;
-        offsetRef.current = wrapOffset(offsetRef.current, w);
-        applyTransform();
-      }
-    };
-
-    updateMetrics();
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(updateMetrics) : null;
-    ro?.observe(primary);
-    window.addEventListener('resize', updateMetrics, { passive: true });
-
-    const onVisibilityChange = () => {
-      pauseStateRef.current.hidden = document.hidden;
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    // Non-passive horizontal trackpad swipe support while letting vertical page scroll pass freely
-    const onWheel = (e: WheelEvent) => {
-      const lw = loopWidthRef.current;
-      if (lw <= 0) return;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1) {
-        e.preventDefault();
-        offsetRef.current = wrapOffset(offsetRef.current + e.deltaX, lw);
-        applyTransform();
-        resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
-      }
-    };
-    viewport.addEventListener('wheel', onWheel, { passive: false });
-
-    let rafId = 0;
-    let lastTime = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-
-      const p = pauseStateRef.current;
-      const lw = loopWidthRef.current;
-      if (!p.hover && !p.hold && !p.focus && !p.hidden && lw > 0 && now >= resumeAtRef.current) {
-        const speedPxPerSec = lw / CAROUSEL_LOOP_DURATION_S;
-        offsetRef.current = wrapOffset(offsetRef.current + speedPxPerSec * dt, lw);
-        applyTransform();
-      }
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      ro?.disconnect();
-      window.removeEventListener('resize', updateMetrics);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      viewport.removeEventListener('wheel', onWheel);
-    };
-  }, [applyTransform, categories, reduced]);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-    dragCleanupRef.current?.();
-
-    const active = {
-      id: e.pointerId,
-      pointerType: e.pointerType,
-      startX: e.clientX,
-      startY: e.clientY,
-      startOffset: offsetRef.current,
-      dragged: false,
-      abortedToVertical: false,
-    };
-
-    pauseStateRef.current.hold = true;
-    resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
-    suppressClickRef.current = false;
-
-    const onMove = (ev: PointerEvent) => {
-      if (ev.pointerId !== active.id || active.abortedToVertical) return;
-      const dx = ev.clientX - active.startX;
-      const dy = ev.clientY - active.startY;
-
-      if (active.pointerType !== 'mouse' && !active.dragged) {
-        if (Math.abs(dy) > Math.abs(dx) + 4 && Math.abs(dy) > 6) {
-          active.abortedToVertical = true;
-          return;
-        }
-      }
-
-      if (!active.dragged && Math.abs(dx) > CAROUSEL_DRAG_THRESHOLD_PX) {
-        active.dragged = true;
-        setIsDragging(true);
-      }
-
-      if (active.dragged && loopWidthRef.current > 0) {
-        offsetRef.current = wrapOffset(active.startOffset - dx, loopWidthRef.current);
-        applyTransform();
-        resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
-      }
-    };
-
-    const cleanup = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-      if (dragCleanupRef.current === cleanup) {
-        dragCleanupRef.current = null;
-      }
-    };
-
-    const onEnd = (ev: PointerEvent) => {
-      if (ev.pointerId !== active.id) return;
-      cleanup();
-      pauseStateRef.current.hold = false;
-      setIsDragging(false);
-      resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
-      if (active.dragged) {
-        suppressClickRef.current = true;
-        scheduleSuppressClear();
-      }
-    };
-
-    dragCleanupRef.current = cleanup;
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerup', onEnd, { passive: true });
-    window.addEventListener('pointercancel', onEnd, { passive: true });
-  };
-
   return (
-    <div
-      ref={viewportRef}
-      className={`kitchen-marquee-viewport relative z-10 mt-10${isDragging ? ' is-dragging' : ''}`}
-      role="region"
-      aria-label="Fresh From Our Kitchen Categories"
-      onDragStart={(e) => e.preventDefault()}
-      onPointerDown={handlePointerDown}
-      onPointerEnter={(e) => {
-        if (e.pointerType === 'mouse') pauseStateRef.current.hover = true;
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === 'mouse') {
-          pauseStateRef.current.hover = false;
-          resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
-        }
-      }}
-      onFocusCapture={(e) => {
-        try {
-          if (e.target instanceof Element && !e.target.matches(':focus-visible')) return;
-        } catch {
-          // Fallback to pausing cleanly if selector check isn't supported
-        }
-        pauseStateRef.current.focus = true;
-      }}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-          pauseStateRef.current.focus = false;
-          resumeAtRef.current = performance.now() + CAROUSEL_RESUME_DELAY_MS;
-        }
-      }}
-      onClickCapture={(e) => {
-        if (suppressClickRef.current) {
-          e.preventDefault();
-          e.stopPropagation();
-          suppressClickRef.current = false;
-        }
-      }}
-    >
-      <div ref={trackRef} className="kitchen-marquee-track">
-        <div ref={primaryGroupRef} className="kitchen-marquee-group">
-          {categories.map((cat) => (
-            <KitchenCategoryCard key={`primary-${cat.id}`} cat={cat} />
-          ))}
-        </div>
-        <div className="kitchen-marquee-group" aria-hidden="true">
-          {categories.map((cat) => (
-            <KitchenCategoryCard key={`clone-${cat.id}`} cat={cat} isClone />
-          ))}
-        </div>
-      </div>
-    </div>
+    <ContinuousMarquee
+      id="kitchen-categories-marquee"
+      items={categories}
+      getKey={(cat) => cat.id}
+      renderItem={(cat, _idx, isClone) => <KitchenCategoryCard cat={cat} isClone={isClone} />}
+      ariaLabel="Fresh From Our Kitchen Categories"
+      className="relative z-10 mt-10"
+      speedPxPerSec={72}
+      direction="left"
+      reduced={reduced}
+    />
   );
 }
 
@@ -382,6 +166,15 @@ export function HomePage() {
   const [selectedDish, setSelectedDish] = useState<SignatureDish | null>(null);
 
   const liveContact = sitePayload?.content?.contact || {};
+  const homeShowcase = normalizeHomeShowcase(sitePayload?.content?.home_showcase);
+  const pureVegBanner = normalizePureVegBanner(sitePayload?.content?.pure_veg_banner);
+  const showcasePhotos: PhotoCardItem[] = homeShowcase.items.map((item) => ({
+    id: item.id,
+    src: item.image_url,
+    alt: item.alt_text || item.caption || item.title || 'Amol Veg Resto showcase photo',
+    title: item.title,
+    caption: item.caption || item.title,
+  }));
   const popHeader = sitePayload?.content?.popular_header;
   const popularHeader = {
     prefix: popHeader?.prefix ?? siteConfig.popularDishes.heading.prefix,
@@ -464,40 +257,55 @@ export function HomePage() {
   return (
     <>
       {/* 1. HERO: 153-Frame Scroll-Triggered Feast Reveal */}
-      <HeroScroll />
+      <HeroScroll contactPhone={liveContact.phone} />
 
-      {/* 3. PHOTO STRIP: Stacked Deck on Mobile / Uniform 4-Up Grid on Tablet & Desktop */}
+      {/* 3. PHOTO STRIP: Continuous Auto-Scroll Marquee on Mobile / Multi-Column Grid on Tablet & Desktop */}
       <section className="overflow-x-clip bg-cream py-16 sm:py-22" id="photo-showcase">
-        <div className="container-page">
-          {isMobileDeck ? (
-            <StackedCardCarousel
-              id="mobile-photo-carousel"
-              ariaLabel="Kitchen and Ambience highlights"
-              items={STRIP_DECK_ITEMS}
-              backCardBg="bg-sand"
-              getKey={(item) => (item.kind === 'photo' ? item.photo.id : 'gallery-feature')}
-              renderCard={(item) =>
-                item.kind === 'photo' ? (
-                  <PhotoCard
-                    photo={item.photo}
-                    stacked
-                    className="flex h-[385px] flex-col justify-between"
-                  />
-                ) : (
-                  <GalleryFeatureCard stacked reduced={reduced} />
-                )
-              }
-            />
-          ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
-              {PHOTO_STRIP_ITEMS.map((photo) => (
-                <PhotoCard key={photo.id} photo={photo} className="flex flex-col" />
-              ))}
-
-              <GalleryFeatureCard reduced={reduced} />
+        {isMobileDeck ? (
+          <>
+            {showcasePhotos.length >= 2 && (
+              <div className="mb-6">
+                <ContinuousMarquee
+                  id="home-showcase-marquee"
+                  ariaLabel="Dine-In & Gallery showcase"
+                  items={showcasePhotos}
+                  speedPxPerSec={42}
+                  reduced={reduced}
+                  itemClassName="w-[260px] shrink-0"
+                  getKey={(photo) => photo.id}
+                  renderItem={(photo, _idx, isClone) => (
+                    <div aria-hidden={isClone || undefined} className="h-full">
+                      <PhotoCard photo={photo} className="flex h-full flex-col" />
+                    </div>
+                  )}
+                />
+              </div>
+            )}
+            <div className="container-page">
+              {showcasePhotos.length === 1 && (
+                <div className="mx-auto mb-6 max-w-[340px]">
+                  <PhotoCard photo={showcasePhotos[0]} className="flex flex-col" />
+                </div>
+              )}
+              <GalleryFeatureCard showcase={homeShowcase} reduced={reduced} />
             </div>
-          )}
-        </div>
+          </>
+        ) : (
+          <div className="container-page">
+            {showcasePhotos.length === 0 ? (
+              <div className="mx-auto max-w-2xl">
+                <GalleryFeatureCard showcase={homeShowcase} reduced={reduced} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
+                {showcasePhotos.map((photo) => (
+                  <PhotoCard key={photo.id} photo={photo} className="flex flex-col" />
+                ))}
+                <GalleryFeatureCard showcase={homeShowcase} reduced={reduced} />
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 4. DIGITAL MENU BANNER: Logo Maroon-Brown Band with Restored Sawtooth Zigzag & Food Pattern */}
@@ -535,7 +343,7 @@ export function HomePage() {
       </section>
 
       {/* 5. TOP PICKS / SIGNATURE DISHES (Synced with Admin Popular Dishes API) */}
-      <section className="bg-cream py-18 sm:py-24" id="popular-dishes">
+      <section className="overflow-hidden bg-cream py-18 sm:py-24" id="popular-dishes">
         <div className="container-page">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading
@@ -554,32 +362,29 @@ export function HomePage() {
             </ButtonAnchor>
           </div>
 
-          {popularLoaded && dishes.length === 0 ? (
+          {popularLoaded && dishes.length === 0 && (
             <div className="mt-8 rounded-[var(--radius-card)] border border-latte bg-white p-8 text-center shadow-[var(--shadow-card)]">
               <p className="text-[16px] font-medium text-roast">Explore our full 280+ dishes on the live menu</p>
             </div>
-          ) : isMobileDeck ? (
-            <StackedCardCarousel
-              id="mobile-dishes-carousel"
-              ariaLabel="Our Popular Dishes"
-              items={dishes}
-              backCardBg="bg-sand"
-              className="mt-8"
-              getKey={(dish) => dish.id}
-              renderCard={(dish) => (
-                <div className="h-[355px]">
-                  <DishCard dish={dish} onSelect={setSelectedDish} />
-                </div>
-              )}
-            />
-          ) : (
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {dishes.map((dish) => (
-                <DishCard key={dish.id} dish={dish} onSelect={setSelectedDish} />
-              ))}
-            </div>
           )}
         </div>
+
+        {!(popularLoaded && dishes.length === 0) && (
+          <ContinuousMarquee
+            id="popular-dishes-marquee"
+            items={dishes}
+            getKey={(dish) => dish.id}
+            renderItem={(dish, _idx, isClone) => (
+              <DishCard dish={dish} onSelect={setSelectedDish} isClone={isClone} />
+            )}
+            ariaLabel="Our Popular Dishes"
+            className="mt-10"
+            itemClassName="w-[248px] sm:w-[278px]"
+            speedPxPerSec={46}
+            direction="left"
+            reduced={reduced}
+          />
+        )}
       </section>
 
       {/* 6. MENU CATEGORIES ENDLESS CAROUSEL (All 23 Categories, Right-to-Left Loop) */}
@@ -605,66 +410,93 @@ export function HomePage() {
       <section className="bg-cream py-18 sm:py-24" id="pure-veg-dining">
         <div className="container-page grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
           <div className="flex flex-col items-start text-left">
-            <div className="flex items-center gap-3.5">
-              <span className="eyebrow text-brand-orange-ink">
-                Amol Veg Resto
-              </span>
-              <span className="h-[1px] w-10 bg-brand-orange" aria-hidden="true" />
-            </div>
+            {pureVegBanner.eyebrow.trim() && (
+              <div className="flex items-center gap-3.5">
+                <span className="eyebrow text-brand-orange-ink">
+                  {pureVegBanner.eyebrow}
+                </span>
+                <span className="h-[1px] w-10 bg-brand-orange" aria-hidden="true" />
+              </div>
+            )}
 
             <h2 className="display mt-5 text-[clamp(36px,4.8vw,58px)] leading-[1.06] text-roast">
-              Pure Veg Dining
-              <br />
-              in <span className="text-brand-orange-ink">Solapur</span>
+              {pureVegBanner.headingLine1}
+              {(pureVegBanner.headingLine2Prefix.trim() || pureVegBanner.headingHighlight.trim()) && (
+                <>
+                  <br />
+                  {pureVegBanner.headingLine2Prefix}{' '}
+                  {pureVegBanner.headingHighlight.trim() && (
+                    <span className="text-brand-orange-ink">{pureVegBanner.headingHighlight}</span>
+                  )}
+                </>
+              )}
             </h2>
 
-            <p className="mt-5 max-w-[400px] text-[16px] leading-relaxed font-normal text-muted">
-              A variety of delicious vegetarian dishes, freshly prepared and served with care.
-            </p>
+            {pureVegBanner.description.trim() && (
+              <p className="mt-5 max-w-[400px] text-[16px] leading-relaxed font-normal text-muted">
+                {pureVegBanner.description}
+              </p>
+            )}
 
-            <a
-              href="/menu/"
-              className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-maroon bg-maroon px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:bg-maroon-hover hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
-            >
-              <span>View Menu</span>
-              <ArrowRight className="size-4" aria-hidden />
-            </a>
+            {isSpaRouteHref(pureVegBanner.buttonLink) ? (
+              <ButtonLink
+                to={pureVegBanner.buttonLink}
+                variant="primary"
+                size="md"
+                iconRight={<ArrowRight className="size-4" aria-hidden />}
+                className="mt-7"
+              >
+                {pureVegBanner.buttonText}
+              </ButtonLink>
+            ) : (
+              <a
+                href={pureVegBanner.buttonLink || '/menu/'}
+                className="on-ink round mt-7 inline-flex h-12 items-center gap-2.5 rounded-full border border-maroon bg-maroon px-7 text-[14.5px] font-medium text-on-ink shadow-[var(--shadow-card)] transition-[transform,background-color,box-shadow] duration-[120ms] ease-[var(--ease-out)] hov:-translate-y-0.5 hov:bg-maroon-hover hov:shadow-[var(--shadow-hover)] prs:scale-[0.97] prs:duration-[80ms]"
+              >
+                <span>{pureVegBanner.buttonText}</span>
+                <ArrowRight className="size-4" aria-hidden />
+              </a>
+            )}
           </div>
 
-          <div className="overflow-hidden rounded-[var(--radius-xl)] border border-latte bg-sand shadow-[var(--shadow-hover)]">
-            <SmartImage
-              src="/images/hero-dish-card.jpg"
-              alt="Steaming rich Paneer Butter Masala curry served in a hammered copper handi at Amol Veg Resto"
-              loading="lazy"
-              optimizeWidth={720}
-              containerClassName="aspect-[4/3.35] w-full"
-              className="size-full object-cover object-center transition-transform duration-[200ms] ease-[var(--ease-out)] hov:scale-[1.03]"
-            />
-          </div>
+          <ImageCrossfadeSlider
+            slides={pureVegBanner.images}
+            fallbackUrl={pureVegBanner.fallbackImageUrl}
+            fallbackAlt="Steaming rich Paneer Butter Masala curry served in a hammered copper handi at Amol Veg Resto"
+            ariaLabel={`${pureVegBanner.headingLine1} showcase`}
+            intervalMs={3200}
+            optimizeWidth={900}
+            loading="lazy"
+            aspectClassName="aspect-[4/3.35] w-full"
+            className="rounded-[var(--radius-xl)] border border-latte shadow-[var(--shadow-hover)]"
+            reduced={reduced}
+          />
         </div>
       </section>
 
-      {/* 8. REVIEWS: Stacked Interactive Deck + Direct AI Review Builder Link */}
-      <section className="border-t border-latte bg-sand py-18 sm:py-24" id="testimonials">
-        <div className="container-page grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div>
-            <Kicker>Trusted In Solapur</Kicker>
-            <h2 className="display mt-3 text-[clamp(36px,5vw,56px)] text-roast">
-              What Our Guests Say
-            </h2>
+      {/* 8. REVIEWS: Full-Width Continuous Guest Reviews Marquee + Direct Review CTA */}
+      <section className="overflow-hidden border-t border-latte bg-sand py-18 sm:py-24" id="testimonials">
+        <div className="container-page">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <Kicker>Trusted In Solapur</Kicker>
+              <h2 className="display mt-3 text-[clamp(36px,5vw,56px)] text-roast">
+                What Our Guests Say
+              </h2>
 
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-latte bg-white px-4 py-1.5 shadow-[var(--shadow-xs)]">
-              <Star className="size-4 fill-brand-orange text-brand-orange" aria-hidden />
-              <span className="text-[13.5px] font-medium text-roast">
-                {siteConfig.testimonials.rating.scoreText} · {siteConfig.testimonials.rating.reviewCount}
-              </span>
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-latte bg-white px-4 py-1.5 shadow-[var(--shadow-xs)]">
+                <Star className="size-4 fill-brand-orange text-brand-orange" aria-hidden />
+                <span className="text-[13.5px] font-medium text-roast">
+                  {siteConfig.testimonials.rating.scoreText} · {siteConfig.testimonials.rating.reviewCount}
+                </span>
+              </div>
+
+              <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed font-normal text-muted">
+                Families across Solapur and travellers passing through count on our clean AC dining hall, consistent masala warmth, and honest prices.
+              </p>
             </div>
 
-            <p className="mt-4 max-w-[460px] text-[16px] leading-relaxed font-normal text-muted">
-              Families across Sakhar Peth and travellers passing through Solapur count on our clean AC dining hall, consistent masala warmth, and honest prices.
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3">
               <ButtonAnchor
                 href="/review"
                 target="_blank"
@@ -687,9 +519,20 @@ export function HomePage() {
               </ButtonAnchor>
             </div>
           </div>
-
-          <ReviewStack reviews={DEFAULT_REVIEWS} />
         </div>
+
+        <ContinuousMarquee
+          id="testimonials-marquee"
+          items={DEFAULT_REVIEWS}
+          getKey={(rev) => rev.id}
+          renderItem={(rev) => <ReviewCard review={rev} />}
+          ariaLabel="Guest reviews and testimonials"
+          className="mt-10"
+          itemClassName="w-[295px] sm:w-[360px]"
+          speedPxPerSec={38}
+          direction="right"
+          reduced={reduced}
+        />
       </section>
 
       {/* 9. VISIT US CTA BANNER */}

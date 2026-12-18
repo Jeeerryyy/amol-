@@ -6,7 +6,7 @@
 export const REVIEW_CONFIG = {
   // Restaurant Information
   RESTAURANT_NAME: "Amol Veg Resto",
-  AREA: "Sakhar Peth",
+  AREA: "Solapur",
   CITY: "Solapur",
 
   // Target Google Review URL (Google Place ID: ChIJs1lJkU3bxTsRjoXzzGtpTJw)

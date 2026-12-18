@@ -252,25 +252,31 @@ describe('Security, Database & API Integrity Suite', () => {
     const seoPages = await seoRes.json();
     assert.ok(seoPages.length > 0 && typeof seoPages[0].page_name === 'string' && seoPages[0].page_name.length > 0);
 
-    // 7. Public Contact Inquiry persistence & Admin retrieval (XSS sanitized)
-    const badContact = await fetch(`${baseUrl}/api/public/contact`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'A', phone: 'invalid', message: 'hi' }),
-    });
-    assert.equal(badContact.status, 400);
-
-    const goodContact = await fetch(`${baseUrl}/api/public/contact`, {
+    // 7. Public Contact inquiry form is retired (returns 404); legacy Admin Inquiries history & CRUD remain functional
+    const retiredContactRes = await fetch(`${baseUrl}/api/public/contact`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'Ananya <script>alert(1)</script>',
+        name: 'Ananya',
         phone: '+91 9876543210',
         email: 'guest@example.com',
-        message: 'Table booking for 4 at 8 PM <img src=x onerror=alert(1)>',
+        message: 'Table booking for 4 at 8 PM',
       }),
     });
-    assert.equal(goodContact.status, 201);
+    assert.equal(retiredContactRes.status, 404, 'Removed /api/public/contact form route must no longer accept submissions');
+
+    await query(
+      'INSERT INTO contact_inquiries (id, name, phone, email, message, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+      [
+        'inq_legacy_test_1',
+        'Ananya',
+        '+91 9876543210',
+        'guest@example.com',
+        'Legacy archived inquiry record',
+        'new',
+        new Date().toISOString(),
+      ]
+    );
 
     const inqRes = await fetch(`${baseUrl}/api/admin/inquiries`, {
       headers: { Cookie: cookieA },
@@ -278,7 +284,7 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.equal(inqRes.status, 200);
     const inquiries = await inqRes.json();
     assert.equal(inquiries.length, 1);
-    assert.ok(!inquiries[0].message.includes('<img'), 'HTML tags must be stripped from contact inquiry');
+    assert.equal(inquiries[0].id, 'inq_legacy_test_1');
 
     // 8. Legal API returns content_html
     const legalRes = await fetch(`${baseUrl}/api/public/legal/privacy-policy`);
@@ -391,6 +397,172 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(reviewPdfBytes.subarray(0, 5).toString() === '%PDF-' && reviewPdfBytes.length > 50000);
     const adminCsp = reviewPdfRes.headers.get('content-security-policy') || '';
     assert.ok(adminCsp.includes('blob:'), 'Admin CSP must allow blob: URLs for stand preview and PNG rasterization');
+
+    // 8h. Editable Website Content sections (home_showcase, pure_veg_banner, about_hero, about_story)
+    const unauthSitePut = await fetch(`${baseUrl}/api/admin/site-content/home_showcase`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ heading: 'Hacked' }),
+    });
+    assert.equal(unauthSitePut.status, 401, 'Unauthenticated site-content update must be rejected');
+
+    const signWebsiteRes = await fetch(`${baseUrl}/api/admin/cloudinary-sign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ folder: 'amol-veg-resto/website', resourceType: 'image' }),
+    });
+    assert.equal(signWebsiteRes.status, 200, 'Cloudinary sign endpoint must allow amol-veg-resto/website');
+
+    const badShowcaseRes = await fetch(`${baseUrl}/api/admin/site-content/home_showcase`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({
+        badge: 'Dine-In',
+        heading: 'Test Showcase',
+        buttonText: 'Gallery',
+        buttonLink: 'javascript:alert(1)',
+        items: [],
+      }),
+    });
+    assert.equal(badShowcaseRes.status, 400, 'Unsafe buttonLink protocol must be rejected on home_showcase');
+
+    const badHeroIntervalRes = await fetch(`${baseUrl}/api/admin/site-content/about_hero`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({ intervalMs: 250, slides: [] }),
+    });
+    assert.equal(badHeroIntervalRes.status, 400, 'Out-of-range slider interval must be rejected');
+
+    const emptyShowcasePut = await fetch(`${baseUrl}/api/admin/site-content/home_showcase`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({
+        badge: 'Custom Badge',
+        heading: 'Custom Showcase Heading',
+        subtext: 'Custom subtext',
+        buttonText: 'Explore Photos',
+        buttonLink: '/gallery',
+        items: [],
+      }),
+    });
+    assert.equal(emptyShowcasePut.status, 200);
+
+    const customBannerPut = await fetch(`${baseUrl}/api/admin/site-content/pure_veg_banner`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({
+        eyebrow: 'Heritage Dining',
+        headingLine1: 'Pure Veg Dining',
+        headingLine2Prefix: 'in',
+        headingHighlight: 'Solapur',
+        description: 'Custom banner description',
+        buttonText: 'Explore Menu',
+        buttonLink: '/menu/',
+        fallbackImageUrl: '/images/hero-dish-card.jpg',
+        images: [
+          {
+            id: 'pv-test-1',
+            url: '/images/hero-dish-card.jpg',
+            public_id: 'amol-veg-resto/website/pv_test_ref_1',
+            alt_text: 'Custom slide 1',
+          },
+          {
+            id: 'pv-test-2',
+            url: '/images/hero-storefront.jpg',
+            public_id: null,
+            alt_text: 'Custom slide 2',
+          },
+        ],
+      }),
+    });
+    assert.equal(customBannerPut.status, 200);
+
+    const customStoryPut = await fetch(`${baseUrl}/api/admin/site-content/about_story`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({
+        eyebrow: 'Story Eyebrow',
+        headingPrefix: 'Our',
+        headingHighlight: 'Journey',
+        narrative: 'Custom story narrative for testing.',
+        quote: 'Always fresh.',
+        author: 'Amol',
+        authorRole: 'Founder',
+        image_url: '',
+        image_public_id: null,
+        alt_text: 'Story alt',
+        fallbackImageUrl: '/images/hero-dish-card.jpg',
+      }),
+    });
+    assert.equal(customStoryPut.status, 200);
+
+    const badNavExplorePut = await fetch(`${baseUrl}/api/admin/site-content/nav_explore`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({
+        badgeLeft: 'Pure Veg',
+        heading: 'Explore Card',
+        buttonText: 'Explore',
+        buttonLink: 'javascript:alert(1)',
+      }),
+    });
+    assert.equal(badNavExplorePut.status, 400, 'Unsafe buttonLink protocol must be rejected on nav_explore');
+
+    const customNavExplorePut = await fetch(`${baseUrl}/api/admin/site-content/nav_explore`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+      body: JSON.stringify({
+        badgeLeft: 'Pure Veg Kitchen',
+        badgeRight: 'Solapur Classic',
+        image_url: '/images/hero-storefront.jpg',
+        image_public_id: 'amol-veg-resto/website/nav_explore_ref_1',
+        alt_text: 'Updated spotlight alt',
+        fallbackImageUrl: '/images/hero-dish-card.jpg',
+        heading: 'Custom Family Dining',
+        address: 'Karnik Nagar Road, Solapur',
+        buttonText: 'Browse Menu',
+        buttonLink: '/menu/',
+        phone: '+91 98230 11223',
+      }),
+    });
+    assert.equal(customNavExplorePut.status, 200);
+
+    const publicSiteRes = await fetch(`${baseUrl}/api/public/site`);
+    assert.equal(publicSiteRes.status, 200);
+    const publicSiteJson = await publicSiteRes.json();
+    assert.equal(publicSiteJson.content.home_showcase.heading, 'Custom Showcase Heading');
+    assert.deepEqual(publicSiteJson.content.home_showcase.items, [], 'Empty showcase items array must stay empty');
+    assert.equal(publicSiteJson.content.pure_veg_banner.images.length, 2);
+    assert.equal(publicSiteJson.content.about_hero.slides.length, 3, 'Pre-seeded 3 branch slides must be present');
+    assert.equal(publicSiteJson.content.about_story.image_url, '', 'Cleared story image preserves empty string so UI renders fallback');
+    assert.equal(publicSiteJson.content.nav_explore.heading, 'Custom Family Dining');
+    assert.equal(publicSiteJson.content.nav_explore.buttonText, 'Browse Menu');
+
+    const { getReferencedPublicIds } = await import('../server/services/mediaService.js');
+    const refIds = await getReferencedPublicIds([
+      'amol-veg-resto/website/pv_test_ref_1',
+      'amol-veg-resto/website/nav_explore_ref_1',
+      'amol-veg-resto/website/unreferenced_999',
+    ]);
+    assert.ok(refIds.has('amol-veg-resto/website/pv_test_ref_1'), 'mediaService must detect public_ids stored inside site_content JSON');
+    assert.ok(refIds.has('amol-veg-resto/website/nav_explore_ref_1'), 'mediaService must detect nav_explore public_ids');
+    assert.ok(!refIds.has('amol-veg-resto/website/unreferenced_999'));
+
+    // Restore clean defaults for downstream tests
+    const webCfg = await import('../websiteContent.config.js');
+    for (const [k, def] of [
+      ['home_showcase', webCfg.DEFAULT_HOME_SHOWCASE],
+      ['pure_veg_banner', webCfg.DEFAULT_PURE_VEG_BANNER],
+      ['about_story', webCfg.DEFAULT_ABOUT_STORY],
+      ['nav_explore', webCfg.DEFAULT_NAV_EXPLORE],
+    ]) {
+      const restoreRes = await fetch(`${baseUrl}/api/admin/site-content/${k}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: cookieA, 'X-CSRF-Token': dataA.csrfToken },
+        body: JSON.stringify(def),
+      });
+      assert.equal(restoreRes.status, 200);
+    }
 
     const resolveInqRes = await fetch(`${baseUrl}/api/admin/inquiries/${inquiries[0].id}`, {
       method: 'PUT',
@@ -1608,6 +1780,8 @@ describe('Security, Database & API Integrity Suite', () => {
     assert.ok(prerenderedHtml.includes('webkitEnterFullscreen'), 'Menu hero video must fallback to native iOS video fullscreen');
     assert.ok(prerenderedHtml.includes('grid-template-columns: repeat(3, minmax(0, 1fr));') && prerenderedHtml.includes('flex-wrap: nowrap;'), 'Mobile menu must configure 3-column grid and non-wrapping category tabs');
     assert.ok(prerenderedHtml.includes('window.history.pushState') && prerenderedHtml.includes("window.addEventListener('popstate'") && prerenderedHtml.includes("history.scrollRestoration = 'manual'"), 'Menu page must wire category navigation to pushState, popstate, and manual scroll restoration');
+    assert.ok(!/sakhar[\s-]*peth/i.test(prerenderedHtml), 'Menu page must not contain Sakhar Peth references');
+    assert.ok(prerenderedHtml.includes('"addressLocality": "Solapur"'), 'Menu JSON-LD addressLocality must be Solapur');
   });
 
   it('validates rebuilt haptics & Web Audio helper (Android patterns, iOS Select/Success-only switch, Off-by-default MP3 preload, 60ms cooldown, reduced motion) and fast HeroScroll', async () => {
@@ -1616,6 +1790,8 @@ describe('Security, Database & API Integrity Suite', () => {
     const heroScrollTsx = fs.readFileSync(path.resolve('src/components/HeroScroll/HeroScroll.tsx'), 'utf8');
 
     assert.ok(indexHtml.includes('/haptics.js'), 'index.html must load /haptics.js');
+    assert.ok(!/sakhar[\s-]*peth/i.test(indexHtml), 'index.html must not contain Sakhar Peth references');
+    assert.ok(indexHtml.includes('"addressLocality": "Solapur"'), 'index.html JSON-LD addressLocality must be Solapur');
     assert.ok(indexHtml.includes('/hero-frames/ezgif-frame-001.webp'), 'index.html must preload frame 001 WebP');
     assert.ok(heroScrollTsx.includes('h-[225vh]'), 'HeroScroll container must restore smooth 225vh scroll distance');
     assert.ok(heroScrollTsx.includes('useSpring('), 'HeroScroll must use damped spring scrub smoothing');
