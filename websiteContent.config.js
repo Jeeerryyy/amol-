@@ -6,35 +6,36 @@
 export const DEFAULT_HOME_SHOWCASE = {
   badge: 'Dine-In & Gallery',
   heading: 'Inside Our Kitchen & Hall',
-  subtext: 'Real plates from Solapur, crisp tandoori spreads, and spotless AC dining.',
+  subtext: 'Real plates from Solapur, spacious AC family dining, and warm hospitality.',
   buttonText: 'View Gallery',
   buttonLink: '/gallery',
   items: [
     {
       id: 'strip-1',
-      title: 'Rich Paneer Gravies',
-      caption: 'Rich Paneer Gravies',
-      alt_text: 'Steaming rich Paneer Butter Masala bowl served at Amol Veg Resto',
+      title: 'Solapur Landmark',
+      caption: 'Evening glow at Karnik Nagar Road',
+      alt_text: 'Illuminated Amol Veg Resto storefront at night in Solapur',
       image_url:
-        'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408429/amol-veg-resto/dishes/popular/paneer-butter-masala.webp',
-      public_id: null,
+        'https://res.cloudinary.com/dl7ysqefj/image/upload/c_fill,w_720,h_756,g_west,f_auto,q_auto:good/v1797667548/amol-veg-resto/website/amol-veg-resto-4k.jpg',
+      public_id: 'amol-veg-resto/website/amol-veg-resto-4k',
     },
     {
       id: 'strip-2',
-      title: 'Solapur Landmark',
-      caption: 'Solapur Landmark',
-      alt_text: 'Amol Veg Resto storefront facade in Solapur',
-      image_url: '/images/hero-storefront.jpg',
-      public_id: null,
+      title: 'Family Dining Hall',
+      caption: 'Spacious booths & bright ambience',
+      alt_text: 'Amol Veg Resto main dining hall with glowing logo and booth seating',
+      image_url:
+        'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667532/amol-veg-resto/website/img-1703.webp',
+      public_id: 'amol-veg-resto/website/img-1703',
     },
     {
       id: 'strip-3',
-      title: 'Crispy Pure-Veg Grill',
-      caption: 'Crispy Pure-Veg Grill',
-      alt_text: 'Golden crispy pure vegetarian paneer burger with cheese',
+      title: 'Spotless AC Dining',
+      caption: 'Cool comfort for family meals',
+      alt_text: 'Air-conditioned private family dining room at Amol Veg Resto',
       image_url:
-        'https://res.cloudinary.com/dl7ysqefj/image/upload/v1796408400/amol-veg-resto/dishes/burger/crispy-paneer-burger.webp',
-      public_id: null,
+        'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667517/amol-veg-resto/website/img-1697.webp',
+      public_id: 'amol-veg-resto/website/img-1697',
     },
   ],
 };
@@ -47,43 +48,45 @@ export const DEFAULT_PURE_VEG_BANNER = {
   description: 'A variety of delicious vegetarian dishes, freshly prepared and served with care.',
   buttonText: 'View Menu',
   buttonLink: '/menu/',
-  fallbackImageUrl: '/images/hero-dish-card.jpg',
-  fallbackPublicId: null,
+  fallbackImageUrl:
+    'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667520/amol-veg-resto/website/img-1698.webp',
+  fallbackPublicId: 'amol-veg-resto/website/img-1698',
   images: [
     {
       id: 'pv-1',
-      url: '/images/hero-dish-card.jpg',
-      public_id: null,
+      url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667520/amol-veg-resto/website/img-1698.webp',
+      public_id: 'amol-veg-resto/website/img-1698',
       alt_text:
-        'Steaming rich Paneer Butter Masala curry served in a hammered copper handi at Amol Veg Resto',
+        'Spacious main dining hall at Amol Veg Resto with glowing emblem wall and family booth seating',
     },
   ],
 };
 
 export const DEFAULT_ABOUT_HERO = {
   intervalMs: 1800,
-  fallbackImageUrl: '/images/hero-storefront.jpg',
+  fallbackImageUrl:
+    'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667548/amol-veg-resto/website/amol-veg-resto-4k.jpg',
   slides: [
     {
       id: 'branch-1',
-      url: '/images/hero-storefront.jpg',
-      public_id: null,
-      alt_text: 'Amol Veg Resto Main Branch storefront in Solapur',
+      url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667548/amol-veg-resto/website/amol-veg-resto-4k.jpg',
+      public_id: 'amol-veg-resto/website/amol-veg-resto-4k',
+      alt_text: 'Amol Veg Resto Main Branch illuminated storefront at Karnik Nagar Road, Solapur',
       caption: 'Main Branch · Karnik Nagar Road',
     },
     {
       id: 'branch-2',
-      url: '/images/hero-dish-card.jpg',
-      public_id: null,
-      alt_text: 'Pure vegetarian signature handi curries prepared fresh at Amol Veg Resto',
-      caption: 'Signature Kitchen · Freshly Prepared',
+      url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667513/amol-veg-resto/website/img-0901.webp',
+      public_id: 'amol-veg-resto/website/img-0901',
+      alt_text: 'Amol Idli and Upahar Gruh branch storefront in Solapur',
+      caption: 'Amol Idli & Upahar Gruh · Solapur',
     },
     {
       id: 'branch-3',
-      url: '/images/footer-illustration.jpg',
-      public_id: null,
-      alt_text: 'Solapur pure vegetarian dining tradition at Amol Veg Resto',
-      caption: 'Solapur Heritage · Serving Since 1990',
+      url: 'https://res.cloudinary.com/dl7ysqefj/image/upload/c_fill,ar_16:9,g_north,f_auto,q_auto:good,w_1280/v1797667512/amol-veg-resto/website/img-0226.jpg',
+      public_id: 'amol-veg-resto/website/img-0226',
+      alt_text: 'Vintage heritage team photograph outside the early Amol Cafe and Cold Drink House',
+      caption: 'Our Early Days · Since 1990',
     },
   ],
 };
@@ -98,19 +101,23 @@ export const DEFAULT_ABOUT_STORY = {
     'The idea behind Amol Veg Resto has always been simple — to serve pure vegetarian food that is fresh, tasty and made with care.',
   author: 'Amol',
   authorRole: 'Founder · Amol Veg Resto',
-  image_url: '/images/hero-dish-card.jpg',
-  image_public_id: null,
-  alt_text: 'Freshly prepared vegetarian dishes at Amol Veg Resto',
-  fallbackImageUrl: '/images/hero-dish-card.jpg',
+  image_url:
+    'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667545/amol-veg-resto/website/img-6304.jpg',
+  image_public_id: 'amol-veg-resto/website/img-6304',
+  alt_text: 'Historic black and white photograph of the original Amol Cafe in Solapur',
+  fallbackImageUrl:
+    'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667545/amol-veg-resto/website/img-6304.jpg',
 };
 
 export const DEFAULT_NAV_EXPLORE = {
   badgeLeft: '100% Pure Vegetarian · Since 1990',
   badgeRight: 'Solapur Favourite',
-  image_url: '/images/hero-dish-card.jpg',
-  image_public_id: null,
-  alt_text: 'Steaming Pure Vegetarian Paneer Gravy and Tandoor Roti at Amol Veg Resto',
-  fallbackImageUrl: '/images/hero-dish-card.jpg',
+  image_url:
+    'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667528/amol-veg-resto/website/img-1700.webp',
+  image_public_id: 'amol-veg-resto/website/img-1700',
+  alt_text: 'Amol Veg Resto interior dining booths and glowing emblem wall in Solapur',
+  fallbackImageUrl:
+    'https://res.cloudinary.com/dl7ysqefj/image/upload/v1797667528/amol-veg-resto/website/img-1700.webp',
   heading: "Solapur's Family Table",
   address:
     'Gala No 2, Plot 16/1, Karnik Nagar Road, Near Ashok Chowk, Solapur, Maharashtra - 413006',

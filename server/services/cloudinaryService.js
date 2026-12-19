@@ -70,7 +70,7 @@ export function generateUploadSignature({ folder, resourceType = 'image' }) {
  * Delete asset from Cloudinary by public_id
  */
 export async function deleteAsset(publicId, resourceType = 'image') {
-  if (!publicId || !isConfigured) return { result: 'skipped_or_mock' };
+  if (!publicId || !isConfigured || process.env.NODE_ENV === 'test') return { result: 'skipped_or_mock' };
 
   try {
     const res = await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });

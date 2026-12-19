@@ -118,29 +118,29 @@ export function GalleryPage() {
             <p className="mt-1 text-[14px] text-muted">Check back soon or browse our freshly updated digital menu.</p>
           </div>
         ) : (
-        <div className="mt-10 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => (
             <motion.article
               key={item.id}
               whileHover={reduced ? undefined : { y: -2 }}
               transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="group overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:border-stone hov:shadow-[var(--shadow-hover)]"
+              className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-latte bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-[120ms] ease-[var(--ease-out)] hov:border-stone hov:shadow-[var(--shadow-hover)]"
             >
               <button
                 type="button"
                 onClick={() => setActiveLightboxIndex(idx)}
-                className="flex w-full flex-col text-left focus-visible:outline-none"
+                className="flex h-full w-full flex-col text-left focus-visible:outline-none"
                 aria-label={`Open full preview of ${item.title}`}
               >
-                <div className="relative w-full overflow-hidden border-b border-latte bg-sand">
+                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-latte bg-sand">
                   <SmartImage
                     src={item.imageSrc}
                     fallbackSrc="/images/hero-dish-card.jpg"
                     alt={item.title}
-                    optimizeWidth={null}
+                    optimizeWidth={720}
                     loading={idx < 3 ? 'eager' : 'lazy'}
-                    containerClassName="w-full"
-                    className="block h-auto w-full object-contain transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
+                    containerClassName="size-full"
+                    className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
                   />
                   <span className="round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-cream/90 px-3 py-1 text-[12px] font-medium text-roast backdrop-blur-sm shadow-[var(--shadow-xs)]">
                     <Maximize2 className="size-3" aria-hidden />
@@ -148,8 +148,8 @@ export function GalleryPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-1.5 p-5">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-1 flex-col gap-1.5 p-5">
+                  <div className="flex items-start justify-between gap-2">
                     <h2 className="font-sans text-[16px] font-semibold text-roast">{item.title}</h2>
                     <PureVegBadge label={item.category} />
                   </div>
