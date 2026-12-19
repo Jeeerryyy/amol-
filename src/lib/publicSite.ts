@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { apiUrl } from '../utils/api';
 import { fetchWithTimeout } from '../utils/network';
 import { readPublicCache, writePublicCache } from './swrCache';
+import { siteConfig } from '../siteConfig';
 
 import type {
   AboutHeroContent,
@@ -103,10 +104,14 @@ function upsertCanonical(href: string) {
   el.setAttribute('href', href);
 }
 
+function resolveCanonicalBase(): string {
+  return (siteConfig.seo.canonicalBase || window.location.origin).replace(/\/+$/, '');
+}
+
 function resolveRouteUrl(): string {
   const rawPath = window.location.pathname || '/';
   const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '') || '/';
-  return `${window.location.origin}${normalizedPath}`;
+  return `${resolveCanonicalBase()}${normalizedPath}`;
 }
 
 function applySeoPayload(
@@ -132,9 +137,10 @@ function applySeoPayload(
   }
   if (pageSeo?.og_image_url) {
     const resolvedOg = pageSeo.og_image_url.startsWith('/')
-      ? `${window.location.origin}${pageSeo.og_image_url}`
+      ? `${resolveCanonicalBase()}${pageSeo.og_image_url}`
       : pageSeo.og_image_url;
     upsertMeta('property', 'og:image', resolvedOg);
+    upsertMeta('name', 'twitter:image', resolvedOg);
   }
 
   const routeUrl = resolveRouteUrl();

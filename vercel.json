@@ -41,8 +41,30 @@
       "source": "/admin(.*)",
       "headers": [
         {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://generativelanguage.googleapis.com;"
+        }
+      ]
+    },
+    {
+      "source": "/review(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/api(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
         }
       ]
     },
@@ -58,6 +80,10 @@
     {
       "source": "/special-menu(.*)",
       "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; connect-src 'self' https:; frame-src 'self';"
@@ -140,43 +166,43 @@
     },
     {
       "source": "/admin/:path*",
-      "destination": "/index.html"
+      "destination": "/admin/index.html"
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/admin/index.html"
     },
     {
       "source": "/review",
-      "destination": "/index.html"
+      "destination": "/review/index.html"
     },
     {
       "source": "/review/",
-      "destination": "/index.html"
+      "destination": "/review/index.html"
     },
     {
       "source": "/about",
-      "destination": "/index.html"
+      "destination": "/about/index.html"
     },
     {
       "source": "/about/",
-      "destination": "/index.html"
+      "destination": "/about/index.html"
     },
     {
       "source": "/gallery",
-      "destination": "/index.html"
+      "destination": "/gallery/index.html"
     },
     {
       "source": "/gallery/",
-      "destination": "/index.html"
+      "destination": "/gallery/index.html"
     },
     {
       "source": "/contact",
-      "destination": "/index.html"
+      "destination": "/contact/index.html"
     },
     {
       "source": "/contact/",
-      "destination": "/index.html"
+      "destination": "/contact/index.html"
     },
     {
       "source": "/catering",
@@ -188,19 +214,19 @@
     },
     {
       "source": "/faq",
-      "destination": "/index.html"
+      "destination": "/faq/index.html"
     },
     {
       "source": "/faq/",
-      "destination": "/index.html"
+      "destination": "/faq/index.html"
     },
     {
       "source": "/privacy-policy",
-      "destination": "/index.html"
+      "destination": "/privacy-policy/index.html"
     },
     {
       "source": "/terms-and-conditions",
-      "destination": "/index.html"
+      "destination": "/terms-and-conditions/index.html"
     }
   ]
 }

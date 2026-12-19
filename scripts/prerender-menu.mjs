@@ -256,6 +256,11 @@ const initialCategoryGridSection = `
 dishesGridHtml = `${initialCategoryGridSection}\n${dishesGridHtml}`;
 
 // 4. Build Full Schema.org Menu JSON-LD
+const menuDishCount = dishes.length;
+const menuCatCount = categories.length;
+const menuTitle = `Pure Veg Menu & Prices (${menuDishCount} Dishes) | Amol Veg Resto`;
+const menuDescription = `Browse ${menuDishCount} pure veg dishes across ${menuCatCount} categories at Amol Veg Resto Solapur — Paneer, Punjabi, Malvani, Chinese, Tandoori, Pizza & Sandwiches (₹15–₹450).`;
+
 const menuJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -263,19 +268,21 @@ const menuJsonLd = {
       "@type": "Restaurant",
       "@id": "https://amolvegresto.in/#restaurant",
       "name": "Amol Veg Resto",
-      "alternateName": ["Amol Veg", "Amol Veg Solapur", "AMOL VEG RESTO"],
+      "alternateName": ["Amol Veg", "Amol Veg Solapur", "AMOL VEG RESTO", "Hotel Amol Veg"],
       "url": "https://amolvegresto.in/",
+      "foundingDate": "1990",
       "telephone": RESTAURANT_PRIMARY_PHONE.replace(/\s+/g, ''),
       "priceRange": "₹₹",
+      "acceptsReservations": true,
       "servesCuisine": [
         "Pure Vegetarian",
-        "South Indian",
         "North Indian",
         "Punjabi",
-        "Chinese",
-        "Tandoori",
         "Maharashtrian",
-        "Thali"
+        "Malvani",
+        "Indo-Chinese",
+        "Tandoori",
+        "Fast Food"
       ],
       "address": {
         "@type": "PostalAddress",
@@ -290,8 +297,21 @@ const menuJsonLd = {
         "latitude": 17.6681849,
         "longitude": 75.9245468
       },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "11:00",
+          "closes": "23:30"
+        }
+      ],
       "hasMap": "https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76",
-      "hasMenu": "https://amolvegresto.in/menu/"
+      "sameAs": [
+        "https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76",
+        "https://www.google.co.in/maps/place/AMOL+VEG+RESTO/@17.6681849,75.9219719,17z/data=!4m6!3m5!1s0x3bc5db4d914959b3:0x9c4c696bccf3858e!8m2!3d17.6681849!4d75.9245468!16s%2Fg%2F11vbd_bryr"
+      ],
+      "hasMenu": "https://amolvegresto.in/menu/",
+      "menu": "https://amolvegresto.in/menu/"
     },
     {
       "@type": "Menu",
@@ -359,8 +379,9 @@ if (sharedTokensMatch) {
 html = html.replace(/<html[^>]*>/, '<html lang="en-IN">');
 
 const headReplacements = `
-  <title>Digital Menu & Prices | Amol Veg Resto Solapur</title>
-  <meta name="description" content="Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.">
+  <title>${menuTitle}</title>
+  <meta name="description" content="${menuDescription}">
+  <meta name="keywords" content="Amol Veg Resto menu, Amol Veg Solapur prices, pure veg menu Solapur, Paneer Malvani price, Punjabi dishes Solapur, veg Chinese Solapur, tandoori roti naan Solapur, grill sandwich pizza Solapur">
   <link rel="canonical" href="https://amolvegresto.in/menu/">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#3A2118">
@@ -368,19 +389,22 @@ const headReplacements = `
   
   <!-- Open Graph -->
   <meta property="og:type" content="restaurant.menu">
-  <meta property="og:title" content="Digital Menu & Prices | Amol Veg Resto Solapur">
-  <meta property="og:description" content="Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese. View latest rates.">
+  <meta property="og:title" content="${menuTitle}">
+  <meta property="og:description" content="${menuDescription}">
   <meta property="og:url" content="https://amolvegresto.in/menu/">
   <meta property="og:site_name" content="Amol Veg Resto">
-  <meta property="og:image" content="https://amolvegresto.in/images/hero-dish-card.jpg">
-  <meta property="og:image:alt" content="Amol Veg Resto Food Spread Solapur">
+  <meta property="og:image" content="https://amolvegresto.in/images/hero-storefront.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="Amol Veg Resto storefront and pure vegetarian menu in Solapur">
   <meta property="og:locale" content="en_IN">
   
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Digital Menu & Prices | Amol Veg Resto Solapur">
-  <meta name="twitter:description" content="Explore 280+ pure vegetarian delicacies at Amol Veg Resto Solapur. Crisp dosas, rich thalis, paneer curries, sandwiches & Chinese.">
-  <meta name="twitter:image" content="https://amolvegresto.in/images/hero-dish-card.jpg">
+  <meta name="twitter:title" content="${menuTitle}">
+  <meta name="twitter:description" content="${menuDescription}">
+  <meta name="twitter:image" content="https://amolvegresto.in/images/hero-storefront.jpg">
+  <meta name="twitter:image:alt" content="Amol Veg Resto storefront in Solapur">
   
   <!-- Geo Tags -->
   <meta name="geo.region" content="IN-MH">

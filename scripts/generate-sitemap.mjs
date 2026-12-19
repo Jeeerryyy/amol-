@@ -16,9 +16,14 @@ const routes = [
         caption: 'Amol Veg Resto Solapur Official Brand Logo'
       },
       {
+        loc: `${baseUrl}/images/hero-storefront.jpg`,
+        title: 'Amol Veg Resto Storefront in Solapur',
+        caption: '100% pure vegetarian family restaurant near Ashok Chowk, Solapur since 1990'
+      },
+      {
         loc: `${baseUrl}/images/hero-dish-card.jpg`,
         title: 'Pure Vegetarian Culinary Spread at Amol Veg Resto',
-        caption: 'Authentic Maharashtrian, South Indian and North Indian Dishes in Solapur'
+        caption: 'Punjabi, Paneer, Malvani, Tandoori and Indo-Chinese pure veg dishes in Solapur'
       },
       {
         loc: `${baseUrl}/images/footer-illustration.jpg`,
@@ -33,9 +38,9 @@ const routes = [
     changefreq: 'daily',
     images: [
       {
-        loc: `${baseUrl}/images/hero-dish-card.jpg`,
-        title: 'Amol Veg Resto 280+ Dish Menu',
-        caption: 'Explore our complete selection of dosas, thalis, paneer curries, sandwiches and desserts'
+        loc: `${baseUrl}/images/hero-storefront.jpg`,
+        title: 'Amol Veg Resto Pure Veg Menu & Prices',
+        caption: 'Explore 273 pure vegetarian dishes across 24 categories with INR prices'
       }
     ]
   },
@@ -106,4 +111,4 @@ for (const route of routes) {
 xml += `</urlset>\n`;
 
 fs.writeFileSync(path.resolve('public/sitemap.xml'), xml, 'utf8');
-console.log('Successfully generated public/sitemap.xml with 7 URLs and image extensions!');
+console.log(`Successfully generated public/sitemap.xml with ${routes.length} URLs and image extensions!`);

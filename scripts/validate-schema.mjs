@@ -143,6 +143,50 @@ menuMatches.forEach((match, idx) => {
 assert(foundMenuSchema, 'public/menu/index.html must include Menu structured data');
 assert(foundBreadcrumbSchema, 'public/menu/index.html must include BreadcrumbList structured data');
 
+// 3. Validate prerendered route shells in dist/ (when built)
+const routeChecks = [
+  { route: '/about', noindex: false, expectedType: 'AboutPage' },
+  { route: '/gallery', noindex: false, expectedType: 'ImageGallery' },
+  { route: '/contact', noindex: false, expectedType: 'ContactPage' },
+  { route: '/faq', noindex: false, expectedType: 'FAQPage' },
+  { route: '/privacy-policy', noindex: false, expectedType: 'WebPage' },
+  { route: '/terms-and-conditions', noindex: false, expectedType: 'WebPage' },
+  { route: '/admin', noindex: true, expectedType: null },
+  { route: '/review', noindex: true, expectedType: null },
+];
+for (const rc of routeChecks) {
+  const filePath = path.resolve('dist', rc.route.replace(/^\/+/, ''), 'index.html');
+  if (!fs.existsSync(filePath)) {
+    warn(false, `Missing built route shell: ${filePath} (run npm run build)`);
+    continue;
+  }
+  const html = fs.readFileSync(filePath, 'utf8');
+  assert(!/in,\s*Solapur/i.test(html), `${rc.route} contains stray "in, Solapur" typo`);
+  assert(!/vercel\.app/i.test(html), `${rc.route} must not reference vercel.app`);
+  assert(
+    html.includes(`<link rel="canonical" href="https://amolvegresto.in${rc.route}"`),
+    `${rc.route} canonical link must match https://amolvegresto.in${rc.route}`
+  );
+  if (rc.noindex) {
+    assert(html.includes('noindex'), `${rc.route} must have robots noindex directive`);
+  } else {
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert(scripts.length > 0, `${rc.route} missing JSON-LD script`);
+    let foundType = false;
+    scripts.forEach((m, idx) => {
+      try {
+        const json = JSON.parse(m[1]);
+        const items = json['@graph'] ? json['@graph'] : [json];
+        if (items.some((n) => n['@type'] === rc.expectedType)) foundType = true;
+        validateSchema(json, `dist${rc.route}/index.html script #${idx + 1}`);
+      } catch (e) {
+        assert(false, `dist${rc.route}/index.html script #${idx + 1} invalid JSON: ${e.message}`);
+      }
+    });
+    assert(foundType, `dist${rc.route}/index.html must include ${rc.expectedType} structured data`);
+  }
+}
+
 console.log('\n----------------------------------------');
 if (errorCount === 0) {
   console.log(`✅ ALL SCHEMAS VALIDATED PERFECTLY! Zero errors found (${warningCount} warnings).`);

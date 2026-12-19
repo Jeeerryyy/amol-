@@ -12,9 +12,14 @@
       <image:caption>Amol Veg Resto Solapur Official Brand Logo</image:caption>
     </image:image>
     <image:image>
+      <image:loc>https://amolvegresto.in/images/hero-storefront.jpg</image:loc>
+      <image:title>Amol Veg Resto Storefront in Solapur</image:title>
+      <image:caption>100% pure vegetarian family restaurant near Ashok Chowk, Solapur since 1990</image:caption>
+    </image:image>
+    <image:image>
       <image:loc>https://amolvegresto.in/images/hero-dish-card.jpg</image:loc>
       <image:title>Pure Vegetarian Culinary Spread at Amol Veg Resto</image:title>
-      <image:caption>Authentic Maharashtrian, South Indian and North Indian Dishes in Solapur</image:caption>
+      <image:caption>Punjabi, Paneer, Malvani, Tandoori and Indo-Chinese pure veg dishes in Solapur</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://amolvegresto.in/images/footer-illustration.jpg</image:loc>
@@ -28,9 +33,9 @@
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://amolvegresto.in/images/hero-dish-card.jpg</image:loc>
-      <image:title>Amol Veg Resto 280+ Dish Menu</image:title>
-      <image:caption>Explore our complete selection of dosas, thalis, paneer curries, sandwiches and desserts</image:caption>
+      <image:loc>https://amolvegresto.in/images/hero-storefront.jpg</image:loc>
+      <image:title>Amol Veg Resto Pure Veg Menu & Prices</image:title>
+      <image:caption>Explore 273 pure vegetarian dishes across 24 categories with INR prices</image:caption>
     </image:image>
   </url>
   <url>

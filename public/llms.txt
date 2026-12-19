@@ -1,23 +1,28 @@
 # Amol Veg Resto
 
-> 100% Pure Vegetarian Restaurant in Solapur, Maharashtra, India. Established in 1990.
+> 100% Pure Vegetarian Family Restaurant in Solapur, Maharashtra, India. Established in 1990.
 
-Amol Veg Resto is a premier pure vegetarian dining destination in Solapur, Maharashtra. Located on Karnik Nagar Road near Ashok Chowk, the restaurant specializes in authentic South Indian breakfast, traditional Maharashtrian meals, hearty North Indian and Punjabi curries, Chinese wok specials, tandoor flatbreads, and aromatic filter coffee.
+Amol Veg Resto serves 273 freshly prepared pure vegetarian dishes across 24 categories on Karnik Nagar Road near Ashok Chowk and Uphar Bakery in Solapur (413006). Specialties include Punjabi & Paneer main courses, Amol Special Malvani veg gravies, Tandoori starters & breads, Indo-Chinese wok dishes, Veg Hyderabadi Biryani, Grill Sandwiches, Pizzas, Burgers, Cold Coffee, and Milk Shakes. Open daily from 11:00 AM to 11:30 PM. Call +91 72496 64983.
 
 ## Core Pages
 
-- [Home](https://amolvegresto.in/): Homepage featuring our culinary heritage, signature popular dishes, customer reviews, and frequently asked questions.
-- [Digital Menu](https://amolvegresto.in/menu/): Complete interactive pure vegetarian menu featuring 23 categories, 280+ dishes with transparent prices, and direct WhatsApp ordering.
-- [About Us](https://amolvegresto.in/about): Background on our restaurant, culinary standards, hygiene practices, and pure vegetarian philosophy.
-- [Photo Gallery](https://amolvegresto.in/gallery): High-resolution photos of our restaurant interior, dining halls, and freshly prepared dishes.
-- [Contact & Location](https://amolvegresto.in/contact): Address, phone numbers, opening hours, and direct Google Maps navigation to our restaurant in Solapur.
+- [Home](https://amolvegresto.in/): Restaurant overview, signature pure-veg dishes, guest reviews, dining hall showcase, and quick contact actions.
+- [Digital Menu](https://amolvegresto.in/menu/): Complete live pure vegetarian menu with 273 dishes across 24 categories and transparent INR prices (₹15–₹450).
+- [About Us](https://amolvegresto.in/about): Restaurant heritage since 1990, pure vegetarian kitchen standards, and Solapur hospitality.
+- [Photo Gallery](https://amolvegresto.in/gallery): Real photos of the storefront and air-conditioned family dining halls in Solapur.
+- [Contact & Location](https://amolvegresto.in/contact): Full street address, click-to-call phone numbers, daily opening hours, and Google Maps directions.
+- [FAQ](https://amolvegresto.in/faq): Direct answers on pure-veg & Jain prep, timings, parking, AC dining, takeaway parcels, and accepted payments.
 
-## Services & Interaction
+## Quick Facts
 
-- [Customer Review Portal](https://amolvegresto.in/review): Direct guest feedback and rating system connecting directly to Google Reviews.
-- [WhatsApp Food Orders](https://wa.me/917249664983): Instant takeaway order placement and table inquiry service via WhatsApp.
+- **Address:** Gala No 2, Plot 16/1, Markandeya Yantramag Sahakari Sanstha, Karnik Nagar Road, Near Uphar Bakery / Ashok Chowk, Solapur, Maharashtra 413006, India
+- **Phone:** +91 72496 64983 (Secondary: +91 81491 73027)
+- **Hours:** 11:00 AM – 11:30 PM, Monday to Sunday
+- **Price Range:** ₹15 – ₹450 (₹₹) — A/C 10% extra charge; all items made in refined oil
+- **Google Maps:** https://maps.app.goo.gl/hMPnkZ2aZg2Pmqn76
 
-## Legal
+## Full Reference & Policies
 
-- [Privacy Policy](https://amolvegresto.in/privacy-policy): Privacy commitments, guest data protection, and website terms.
-- [Terms & Conditions](https://amolvegresto.in/terms-and-conditions): Terms of service, dining guidelines, and takeaway policies.
+- [Full Reference (llms-full.txt)](https://amolvegresto.in/llms-full.txt): Complete category breakdown, signature dish prices, and FAQ snippets.
+- [Privacy Policy](https://amolvegresto.in/privacy-policy): Privacy practices and website terms.
+- [Terms & Conditions](https://amolvegresto.in/terms-and-conditions): Dining, menu pricing, and takeaway guidelines.

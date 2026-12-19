@@ -52,7 +52,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'general',
     question: 'Can I view the full digital menu with current prices online?',
     answer:
-      'Yes! You can browse our entire digital menu of 280+ dishes across 23 categories with transparent, live prices at /menu/. Table QR codes also open this digital menu instantly.',
+      'Yes! You can browse our entire digital menu of 273 pure vegetarian dishes across 24 categories with transparent INR prices (₹15–₹450) at /menu/. Table QR codes also open this digital menu instantly.',
   },
 
   // Timings
@@ -107,7 +107,7 @@ export const FAQ_DATA: FAQItem[] = [
     category: 'menu',
     question: 'What cuisines and signature dishes are most popular at Amol Veg?',
     answer:
-      'Our guest favorites include crisp butter dosas, soft idlis, authentic Solapuri & Maharashtrian Thalis, rich North Indian paneer curries with tandoor rotis, Veg Grill Sandwiches, and aromatic filter coffee.',
+      'Our guest favorites include Amol Special Paneer Malvani, Special Kaju Malvani, Paneer Butter Masala, Paneer Crispy, Tandoori Platter, Veg Manchurian, Veg Hakka Noodles, Veg Hyderabadi Biryani, Shev Masala Bhaji, Grill Sandwiches, Pizzas, and Cold Coffee with Ice Cream.',
   },
   {
     id: 'menu-2',
@@ -119,9 +119,9 @@ export const FAQ_DATA: FAQItem[] = [
   {
     id: 'menu-3',
     category: 'menu',
-    question: 'Are South Indian breakfast items available throughout the day?',
+    question: 'Are fast food items, starters, and cold coffee available throughout the day?',
     answer:
-      'Yes, freshly steamed idlis, medu vadas, and a variety of crispy dosas are prepared and served hot all day from 11:00 AM to 11:30 PM.',
+      'Yes, Grill Sandwiches, Pizzas, Burgers, French Fries, Cold Coffee, Milk Shakes, Starters, Chinese dishes, and main courses are prepared fresh to order all day from 11:00 AM to 11:30 PM.',
   },
 
   // Delivery & Service

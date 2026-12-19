@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "vite",
     "server": "node server/index.js",
-    "build": "node scripts/prerender-menu.mjs && node scripts/generate-sitemap.mjs && node scripts/update-index-html.mjs && tsc -b && vite build",
+    "build": "node scripts/prerender-menu.mjs && node scripts/generate-sitemap.mjs && node scripts/update-index-html.mjs && tsc -b && vite build && node scripts/generate-route-shells.mjs",
     "assets:webp": "node scripts/convert-to-webp.mjs",
     "seo:prerender": "node scripts/prerender-menu.mjs && node scripts/generate-sitemap.mjs && node scripts/update-index-html.mjs",
+    "seo:shells": "node scripts/generate-route-shells.mjs",
     "seo:validate": "node scripts/validate-schema.mjs",
     "preview": "vite preview",
     "test": "node tests/smoke.js",

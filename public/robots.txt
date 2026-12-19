@@ -1,6 +1,7 @@
 # ========================================================
 # Amol Veg Resto (Solapur) - Robots Configuration
-# Technical SEO & Generative Engine Optimization (GEO)
+# Technical SEO, Search Crawlers & Generative AI (GEO/AEO)
+# RFC 9309 compliant: private Disallow rules repeated per group
 # ========================================================
 
 User-agent: *
@@ -12,53 +13,139 @@ Disallow: /special-menu/
 Disallow: /review
 Disallow: /review/
 Allow: /
-Allow: /menu/
-Allow: /about
-Allow: /contact
-Allow: /gallery
-Allow: /privacy-policy
-Allow: /terms-and-conditions
-Allow: /llms.txt
-Allow: /llms-full.txt
-Allow: /sitemap.xml
 
 # Search Engine Crawlers
 User-agent: Googlebot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
 Allow: /
 
 User-agent: Bingbot
-Allow: /
-
-# Generative AI & Answer Engine Bots (GEO / AEO)
-User-agent: GPTBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-Web
-Allow: /
-
-User-agent: anthropic-ai
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
 Allow: /
 
 User-agent: Applebot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
 Allow: /
 
-User-agent: Applebot-Extended
+# AI Search & Answer Engine Crawlers (AEO / GEO citability)
+User-agent: OAI-SearchBot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+User-agent: ChatGPT-User
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+User-agent: Claude-SearchBot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+User-agent: Claude-User
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+User-agent: PerplexityBot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+User-agent: Perplexity-User
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+# AI Model Training Crawlers (preserving existing allow policy; update if opting out)
+User-agent: GPTBot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+User-agent: ClaudeBot
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
 Allow: /
 
 User-agent: Google-Extended
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
 Allow: /
 
-# Canonical Sitemap
+User-agent: Applebot-Extended
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /special-menu
+Disallow: /special-menu/
+Disallow: /review
+Disallow: /review/
+Allow: /
+
+# Canonical Sitemap & Reference
 Sitemap: https://amolvegresto.in/sitemap.xml
