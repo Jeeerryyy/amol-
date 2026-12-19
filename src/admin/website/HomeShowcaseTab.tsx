@@ -285,10 +285,9 @@ export const HomeShowcaseTab: React.FC<HomeShowcaseTabProps> = ({
                   style={{
                     width: '72px',
                     height: '54px',
-                    objectFit: 'contain',
+                    objectFit: 'cover',
                     borderRadius: '6px',
                     border: '1px solid #e5e7eb',
-                    background: '#f8fafc',
                     flexShrink: 0,
                   }}
                 />

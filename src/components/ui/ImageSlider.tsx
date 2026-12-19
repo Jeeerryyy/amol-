@@ -34,11 +34,11 @@ export const ImageCrossfadeSlider: React.FC<ImageCrossfadeSliderProps> = ({
   showCaption = false,
   showControls = true,
   ariaLabel = 'Image showcase',
-  optimizeWidth = null,
+  optimizeWidth = 1280,
   sizes,
   loading = 'eager',
   className,
-  aspectClassName = 'w-full',
+  aspectClassName = 'aspect-[16/9] w-full',
   reduced: reducedProp,
 }) => {
   const hookReduced = useReducedMotion();
@@ -149,10 +149,9 @@ export const ImageCrossfadeSlider: React.FC<ImageCrossfadeSliderProps> = ({
             key={slide.id || `${slide.url}-${idx}`}
             aria-hidden={!isActive}
             className={cx(
+              'absolute inset-0 h-full w-full',
               reduced ? 'transition-none' : 'transition-opacity duration-500 ease-out',
-              isActive
-                ? 'relative z-[1] w-full opacity-100'
-                : 'pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-0'
+              isActive ? 'z-[1] opacity-100' : 'pointer-events-none z-0 opacity-0'
             )}
           >
             <SmartImage
@@ -162,8 +161,8 @@ export const ImageCrossfadeSlider: React.FC<ImageCrossfadeSliderProps> = ({
               optimizeWidth={optimizeWidth}
               sizes={sizes}
               loading={idx === 0 ? loading : 'eager'}
-              containerClassName={isActive ? 'w-full' : 'flex size-full items-center justify-center'}
-              className={isActive ? 'block h-auto w-full object-contain' : 'max-h-full max-w-full object-contain'}
+              containerClassName="h-full w-full"
+              className="h-full w-full object-cover"
             />
           </div>
         );

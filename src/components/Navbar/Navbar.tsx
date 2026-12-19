@@ -246,9 +246,9 @@ function MenuOverlay({
                   fallbackSrc={navExplore.fallbackImageUrl || '/images/hero-dish-card.jpg'}
                   alt={navExplore.alt_text || navExplore.heading || 'Amol Veg Resto'}
                   loading="eager"
-                  optimizeWidth={null}
-                  containerClassName="w-full"
-                  className="block h-auto w-full object-contain"
+                  optimizeWidth={720}
+                  containerClassName="aspect-[16/10] w-full"
+                  className="size-full object-cover"
                 />
               </div>
 

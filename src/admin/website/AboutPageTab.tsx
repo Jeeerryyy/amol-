@@ -290,10 +290,9 @@ export const AboutPageTab: React.FC<AboutPageTabProps> = ({
                   style={{
                     width: '88px',
                     height: '52px',
-                    objectFit: 'contain',
+                    objectFit: 'cover',
                     borderRadius: '6px',
                     border: '1px solid #e5e7eb',
-                    background: '#f8fafc',
                     flexShrink: 0,
                   }}
                 />

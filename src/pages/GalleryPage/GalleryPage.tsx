@@ -118,7 +118,7 @@ export function GalleryPage() {
             <p className="mt-1 text-[14px] text-muted">Check back soon or browse our freshly updated digital menu.</p>
           </div>
         ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => (
             <motion.article
               key={item.id}
@@ -132,15 +132,15 @@ export function GalleryPage() {
                 className="flex w-full flex-col text-left focus-visible:outline-none"
                 aria-label={`Open full preview of ${item.title}`}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-latte bg-sand">
+                <div className="relative w-full overflow-hidden border-b border-latte bg-sand">
                   <SmartImage
                     src={item.imageSrc}
                     fallbackSrc="/images/hero-dish-card.jpg"
                     alt={item.title}
-                    optimizeWidth={720}
+                    optimizeWidth={null}
                     loading={idx < 3 ? 'eager' : 'lazy'}
-                    containerClassName="size-full"
-                    className="size-full object-cover transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
+                    containerClassName="w-full"
+                    className="block h-auto w-full object-contain transition-transform duration-[200ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
                   />
                   <span className="round absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-cream/90 px-3 py-1 text-[12px] font-medium text-roast backdrop-blur-sm shadow-[var(--shadow-xs)]">
                     <Maximize2 className="size-3" aria-hidden />
@@ -261,7 +261,7 @@ function GalleryLightbox({
                 src={item.imageSrc}
                 fallbackSrc="/images/hero-dish-card.jpg"
                 alt={item.title}
-                optimizeWidth={1280}
+                optimizeWidth={null}
                 loading="eager"
                 containerClassName="min-h-[260px] bg-maroon"
                 className="max-h-[65vh] w-full object-contain"

@@ -427,10 +427,9 @@ export const HeroBannerTab: React.FC<HeroBannerTabProps> = ({
                   style={{
                     width: '80px',
                     height: '60px',
-                    objectFit: 'contain',
+                    objectFit: 'cover',
                     borderRadius: '6px',
                     border: '1px solid #e5e7eb',
-                    background: '#f8fafc',
                     flexShrink: 0,
                   }}
                 />
